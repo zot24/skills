@@ -206,12 +206,12 @@ chmod +x /opt/Lidarr/fpcalc
 
 - One or more Lidarr plugins failed to load. Check the Lidarr log for details on which plugins failed and why.
 
-> Plugins are only available on the develop (pre-release) branch and are not included in stable releases.
+> Plugins require Lidarr 3.1.6.5079 or later. A plugin built for a different Lidarr version can fail to load after a Lidarr update. Update or remove the plugin from **System → Plugins**, then restart Lidarr. See <a href="/lidarr/plugins-install" class="is-internal-link is-valid-page">Install and Manage Lidarr Plugins</a>.
 
 #### <a href="#allowed-hosts-not-configured" class="toc-anchor">¶</a> Allowed Hosts Not Configured
 
-- Allowed Hosts is not configured, so Lidarr will accept requests for any hostname. Set <a href="/lidarr/settings#host" class="is-internal-link is-valid-page">Allowed Hosts</a> to a comma-separated list of the hostnames and IP addresses Lidarr should answer to; use `*.` as a wildcard for subdomains (for example `*.example.com`). When Authentication Required is not `Enabled`, at least one host is required and Lidarr rejects a blank value on save; a blank value is accepted only when Authentication Required is `Enabled`.
-- This warning only appears when Authentication Required is not set to `Enabled`, because restricting hostnames adds no protection once every request must authenticate. The check runs at startup and whenever the config is saved.
+- Allowed Hosts isn't configured, so Lidarr will accept requests for any hostname. Set <a href="/lidarr/settings#host" class="is-internal-link is-valid-page">Allowed Hosts</a> to a comma-separated list of the hostnames and IP addresses Lidarr should answer to; use `*.` as a wildcard for subdomains (for example `*.example.com`). When Authentication Required is not `Enabled`, at least one host is required and Lidarr rejects a blank value on save; a blank value is accepted only when Authentication Required is `Enabled`.
+- This warning only appears when Authentication Required isn't set to `Enabled`, because restricting hostnames adds no protection once every request must authenticate. The check runs at startup and whenever the config is saved.
 
 ### <a href="#download-clients" class="toc-anchor">¶</a> Download Clients
 
@@ -259,7 +259,7 @@ chmod +x /opt/Lidarr/fpcalc
 
 - For more detail, see the <a href="/docker-guide" class="is-internal-link is-valid-page">Docker Guide</a> and TRaSH's <a href="https://trash-guides.info/hardlinks/" class="is-external-link">Hard links and Instant Moves (Atomic-Moves)</a> guide.
 
-- If you're crossing operating systems or native and docker then you need a remote path map. See <a href="https://trash-guides.info/Radarr/Radarr-remote-path-mapping/" class="is-external-link">TRaSH's Remote Path Guide for Radarr</a> and <a href="https://trash-guides.info/Sonarr/sonarr-remote-path-mapping/" class="is-external-link">Sonarr</a> for more information.
+- If you're crossing operating systems or native and docker then you need a remote path map. See <a href="https://trash-guides.info/Radarr/Radarr-remote-path-mapping/" class="is-external-link">TRaSH's Remote Path Guide for Radarr</a> and <a href="https://trash-guides.info/Sonarr/Sonarr-remote-path-mapping/" class="is-external-link">Sonarr</a> for more information.
 
 #### <a href="#downloading-into-root-folder" class="toc-anchor">¶</a> Downloading into Root Folder
 
@@ -384,15 +384,15 @@ chmod +x /opt/Lidarr/fpcalc
 
 #### <a href="#artist-mount-is-read-only" class="toc-anchor">¶</a> Artist Mount is Read Only
 
-- A mount containing an artist folder is mounted as read-only. Lidarr cannot import files into a read-only mount. Check your mount configuration and ensure that Lidarr has write access to the artist folders listed in the health check message.
+- A mount containing an artist folder is mounted as read-only. Lidarr can't import files into a read-only mount. Check your mount configuration and ensure that Lidarr has write access to the artist folders listed in the health check message.
 
 #### <a href="#artist-removed-from-musicbrainz" class="toc-anchor">¶</a> Artist Removed from MusicBrainz
 
-- One or more artists in your library have been removed from MusicBrainz. Lidarr cannot update metadata for removed artists. Review the affected artists and either remove them from Lidarr or update them if the MusicBrainz data has moved to a different entry.
+- One or more artists in your library have been removed from MusicBrainz. Lidarr can't update metadata for removed artists. Review the affected artists and either remove them from Lidarr or update them if the MusicBrainz data has moved to a different entry.
 
 #### <a href="#import-list-missing-root-folder" class="toc-anchor">¶</a> Import List Missing Root Folder
 
-- One or more of your import lists reference a root folder path that does not exist or is not configured in Lidarr. Go to `Settings => Import Lists` and update the affected list(s) to use a valid root folder.
+- One or more of your import lists reference a root folder path that doesn't exist or isn't configured in Lidarr. Go to `Settings => Import Lists` and update the affected lists to use a valid root folder.
 
 #### <a href="#lists-are-unavailable-due-to-failures" class="toc-anchor">¶</a> Lists are unavailable due to failures
 
@@ -412,7 +412,7 @@ chmod +x /opt/Lidarr/fpcalc
 
 #### <a href="#cannot-write-to-recycle-bin" class="toc-anchor">¶</a> Cannot Write to Recycle Bin
 
-- Lidarr cannot write to the configured Recycle Bin path. Check that the path exists and that Lidarr (or the user it runs as) has write permission to the directory.
+- Lidarr can't write to the configured Recycle Bin path. Check that the path exists and that Lidarr (or the user it runs as) has write permission to the directory.
 
 ## <a href="#disk-space" class="toc-anchor">¶</a> Disk Space
 
@@ -513,7 +513,7 @@ The top row has options to control your log files.
 
 # <a href="#unsupported-legacy-build-health-checks" class="toc-anchor">¶</a> Unsupported legacy build health checks
 
-These health checks only appear on unsupported, end-of-life builds (legacy Mono or x86, before the switch to .NET) and are not present in current releases. If you see one of them, your install is on an unsupported build. <a href="/lidarr/faq#how-do-i-update-lidarr" class="is-internal-link is-valid-page">Update to a supported release</a>.
+These health checks only appear on unsupported, end-of-life builds (legacy Mono or x86, before the switch to .NET) and aren't present in current releases. If you see one of them, your install is on an unsupported build. <a href="/lidarr/faq#how-do-i-update-lidarr" class="is-internal-link is-valid-page">Update to a supported release</a>.
 
 ## <a href="#update-to-net-version" class="toc-anchor">¶</a> Update to .NET version
 

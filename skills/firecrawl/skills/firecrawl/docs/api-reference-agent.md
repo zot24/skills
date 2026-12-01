@@ -370,15 +370,23 @@ paths:
                     type: string
                     example: Rate limit exceeded.
         '500':
-          description: Internal server error — the agent service could not be reached.
+          description: Internal server error - the agent service could not be reached.
           content:
             application/json:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                    example: false
                   error:
                     type: string
                     example: Failed to passthrough agent request.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
       security:
         - bearerAuth: []
 components:

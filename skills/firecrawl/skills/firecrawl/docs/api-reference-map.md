@@ -151,6 +151,26 @@ paths:
                   error:
                     type: string
                     example: Payment required to access this resource.
+        '408':
+          description: Request timeout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  code:
+                    type: string
+                  error:
+                    type: string
+                    example: Map timed out
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '429':
           description: Too many requests
           content:
@@ -170,9 +190,19 @@ paths:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                    example: false
+                  code:
+                    type: string
                   error:
                     type: string
                     example: An unexpected error occurred on the server.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
       security:
         - bearerAuth: []
 components:

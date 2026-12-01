@@ -13,7 +13,7 @@ Last updated Jul 21, 2026<a href="/docs/guide/getting-started/index.md" class="i
 ## Prerequisites
 
 - **Node.js** — `>=22.19.0` minimum required version.
-- **LLM** — API key(s) to connect to your favorite model provider. Flue is built on Pi, and supports [all Pi providers](https://pi.dev/docs/latest/providers) out of the box. Flue’s [Cloudflare runtime](docs/guide/targets/cloudflare/) provides a built-in `cloudflare/*` AI gateway, no API keys required.
+- **LLM** — API key(s) to connect to your favorite model provider. Flue is built on Pi, and supports [all Pi providers](https://pi.dev/docs/latest/providers) out of the box. Flue’s [Cloudflare runtime](/docs/guide/cloudflare-target/) provides a built-in `cloudflare/*` AI gateway, no API keys required.
 
 ## Automatic Installation
 

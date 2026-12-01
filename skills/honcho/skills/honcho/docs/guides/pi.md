@@ -10,6 +10,10 @@
 
 [pi](https://pi.dev) starts every session from scratch. The pi-honcho extension gives it memory that carries over: who you are, how you like to work, and what you decided in this project last time.
 
+> [!TIP]
+>
+> Setting up more than one agent? `uvx honcho-cli install` finds the agents on this machine and adds Honcho to the ones you pick, this extension included. The steps below do the same for pi by hand.
+
 ## Quick Start
 
 ### Step 1: Install the Extension

@@ -150,17 +150,10 @@ The **Apprise API** turns Apprise into a service. You run it once, point your sy
 
 It is the middle box in the picture below: everything on the left hands it a message, and it takes care of delivering to everything on the right.
 
-<picture class="apprise-flow apprise-flow--api">
-  <source
-    srcset="/assets/apprise-overview-en-dark.svg"
-    media="(prefers-color-scheme: dark)"
-  />
-  <img
-    src="/assets/apprise-overview-en-light.svg"
-    alt="Sources on the left send to the Apprise API in the middle, which delivers to notification services on the right."
-    loading="lazy"
-  />
-</picture>
+<AppriseOverview
+  highlight="api"
+  alt="Sources on the left send to the Apprise API in the middle, which delivers to notification services on the right."
+/>
 
 ## Use Cases
 
@@ -169,7 +162,30 @@ It is the middle box in the picture below: everything on the left hands it a mes
 - **Or store nothing at all.** Send the destination URLs with each request instead, which suits short-lived containers and sidecars. One server does both.
 - **No Python required.** Anything that can make an HTTP request can send a notification, including tools and appliances that have no scripting at all.
 - **A web interface included.** Manage saved configurations and send test notifications from your browser. It follows your browser language, and you can turn it off with `APPRISE_API_ONLY=yes`.
+- **Send later, or on a schedule.** Save a [reminder](/api/endpoints/#reminders) and the server sends it once, on a repeating schedule, or on a public holiday. Nothing else has to stay running to send it.
 - **Runs anywhere.** A small container that is at home under Docker, Docker Compose, or Kubernetes.
+
+## Optional Web Interface
+
+Everything above works through plain HTTP requests, and that is what most people use the server for. If you would rather click than script, the server also includes a web interface at `http://localhost:8000` where you can save your URLs, check what loaded, and send a test. Running the API only? Turn it off with `APPRISE_API_ONLY=yes`.
+
+
+Pick a Config ID, enter your URLs in TEXT or YAML format, and save. The URL Builder button helps when you are not sure how to write one.
+
+![The Configuration tab, with a Config ID entered and a TEXT configuration ready to save](../getting-started/images/api-configuration.png)
+
+
+See every URL the server loaded, with its tags. Pick the tags to notify, or send one URL a quick test.
+
+![The Review tab, with the alerts tag selected on two services](../getting-started/images/api-review.png)
+
+
+Write a message and send it to the tags you picked, or turn it into a reminder that goes out later.
+
+![The Notifications tab, with a tag selected and a message ready to send](../getting-started/images/api-notifications.png)
+
+
+The [Quick Start Guide](/getting-started/quick-start/) walks through these screens step by step.
 
 <div class="api-mobile-callout">
   <div class="api-mobile-callout__copy">
@@ -201,3 +217,4 @@ It is the middle box in the picture below: everything on the left hands it a mes
 - **[Run the Server](/api/deployment/):** Choose Docker, Docker Compose, or Kubernetes and bring up your Apprise API instance.
 - **[Address Destinations](/api/usage/):** Use a saved configuration key, provide notification URLs with each request, or combine the two approaches.
 - **[Send Your First Notification](/api/endpoints/):** Pick the endpoint that fits your application and make a standard HTTP request.
+- **[Secure the Server](/api/security/):** Harden your instance with the security checklist.

@@ -1538,6 +1538,96 @@
       "target": "skills/honcho/docs/guides/cursor-agent-sdk.md",
       "type": "extract-content",
       "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/graph/get-graph-overview.md",
+      "target": "skills/honcho/docs/api/graph-get-graph-overview.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/graph/get-graph-text.md",
+      "target": "skills/honcho/docs/api/graph-get-graph-text.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/graph/get-graph.md",
+      "target": "skills/honcho/docs/api/graph-get-graph.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/derive.md",
+      "target": "skills/honcho/docs/api/ingest-derive.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/ingest-records.md",
+      "target": "skills/honcho/docs/api/ingest-ingest-records.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/link.md",
+      "target": "skills/honcho/docs/api/ingest-link.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/people.md",
+      "target": "skills/honcho/docs/api/ingest-people.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/reset.md",
+      "target": "skills/honcho/docs/api/ingest-reset.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/sessions.md",
+      "target": "skills/honcho/docs/api/ingest-sessions.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/status.md",
+      "target": "skills/honcho/docs/api/ingest-status.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/unlink.md",
+      "target": "skills/honcho/docs/api/ingest-unlink.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/contributing/experimental/auto-workspaces.md",
+      "target": "skills/honcho/docs/auto-workspaces.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/contributing/experimental/ingest-exporters.md",
+      "target": "skills/honcho/docs/ingest-exporters.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/contributing/experimental/ingest.md",
+      "target": "skills/honcho/docs/ingest.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/contributing/experimental/overview.md",
+      "target": "skills/honcho/docs/overview.md",
+      "type": "extract-content",
+      "freshness_days": 14
     }
   ],
   "cache_dir": ".cache",

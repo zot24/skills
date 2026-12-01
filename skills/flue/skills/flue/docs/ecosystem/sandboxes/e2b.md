@@ -23,7 +23,7 @@ flue add sandbox e2b
 The blueprint installs `e2b` when needed and creates `sandboxes/e2b.ts` in your source-root. That file adapts an E2B sandbox that your application has already created; it does not create, retain, or close provider resources.
 
 <figure class="astro-code-figure">
-<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>// flue-blueprint: sandbox/e2b@1
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>// flue-blueprint: sandbox/e2b@2
 import { sandboxFromDriver, useModel } from &#39;@flue/runtime&#39;;
 import type { SandboxDriver, SandboxFactory, Sandbox, FileStat } from &#39;@flue/runtime&#39;;
 import type { Sandbox as E2BSandbox } from &#39;e2b&#39;;
@@ -35,7 +35,8 @@ class E2BSandboxDriver implements SandboxDriver {
 
   /* Rejects recursive or force before calling sandbox.files.remove(). */
 
-  /* Implements exec() with sandbox.commands.run(), forwarding timeoutMs unchanged. */
+  /* Implements exec() with sandbox.commands.run(), forwarding timeoutMs unchanged
+     and returning a non-zero exit (CommandExitError) as a result. */
 }
 
 export function e2b(sandbox: E2BSandbox): SandboxFactory {

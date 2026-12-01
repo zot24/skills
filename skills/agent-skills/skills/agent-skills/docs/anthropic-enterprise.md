@@ -19,15 +19,15 @@ Deploying Skills in an enterprise requires answering two distinct questions:
 
 Evaluate each Skill against these risk indicators before approving deployment:
 
-| Risk indicator           | What to look for                                                                                     | Concern level                                           |
-| ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Code execution           | Scripts in the Skill directory (`*.py`, `*.sh`, `*.js`)                                              | High: scripts run with full environment access          |
-| Instruction manipulation | Directives to ignore safety rules, hide actions from users, or alter Claude’s behavior conditionally | High: can bypass security controls                      |
-| MCP server references    | Instructions referencing MCP tools (`ServerName:tool_name`)                                          | High: extends access beyond the Skill itself            |
-| Network access patterns  | URLs, API endpoints, `fetch`, `curl`, or `requests` calls                                            | High: potential data exfiltration vector                |
-| Hardcoded credentials    | API keys, tokens, or passwords in Skill files or scripts                                             | High: secrets exposed in Git history and context window |
-| Filesystem access scope  | Paths outside the Skill directory, broad glob patterns, path traversal (`../`)                       | Medium: might access unintended data                    |
-| Tool calls               | Instructions directing Claude to use bash, file operations, or other tools                           | Medium: review what operations are performed            |
+| Risk indicator | What to look for | Concern level |
+| ----- | ----- | ----- |
+| Code execution | Scripts in the Skill directory (`*.py`, `*.sh`, `*.js`) | High: scripts run with full environment access |
+| Instruction manipulation | Directives to ignore safety rules, hide actions from users, or alter Claude’s behavior conditionally | High: can bypass security controls |
+| MCP server references | Instructions referencing MCP tools (`ServerName:tool_name`) | High: extends access beyond the Skill itself |
+| Network access patterns | URLs, API endpoints, `fetch`, `curl`, or `requests` calls | High: potential data exfiltration vector |
+| Hardcoded credentials | API keys, tokens, or passwords in Skill files or scripts | High: secrets exposed in Git history and context window |
+| Filesystem access scope | Paths outside the Skill directory, broad glob patterns, path traversal (`../`) | Medium: might access unintended data |
+| Tool calls | Instructions directing Claude to use bash, file operations, or other tools | Medium: review what operations are performed |
 
 ### Review checklist
 
@@ -72,13 +72,13 @@ Skills can degrade agent performance if they trigger incorrectly, conflict with 
 
 Establish approval gates for these dimensions before deploying any Skill:
 
-| Dimension             | What it measures                                                                    | Example failure                                                                            |
-| --------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Triggering accuracy   | Does the Skill activate for the right queries and stay inactive for unrelated ones? | Skill triggers on every spreadsheet mention, even when the user just wants to discuss data |
-| Isolation behavior    | Does the Skill work correctly on its own?                                           | Skill references files that don’t exist in its directory                                   |
-| Coexistence           | Does adding this Skill degrade other Skills?                                        | New Skill’s description is too broad, stealing triggers from existing Skills               |
-| Instruction following | Does Claude follow the Skill’s instructions accurately?                             | Claude skips validation steps or uses wrong libraries                                      |
-| Output quality        | Does the Skill produce correct, useful results?                                     | Generated reports have formatting errors or missing data                                   |
+| Dimension | What it measures | Example failure |
+| ----- | ----- | ----- |
+| Triggering accuracy | Does the Skill activate for the right queries and stay inactive for unrelated ones? | Skill triggers on every spreadsheet mention, even when the user just wants to discuss data |
+| Isolation behavior | Does the Skill work correctly on its own? | Skill references files that don’t exist in its directory |
+| Coexistence | Does adding this Skill degrade other Skills? | New Skill’s description is too broad, stealing triggers from existing Skills |
+| Instruction following | Does Claude follow the Skill’s instructions accurately? | Claude skips validation steps or uses wrong libraries |
+| Output quality | Does the Skill produce correct, useful results? | Generated reports have formatting errors or missing data |
 
 ### Evaluation requirements
 
@@ -167,7 +167,7 @@ Store Skill directories in Git for history tracking, code review through pull re
 
 ### API-based distribution
 
-The Skills API provides workspace-scoped distribution. Skills uploaded through the API are available to all workspace members. See [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) for upload, versioning, and management endpoints.
+The Skills API provides workspace-scoped distribution. Skills uploaded through the API are available to all workspace members. Sharing works differently on Claude Models on Google Cloud (Anthropic managed). For details, see the Agent Skills overview’s [Sharing scope](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview#sharing-scope) section. See [Using Agent Skills with the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide) for upload, versioning, and management endpoints.
 
 ### Versioning strategy
 

@@ -96,6 +96,11 @@ paths:
                   error:
                     type: string
                     example: Invalid multipart form-data request.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '402':
           description: Payment required
           content:
@@ -134,6 +139,11 @@ paths:
                   error:
                     type: string
                     example: An unexpected error occurred on the server.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
       security:
         - bearerAuth: []
 components:
@@ -957,6 +967,26 @@ components:
                       sku:
                         type: string
                         description: The variant SKU.
+                      gtin:
+                        type: string
+                        description: >-
+                          The variant's Global Trade Item Number (GTIN-8, 12, 13
+                          or 14). Omitted when the page does not publish one.
+                      mpn:
+                        type: string
+                        description: >-
+                          The manufacturer part number. Omitted when the page
+                          does not publish one.
+                      condition:
+                        type: string
+                        enum:
+                          - new
+                          - used
+                          - refurbished
+                          - damaged
+                        description: >-
+                          The item condition. Omitted when the page does not
+                          state it.
                       title:
                         type: string
                         description: The variant title.
@@ -1013,7 +1043,14 @@ components:
                         properties:
                           inStock:
                             type: boolean
-                            description: Whether the variant is in stock.
+                            nullable: true
+                            description: >-
+                              true when the page says the variant is in stock,
+                              false when it says it is out of stock, and null
+                              when the page does not state stock. SDK versions
+                              released before null was introduced keep receiving
+                              a boolean, the same value they received before,
+                              and never null.
                           text:
                             type: string
                             description: >-

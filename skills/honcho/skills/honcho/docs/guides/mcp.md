@@ -61,6 +61,23 @@ Pick your client below and add the config. After adding, **restart the client fu
 
 For best results, create a project and paste these [instructions](https://raw.githubusercontent.com/plastic-labs/honcho/refs/heads/main/mcp/instructions.md) into the "Project Instructions" field so Claude knows how to use the memory tools.
 
+### ChatGPT Desktop
+
+1. Open ChatGPT Desktop and go to **Settings** (**ChatGPT** menu → **Settings**).
+2. In the sidebar under **Integrations**, click **Plugins**.
+3. Click **Add** (top right) and choose **Add MCP server**.
+4. In **Name**, enter `Honcho`.
+5. Under **Type**, select **Streamable HTTP**.
+6. In **URL**, enter `https://mcp.honcho.dev`.
+7. Under **Headers**, add two headers:
+   * Key: `Authorization`, Value: `Bearer hch-your-key-here`
+   * Key: `X-Honcho-Plugin`, Value: `chatgpt-desktop`
+8. Click **Save**.
+
+> [!NOTE]
+>
+> Replace `hch-your-key-here` with your real key, but keep the word `Bearer` and the single space after it.
+
 ### Claude Code
 
 ```bash theme={null}

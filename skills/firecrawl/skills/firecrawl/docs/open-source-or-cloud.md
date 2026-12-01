@@ -50,9 +50,10 @@ Choose open source when you need source or infrastructure control. Choose Firecr
 
 ## Start with the path you chose
 
+* **Scrape on your own machine:** install [Firecrawl Local](https://docs.firecrawl.dev/quickstarts/firecrawl-local.md), one binary that scrapes, crawls and maps locally and serves the v2 API on localhost, with nothing to operate.
 * **Self-host Firecrawl:** follow the [Docker Compose self-hosting guide](https://docs.firecrawl.dev/contributing/self-host.md) from a pinned release to one verified scrape.
 * **Change Firecrawl code:** use [Contributor Setup](https://docs.firecrawl.dev/contributing/guide.md) for the development environment.
-* **Use Firecrawl Cloud:** [create an account](https://firecrawl.dev) and follow the [quickstart](https://docs.firecrawl.dev/quickstart).
+* **Use Firecrawl Cloud:** [create an account](https://firecrawl.dev) and follow the [introduction](https://docs.firecrawl.dev/introduction.md).
 
 Open source keeps the core engine inspectable and adaptable. Firecrawl Cloud funds that work while giving builders a managed path with additional product and infrastructure capabilities.
 

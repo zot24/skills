@@ -13,7 +13,7 @@ Connect & Broker Sync
 Automatically pull activities from your brokerage and sync your data across devices, privately and end-to-end encrypted.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 <a href="/connect/" class="font-medium underline underline-offset-4">Wealthfolio Connect</a> is an optional paid service that adds two things on top of the free local-first app:
 

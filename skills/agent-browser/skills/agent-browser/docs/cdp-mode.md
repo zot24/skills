@@ -58,11 +58,35 @@ The `--cdp` flag accepts either:
 - A port number (e.g., `9222`) for local connections via `http://localhost:{port}`
 - A full WebSocket URL (e.g., `wss://...` or `ws://...`) for remote browser services
 
-Use `--cdp-headers` (or `AGENT_BROWSER_CDP_HEADERS`) when the service authenticates the WebSocket handshake instead of the URL. It takes a JSON object with string values and is sent on HTTP discovery (`/json/version`, `/json/list`) and on the WebSocket handshake, for URLs and port numbers alike. It is separate from `--headers`, which sets HTTP headers on page requests.
+Use `--cdp-headers` (or `AGENT_BROWSER_CDP_HEADERS`) when the service authenticates the WebSocket handshake instead of the URL. It takes a JSON object with string values and is sent on HTTP discovery (`/json/version`, `/json/list`) and on the WebSocket handshake, for URLs and port numbers alike. It is separate from `--headers`, which sets HTTP headers on page requests. Headers go only to the endpoint they were given for: `AGENT_BROWSER_CDP_HEADERS` follows `AGENT_BROWSER_CDP`, so `--cdp <other>` or `connect <other>` does not send them to `<other>`. `--cdp-headers` goes with the endpoint the same command names, and alone it updates the endpoint the session is attached to. If the endpoint a command names is skipped because the session stays attached to another, its headers are dropped rather than sent to the attached endpoint.
+
+A CDP target set in the environment (`AGENT_BROWSER_CDP`) or config (`cdp`) is a session default: it does not replace a browser that `connect` attached the session to.
 
 For an `https://` CDP URL, discovery keeps the encryption of the input: requests go over `https://`/`wss://`, so credentials are never sent in plaintext, and there is no fallback to an unencrypted scheme. Only pass `--cdp-headers` with `http://`/`ws://` targets on networks you trust.
 
 Root WebSocket endpoints accept query strings with or without an explicit slash, so both `wss://browser-service.com?token=...` and `wss://browser-service.com/?token=...` work.
+
+## <a href="#attach-to-firefox" class="peer" data-card="">Attach to Firefox</a>
+
+Firefox 150 or newer exposes WebDriver BiDi. Enable its remote debugging preferences in the profile's `user.js`, then start Firefox with both debugging ports:
+
+
+``` m-0
+user_pref("devtools.debugger.remote-enabled", true);
+user_pref("devtools.chrome.enabled", true);
+user_pref("devtools.debugger.prompt-connection", false);
+```
+
+
+``` m-0
+firefox --remote-debugging-port 9222 --start-debugger-server 6000 -profile <dir>
+agent-browser connect 9222
+```
+
+
+A WebSocket URL whose path is `/session` is treated as Firefox BiDi. Other targets try CDP first, then probe for Firefox. Pass `--engine firefox` to skip the CDP attempt. Firefox uses DevTools port 6000 unless the URL sets `?devtools=<port>`. The session starts on the tab selected in Firefox, or on the first tab when none reports itself visible. `close` ends the BiDi session but leaves Firefox running. Firefox allows one BiDi client at a time, and `--auto-connect` does not support Firefox.
+
+The Firefox DevTools companion uses unencrypted RDP. For remote Firefox, forward both ports through an encrypted tunnel and connect to `127.0.0.1`. Firefox attach rejects `--allowed-domains`, `--pin-tab`, and `--ca-cert`, and ignores the options that describe a browser agent-browser launches (`--profile`, `--args`, `--extension`, `--allow-file-access`, `--webgpu`, `--headed`, `--executable-path`, `--no-xvfb`). `--user-agent` and `--download-path` apply to the attached Firefox in place, and `close` puts Firefox's own user agent and download location back.
 
 ## <a href="#auto-connect" class="peer" data-card="">Auto-Connect</a>
 
@@ -113,6 +137,8 @@ With `--pin-tab`:
 - `tab list`, `tab new`, and `tab <ref>` still work in that state, so an agent can recover by binding a new tab
 - Tabs opened by other sessions or the user never steal the pinned session's active tab
 - Another session cannot take a pinned tab with `tab <ref>` while the pinning session is running; the switch fails with `tab_locked` naming the owner
+
+Chrome throttles a pinned tab that is not the front tab of its window: its timers slow to about one per second and animation frames stop. Run `agent-browser tab keep live` in that session to keep the tab running while it is hidden. See <a href="/commands#background-tab-modes" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Background tab modes</a> for the cost, and for the Chrome flag that gives a browser you started yourself the full timer rate.
 
 The flag is sticky per session: pass it once and later commands keep the strict semantics. Daemon restarts keep the pin; an explicit close releases it so other sessions can take the tab, and the next pinned command pins again. Pass `--no-pin-tab` to explicitly turn the pin off again. See <a href="/sessions" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Sessions</a> for the multi-session workflow and <a href="/commands" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Commands</a> for tab refs by CDP target id.
 
@@ -166,10 +192,10 @@ This enables control of:
 | `--name, -n` | Locator name filter |
 | `--exact` | Exact, case-sensitive match (accessible name for role) |
 | `--headed` | Show browser window |
-| `--cdp <port|url>` | CDP connection (port or WebSocket URL) |
+| `--cdp <port|url>` | CDP or Firefox WebDriver BiDi connection (port or WebSocket URL; Firefox accepts `?devtools=<port>`) |
 | `--auto-connect` | Auto-discover and connect to running Chrome |
 | `--no-auto-connect` | Return a session attached with `--auto-connect` to a local launch; also `--auto-connect false`. Overrides `AGENT_BROWSER_AUTO_CONNECT` and config `autoConnect` |
-| `--pin-tab` | Pin the session to its bound tab (strict tab binding) |
+| `--pin-tab` | Pin the session to its bound tab (CDP only; Firefox attach rejects it) |
 | `--no-pin-tab` | Disable a sticky pin previously enabled with `--pin-tab` |
 | `--color-scheme <scheme>` | Persistent color scheme (`dark`, `light`, `no-preference`) |
 | `--debug` | Debug output |
@@ -183,6 +209,8 @@ Use the `-p` flag to connect to a cloud browser provider or configured `browser.
 agent-browser -p browserbase open https://example.com
 ```
 
+
+A `browser.provider` plugin that returns `directPage: true` connects to a page socket instead of a browser endpoint. Console messages, network requests, HAR recording, tracing, and profiling apply to that page.
 
 See the <a href="/providers/browser-use" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Providers</a> section for setup and configuration of each built-in provider: <a href="/providers/browser-use" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Browser Use</a>, <a href="/providers/browserbase" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Browserbase</a>, <a href="/providers/browserless" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Browserless</a>, <a href="/providers/kernel" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">Kernel</a>, and <a href="/providers/agentcore" class="font-normal text-gray-1000! underline decoration-1 decoration-gray-700 underline-offset-4 hover:text-gray-1000! hover:decoration-gray-1000 hover:opacity-100!">AgentCore</a>.
 

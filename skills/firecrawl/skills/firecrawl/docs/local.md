@@ -30,10 +30,10 @@ node --version
 >
 > ```bash
 > env FIRECRAWL_API_KEY=fc-YOUR-API-KEY \
->   npx -y firecrawl-mcp@3.33.2
+>   npx -y firecrawl-mcp@3.40.0
 > ```
 >
-> Configure the client to run `npx -y firecrawl-mcp@3.33.2` and provide `FIRECRAWL_API_KEY` through the client's protected environment or secret mechanism.
+> Configure the client to run `npx -y firecrawl-mcp@3.40.0` and provide `FIRECRAWL_API_KEY` through the client's protected environment or secret mechanism.
 
 > [tab] Streamable HTTP
 >
@@ -42,7 +42,7 @@ node --version
 > ```bash
 > env HTTP_STREAMABLE_SERVER=true \
 >   FIRECRAWL_API_KEY=fc-YOUR-API-KEY \
->   npx -y firecrawl-mcp@3.33.2
+>   npx -y firecrawl-mcp@3.40.0
 > ```
 >
 > Connect the client to:
@@ -69,13 +69,13 @@ node --version
 
 ```bash Cloud API theme={null}
 export FIRECRAWL_API_KEY=fc-YOUR-API-KEY
-npx -y firecrawl-mcp@3.33.2
+npx -y firecrawl-mcp@3.40.0
 ```
 
 ```bash Self-hosted API theme={null}
 export FIRECRAWL_API_URL=https://firecrawl.your-domain.com
 export FIRECRAWL_API_KEY=your-api-key # Omit if the instance does not require authentication
-npx -y firecrawl-mcp@3.33.2
+npx -y firecrawl-mcp@3.40.0
 ```
 
 > [!NOTE]
@@ -87,7 +87,7 @@ npx -y firecrawl-mcp@3.33.2
 Use `npx` for the shortest setup. To install the same reviewed release globally instead:
 
 ```bash theme={null}
-npm install -g firecrawl-mcp@3.33.2
+npm install -g firecrawl-mcp@3.40.0
 ```
 
 Then run:

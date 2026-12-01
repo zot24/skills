@@ -8,13 +8,13 @@ If you haven't imported anything yet and are setting up a fresh library, start w
 
 ## <a href="#supported-file-types" class="toc-anchor">¶</a> Supported file types
 
-Lidarr only processes files with these extensions: `.mp2`, `.mp3`, `.m4a`, `.m4b`, `.m4p`, `.ogg`, `.oga`, `.opus`, `.wma`, `.wav`, `.wv`, `.flac`, `.ape`, `.aif`, `.aiff`, `.aifc`. Lidarr ignores any other extension entirely — it won't attempt to import, rename, or track it. If Lidarr isn't picking up your files at all, confirm they have a supported extension before troubleshooting further.
+Lidarr only processes files with these extensions: `.mp2`, `.mp3`, `.m4a`, `.m4b`, `.m4p`, `.ogg`, `.oga`, `.opus`, `.wma`, `.wav`, `.wv`, `.flac`, `.ape`, `.aif`, `.aiff`, `.aifc`. Lidarr ignores any other extension entirely. It won't attempt to import, rename, or track it. If Lidarr isn't picking up your files at all, confirm they have a supported extension before troubleshooting further.
 
 ## <a href="#why-lidarr-rejects-an-import" class="toc-anchor">¶</a> Why Lidarr rejects an import
 
 Every file Lidarr considers importing runs through a decision pipeline. For an import to succeed, the file must *pass every specification*. A single rejection reason anywhere in the pipeline stops the import. The pipeline is strict by design: incorrect imports are hard to undo, so Lidarr errs on the side of refusing rather than guessing.
 
-The most common rejection category is **match quality** — Lidarr couldn't find a release that resembles the file well enough.
+The most common rejection category is **match quality**: Lidarr couldn't find a release that resembles the file well enough.
 
 ### <a href="#the-match-quality-thresholds" class="toc-anchor">¶</a> The match-quality thresholds
 
@@ -25,15 +25,15 @@ For a **new download**, Lidarr requires:
 - **Album score:** at least 80% similarity (distance ≤ 0.20).
 - **Worst track within the album:** at least 60% similarity (distance ≤ 0.40).
 
-If the album scores 85% but one track inside it only matches at 50%, Lidarr rejects the whole import — that one poor track is enough to fail the album.
+If the album scores 85% but one track inside it only matches at 50%, Lidarr rejects the whole import. That one poor track is enough to fail the album.
 
 For **importing existing library files** (when you point Lidarr at a root folder you already had on disk), the rules are more lenient:
 
-- **Album score:** still 80% — but Lidarr excludes `missing_tracks` and `unmatched_tracks` from the score. This is why an existing library can import successfully even if some files are missing or there are extras.
+- **Album score:** still 80%, but Lidarr excludes `missing_tracks` and `unmatched_tracks` from the score. This is why an existing library can import successfully even if some files are missing or there are extras.
 
 Standalone track imports outside the album context use a **60% similarity** threshold (distance ≤ 0.40).
 
-> These aren't configuration values — they're constants in the Lidarr source code. See [Where this lives in the source](#where-this-lives-in-the-source) below.
+> These aren't configuration values. They're constants in the Lidarr source code. See [Where this lives in the source](#where-this-lives-in-the-source) below.
 
 ### <a href="#what-goes-into-the-distance-score" class="toc-anchor">¶</a> What goes into the distance score
 
@@ -70,9 +70,9 @@ Fingerprinting kicks in when any of the following is true:
 
 Whether Lidarr allows fingerprinting depends on the **Allow Fingerprinting** setting under Settings → Media Management:
 
-- `Never` — Lidarr never fingerprints.
-- `For new imports only` — fingerprint new downloads only (default on most installs).
-- `Always` — fingerprint even on library imports.
+- `Never`: Lidarr never fingerprints.
+- `For new imports only`: fingerprint new downloads only (default on most installs).
+- `Always`: fingerprint even on library imports.
 
 Fingerprinting is slower than tag-based matching and hits an external service. If downloads consistently land in a state where fingerprinting runs but doesn't rescue them, the files likely don't exist in MusicBrainz at all. No fingerprint match is possible for a release that isn't in the database.
 
@@ -84,7 +84,7 @@ The automatic matcher can't handle some situations, no matter how you tune the s
 
 Lidarr only imports against releases that exist at MusicBrainz (via the metadata server). If the specific pressing or edition you have isn't in MusicBrainz, the matcher has nothing to match *to*. Two options:
 
-- Use **manual import** and point Lidarr at an existing release in the same release group (a different pressing). Lidarr attaches the files to that release — the metadata shown in Lidarr will match the attached release, not what's on disk.
+- Use **manual import** and point Lidarr at an existing release in the same release group (a different pressing). Lidarr attaches the files to that release. The metadata shown in Lidarr will match the attached release, not what's on disk.
 - Add the missing release to MusicBrainz (see <a href="/lidarr/metadata-troubleshooting#updating-musicbrainz" class="is-internal-link is-valid-page">Metadata Troubleshooting → Updating MusicBrainz</a>) and re-import once it propagates.
 
 ### <a href="#the-release-exists-but-is-missing-tracks" class="toc-anchor">¶</a> The release exists but is missing tracks
@@ -93,19 +93,19 @@ Some MB releases have incomplete track lists. If your files have 12 tracks and t
 
 ### <a href="#untagged-or-badly-tagged-files" class="toc-anchor">¶</a> Untagged or badly tagged files
 
-Without tags, Lidarr matches on the filename and duration only. This works for well-named files (`01 - Artist - Album - Track.flac`) but breaks on generic filenames (`track01.mp3`). Run a tagger — <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a> is the reference tool — before asking Lidarr to import.
+Without tags, Lidarr matches on the filename and duration only. This works for well-named files (`01 - Artist - Album - Track.flac`) but breaks on generic filenames (`track01.mp3`). Run a tagger such as <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a>, the reference tool, before asking Lidarr to import.
 
 ### <a href="#plugin-added-content-types" class="toc-anchor">¶</a> Plugin-added content types
 
-The `develop` and `nightly` branches support third-party plugins for indexers and download clients, such as streaming services and peer-to-peer networks. See <a href="/lidarr/plugins-install" class="is-internal-link is-valid-page">Install and Manage Lidarr Plugins</a> for the install steps and <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a> for the list of available plugins.
+Lidarr 3.1.6.5079 and later support third-party plugins for indexers and download clients, such as streaming services and peer-to-peer networks. See <a href="/lidarr/plugins-install" class="is-internal-link is-valid-page">Install and Manage Lidarr Plugins</a> for the install steps and <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a> for the list of available plugins.
 
-Content pulled through plugins sometimes doesn't fit Lidarr's core import model cleanly. Single tracks, partial releases, streaming-service rips, and per-track purchases are common plugin outputs that the core matcher wasn't designed to handle. The tag data may be correct for the source but incomplete against a MusicBrainz release group, and the automatic matcher won't resolve it. Manual import is the expected path for these cases until the plugin-specific import flows mature — it isn't a workaround, it's the intended workflow.
+Content pulled through plugins sometimes doesn't fit Lidarr's core import model cleanly. Single tracks, partial releases, streaming-service rips, and per-track purchases are common plugin outputs that the core matcher wasn't designed to handle. The tag data may be correct for the source but incomplete against a MusicBrainz release group, and the automatic matcher won't resolve it. Manual import is the expected path for these cases until the plugin-specific import flows mature. It isn't a workaround. It's the intended workflow.
 
 ## <a href="#import-list-items-how-a-list-entry-becomes-an-album" class="toc-anchor">¶</a> Import list items: How a list entry becomes an album
 
 Import lists (Spotify, <a href="http://Last.fm" class="is-external-link">Last.fm</a>, Trakt, etc.) feed entries into Lidarr that Lidarr must resolve to a MusicBrainz release group before it can add anything. The resolution depends on whether the list provides an MBID:
 
-- **If the list item has a MusicBrainz album (release group) ID**, Lidarr does a direct lookup by that ID. No ambiguity — the ID selects exactly one release group.
+- **If the list item has a MusicBrainz album (release group) ID**, Lidarr does a direct lookup by that ID. No ambiguity: the ID selects exactly one release group.
 - **If the list item is only a title string** (common with Spotify and <a href="http://Last.fm" class="is-external-link">Last.fm</a>, which don't expose MBIDs), Lidarr asks the Servarr metadata server to search for an album matching that title and artist, and takes **whichever result the server returns first**. The client does no re-ranking. The metadata server decides the ordering.
 
 This matters because MusicBrainz distinguishes singles from albums at the release-group level. A track called *Blinding Lights* exists on both the "Blinding Lights" single release group and the *After Hours* album release group. When the server ranks the single above the album, the list entry resolves to the single. Ranking factors include track-count match, exact title match, locale, and other server criteria.
@@ -116,7 +116,7 @@ Practical consequences:
 - Lidarr isn't designed to manage a library of single-track release groups; a library that has drifted into lots of singles is hard to reason about later.
 - If you want a specific album to be the canonical entry, add it directly from the artist's discography in Lidarr rather than relying on a list's title-based resolution. The discography view shows release groups unambiguously.
 
-No user-facing setting biases the metadata server's ordering — it's an upstream decision.
+No user-facing setting biases the metadata server's ordering. It's an upstream decision.
 
 ## <a href="#using-manual-import" class="toc-anchor">¶</a> Using manual import
 
@@ -142,7 +142,7 @@ The only checks still enforced at manual-import time are at the filesystem and d
 - Filesystem permissions must allow the move or copy.
 - The artist and album must exist in the DB or be addable from MusicBrainz. If Lidarr can't resolve or add the MBID the dialog selected, the import fails with *Failed to add missing album* / *Failed to add missing artist*.
 
-If manual import fails, the reason will be one of the above — a filesystem or DB failure, not a match-quality rejection.
+If manual import fails, the reason will be one of the above: a filesystem or DB failure, not a match-quality rejection.
 
 ## <a href="#unmapped-files" class="toc-anchor">¶</a> Unmapped files
 
@@ -184,13 +184,37 @@ From the Unmapped Files page you have three options:
 
 Lidarr's automatic import matcher picks the MusicBrainz release (pressing) that scores closest to the files on disk. It doesn't prefer one pressing over another based on format (CD / Digital Media / Vinyl). The `media_format` signal has a low weight in the distance model and only penalises releases whose format is `Unknown` in MusicBrainz. If you want Lidarr to match a specific pressing rather than whichever one scored closest, you have three options.
 
-**Option 1 — Tag with the correct MusicBrainz Release MBID.** The `album_id` distance signal (weight 5.0) is the second-strongest signal in the model after Recording IDs. If your files carry the `MusicBrainz Album Id` tag set to the Release MBID for the pressing you want, the automatic matcher will select it. Use <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a>, <a href="https://beets.io/" class="is-external-link">beets</a>, or <a href="https://harmony.pulsewidth.org.uk/" class="is-external-link">Harmony</a> to write the tag before the import runs. Make sure you use the **Release MBID**, not the Release Group MBID — those are different IDs.
+**Option 1: Tag with the correct MusicBrainz Release MBID.** The `album_id` distance signal (weight 5.0) is the second-strongest signal in the model after Recording IDs. If your files carry the `MusicBrainz Album Id` tag set to the Release MBID for the pressing you want, the automatic matcher will select it. Use <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a>, <a href="https://beets.io/" class="is-external-link">beets</a>, or <a href="https://harmony.pulsewidth.org.uk/" class="is-external-link">Harmony</a> to write the tag before the import runs. Make sure you use the **Release MBID**, not the Release Group MBID. Those are different IDs.
 
-**Option 2 — Use manual import and pick the pressing.** The manual-import dialog lets you select the specific release within a release group. Once you choose a pressing and click Import, that pressing becomes the attached release for those files. No tags need changing. See [Using manual import](#using-manual-import) above for the two entry points.
+**Option 2: Use manual import and pick the pressing.** The manual-import dialog lets you select the specific release within a release group. Once you choose a pressing and click Import, that pressing becomes the attached release for those files. No tags need changing. See [Using manual import](#using-manual-import) above for the two entry points.
 
-**Option 3 — Switch the active release on the album page.** Each album in Lidarr has a currently active release. You can change it by going to the album page, clicking **Edit**, and selecting a different release from the dropdown. After saving, a new import triggered from Activity → Queue or a manual import will match against that release.
+**Option 3: Switch the active release on the album page.** Each album in Lidarr has a currently active release. You can change it by going to the album page, clicking **Edit**, and selecting a different release from the dropdown. After saving, a new import triggered from Activity → Queue or a manual import will match against that release.
 
-> None of these options work retroactively on files Lidarr has already imported and is tracking. For already-imported files, use manual import to re-import with a different pressing selection, which overwrites the attached release in the database.
+> None of these options work retroactively on files Lidarr has already imported and is tracking. For already-imported files, use manual import to re-import with a different pressing selection, which overwrites the attached release in the database. If another set of files for the same album is already in the library, see [Files that appear neither on the album nor in Unmapped Files](#files-hidden-on-an-unselected-release) first.
+
+### <a href="#files-that-appear-neither-on-the-album-nor-in-unmapped-files" class="toc-anchor">¶</a> Files that appear neither on the album nor in Unmapped Files
+
+An album folder holds audio files, but they don't appear on the album page or in **Library \> Unmapped Files**. Lidarr still tracks them, but against a release that isn't the album's active release.
+
+An album page only shows files linked to the active release. **Unmapped Files** only lists files with no track link at all. A file linked to a track on any other release falls between the two and doesn't appear anywhere in the UI.
+
+**How it happens.** An import that doesn't replace existing files switches the active release but leaves the files from the previous release linked to it. Two imports do this:
+
+- A manual import of a second copy of an album, with **Replace existing files** unchecked, matched to a different release.
+- A disk scan that finds a second folder for the same album, for example an `(2020) Album Title` folder next to `(2020) ALBUM TITLE` on a case-sensitive file system.
+
+Download imports replace the active release's existing files, so they don't cause this. Changing the release with **Edit** on the album page doesn't either: it unlinks all of the album's files and rescans, so leftover files land in **Unmapped Files**. The import behavior is reported as <a href="https://github.com/Lidarr/Lidarr/issues/6169" class="is-external-link">Lidarr#6169</a>.
+
+**Check for it.** The album page shows fewer files than the album folders hold on disk, or the disk shows two folders for one album and only one appears in Lidarr.
+
+**Fix it.**
+
+1.  Go to the album page, select **Edit**, choose a different release, and save.
+2.  Select **Edit** again and choose the release you want to keep. Each save unlinks the album's files and rescans the artist folder.
+3.  Open **Library \> Unmapped Files**. The files that didn't match the active release appear there. Confirm which folder they're in before you delete anything, because the rescan decides which copy stays matched.
+4.  Delete the copy you don't want. Deleting from **Unmapped Files** uses the Recycle Bin if one is set.
+
+Not every hidden set is a duplicate. MusicBrainz often groups different editions in one release group, such as a clean version, a reissue, an instrumental album, or a re-recording. Lidarr shows these as releases of one album, so they can end up hidden the same way. Lidarr tracks one release per album, so if you want to keep both, move the edition you don't want Lidarr to manage outside its root folders.
 
 For background on why format preference isn't automatic and the open feature request on this, see <a href="/lidarr/faq#can-lidarr-prefer-a-specific-pressing-or-format-during-import" class="is-internal-link is-valid-page">FAQ → Can Lidarr prefer a specific pressing or format during import?</a>.
 
@@ -199,26 +223,26 @@ For background on why format preference isn't automatic and the open feature req
 For advanced readers who want to verify the rules or trace a specific rejection, the relevant code lives under <a href="https://github.com/Lidarr/Lidarr/tree/develop/src/NzbDrone.Core/MediaFiles/TrackImport" class="is-external-link"><code>src/NzbDrone.Core/MediaFiles/TrackImport/</code></a> in the Lidarr source tree:
 
 - **Thresholds:**
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Specifications/CloseAlbumMatchSpecification.cs" class="is-external-link"><code>Specifications/CloseAlbumMatchSpecification.cs</code></a> — album-level and worst-track thresholds (0.20 and 0.40).
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Specifications/CloseTrackMatchSpecification.cs" class="is-external-link"><code>Specifications/CloseTrackMatchSpecification.cs</code></a> — standalone track threshold (0.40).
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Specifications/CloseAlbumMatchSpecification.cs" class="is-external-link"><code>Specifications/CloseAlbumMatchSpecification.cs</code></a>: album-level and worst-track thresholds (0.20 and 0.40).
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Specifications/CloseTrackMatchSpecification.cs" class="is-external-link"><code>Specifications/CloseTrackMatchSpecification.cs</code></a>: standalone track threshold (0.40).
 - **Scoring model:**
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Identification/Distance.cs" class="is-external-link"><code>Identification/Distance.cs</code></a> — weighted field contributions; comment at the top notes that Lidarr adapts the weights from beets' defaults.
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Identification/Distance.cs" class="is-external-link"><code>Identification/Distance.cs</code></a>: weighted field contributions; comment at the top notes that Lidarr adapts the weights from beets' defaults.
 - **Identification flow and fingerprinting:**
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Identification/IdentificationService.cs" class="is-external-link"><code>Identification/IdentificationService.cs</code></a> — `Identify()` implements the four-step flow (group → candidates → best match → fingerprint if worse than threshold); `ShouldFingerprint()` documents when fingerprinting triggers.
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Identification/IdentificationService.cs" class="is-external-link"><code>Identification/IdentificationService.cs</code></a>: `Identify()` implements the four-step flow (group → candidates → best match → fingerprint if worse than threshold); `ShouldFingerprint()` documents when fingerprinting triggers.
 - **Other specifications that can also reject an automatic import** (these don't run for manual import):
   - `AlreadyImportedSpecification.cs`, `AlbumUpgradeSpecification.cs`, `FreeSpaceSpecification.cs`, `MoreTracksSpecification.cs`, `NoMissingOrUnmatchedTracksSpecification.cs`, `NotUnpackingSpecification.cs`, `ReleaseWantedSpecification.cs`, `SameTracksImportSpecification.cs`, `UpgradeSpecification.cs`.
 - **Manual-import flow:**
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Manual/ManualImportService.cs" class="is-external-link"><code>Manual/ManualImportService.cs</code></a> — `Execute()` builds `LocalTrack` objects from user choices and creates approved `ImportDecision`s directly, bypassing the specification pipeline. The only pre-import rejection is the root-folder check.
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/ImportApprovedTracks.cs" class="is-external-link"><code>ImportApprovedTracks.cs</code></a> — the post-approval path. Handles the remaining checks (dedup, filesystem, artist/album add) for both automatic and manual imports.
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/Manual/ManualImportService.cs" class="is-external-link"><code>Manual/ManualImportService.cs</code></a>: `Execute()` builds `LocalTrack` objects from user choices and creates approved `ImportDecision`s directly, bypassing the specification pipeline. The only pre-import rejection is the root-folder check.
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/MediaFiles/TrackImport/ImportApprovedTracks.cs" class="is-external-link"><code>ImportApprovedTracks.cs</code></a>: the post-approval path. Handles the remaining checks (dedup, filesystem, artist/album add) for both automatic and manual imports.
 - **Import-list resolution:**
-  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/ImportLists/ImportListSyncService.cs" class="is-external-link"><code>src/NzbDrone.Core/ImportLists/ImportListSyncService.cs</code></a> — `MapAlbumReport()` takes `.FirstOrDefault()` from the metadata-server search for title-only list entries. Direct MBID lookups go through `SkyHookProxy.SearchForNewAlbum` with a `lidarr:<mbid>` query.
-- **Tests:** fixtures under <a href="https://github.com/Lidarr/Lidarr/tree/develop/src/NzbDrone.Core.Test/MediaFiles/TrackImport" class="is-external-link"><code>src/NzbDrone.Core.Test/MediaFiles/TrackImport/</code></a> — `IdentificationServiceFixture.cs`, `AlbumDistanceFixture.cs`, `TrackDistanceFixture.cs`, and `ImportDecisionMakerFixture.cs` are the most useful starting points for understanding how specific cases score.
+  - <a href="https://github.com/Lidarr/Lidarr/blob/develop/src/NzbDrone.Core/ImportLists/ImportListSyncService.cs" class="is-external-link"><code>src/NzbDrone.Core/ImportLists/ImportListSyncService.cs</code></a>: `MapAlbumReport()` takes `.FirstOrDefault()` from the metadata-server search for title-only list entries. Direct MBID lookups go through `SkyHookProxy.SearchForNewAlbum` with a `lidarr:<mbid>` query.
+- **Tests:** fixtures under <a href="https://github.com/Lidarr/Lidarr/tree/develop/src/NzbDrone.Core.Test/MediaFiles/TrackImport" class="is-external-link"><code>src/NzbDrone.Core.Test/MediaFiles/TrackImport/</code></a>: `IdentificationServiceFixture.cs`, `AlbumDistanceFixture.cs`, `TrackDistanceFixture.cs`, and `ImportDecisionMakerFixture.cs` are the most useful starting points for understanding how specific cases score.
 
 ## <a href="#see-also" class="toc-anchor">¶</a> See also
 
-- <a href="/lidarr/importing-existing-library" class="is-internal-link is-valid-page">Importing an Existing Library</a> — the fresh-install import walkthrough
-- <a href="/lidarr/metadata-troubleshooting" class="is-internal-link is-valid-page">Metadata Troubleshooting</a> — for problems where the release is missing or wrong at MusicBrainz
-- <a href="/lidarr/faq" class="is-internal-link is-valid-page">FAQ</a> — shorter answers that didn't fit this page
-- <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a> — tag files with MBIDs before importing for a dramatically higher success rate
+- <a href="/lidarr/importing-existing-library" class="is-internal-link is-valid-page">Importing an Existing Library</a>: the fresh-install import walkthrough
+- <a href="/lidarr/metadata-troubleshooting" class="is-internal-link is-valid-page">Metadata Troubleshooting</a>: for problems where the release is missing or wrong at MusicBrainz
+- <a href="/lidarr/faq" class="is-internal-link is-valid-page">FAQ</a>: shorter answers that didn't fit this page
+- <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a>: tag files with MBIDs before importing for a dramatically higher success rate
 
 

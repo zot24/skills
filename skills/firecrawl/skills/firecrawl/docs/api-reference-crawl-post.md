@@ -256,6 +256,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CrawlResponse'
+        '400':
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  code:
+                    type: string
+                  error:
+                    type: string
+                    example: >-
+                      Failed to process natural language prompt. Please try
+                      rephrasing or use explicit crawler options.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '402':
           description: Payment required
           content:
@@ -285,9 +307,17 @@ paths:
               schema:
                 type: object
                 properties:
+                  success:
+                    type: boolean
+                    example: false
                   error:
                     type: string
                     example: An unexpected error occurred on the server.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
       security:
         - bearerAuth: []
 components:
@@ -335,7 +365,8 @@ components:
             in milliseconds. If a cached version of the page is older than this
             value, the page will be scraped. If you do not need extremely fresh
             data, enabling this can speed up your scrapes by 500%. Defaults to 2
-            days.
+            days. Values above 7 days (604800000 ms) are silently capped at 7
+            days (soft maximum), except in lockdown mode.
           default: 172800000
         minAge:
           type: integer
@@ -761,9 +792,10 @@ components:
             request itself could leak sensitive information. On cache miss,
             returns a 404 with error code SCRAPE_LOCKDOWN_CACHE_MISS (the URL is
             never logged on miss). Lockdown requests are treated as zero data
-            retention. Default maxAge is extended to 2 years so existing cached
-            pages remain eligible. Billed at 5 credits on hit, 1 credit on cache
-            miss.
+            retention. Default maxAge is extended to 2 years and lockdown
+            requests are exempt from the 7-day maxAge soft cap so existing
+            cached pages remain eligible. Billed at 5 credits on hit, 1 credit
+            on cache miss.
           default: false
         checkPromptInjection:
           type: boolean

@@ -13,7 +13,7 @@ Proxmox VE
 Three install paths on Proxmox (community-scripts LXC, Docker inside an LXC, or Docker inside a VM). Pick based on how you already run services.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 There are three sensible ways to run Wealthfolio on Proxmox. Pick based on how you already run other services.

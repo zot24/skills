@@ -13,7 +13,7 @@ Core Concepts - Performance Metrics
 Understanding the performance metrics and calculation methodologies used in Wealthfolio.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 Wealthfolio employs several performance metrics and calculation methods to provide a comprehensive view of your portfolio’s performance. Understanding these concepts is key to interpreting your financial progress accurately.

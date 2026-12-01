@@ -13,7 +13,7 @@ Settings Reference
 Configure Wealthfolio – base currency and timezone, language and region formats, accounts and portfolios, data, market-data and AI connections, and appearance.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 Open **Settings** from the bottom of the sidebar. Options are grouped into **Preferences**, **Finance**, **Data**, **Connections**, and **Extensions**, plus **About**.

@@ -8,7 +8,7 @@
 
 > Add Firecrawl web scraping and search to OpenAI Codex CLI
 
-Connect [OpenAI Codex CLI](https://github.com/openai/codex) to Firecrawl, the context API for AI agents, through the hosted OAuth MCP server, so Codex can search, scrape, and interact with the web.
+Connect [OpenAI Codex CLI](https://github.com/openai/codex) to Firecrawl through the hosted OAuth MCP server, so Codex can search, scrape, and interact with the web.
 
 > [!TIP]
 >

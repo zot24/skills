@@ -25,11 +25,11 @@
 
 # VPN Dashboard (Firmware v4.8)<a href="#vpn-dashboard-firmware-v48" class="headerlink" title="Permanent link">¶</a>
 
-The content on this page is based on firmware version v4.8.x. If your device is running a different firmware version, use the selector below to switch to the corresponding guide.
+The content on this page applies to firmware v4.8. If your device is running a different firmware version, use the selector below to switch to the corresponding guide.
 
 
 - [Firmware v4.7 and earlier](../vpn_dashboard_v4.7/)
-- [Firmware v4.9 and above](../vpn_dashboard/)
+- [Firmware v4.9 and later](../vpn_dashboard/)
 
 
 On the left side of the web Admin Panel, go to **VPN** -\> **VPN Dashboard**.

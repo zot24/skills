@@ -3,6 +3,140 @@
 All notable documentation sync changes to this project.
 
 
+## [2026-12-01] Documentation Sync
+
+**Updated skills:** claude-code-expert agent-browser ai-sdk agent-skills hermes honcho firecrawl servarr obsidian immich glinet umami flue wealthfolio x-engagement beads pi apprise-api site-design-options
+
+
+### claude-code-expert
+
+
+### agent-browser
+Updated: readme-upstream.md
+Updated: installation.md
+Updated: quick-start.md
+Updated: commands.md
+Updated: selectors.md
+
+### ai-sdk
+Updated: readme-upstream.md
+Updated: getting-started.md
+Updated: core-overview.md
+Updated: ui-overview.md
+Updated: tools.md
+
+### agent-skills
+Updated: readme-upstream.md
+Updated: specification.md
+Updated: what-are-skills.md
+Updated: integrate-skills.md
+Updated: skill-creation-quickstart.md
+
+### hermes
+Updated: installation.md
+Updated: quickstart.md
+Updated: learning-path.md
+Updated: cli.md
+Updated: configuration.md
+
+### honcho
+Updated: overview.md
+Updated: quickstart.md
+Updated: vibecoding.md
+Updated: architecture.md
+Updated: design-patterns.md
+
+### firecrawl
+Updated: readme-upstream.md
+Updated: quickstart.md
+Updated: scrape.md
+Updated: search.md
+Updated: crawl.md
+
+### servarr
+Updated: readme-sonarr.md
+Updated: recyclarr-config.md
+Updated: sonarr.md
+Updated: radarr.md
+Updated: lidarr.md
+
+### obsidian
+Updated: dataview.md
+Updated: templater.md
+Updated: local-rest-api.md
+
+### immich
+Updated: readme-upstream.md
+Updated: quick-start.md
+Updated: requirements.md
+Updated: environment-variables.md
+Updated: backup-and-restore.md
+
+### glinet
+Updated: first-time-setup.md
+Updated: internet-wan.md
+Updated: wireless.md
+Updated: lan-dns.md
+Updated: vpn-dashboard.md
+
+### umami
+Updated: readme-upstream.md
+Updated: api-client.md
+Updated: node-client.md
+Updated: authentication.md
+Updated: sending-stats.md
+
+### flue
+Updated: home.md
+Updated: flue-1-0-beta.md
+Updated: agent-api.md
+Updated: data-persistence-api.md
+Updated: errors-reference.md
+
+### wealthfolio
+Updated: addons.md
+Updated: api-reference.md
+Updated: getting-started.md
+Updated: concepts.md
+Updated: activity-types.md
+
+### x-engagement
+Updated: x-algorithm-readme.md
+Updated: home-mixer-params.md
+Updated: home-mixer-config.md
+Updated: banger-screen-state.md
+Updated: enforcement-user-rules.md
+
+### beads
+Updated: intro.md
+Updated: installation.md
+Updated: quickstart.md
+Updated: ide-setup.md
+Updated: core-concepts.md
+
+### pi
+Updated: index.md
+Updated: quickstart.md
+Updated: usage.md
+Updated: providers.md
+Updated: llama-cpp.md
+
+### apprise-api
+Updated: readme-upstream.md
+Updated: deployment.md
+Updated: usage.md
+Updated: endpoints.md
+Updated: integrations.md
+
+### site-design-options
+Updated: upstream-design-md-readme.md
+Updated: upstream-design-md-spec.md
+Updated: upstream-stitch-skills-readme.md
+
+---
+
+
+
 ## [2026-11-15] Documentation Sync
 
 **Updated skills:** umbrel-app claude-code-expert agent-browser chat-sdk ai-sdk agent-skills hermes honcho firecrawl servarr obsidian adguard immich glinet umami flue wealthfolio 1password-cli x-engagement beads pi apprise-api

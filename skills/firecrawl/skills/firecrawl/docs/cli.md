@@ -8,7 +8,7 @@
 
 > Firecrawl skills are an easy way for AI agents such as Codex, Claude Code, Cursor, and OpenCode to use Firecrawl through the CLI.
 
-Search, scrape, parse, crawl, map, interact, run agent jobs, and monitor changes directly from the terminal. The Firecrawl CLI is the context API for AI agents on the command line: it works standalone, or with skills that AI coding agents like Codex, Claude Code, Cursor, Hermes Agent, and OpenCode can discover and use automatically.
+Search, scrape, parse, crawl, map, interact, run agent jobs, and monitor changes directly from the terminal. The Firecrawl CLI brings Firecrawl to your terminal and to any coding agent. It works standalone, or with skills that AI coding agents like Codex, Claude Code, Cursor, Hermes Agent, and OpenCode can discover and use automatically.
 
 ## Installation
 

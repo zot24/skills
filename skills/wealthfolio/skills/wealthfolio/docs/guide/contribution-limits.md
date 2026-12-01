@@ -13,7 +13,7 @@ Contribution Limits
 Track tax-advantaged contribution caps and remaining room across accounts.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 Most tax-advantaged accounts – RRSPs, TFSAs, IRAs, 401(k)s, ISAs, PEAs – have a yearly cap on how much you can contribute. Wealthfolio tracks those caps for you, sums up what counts as a contribution, and tells you how much room you have left.

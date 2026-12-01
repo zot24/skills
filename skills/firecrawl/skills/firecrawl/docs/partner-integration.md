@@ -10,7 +10,7 @@
 
 ## Overview
 
-Firecrawl for Platforms lets your platform create and manage Firecrawl API keys for your users directly from your own backend. Your users can then search, scrape, and interact with the web through Firecrawl, the context API for AI agents, without leaving your platform.
+Firecrawl for Platforms lets your platform create and manage Firecrawl API keys for your users directly from your own backend. Your users can then search, scrape, and interact with the web through Firecrawl without leaving your platform.
 
 > [!NOTE]
 >

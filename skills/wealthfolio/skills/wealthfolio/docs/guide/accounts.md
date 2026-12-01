@@ -13,7 +13,7 @@ Accounts & Portfolios
 Add and configure accounts, organize them into groups, and build portfolios – named reporting scopes across accounts.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 Accounts are where your money lives; portfolios are how you slice across them. Both are managed under **Settings → Accounts** and **Settings → Portfolios**.
 

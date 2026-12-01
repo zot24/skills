@@ -8,7 +8,7 @@
 
 > Integrate Firecrawl with LangGraph for building agent workflows
 
-This guide shows how to use Firecrawl, the context API for AI agents, with LangGraph to build agent workflows that scrape web pages into clean Markdown and process the content.
+This guide shows how to use Firecrawl with LangGraph to build agent workflows that scrape web pages into clean Markdown and process the content.
 
 ## Setup
 

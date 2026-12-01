@@ -138,7 +138,7 @@ for (const created of detail.created) {
 }
 ```
 
-Pass `observer` as well as `observed` to narrow the list to a single representation. These endpoints accept workspace and admin keys only.
+Pass `observer` as well as `observed` to narrow the list to a single representation, and `filters` for a date range, e.g. `{"started_at": {"gte": "2026-11-01"}}` (see [Using Filters](https://honcho.dev/docs/v3/documentation/features/advanced/using-filters.md#filtering-dreams)). These endpoints accept workspace and admin keys only.
 
 ### How referenced conclusions resolve
 

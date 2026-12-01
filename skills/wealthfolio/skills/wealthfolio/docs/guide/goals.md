@@ -13,7 +13,7 @@ Goals & Save-Up Planner
 Set savings targets, fund them from your accounts, and project when you'll get there.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 The Goals feature turns Wealthfolio into a planning tool: pick a goal, link the accounts that fund it, and the app projects your progress and tells you whether you’re on track.

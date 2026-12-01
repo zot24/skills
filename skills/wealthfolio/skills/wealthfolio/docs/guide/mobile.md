@@ -13,7 +13,7 @@ Mobile App (iOS & Android)
 Install Wealthfolio on iOS and Android, or use a self-hosted instance as a Progressive Web App on your phone.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 Wealthfolio is available as a native app for iOS and Android. Self-hosted users can also access their instance as a Progressive Web App (PWA) on either platform. This guide covers installation, getting around on a phone, local data storage, and optional device sync.
 

@@ -36,21 +36,23 @@ To provide good and useful logs for sharing:
 3.  Reproduce the Issue (Redo what's breaking things)
 4.  [Open the trace log file (Lidarr.trace.txt) via the UI or the log file](#standard-logs-location) on the filesystem and find the relevant context
 5.  Copy a big chunk before the issue, the issue itself, and a big chunk after the issue.
-6.  Use <a href="https://gist.github.com/" class="is-external-link">Gist</a>, <a href="https://0bin.net/" class="is-external-link">0bin (<strong>Be sure to disable colorization</strong>)</a>, <a href="https://privatebin.net/" class="is-external-link">PrivateBin</a>, <a href="http://logs.notifiarr.com/" class="is-external-link">Notifiarr PrivateBin</a>, <a href="https://hastebin.com/" class="is-external-link">Hastebin</a>, <a href="https://pastebin.ubuntu.com/" class="is-external-link">Ubuntu's Pastebin</a>, or similar sites - excluding those noted to avoid below - to share the copied logs from above
+6.  Use <a href="https://gist.github.com/" class="is-external-link">Gist</a>, <a href="https://privatebin.net/" class="is-external-link">PrivateBin</a>, <a href="http://logs.notifiarr.com/" class="is-external-link">Notifiarr PrivateBin</a>, <a href="https://www.toptal.com/developers/hastebin" class="is-external-link">Hastebin</a>, <a href="https://pastebin.ubuntu.com/" class="is-external-link">Ubuntu's Pastebin</a>, or similar sites - excluding those noted to avoid below - to share the copied logs from above
 
 **Warnings:**
 
 - \*\*Don't use <a href="https://pastebin.com" class="is-external-link">pastebin.com</a> as their filters often block logs.
+
 - Don't use <a href="https://pastebin.pl" class="is-external-link">pastebin.pl</a> as their site is frequently inaccessible.
+
 - Don't use <a href="https://justpaste.it/" class="is-external-link">JustPasteIt</a> as their site doesn't support reviewing logs.
+
 - Don't upload your log as a file
+
 - Don't upload and share your logs via Google Drive, Dropbox, or any other site not noted above.
+
 - Don't archive (zip, tar (tarball), 7zip, etc.) your logs.
+
 - Don't share console output, docker container output, or anything other than the application logs specified
-
-**Important Note:**
-
-- When using <a href="https://0bin.net/" class="is-external-link">0bin</a>, be sure to disable colorization and don't burn after reading.
 
 - To search across old log files in Windows, use the Notepad++ **Find in Files** function.
 
@@ -77,7 +79,7 @@ Lidarr stores update log files in the <a href="/lidarr/appdata-directory" class=
 
 ## <a href="#sharing-logs" class="toc-anchor">¶</a> Sharing Logs
 
-Logs are long and hard to read in forum posts, and too verbose to paste into Discord. Use <a href="https://pastebin.ubuntu.com/" class="is-external-link">Pastebin</a>, <a href="https://hastebin.com/" class="is-external-link">Hastebin</a>, <a href="https://gist.github.com" class="is-external-link">Gist</a>, <a href="https://0bin.net" class="is-external-link">0bin</a>, or a similar paste site. The full file isn't needed. Share context from before and after the issue. Wait for spammy tasks like an RSS sync or library refresh to finish before capturing logs.
+Logs are long and hard to read in forum posts, and too verbose to paste into Discord. Use <a href="https://pastebin.ubuntu.com/" class="is-external-link">Pastebin</a>, <a href="https://www.toptal.com/developers/hastebin" class="is-external-link">Hastebin</a>, <a href="https://gist.github.com" class="is-external-link">Gist</a>, or a similar paste site. The full file isn't needed. Share context from before and after the issue. Wait for spammy tasks like an RSS sync or library refresh to finish before capturing logs.
 
 ## <a href="#tracedebug-logs" class="toc-anchor">¶</a> Trace/Debug Logs
 
@@ -156,7 +158,7 @@ Install the update (.exe) or unpack (.zip) the contents over your existing insta
 
 Downloading and importing is where *most* people experience issues. From a high level perspective, Lidarr needs to be able to communicate with your download client and have access to the files it downloads. There's a large variety of supported download clients and an even *bigger* variety of setups. This means that while there are some *common* setups, there isn’t one *right* setup and everyone’s setup can be a little different.
 
-> **The first step is to turn logging up to Trace, see [Logging and Log Files](#logging-and-log-files) for details on adjusting logging and searching logs. You’ll then reproduce the issue and use the trace level logs from that window to examine it.** If someone is helping you, put context from before/after in a <a href="https://0bin.net" class="is-external-link">pastebin</a>, <a href="https://gist.com" class="is-external-link">Gist</a>, or similar site to show them. It doesn’t need to be the whole file and it shouldn’t *just* be the error. You should also reproduce the issue while tasks that spam the log file aren’t running.
+> **The first step is to turn logging up to Trace, see [Logging and Log Files](#logging-and-log-files) for details on adjusting logging and searching logs. You’ll then reproduce the issue and use the trace level logs from that window to examine it.** If someone is helping you, put context from before/after in a <a href="https://privatebin.net/" class="is-external-link">PrivateBin</a>, <a href="https://gist.github.com" class="is-external-link">Gist</a>, or similar site to show them. It doesn’t need to be the whole file and it shouldn’t *just* be the error. You should also reproduce the issue while tasks that spam the log file aren’t running.
 
 When you reach out for help, be sure to read [asking for help](#asking-for-help) so you can provide the details needed.
 
@@ -408,9 +410,6 @@ Just like the indexer/tracker test above, when you trigger a search while at Deb
 
 In this test, look for obvious errors and run some simple checks. The trace log shows the URL Lidarr used for the query. For a music search, Lidarr uses `t=music` with category codes in the 3000 range and artist/album parameters. Copy that URL from the trace log, replace the key placeholder with your actual API key, and paste it into a browser. If the browser returns results, connectivity is fine. Look at the categories and parameters to see whether the results match what you expect. If the browser returns an error, that's where to start.
 
-![searches-indexers-and-trackers1.png](/assets/lidarr/searches-indexers-and-trackers1.png)  
-![searches-indexers-and-trackers2.png](/assets/lidarr/searches-indexers-and-trackers2.png)
-
 ## <a href="#common-problems-1" class="toc-anchor">¶</a> Common Problems
 
 Below are some common problems.
@@ -450,7 +449,7 @@ Your indexer returned no results within the categories you configured.
 If you find results on the site that aren't showing in Lidarr, the cause is likely one of the following:
 
 - [Categories are incorrect - See Above](#wrong-categories)
-- Lidarr ran an ID-based search but the indexer hasn't mapped those releases to that ID correctly. Only your indexer can fix this -- they need to map the release to the correct IDs.
+- Lidarr ran an ID-based search but the indexer hasn't mapped those releases to that ID correctly. Only your indexer can fix this. They need to map the release to the correct IDs.
 - Not searching how Lidarr searches. The terms you enter on the indexer site may differ from how Lidarr queries it. Check the Trace Logs to see Lidarr's exact query. Text-based queries use the format `q=words%20and%20things%20here`. This string is HTTP-encoded. Any HTML encoding tool online can decode it.
 
 ### <a href="#release-rejected-album-duration-is-0" class="toc-anchor">¶</a> Release Rejected: Album duration is 0

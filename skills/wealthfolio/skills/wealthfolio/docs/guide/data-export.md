@@ -13,7 +13,7 @@ Export & Backup
 Export data to CSV or JSON, create profile backups, and restore a portable backup on another device.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 Open **Settings → Backup & export** in the profile you want to back up. The **Backups** tab manages saved snapshots, portable exports, and restores; the **Data export** tab exports data for use elsewhere.

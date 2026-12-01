@@ -230,6 +230,30 @@
       "target": "skills/apprise-api/docs/api-privacy.md",
       "type": "raw",
       "freshness_days": 14
+    },
+    {
+      "url": "https://raw.githubusercontent.com/caronc/apprise-docs/master/locales/en/api/reference/reminder-diagnostics.md",
+      "target": "skills/apprise-api/docs/api-reference-reminder-diagnostics.md",
+      "type": "raw",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://raw.githubusercontent.com/caronc/apprise-docs/master/locales/en/api/security.mdx",
+      "target": "skills/apprise-api/docs/api-security.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://raw.githubusercontent.com/caronc/apprise-docs/master/locales/en/getting-started/universal-syntax.mdx",
+      "target": "skills/apprise-api/docs/getting-started-universal-syntax.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://raw.githubusercontent.com/caronc/apprise-docs/master/locales/en/guides/system-mail.mdx",
+      "target": "skills/apprise-api/docs/guides-system-mail.md",
+      "type": "extract-content",
+      "freshness_days": 14
     }
   ],
   "cache_dir": ".cache"

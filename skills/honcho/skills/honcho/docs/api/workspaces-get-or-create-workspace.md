@@ -11,6 +11,9 @@
 If workspace_id is provided as a query parameter, it uses that (must match JWT workspace_id).
 Otherwise, it uses the workspace_id from the JWT.
 
+`auto: true` creates an auto workspace, which the ingest API writes to. Only
+a new workspace can be made auto.
+
 
 ## OpenAPI
 
@@ -29,7 +32,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.6.1
+  version: 3.7.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -48,6 +51,12 @@ paths:
         match JWT workspace_id).
 
         Otherwise, it uses the workspace_id from the JWT.
+
+
+        `auto: true` creates an auto workspace, which the ingest API writes to.
+        Only
+
+        a new workspace can be made auto.
       operationId: get_or_create_workspace_v3_workspaces_post
       requestBody:
         content:
@@ -63,6 +72,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Workspace'
+        '409':
+          description: >-
+            `auto: true` was sent for an existing workspace that isn't an auto
+            workspace
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '422':
           description: Validation Error
           content:
@@ -88,6 +105,15 @@ components:
           default: {}
         configuration:
           $ref: '#/components/schemas/WorkspaceConfiguration'
+        auto:
+          type: boolean
+          title: Auto
+          description: >-
+            Experimental. Create the workspace as an auto workspace, which the
+            ingest API writes to. Only a new workspace can be made auto: asking
+            for it on an existing workspace that isn't auto is a 409. It can't
+            be turned off.
+          default: false
       type: object
       required:
         - id
@@ -115,12 +141,40 @@ components:
           type: string
           format: date-time
           title: Created At
+        auto:
+          type: boolean
+          title: Auto
+          description: Whether the workspace is an auto workspace
+          default: false
       type: object
       required:
         - id
         - uid
         - created_at
       title: Workspace
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+          description: What went wrong
+      type: object
+      required:
+        - detail
+      title: ErrorResponse
+      description: >-
+        The body returned for every raised HonchoException.
+
+
+        `HTTPValidationError` is FastAPI's own 422 shape, whose `detail` is an
+        array
+
+        of per-field errors. Honcho's handler returns a single message string
+
+        instead (see `honcho_exception_handler` in `src/main.py`), so error
+        codes
+
+        raised from application code document this schema rather than that one.
     HTTPValidationError:
       properties:
         detail:

@@ -24,36 +24,36 @@ Naming the server's own profile explicitly (for example `profile=default` on a d
 
 ## Platform Comparison<a href="#platform-comparison" class="hash-link" aria-label="Direct link to Platform Comparison" translate="no" title="Direct link to Platform Comparison">​</a>
 
-| Platform                | Voice | Images | Files | Threads | Reactions | Typing | Streaming |
-|-------------------------|:-----:|:------:|:-----:|:-------:|:---------:|:------:|:---------:|
-| Telegram                |  ✅   |   ✅   |  ✅   |   ✅    |     —     |   ✅   |    ✅     |
-| Discord                 |  ✅   |   ✅   |  ✅   |   ✅    |    ✅     |   ✅   |    ✅     |
-| Slack                   |  ✅   |   ✅   |  ✅   |   ✅    |    ✅     |   ✅   |    ✅     |
-| Google Chat             |   —   |   ✅   |  ✅   |   ✅    |     —     |   ✅   |     —     |
-| WhatsApp                |   —   |   ✅   |  ✅   |    —    |     —     |   ✅   |    ✅     |
-| WhatsApp Cloud API      |  ✅   |   ✅   |  ✅   |    —    |     —     |   ✅   |     —     |
-| Signal                  |   —   |   ✅   |  ✅   |    —    |     —     |   ✅   |     —     |
-| SMS                     |   —   |   —    |   —   |    —    |     —     |   —    |     —     |
-| Email                   |   —   |   ✅   |  ✅   |   ✅    |     —     |   —    |     —     |
-| Home Assistant (plugin) |   —   |   —    |   —   |    —    |     —     |   —    |     —     |
-| Mattermost              |  ✅   |   ✅   |  ✅   |   ✅    |     —     |   ✅   |    ✅     |
-| Matrix                  |  ✅   |   ✅   |  ✅   |   ✅    |    ✅     |   ✅   |    ✅     |
-| DingTalk                |   —   |   ✅   |  ✅   |    —    |    ✅     |   —    |    ✅     |
-| Feishu/Lark             |  ✅   |   ✅   |  ✅   |   ✅    |    ✅     |   ✅   |    ✅     |
-| WeCom                   |  ✅   |   ✅   |  ✅   |    —    |     —     |   —    |     —     |
-| WeCom Callback          |   —   |   —    |   —   |    —    |     —     |   —    |     —     |
-| Weixin                  |  ✅   |   ✅   |  ✅   |    —    |     —     |   ✅   |     —     |
-| BlueBubbles             |   —   |   ✅   |  ✅   |    —    |    ✅     |   ✅   |     —     |
-| Photon (iMessage)       |  ✅   |   ✅   |  ✅   |    —    |    ✅     |   ✅   |     —     |
-| QQ                      |  ✅   |   ✅   |  ✅   |    —    |     —     |   ✅   |     —     |
-| Yuanbao (Labs plugin)   |  ✅   |   ✅   |  ✅   |    —    |     —     |   ✅   |    ✅     |
-| Microsoft Teams         |   —   |   ✅   |   —   |   ✅    |     —     |   ✅   |     —     |
-| LINE                    |   —   |   ✅   |  ✅   |    —    |     —     |   ✅   |     —     |
-| ntfy                    |   —   |   —    |   —   |    —    |     —     |   —    |     —     |
-| Raft                    |   —   |   —    |   —   |    —    |     —     |   —    |     —     |
-| IRC                     |   —   |   —    |   —   |    —    |     —     |   —    |     —     |
-| Buzz                    |   —   |   ✅   |   —   |   ✅    |     —     |   —    |     —     |
-| SimpleX                 |  ✅   |   ✅   |  ✅   |    —    |     —     |   ✅   |     —     |
+| Platform | Voice | Images | Files | Threads | Reactions | Typing | Streaming |
+|----|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| Telegram | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| Discord | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Slack | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Google Chat | — | ✅ | ✅ | ✅ | — | ✅ | — |
+| WhatsApp | — | ✅ | ✅ | — | — | ✅ | ✅ |
+| WhatsApp Cloud API | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| Signal | — | ✅ | ✅ | — | — | ✅ | — |
+| SMS | — | — | — | — | — | — | — |
+| Email | — | ✅ | ✅ | ✅ | — | — | — |
+| Home Assistant (plugin) | — | — | — | — | — | — | — |
+| Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
+| Matrix | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| DingTalk (Labs plugin) | — | ✅ | ✅ | — | ✅ | — | ✅ |
+| Feishu/Lark (plugin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| WeCom (Labs plugin) | ✅ | ✅ | ✅ | — | — | — | — |
+| WeCom Callback (Labs plugin) | — | — | — | — | — | — | — |
+| Weixin (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| BlueBubbles | — | ✅ | ✅ | — | ✅ | ✅ | — |
+| Photon (iMessage) | ✅ | ✅ | ✅ | — | ✅ | ✅ | — |
+| QQ (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| Yuanbao (Labs plugin) | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
+| Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
+| LINE | — | ✅ | ✅ | — | — | ✅ | — |
+| ntfy | — | — | — | — | — | — | — |
+| Raft | — | — | — | — | — | — | — |
+| IRC | — | — | — | — | — | — | — |
+| Buzz | — | ✅ | — | ✅ | — | — | — |
+| SimpleX | ✅ | ✅ | ✅ | — | — | ✅ | — |
 
 **Voice** = TTS audio replies and/or voice message transcription. **Images** = send/receive images. **Files** = send/receive file attachments. **Threads** = threaded conversations. **Reactions** = emoji reactions on messages. **Typing** = typing indicator while processing. **Streaming** = progressive message updates via editing.
 
@@ -177,7 +177,7 @@ Under `Type=notify` the gateway reports ready only after every served profile's 
 | `/compress` | Manually compress conversation context |
 | `/title [name]` | Set or show the session title |
 | `/resume [name]` | Resume a previously named session |
-| `/sessions [all] [search <query>]` | List previous sessions; `search <query>` filters by title or id |
+| `/resume [all] [full] [search <query>]` | List previous sessions; `/resume <number, name or id>` resumes one; `search <query>` filters by title or id |
 | `/usage` | Show token usage for this session (`/usage reset [--force]` redeems a banked Codex limit reset) |
 | `/insights [days]` | Show usage insights and analytics |
 | `/reasoning [level|show|hide]` | Change reasoning effort or toggle reasoning display |
@@ -185,7 +185,7 @@ Under `Type=notify` the gateway reports ready only after every served profile's 
 | `/rollback [number]` | List or restore filesystem checkpoints |
 | `/bg <prompt>` | Run a prompt in a separate background session |
 | `/btw <question>` | Ask a side question about the current conversation without interrupting it |
-| `/reload-mcp` | Reload MCP servers from config |
+| `/reload mcp` | Reload MCP servers from config |
 | `/update` | Update Hermes Agent to the latest version |
 | `/help` | Show available commands |
 | `/<skill-name>` | Invoke any installed skill |
@@ -196,9 +196,9 @@ Under `Type=notify` the gateway reports ready only after every served profile's 
 
 Sessions persist across messages until they reset. The agent remembers your conversation context.
 
-### Finding Past Sessions (`/sessions`)<a href="#finding-past-sessions-sessions" class="hash-link" aria-label="Direct link to finding-past-sessions-sessions" translate="no" title="Direct link to finding-past-sessions-sessions">​</a>
+### Finding Past Sessions (`/resume`)<a href="#finding-past-sessions-resume" class="hash-link" aria-label="Direct link to finding-past-sessions-resume" translate="no" title="Direct link to finding-past-sessions-resume">​</a>
 
-`/sessions` lists your previous sessions for the current chat — including the one you're in now, marked `(current)` — and `/sessions <name>` resumes one (shorthand for `/resume`). When the list grows long, `/sessions search <query>` (alias `find`) filters by title or session-id match, ordered by most recently active. Cross-origin listing with `/sessions all` is admin-only — regular users get a notice explaining the list stayed chat-scoped, and only ever see sessions from their own chat origin.
+`/resume` lists your previous named sessions for the current chat, most recently active first — including the one you're in now, marked `(current)` — and `/resume <number>`, `/resume <name>` or `/resume <id>` resumes one. `/resume full` adds unnamed sessions; when the list grows long, `/resume search <query>` (alias `find`) filters by title or session-id match, ordered by most recently active. Cross-origin listing with `/resume all` is admin-only — regular users get a notice explaining the list stayed chat-scoped, and only ever see sessions from their own chat origin.
 
 ### Persistent `/model` Overrides<a href="#persistent-model-overrides" class="hash-link" aria-label="Direct link to persistent-model-overrides" translate="no" title="Direct link to persistent-model-overrides">​</a>
 
@@ -375,11 +375,13 @@ gateway:
 
 **Backward compat:** if `allow_admin_from` is not set for a scope, the tier split is disabled for that scope and every allowed user has full access. Existing installs keep working with no changes — opt in when you want the distinction.
 
-**Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload-mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](/docs/user-guide/security#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
+**Folded forms have their own key.** Allowing a command does not allow these forms of it: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+
+**Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](/docs/user-guide/security#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
 
 #### Inspecting your access<a href="#inspecting-your-access" class="hash-link" aria-label="Direct link to Inspecting your access" translate="no" title="Direct link to Inspecting your access">​</a>
 
-Use `/whoami` from any platform to see the active scope, your tier (admin / user / unrestricted), and which slash commands you can run. When an admin list is configured, `/help` and `/commands` show a non-admin only the commands they can actually run (`/help`, `/whoami`, plus `user_allowed_commands`); admins see the full catalog. See the [Telegram](/docs/user-guide/messaging/telegram#slash-command-access-control) and [Discord](/docs/user-guide/messaging/discord#slash-command-access-control) pages for platform-specific examples.
+Use `/whoami` from any platform to see the active scope, your tier (admin / user / unrestricted), and which slash commands you can run. When an admin list is configured, `/help` and `/help <page>` show a non-admin only the commands they can actually run (`/help`, `/whoami`, plus `user_allowed_commands`); admins see the full catalog. See the [Telegram](/docs/user-guide/messaging/telegram#slash-command-access-control) and [Discord](/docs/user-guide/messaging/discord#slash-command-access-control) pages for platform-specific examples.
 
 ## Redirecting the Agent<a href="#redirecting-the-agent" class="hash-link" aria-label="Direct link to Redirecting the Agent" translate="no" title="Direct link to Redirecting the Agent">​</a>
 
@@ -722,13 +724,13 @@ Each platform has its own toolset:
 | Home Assistant (plugin) | `hermes-homeassistant` | Full tools + HA device control (ha_list_entities, ha_get_state, ha_call_service, ha_list_services) from the `homeassistant` catalog plugin |
 | Mattermost | `hermes-mattermost` | Full tools including terminal |
 | Matrix | `hermes-matrix` | Full tools including terminal |
-| DingTalk | `hermes-dingtalk` | Full tools including terminal |
-| Feishu/Lark | `hermes-feishu` | Full tools including terminal |
-| WeCom | `hermes-wecom` | Full tools including terminal |
-| WeCom Callback | `hermes-wecom-callback` | Full tools including terminal |
-| Weixin | `hermes-weixin` | Full tools including terminal |
+| DingTalk (Labs plugin) | `hermes-dingtalk` | Full tools including terminal, from the `dingtalk` Hermes Labs plugin |
+| Feishu/Lark (plugin) | `hermes-feishu` | Full tools + the `feishu_doc` / `feishu_drive` document-comment tools from the official `feishu` plugin |
+| WeCom (Labs plugin) | `hermes-wecom` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
+| WeCom Callback (Labs plugin) | `hermes-wecom-callback` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
+| Weixin (plugin) | `hermes-weixin` | Full tools including terminal, from the official `weixin` plugin (installed by default) |
 | BlueBubbles | `hermes-bluebubbles` | Full tools including terminal |
-| QQBot | `hermes-qqbot` | Full tools including terminal |
+| QQBot (plugin) | `hermes-qqbot` | Full tools including terminal, from the official `qqbot` plugin (installed by default) |
 | Yuanbao (Labs plugin) | `hermes-yuanbao` | Full tools + the `yb_*` group/DM/sticker tools from the `yuanbao` Hermes Labs plugin |
 | Microsoft Teams | `hermes-teams` | Full tools including terminal |
 | API Server | `hermes-api-server` | Full tools (drops `clarify`, `text_to_speech` — programmatic access doesn't have an interactive user) |
@@ -960,14 +962,14 @@ Defaults to `false`. Only platforms whose adapter implements `delete_message` ho
 - [Home Assistant Integration](/docs/user-guide/messaging/homeassistant) (plugin catalog)
 - [Mattermost Setup](/docs/user-guide/messaging/mattermost)
 - [Matrix Setup](/docs/user-guide/messaging/matrix)
-- [DingTalk Setup](/docs/user-guide/messaging/dingtalk)
-- [Feishu/Lark Setup](/docs/user-guide/messaging/feishu)
-- [WeCom Setup](/docs/user-guide/messaging/wecom)
-- [WeCom Callback Setup](/docs/user-guide/messaging/wecom-callback)
-- [Weixin Setup (WeChat)](/docs/user-guide/messaging/weixin)
+- [DingTalk](/docs/user-guide/messaging/dingtalk) (Hermes Labs plugin)
+- [Feishu/Lark](/docs/user-guide/messaging/feishu) (official plugin)
+- [WeCom](/docs/user-guide/messaging/wecom) (Hermes Labs plugin)
+- [WeCom Callback](/docs/user-guide/messaging/wecom-callback) (Hermes Labs plugin)
+- [Weixin (WeChat)](/docs/user-guide/messaging/weixin) (official plugin, installed by default)
 - [BlueBubbles Setup (iMessage)](/docs/user-guide/messaging/bluebubbles)
 - [Photon Setup (iMessage)](/docs/user-guide/messaging/photon)
-- [QQBot Setup](/docs/user-guide/messaging/qqbot)
+- [QQ Bot](/docs/user-guide/messaging/qqbot) (official plugin, installed by default)
 - [Yuanbao](/docs/user-guide/messaging/yuanbao) (Hermes Labs plugin)
 - [Microsoft Teams Setup](/docs/user-guide/messaging/teams)
 - [Teams Meetings Pipeline](/docs/user-guide/messaging/teams-meetings)
@@ -995,7 +997,7 @@ Defaults to `false`. Only platforms whose adapter implements `delete_message` ho
 - <a href="#chat-commands-inside-messaging" class="table-of-contents__link toc-highlight">Chat Commands (Inside Messaging)</a>
 - <a href="#session-management" class="table-of-contents__link toc-highlight">Session Management</a>
   - <a href="#session-persistence" class="table-of-contents__link toc-highlight">Session Persistence</a>
-  - <a href="#finding-past-sessions-sessions" class="table-of-contents__link toc-highlight">Finding Past Sessions (<code>/sessions</code>)</a>
+  - <a href="#finding-past-sessions-resume" class="table-of-contents__link toc-highlight">Finding Past Sessions (<code>/resume</code>)</a>
   - <a href="#persistent-model-overrides" class="table-of-contents__link toc-highlight">Persistent <code>/model</code> Overrides</a>
   - <a href="#delivery-reliability" class="table-of-contents__link toc-highlight">Delivery Reliability</a>
   - <a href="#session-continuity" class="table-of-contents__link toc-highlight">Session continuity</a>

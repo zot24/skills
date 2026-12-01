@@ -13,7 +13,7 @@ Wealthfolio FAQ
 Answers to the questions we see most often about imports, transfers, FX, performance metrics, self-hosting, and more.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 This FAQ is the front door. For deeper explanations, follow the links inside each answer to the <a href="/docs/concepts/" class="font-medium underline underline-offset-4">concept docs</a> and <a href="/docs/guide/dashboards/" class="font-medium underline underline-offset-4">user guide</a>.
 

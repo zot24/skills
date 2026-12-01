@@ -722,6 +722,9 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
         {
           "id": "wireless-headphones-black",
           "sku": "ACME-WH-BLACK",
+          "gtin": "012345678905",
+          "mpn": "WH-1000",
+          "condition": "new",
           "title": "Wireless Noise-Cancelling Headphones — Black",
           "values": {
             "color": "Black"
@@ -766,6 +769,9 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 - `description`: The product description (optional)
 - `variants`: Array of product variants. Pricing, availability, and images live on each variant — a single-SKU product still returns exactly one variant carrying these. Each variant has:
   - `id`, `sku`, `title`: variant identifiers and label (all optional)
+  - `gtin`: the variant’s Global Trade Item Number (GTIN-8, 12, 13 or 14), when the page publishes one (optional)
+  - `mpn`: the manufacturer part number, when the page publishes one (optional)
+  - `condition`: one of `"new"`, `"used"`, `"refurbished"` or `"damaged"`, when the page states it (optional)
   - `values`: a map of option name to value, e.g. `{ "color": "Charcoal" }` (optional)
   - `price`: the current price object (optional):
     - `amount`: The numeric price value
@@ -774,14 +780,25 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
   - `sale`: present only when the variant is discounted (optional). Contains:
     - `originalPrice`: The original (pre-discount) price, same shape as `price`
   - `availability`: availability information, always present on a variant:
-    - `inStock`: Whether the variant is in stock
+    - `inStock`: `true` when the page says the variant is in stock, `false` when it says it is out of stock, and `null` when the page doesn’t state stock
     - `text`: The raw availability text from the page (optional)
   - `images`: array of variant images, each with a `url` and optional `alt` text (optional)
 
-### <a href="#how-product-extraction-works" class="anchor-link" aria-label="Navigate to header: How product extraction works"></a><span id="_R_4b9crmhkd74t9_" class="cursor-pointer">How product extraction works</span>
+
+- Python `firecrawl-py` 4.59.0
+- JavaScript `@mendable/firecrawl-js` 4.57.0
+- Java `firecrawl-java` 1.19.0
+- Go 1.17.0
+- Rust 2.22.0
+- Ruby `firecrawl-sdk` 1.18.0
+- PHP `firecrawl/firecrawl-sdk` 1.17.0
+- .NET 1.16.0
 
 
-### <a href="#combining-with-other-formats-2" class="anchor-link" aria-label="Navigate to header: Combining with other formats"></a><span id="_R_4j9crmhkd74t9_" class="cursor-pointer">Combining with other formats</span>
+### <a href="#how-product-extraction-works" class="anchor-link" aria-label="Navigate to header: How product extraction works"></a><span id="_R_4d9crmhkd74t9_" class="cursor-pointer">How product extraction works</span>
+
+
+### <a href="#combining-with-other-formats-2" class="anchor-link" aria-label="Navigate to header: Combining with other formats"></a><span id="_R_4l9crmhkd74t9_" class="cursor-pointer">Combining with other formats</span>
 
 
 Python
@@ -839,7 +856,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#audio-extraction" class="anchor-link" aria-label="Navigate to header: Audio extraction"></a><span id="_R_4p9crmhkd74t9_" class="cursor-pointer">Audio extraction</span>
+## <a href="#audio-extraction" class="anchor-link" aria-label="Navigate to header: Audio extraction"></a><span id="_R_4r9crmhkd74t9_" class="cursor-pointer">Audio extraction</span>
 
 
 Python
@@ -891,7 +908,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#video-extraction" class="anchor-link" aria-label="Navigate to header: Video extraction"></a><span id="_R_519crmhkd74t9_" class="cursor-pointer">Video extraction</span>
+## <a href="#video-extraction" class="anchor-link" aria-label="Navigate to header: Video extraction"></a><span id="_R_539crmhkd74t9_" class="cursor-pointer">Video extraction</span>
 
 
 Python
@@ -943,7 +960,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#question-format" class="anchor-link" aria-label="Navigate to header: Question format"></a><span id="_R_5b9crmhkd74t9_" class="cursor-pointer">Question format</span>
+## <a href="#question-format" class="anchor-link" aria-label="Navigate to header: Question format"></a><span id="_R_5d9crmhkd74t9_" class="cursor-pointer">Question format</span>
 
 
 - `question` (required for `type: "question"`): the question to answer. Maximum 10,000 characters.
@@ -1003,7 +1020,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#highlights-format" class="anchor-link" aria-label="Navigate to header: Highlights format"></a><span id="_R_5t9crmhkd74t9_" class="cursor-pointer">Highlights format</span>
+## <a href="#highlights-format" class="anchor-link" aria-label="Navigate to header: Highlights format"></a><span id="_R_5v9crmhkd74t9_" class="cursor-pointer">Highlights format</span>
 
 
 - `query` (required for `type: "highlights"`): the source-text selection request. Maximum 10,000 characters.
@@ -1063,17 +1080,17 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#pii-redaction" class="anchor-link" aria-label="Navigate to header: PII redaction"></a><span id="_R_6d9crmhkd74t9_" class="cursor-pointer">PII redaction</span>
+## <a href="#pii-redaction" class="anchor-link" aria-label="Navigate to header: PII redaction"></a><span id="_R_6f9crmhkd74t9_" class="cursor-pointer">PII redaction</span>
 
 
-## <a href="#interacting-with-the-page-with-actions" class="anchor-link" aria-label="Navigate to header: Interacting with the page with Actions"></a><span id="_R_6j9crmhkd74t9_" class="cursor-pointer">Interacting with the page with Actions</span>
+## <a href="#interacting-with-the-page-with-actions" class="anchor-link" aria-label="Navigate to header: Interacting with the page with Actions"></a><span id="_R_6l9crmhkd74t9_" class="cursor-pointer">Interacting with the page with Actions</span>
 
 
 - **Natural language** for flexible, non-deterministic flows. e.g. *“search for ‘wireless headphones’, filter to 4+ stars under \$200, and return the results”*.
 - **Playwright or agent-browser code** for deterministic steps. e.g. `await page.click('#export')`.
 
 
-### <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_6t9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
+### <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_6v9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
 
 
 Python
@@ -1153,7 +1170,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 ```
 
 
-### <a href="#output" class="anchor-link" aria-label="Navigate to header: Output"></a><span id="_R_719crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Output</span>
+### <a href="#output" class="anchor-link" aria-label="Navigate to header: Output"></a><span id="_R_739crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Output</span>
 
 
 JSON
@@ -1195,13 +1212,13 @@ JSON
 ```
 
 
-## <a href="#location-and-language" class="anchor-link" aria-label="Navigate to header: Location and Language"></a><span id="_R_779crmhkd74t9_" class="cursor-pointer">Location and Language</span>
+## <a href="#location-and-language" class="anchor-link" aria-label="Navigate to header: Location and Language"></a><span id="_R_799crmhkd74t9_" class="cursor-pointer">Location and Language</span>
 
 
-### <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_7b9crmhkd74t9_" class="cursor-pointer">How it works</span>
+### <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_7d9crmhkd74t9_" class="cursor-pointer">How it works</span>
 
 
-### <a href="#usage-2" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_7f9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#usage-2" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_7h9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 - `country`: ISO 3166-1 alpha-2 country code (e.g., ‘US’, ‘AU’, ‘DE’, ‘JP’). Defaults to ‘US’.
@@ -1266,13 +1283,14 @@ curl -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#caching-and-maxage" class="anchor-link" aria-label="Navigate to header: Caching and maxAge"></a><span id="_R_7p9crmhkd74t9_" class="cursor-pointer">Caching and maxAge</span>
+## <a href="#caching-and-maxage" class="anchor-link" aria-label="Navigate to header: Caching and maxAge"></a><span id="_R_7r9crmhkd74t9_" class="cursor-pointer">Caching and maxAge</span>
 
 
 - **Default freshness window**: `maxAge = 172800000` ms (2 days). If a cached page is newer than this, it’s returned instantly; otherwise, the page is scraped and then cached.
+- **Soft maximum**: `maxAge` is capped at `604800000` ms (7 days). Values above 7 days are silently coerced to 7 days rather than failing the request, except in <a href="/features/lockdown" class="link">lockdown mode</a>.
 - **Performance**: This can speed up scrapes by up to 5x when data doesn’t need to be ultra-fresh.
 - **Always fetch fresh**: Set `maxAge` to `0`. Note that this bypasses the cache entirely, so every request goes through the full scraping pipeline, meaning that the request will take longer to complete and is more likely to fail. Use a non-zero `maxAge` if freshness on every request is not critical.
-- **Avoid storing**: Set `storeInCache` to `false` if you don’t want Firecrawl to cache/store results for this request.
+- **Skip caching**: Set `storeInCache` to `false` to keep the result of this request out of the cache, so it is never served to later requests. The request and its result still appear in your <a href="https://www.firecrawl.dev/app/logs" class="link" target="_blank" rel="noreferrer">activity logs</a>. To keep page content from being stored at all, use <a href="#zero-data-retention-zdr" class="link">Zero Data Retention</a>.
 - **Cache-only lookup**: Set `minAge` to perform a cache-only lookup without triggering a fresh scrape. The value is in milliseconds and specifies the minimum age the cached data must be. If no cached data is found, a `404` with error code `SCRAPE_NO_CACHED_DATA` is returned. Set `minAge` to `1` to accept any cached data regardless of age.
 - **Change tracking**: Requests that include `changeTracking` bypass the cache, so `maxAge` is ignored.
 - **Credits**: Cached results still cost 1 credit per page. Caching improves speed, not credit usage.
@@ -1356,10 +1374,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-### <a href="#freshness-and-item-status" class="anchor-link" aria-label="Navigate to header: Freshness and item status"></a><span id="_R_879crmhkd74t9_" class="cursor-pointer">Freshness and item status</span>
+### <a href="#freshness-and-item-status" class="anchor-link" aria-label="Navigate to header: Freshness and item status"></a><span id="_R_899crmhkd74t9_" class="cursor-pointer">Freshness and item status</span>
 
 
-## <a href="#alexandria-data-tools" class="anchor-link" aria-label="Navigate to header: Alexandria data tools"></a><span id="_R_8d9crmhkd74t9_" class="cursor-pointer">Alexandria data tools</span>
+## <a href="#alexandria-data-tools" class="anchor-link" aria-label="Navigate to header: Alexandria data tools"></a><span id="_R_8f9crmhkd74t9_" class="cursor-pointer">Alexandria data tools</span>
 
 
 Python
@@ -1418,7 +1436,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 - Some providers need an org admin to accept their terms first. Then the request fails with <a href="/api-reference/errors" class="link"><code>THIRD_PARTY_DATA_TERMS_REQUIRED</code></a>.
 
 
-## <a href="#provider-routed-urls" class="anchor-link" aria-label="Navigate to header: Provider-routed URLs"></a><span id="_R_8n9crmhkd74t9_" class="cursor-pointer">Provider-routed URLs</span>
+## <a href="#provider-routed-urls" class="anchor-link" aria-label="Navigate to header: Provider-routed URLs"></a><span id="_R_8p9crmhkd74t9_" class="cursor-pointer">Provider-routed URLs</span>
 
 
 - **Setup**: an org admin turns on enrichment and chooses providers, in order, in the dashboard’s enrichment settings. Some providers also need their terms accepted first (<a href="/api-reference/errors" class="link"><code>THIRD_PARTY_DATA_TERMS_REQUIRED</code></a>).
@@ -1428,13 +1446,13 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 - **Billing**: the request costs the sum of the credits its provider steps charged (`metadata.provider.creditsCost`, broken down in `steps`), in place of the 1-credit scrape base. A provider with no record charges nothing, so a request normally costs the price of the provider that matched. Format surcharges such as `json` still apply. Every request is charged, because `x-request-id` doesn’t replay URL scrapes. See <a href="/billing#provider-routed-urls" class="link">Billing</a> for prices.
 
 
-## <a href="#batch-scraping-multiple-urls" class="anchor-link" aria-label="Navigate to header: Batch scraping multiple URLs"></a><span id="_R_8v9crmhkd74t9_" class="cursor-pointer">Batch scraping multiple URLs</span>
+## <a href="#batch-scraping-multiple-urls" class="anchor-link" aria-label="Navigate to header: Batch scraping multiple URLs"></a><span id="_R_919crmhkd74t9_" class="cursor-pointer">Batch scraping multiple URLs</span>
 
 
-### <a href="#how-it-works-2" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_939crmhkd74t9_" class="cursor-pointer">How it works</span>
+### <a href="#how-it-works-2" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_959crmhkd74t9_" class="cursor-pointer">How it works</span>
 
 
-### <a href="#usage-3" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_999crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#usage-3" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_9b9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 Python
@@ -1485,10 +1503,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-### <a href="#response-4" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_9d9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response-4" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_9f9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
-#### <a href="#synchronous" class="anchor-link" aria-label="Navigate to header: Synchronous"></a><span id="_R_9h9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Synchronous</span>
+#### <a href="#synchronous" class="anchor-link" aria-label="Navigate to header: Synchronous"></a><span id="_R_9j9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Synchronous</span>
 
 
 ``` shiki
@@ -1518,7 +1536,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-#### <a href="#asynchronous" class="anchor-link" aria-label="Navigate to header: Asynchronous"></a><span id="_R_9l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Asynchronous</span>
+#### <a href="#asynchronous" class="anchor-link" aria-label="Navigate to header: Asynchronous"></a><span id="_R_9n9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Asynchronous</span>
 
 
 ``` shiki
@@ -1530,10 +1548,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-## <a href="#enhanced-mode" class="anchor-link" aria-label="Navigate to header: Enhanced Mode"></a><span id="_R_9r9crmhkd74t9_" class="cursor-pointer">Enhanced Mode</span>
+## <a href="#enhanced-mode" class="anchor-link" aria-label="Navigate to header: Enhanced Mode"></a><span id="_R_9t9crmhkd74t9_" class="cursor-pointer">Enhanced Mode</span>
 
 
-## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_a19crmhkd74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
+## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_a39crmhkd74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
 
 
 ``` shiki

@@ -8,7 +8,7 @@
 
 > Set up Firecrawl MCP with keyless access, account sign-in, or an API key.
 
-Choose how the connection will authenticate. Signing in and adding an API key are two paths to the same access: both reach the full tool surface on your team's plan.
+The Firecrawl MCP server gives your agent the web, and [Firecrawl Alexandria](https://docs.firecrawl.dev/features/alexandria.md), our library of everything else. Set it up with keyless access, account sign-in or an API key. Signing in and adding an API key are two paths to the same access: both reach the full tool surface on your team's plan.
 
 > [card] [Try Instantly](https://docs.firecrawl.dev/mcp-server/keyless.md#try-keyless)
 >
@@ -22,7 +22,7 @@ Choose how the connection will authenticate. Signing in and adding an API key ar
 >
 > Configure an API key in your client, no browser needed.
 
-Use ChatGPT, Codex or Claude? Install the native Firecrawl connector in one click:
+Use ChatGPT, Codex, Claude, or Grok Bot? Install the native Firecrawl connector in one click:
 
 > [card] [Add to ChatGPT & Codex](https://chatgpt.com/plugins/plugin_asdk_app_6a314a73f8ac819195b0d55e36b9c609?q=firecrawl)
 >
@@ -32,7 +32,11 @@ Use ChatGPT, Codex or Claude? Install the native Firecrawl connector in one clic
 >
 > Install the native Firecrawl connector in Claude.
 
-Using Claude Desktop, Cowork, or the Code tab? Follow the [Claude Desktop guide](https://docs.firecrawl.dev/quickstarts/claude-desktop.md) to connect once under the server name `firecrawl`.
+> [card] [Add to Grok Bot](https://x.ai/bot/plugin/789)
+>
+> Install the Firecrawl plugin in Grok Bot.
+
+Using Claude Desktop, Cowork, or the Code tab? Follow the [Claude Desktop guide](https://docs.firecrawl.dev/quickstarts/claude-desktop.md) to connect once under the server name `firecrawl`. Setting up Grok Bot? See the [Grok Bot guide](https://docs.firecrawl.dev/quickstarts/grok-bot.md).
 
 ## Sign in
 

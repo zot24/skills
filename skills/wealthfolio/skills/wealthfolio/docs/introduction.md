@@ -13,7 +13,7 @@ Wealthfolio Documentation
 Get started with Wealthfolio – a private, open-source investment tracker and personal finance app that runs locally.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 **New here?** Start with the <a href="/docs/quick-start/" class="font-medium underline underline-offset-4">Quick Start</a>: install, add an account, and see your first dashboard in a few minutes.

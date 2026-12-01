@@ -29,7 +29,7 @@
 
 # Tailscale<a href="#tailscale" class="headerlink" title="Permanent link">¶</a>
 
-Tailscale is a VPN service that makes the devices and applications you own accessible anywhere in the world, securely and effortlessly. For more information about Tailscale, please visit <a href="https://tailscale.com/" target="_blank">Tailscale official website</a>.
+Tailscale is a VPN service that makes the devices and applications you own accessible anywhere in the world, securely and effortlessly. For more information about Tailscale, see <a href="https://tailscale.com/" target="_blank">Tailscale's official website</a>.
 
 The Tailscale feature on GL.iNet routers, available since firmware v4.2, allows the router to join a Tailscale virtual network. Once connected, you can access the router remotely, including its WAN and LAN resources.
 

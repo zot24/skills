@@ -95,7 +95,7 @@ You can verify MCP in a few ways:
 
 - Hermes banner/status should show MCP integration when configured
 - ask Hermes what tools it has available
-- use `/reload-mcp` after config changes
+- use `/reload mcp` after config changes
 - check logs if the server failed to connect
 - run `hermes mcp test <server>` from a shell — it connects, lists the discovered tools, and exits `0` on a completed connect, `1` when the connection fails, and `3` when the server is not in your config (`2` is argparse's usage error), so health probes and cron watchdogs can branch on `$?` instead of parsing the output
 
@@ -181,7 +181,7 @@ Then start a fresh Hermes session or run:
 
 
 ``` prism-code
-/reload-mcp
+/reload mcp
 ```
 
 
@@ -493,7 +493,7 @@ Then reload:
 
 
 ``` prism-code
-/reload-mcp
+/reload mcp
 ```
 
 
@@ -561,7 +561,7 @@ Examples:
 
 
 ``` prism-code
-/reload-mcp
+/reload mcp
 ```
 
 

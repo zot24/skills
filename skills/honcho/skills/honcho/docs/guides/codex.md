@@ -15,6 +15,10 @@ Give Codex long-term memory that survives context resets, session restarts, and 
 * **[Codex](https://developers.openai.com/codex) ≥ 0.136.0**
 * **[Node](https://nodejs.org)** on your `PATH` (runs the installer and the hooks)
 
+> [!TIP]
+>
+> Setting up more than one agent? `uvx honcho-cli install` finds the agents on this machine and adds Honcho to the ones you pick. For Codex it adds the [Honcho MCP server](https://honcho.dev/docs/v3/guides/integrations/mcp.md) and the `honcho-memory` skill, but not this plugin's hooks. Hooks are what save every turn and inject memory automatically, so follow the steps below for the full plugin.
+
 ## Quick Start
 
 ### Step 1: Get Your Honcho API Key

@@ -10,6 +10,10 @@
 
 Give Claude Code long-term memory that survives context wipes, session restarts, and `ctrl+c`. Claude remembers what you're working on, your preferences, and what it was doing across all your projects.
 
+> [!TIP]
+>
+> Setting up more than one agent? `uvx honcho-cli install` finds the agents on this machine and adds Honcho to the ones you pick, this plugin included. The steps below do the same for Claude Code by hand.
+
 ## Quick Start
 
 ### Step 1: Get Your Honcho API Key

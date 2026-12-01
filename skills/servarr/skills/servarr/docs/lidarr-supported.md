@@ -69,21 +69,21 @@ This page is the disambiguation target for all **More Info** links in the Lidarr
 
 - <span id="newznab">Newznab</span>
   - Standardised API used by most Usenet indexing sites. Many presets are available, but all require an API key. Indexer aggregators like <a href="/prowlarr" class="is-internal-link is-valid-page">Prowlarr</a> and <a href="https://github.com/theotherp/nzbhydra2" class="is-external-link">NZBHydra2</a> can manage more than one Newznab indexer from a single interface.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 ### <a href="#torrents" class="toc-anchor">¶</a> Torrents
 
 - <span id="filelist">FileList</span>
   - Private torrent tracker with a broad content library.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="gazelle">Gazelle API</span>
   - Generic indexer for Gazelle-based private trackers. If your tracker has its own dedicated entry on this page, for example Redacted, use that entry instead; use Gazelle API only for Gazelle-based trackers without a specific Lidarr indexer type.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="headphones">Headphones VIP</span>
   - Legacy music indexer aggregator from the Headphones era.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="iptorrents">IP Torrents</span>
 
@@ -91,15 +91,15 @@ This page is the disambiguation target for all **More Info** links in the Lidarr
 
   > IP Torrents' native implementation doesn't support Search.
 
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="nyaa">Nyaa</span>
   - Public Japanese torrent indexer. Covers anime, manga, and music.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="redacted">Redacted</span>
   - Premier private music tracker. Requires an account with the Redacted community.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="torrentrssindexer">Torrent RSS Feed</span>
 
@@ -107,15 +107,15 @@ This page is the disambiguation target for all **More Info** links in the Lidarr
 
   > The RSS feed must contain a `pubdate`. The release size is recommended as well.
 
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="torrentleech">TorrentLeech</span>
   - Private tracker.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 - <span id="torznab">Torznab</span>
   - Standardised API for torrent indexers, based on the Newznab specification with torrent-specific extensions. Supports RSS feeds and backlog searching. Primarily provided by <a href="/prowlarr" class="is-internal-link is-valid-page">Prowlarr</a> and <a href="https://github.com/Jackett/Jackett" class="is-external-link">Jackett</a>.
-  - <a href="/lidarr/settings#indexer-settings" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
+  - <a href="/lidarr/settings#indexers" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 
 ## <a href="#notifications" class="toc-anchor">¶</a> Notifications
 
@@ -150,13 +150,13 @@ This page is the disambiguation target for all **More Info** links in the Lidarr
   - Transactional email API service for sending notification emails.
 
 - <span id="notifiarr">Notifiarr</span>
-  - See <a href="/useful-tools#notifiarr-fka-discord-notifier" class="is-internal-link is-valid-page">Useful Tools — Notifiarr</a>
+  - See <a href="/useful-tools#notifiarr-fka-discord-notifier" class="is-internal-link is-valid-page">Useful Tools: Notifiarr</a>
 
 - <span id="ntfy"><a href="http://ntfy.sh" class="is-external-link">ntfy.sh</a></span>
   - Self-hostable push notification service with a simple HTTP API.
 
 - <span id="plexserver">Plex Media Server</span>
-  - Notifies a Plex Media Server to refresh its music library after a track is imported or upgraded.
+  - Asks a Plex Media Server to scan an artist's folder when tracks change. Lidarr sends a scan when it imports, upgrades, renames, or retags tracks, adds or deletes an artist, or deletes an album with its files. See <a href="/lidarr/settings#plex-media-server" class="is-internal-link is-valid-page">Plex Media Server</a> for path mapping and when to turn off **On Track Retag**.
 
 - <span id="prowl">Prowl</span>
   - iOS push notification service.

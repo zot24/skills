@@ -154,9 +154,10 @@ export function retrieveCustomer(customerId: string) {
     async run() {
       const customer = await client.customers.retrieve(customerId);
       return {
-        output: &#39;deleted&#39; in customer
-          ? { id: customer.id, deleted: true }
-          : { id: customer.id, name: customer.name, email: customer.email },
+        output:
+          &#39;deleted&#39; in customer
+            ? { id: customer.id, deleted: true }
+            : { id: customer.id, name: customer.name, email: customer.email },
       };
     },
   });

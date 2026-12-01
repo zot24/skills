@@ -13,7 +13,7 @@ MCP Server – Connect AI Agents
 Connect Wealthfolio to external AI agents – Claude Code, Codex, ChatGPT desktop, Cursor, Windsurf, Cline, VS Code – over the Model Context Protocol, with scoped, revocable access tokens.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 **Wealthfolio’s MCP server** lets external AI agents talk to your portfolio over the <a href="https://modelcontextprotocol.io" class="font-medium underline underline-offset-4">Model Context Protocol</a>. Point Claude Code (including Claude Desktop’s Code tab), Codex, the ChatGPT desktop app, Cursor, Windsurf, Cline, or any MCP-capable client at Wealthfolio and it can read your holdings, performance, activities, and spending – and, if you allow it, record or change activities, set up accounts, holdings and liabilities, fix and refresh prices, organize your spending, and manage budgets – through the same typed tool registry the built-in <a href="/docs/guide/ai-assistant/" class="font-medium underline underline-offset-4">AI Assistant</a> uses.
 
