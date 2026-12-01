@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.16](https://github.com/zot24/skills/compare/glinet-v1.0.15...glinet-v1.0.16) (2026-12-01)
+
+
+### Bug Fixes
+
+* **docs:** sync documentation from upstream ([#359](https://github.com/zot24/skills/issues/359)) ([267d4f1](https://github.com/zot24/skills/commit/267d4f1e64c439c1be1b89a72e9c1d883da37bdf))
+
 ## [1.0.15](https://github.com/zot24/skills/compare/glinet-v1.0.14...glinet-v1.0.15) (2026-11-15)
 
 

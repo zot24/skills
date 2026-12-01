@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.19](https://github.com/zot24/skills/compare/agent-browser-v2.2.18...agent-browser-v2.2.19) (2026-12-01)
+
+
+### Bug Fixes
+
+* **docs:** sync documentation from upstream ([#359](https://github.com/zot24/skills/issues/359)) ([267d4f1](https://github.com/zot24/skills/commit/267d4f1e64c439c1be1b89a72e9c1d883da37bdf))
+
 ## [2.2.18](https://github.com/zot24/skills/compare/agent-browser-v2.2.17...agent-browser-v2.2.18) (2026-11-15)
 
 

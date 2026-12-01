@@ -1,6 +1,6 @@
 {
   "name": "obsidian",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Obsidian vault management — Dataview, Templater, workflows, MCP, plugins",
   "sources": [
     {
