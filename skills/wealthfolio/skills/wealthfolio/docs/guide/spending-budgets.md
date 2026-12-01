@@ -13,7 +13,7 @@ Spending & Budgets
 Track cash flow alongside your investments. Categorize transactions, build budgets, mark life events, and read narrative spending insights.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 Spending & Budgets, introduced in **3.5**, brings your day-to-day cash flow into Wealthfolio, right next to your investments. Categorize transactions automatically, set budgets that fit how you actually spend, tag life events, and read spending insights that explain where your money went.

@@ -160,7 +160,7 @@ Branch=master
 
 ### <a href="#real-world-example" class="toc-anchor">¶</a> Real-World Example
 
-**Arch Linux AUR Package** (from <a href="https://aur.archlinux.org/packages/prowlarr/" class="is-external-link">prowlarr AUR</a>):
+**Arch Linux AUR Package** (from <a href="https://aur.archlinux.org/packages/lidarr/" class="is-external-link">lidarr AUR</a>):
 
 ``` prismjs
 # PackageVersion is added by PKGBUILD

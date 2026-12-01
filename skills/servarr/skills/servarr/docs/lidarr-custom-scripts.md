@@ -410,7 +410,7 @@ beet --config="$BEETS_CONFIG" import --quiet "$DIR"
 
 ## <a href="#see-also" class="toc-anchor">¶</a> See also
 
-- <a href="/lidarr/settings#connections" class="is-internal-link is-valid-page">Settings: Connect</a>: where you register scripts in the Lidarr UI
+- <a href="/lidarr/settings#connect" class="is-internal-link is-valid-page">Settings: Connect</a>: where you register scripts in the Lidarr UI
 - <a href="/lidarr/beets-integration" class="is-internal-link is-valid-page">Beets Integration</a>: using a custom script to invoke beets for tag enrichment, on import or on Lidarr's own retag schedule
 
 

@@ -13,7 +13,7 @@ Self-Host with Docker Compose
 Run Wealthfolio with a compose.yml that bundles restart policies, env files, direct browser access, and an optional reverse proxy override.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 If you already manage your homelab with Compose, this is the path you want. The Wealthfolio repo ships a production-ready `compose.yml` for direct browser access, plus an optional `compose.proxy.yml` override for same-network reverse proxy setups.

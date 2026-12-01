@@ -25,10 +25,17 @@ platform-gated features are supported), see **[Platform Support](./platform-supp
 :::
 
 ## Quick Install
-### Desktop packages on macOS or Windows
+### Desktop packages on macOS, Windows, and Linux
 
-Download the package for your platform from the
-[Hermes website](https://hermes-agent.nousresearch.com/).
+Download the macOS or Windows package from the
+[Hermes website](https://hermes-agent.nousresearch.com/). Linux AppImages are
+built on canary and opt-in `--with linux` stable releases, but no download page
+lists them yet. Until one does, install Hermes on Linux with
+[`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with
+`scripts/build-bundle.sh` (see the
+[desktop build guide](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md)).
+A local build is a one-off commit build: its CLI command is
+`hermes-<short-sha>`, and it does not update itself.
 
 - **Windows (Windows 11 22H2 / `10.0.22621.0` or later, x64 or ARM64):**
   install from the Microsoft Store, or download the `.appinstaller` file and
@@ -38,6 +45,22 @@ Download the package for your platform from the
 - **macOS (macOS 13 Ventura or later, Apple Silicon `arm64`):** open the DMG,
   then copy `Hermes Agent.app` to Applications. The ZIP artifact carries the
   signed app used by the in-app updater.
+- **Linux (AppImage, `x86_64` or `arm64`):** make the `.AppImage` executable
+  (`chmod +x HermesBundled-*.AppImage`) and run it. Requires **Ubuntu 22.04 /
+  Debian 12 (`glibc 2.35`)** or later on `x86_64` (optional CUDA/ROCm local
+  inference engines require `glibc 2.38`),
+  or **Ubuntu 24.04 / Debian 13 (`glibc 2.39`)** or later on `arm64`. On the
+  first launch of each build from its FUSE mount, the AppImage unpacks its
+  bundled `agent-payload` into
+  `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
+  (`~/.local/share/hermes/bundles/` when `XDG_DATA_HOME` is unset), so CLI
+  symlinks (`~/.local/bin/`) and the background gateway remain usable after the
+  AppImage exits. An extracted AppImage makes no copy and runs the payload in
+  place (see the note below). A daily canary updates the Linux in-app updater
+  feeds only when both AppImages pass its install smoke. A stable release cut
+  with `--with linux` moves them only after it publishes, and only when the
+  stable sequencer's reconcile finds the receipt recording that both passed;
+  otherwise the stable feeds stay where they were.
 
 Bundled packages contain the agent, Python, supported dependencies, and prebuilt
 interfaces. First launch does not build that base runtime. Provider access and
@@ -56,6 +79,7 @@ from **Settings → Gateways**; see
 :::note Desktop bundle OS requirements and fallbacks
 - **macOS Desktop Bundle:** requires **macOS 13 Ventura or later on Apple Silicon (`arm64`)**. Intel (x86_64) Macs and macOS 12 Monterey or earlier are not supported by the desktop bundle — use the [CLI / source installer (`install.sh`)](#linux--macos--wsl2) below.
 - **Windows Desktop Bundle (Microsoft Store & `.appinstaller` MSIX):** requires **Windows 11 22H2 or later (`10.0.22621.0`)**, x64 or ARM64. On Windows 10 or Windows 11 earlier than 22H2, use the [Windows source installer (`install.ps1`)](#windows-native) below or [WSL2](../user-guide/windows-wsl-quickstart.md).
+- **Linux Desktop AppImage:** requires **Ubuntu 22.04 / Debian 12 (`glibc 2.35+`)** on `x86_64` (CUDA/ROCm local engines need `glibc 2.38+`) or **Ubuntu 24.04 / Debian 13 (`glibc 2.39+`)** on `arm64`, with FUSE (`libfuse2` / FUSE 3) or `--appimage-extract-and-run`. Under `--appimage-extract-and-run` the app runs from a temporary extraction that is deleted when it quits (unless `NO_CLEANUP` is set), so CLI links and the background gateway stop working then. Older glibc systems, musl distros, and headless servers use [`install.sh`](#linux--macos--wsl2) below.
 :::
 
 ### Without Hermes Desktop:
@@ -127,7 +151,8 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 |---|---|---|---|
 | POSIX source script | `~/.hermes/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.hermes/` |
 | Windows source script | `%LOCALAPPDATA%\hermes\hermes-agent\` | `%LOCALAPPDATA%\hermes\bin\` | `%LOCALAPPDATA%\hermes\` |
-| Desktop bundle | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default Hermes data directory |
+| Desktop bundle (macOS / Windows) | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default Hermes data directory |
+| Linux AppImage bundle | `agent-payload` unpacked on each build's first FUSE-mounted launch into `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/` (default `~/.local/share/hermes/bundles/`); an extracted AppImage runs it in place | Symlinks in `~/.local/bin/`: `hermes` (stable), `hermes-canary` (canary), `hermes-<short-sha>` (local and other commit builds) | `~/.hermes/` |
 | Docker | `/opt/hermes/` | Image entrypoint and `hermes` shim | Mounted `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.hermes/` |
 
@@ -442,7 +467,7 @@ Good defaults:
 | **Tencent TokenPlan** | Tencent Hy models via Anthropic-style endpoint | Set `TOKENPLAN_API_KEY` |
 | **Ollama Cloud** | Managed Ollama-hosted models | Set `OLLAMA_API_KEY` |
 | **LM Studio** | Local desktop app exposing an OpenAI-compatible API | Set `LM_API_KEY` (and `LM_BASE_URL` if non-default) |
-| **Qwen OAuth** | Qwen Portal browser OAuth — no API key needed | `hermes model` → Qwen OAuth |
+| **Qwen OAuth** | Discontinued (free tier ended 2026-04-15); use Alibaba Cloud (Token Plan / Coding Plan) or Qwen Cloud | Existing Qwen CLI token only |
 | **Kilo Code** | KiloCode-hosted models | Set `KILOCODE_API_KEY` |
 | **OpenCode Zen** | Pay-as-you-go access to curated models | Set `OPENCODE_ZEN_API_KEY` |
 | **OpenCode Go** | $10/month subscription for open models | Set `OPENCODE_GO_API_KEY` |
@@ -881,6 +906,7 @@ Choose the update method for the installation that is running:
 | Windows sideload MSIX | The desktop Update control and Windows App Installer. |
 | Microsoft Store package | Microsoft Store updates. |
 | macOS bundled app | The desktop Update control, through `electron-updater`. |
+| Linux bundled AppImage | The desktop Update control, through `electron-updater` (`AppImageUpdater`). |
 | Docker image | Pull the chosen image and recreate the container with the same data mount. |
 | Nix | Update the flake/profile and rebuild. |
 | Termux APT | `pkg update`, then `pkg upgrade hermes-agent`. |
@@ -934,10 +960,13 @@ is baked into the package (see below).
 ### Bundled desktop updates
 
 Packaged desktop bundles require **macOS 13 Ventura or later on Apple Silicon
-(`arm64`)** (`Hermes Agent.app`) or **Windows 11 22H2 or later (`10.0.22621.0`)**,
-x64 or ARM64 (both Microsoft Store and `.appinstaller` MSIX). Intel Macs and
-macOS 12 or earlier use the CLI / source installer (`install.sh`); Windows 10
-and Windows 11 earlier than 22H2 use `install.ps1` or
+(`arm64`)** (`Hermes Agent.app`), **Windows 11 22H2 or later (`10.0.22621.0`)**,
+x64 or ARM64 (both Microsoft Store and `.appinstaller` MSIX), or **Linux**
+AppImage on **Ubuntu 22.04 / Debian 12 (`glibc 2.35+`)** for `x86_64` (CUDA/ROCm
+local inference engines need `glibc 2.38+`) or **Ubuntu 24.04 / Debian 13
+(`glibc 2.39+`)** for `arm64`. Intel Macs, macOS 12 or earlier, and older/musl
+Linux systems use the CLI / source installer (`install.sh`); Windows 10 and
+Windows 11 earlier than 22H2 use `install.ps1` or
 [WSL2](../user-guide/windows-wsl-quickstart.md).
 
 On Windows, the sideload app checks the registered App Installer source. Apply
@@ -950,6 +979,22 @@ On macOS, apply downloads the signed ZIP update and waits for Squirrel.Mac to
 accept the signed app before stopping backends. Only that apply
 flow requests install and relaunch. An ordinary quit does not install a pending
 download. Download or verification failures leave backends running.
+
+On Linux, AppImage builds check their channel feed (`releases/linux/<channel>/<channel>-linux{,-arm64}.yml`)
+through `electron-updater` (`AppImageUpdater`). Apply first checks that the
+AppImage's folder is writable; if it is not, Apply stops and asks you to download
+the new AppImage and replace the file yourself. Otherwise it downloads the update
+(a differential download against the AppImage's embedded blockmap when the feed
+entry lists its `blockMapSize`, else, or if that fails, the full image), stops app-owned
+backends, moves the new AppImage into the same folder, and relaunches into the
+new version (which, when it runs from its FUSE mount, unpacks its `agent-payload`
+into a new `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
+directory and updates CLI links). A versioned file name such as
+`HermesBundled-<version>-linux-x86_64.AppImage` gives way to the new version's
+file name, and the old file is removed once the new one is in place; a file name
+without a version number is kept.
+An ordinary quit does not install a pending download, and local builds without a
+baked feed URL are replaced externally.
 
 Store packages use the Store instead of either sideload feed. A broken or
 unavailable update check must not be interpreted as "already up to date."
@@ -970,6 +1015,12 @@ time. The sizes below are approximate and change between releases:
   your host architecture and apply differential block updates between releases,
   so incremental downloads are typically smaller than a fresh install, followed
   by local package deployment.
+- **Linux (AppImage):** full AppImages are ~1.88 GiB (`x86_64`) and ~1.72 GiB
+  (`arm64`). In-app updates download only the changed blocks, using HTTP range
+  requests against the AppImage's embedded blockmap, when the feed entry lists
+  its `blockMapSize`; otherwise, or if that download fails, they fetch the full
+  image. Either is followed by the new build's payload copy under `$XDG_DATA_HOME/hermes/bundles/`
+  on its first FUSE-mounted launch.
 
 Stable and canary desktop bundles are separate applications. Installing canary
 does not replace stable, including on Windows with MSIX. Each application keeps
@@ -1523,6 +1574,20 @@ The default removal can preserve configuration and user data. `--full` also
 removes data. `--data` removes user data without deleting package-owned code.
 These modes are destructive; make a backup first.
 
+Every mode checks `HERMES_HOME` before it removes anything, and exits non-zero
+with the reason (nothing removed) when the directory is a filesystem root, your
+home folder or a folder above it, inside the installation directory, not a
+directory at all, or holds no Hermes state: a `config.yaml` Hermes wrote (or one
+with only keys Hermes reads; a project's own `config.yaml` does not count), a
+`state.db` database, an `auth.json` credential store, or the installer's
+`hermes-agent` checkout. `--data` leaves a small
+`.hermes-data-removed` file behind so a later `--full` or default uninstall still
+recognises the home it cleaned. `--full` also refuses a `HERMES_HOME`
+that is itself a symlink; point `HERMES_HOME` at the real directory instead. A
+full uninstall from the default profile keeps `profiles/` unless you agree to
+remove the named profiles, and `--yes --full` never removes them. If the home
+cannot be fully removed, the uninstall exits non-zero and says what is left.
+
 For MSIX/Store, use Windows Settings → Apps → Installed apps. For macOS,
 quit Hermes and move the app for your channel to Trash: `Hermes Agent.app`
 (stable), `Hermes Agent Canary.app` (canary), or `Hermes.app` for a
@@ -1924,7 +1989,7 @@ Quick reference for the most common things Nix users want to customize:
 | Add project context to the workspace | `documents."AGENTS.md"` | `./documents/AGENTS.md` |
 | Run the backend for the desktop app or the dashboard | `backend.mode` | `"serve"` or `"dashboard"` |
 | Add MCP tool servers | `mcpServers.<name>` | See [MCP Servers](#mcp-servers) |
-| Add an optional extra the package does not ship | `extraDependencyGroups` | `[ "google-meet" ]` |
+| Add an optional extra the package does not ship | `extraDependencyGroups` | `[ "mistral" ]` |
 | Mount host directories into container | `container.extraVolumes` | `[ "/data:/data:rw" ]` |
 | Pass GPU access to container | `container.extraOptions` | `[ "--gpus" "all" ]` |
 | Use Podman instead of Docker | `container.backend` | `"podman"` |
@@ -2436,15 +2501,15 @@ services.hermes-agent.extraPythonPackages = [
 ];
 ```
 
-The package's `site-packages` is added to PYTHONPATH in the hermes wrapper. `importlib.metadata` discovers the entry point at session start.
+The package and its Python dependencies join the sealed venv, so Hermes imports them however it is started, and `hermes plugins enable` admits a plugin that needs them. `importlib.metadata` discovers the entry point at session start. A package that ships a distribution the venv already has fails the build: remove it from `extraPythonPackages`.
 
 ### Optional Dependency Groups (`extraDependencyGroups`)
 
 For optional extras declared in hermes-agent's `pyproject.toml`, use `extraDependencyGroups` to include them in the sealed venv at build time. This is required for any extra the selected package does not already ship — on Nix, runtime installation into the read-only store is not possible.
 
 ```nix
-# Add Google Meet support on top of what the package ships
-services.hermes-agent.extraDependencyGroups = [ "google-meet" ];
+# Add the Mistral SDK on top of what the package ships
+services.hermes-agent.extraDependencyGroups = [ "mistral" ];
 ```
 
 `extraDependencyGroups` and `extraPythonPackages` **add to** the groups the selected package ships; they never replace them. The `default` package already ships `messaging`, `voice`, `exa` and the other groups in the table below, so naming one of those changes nothing. The same holds for `pkgs.hermes-agent.override { extraDependencyGroups = [ ... ]; }`. For a smaller build, start from a smaller package: `package = inputs.hermes-agent.packages.${system}.minimal;` (or `#messaging`), or `.override { defaultDependencyGroups = [ ]; }` to drop the shipped groups and list only the ones you want.
@@ -2457,7 +2522,6 @@ requirements can still fail that resolution. The table lists common groups;
 |-------|-----------------|
 | `messaging` | Discord, Telegram, Slack |
 | `matrix` | Matrix/Element (mautrix with encryption; Linux only) |
-| `dingtalk` | DingTalk |
 | `feishu` | Feishu/Lark |
 | `voice` | Local speech-to-text (faster-whisper) |
 | `edge-tts` | Edge TTS provider |
@@ -2472,6 +2536,8 @@ requirements can still fail that resolution. The table lists common groups;
 | `fal` | FAL image generation |
 
 Memory providers that live in the [plugin catalog](../user-guide/features/plugins.md) rather than in the Hermes tree (e.g. Hindsight) are not extras. Install them like any catalog plugin with `hermes plugins install hindsight`, or declaratively via [`extraPlugins`](#directory-plugins-extraplugins) pointing at the plugin's source tree.
+
+The same goes for Google Meet: the `google-meet` extra no longer exists, so drop it from `extraDependencyGroups`. Meet support is the [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) catalog plugin, which brings its own Python dependencies (Playwright, `websockets`). On Nix the plugin source alone does not bring them: add the plugin through [`extraPlugins`](#directory-plugins-extraplugins) and Playwright through `extraPythonPackages` (`websockets` already ships with Hermes), e.g. `extraPythonPackages = with config.services.hermes-agent.package.python.pkgs; [ playwright ];`.
 
 Or use the pre-built `#messaging` or `#full` flake packages instead of per-extra configuration (see [Quick Start](#quick-start-any-nix-user)).
 
@@ -2507,7 +2573,7 @@ External flakes can override the package directly:
     nixpkgs.overlays = [ hermes-agent.overlays.default ];
     # Then:
     #   pkgs.hermes-agent.override { extraPythonPackages = [...]; }
-    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "google-meet" ]; }
+    #   pkgs.hermes-agent.override { extraDependencyGroups = [ "mistral" ]; }
     # Both add to the groups the default package ships. To drop those:
     #   pkgs.hermes-agent.override { defaultDependencyGroups = [ ]; }
   };
@@ -2677,8 +2743,8 @@ nix build .#checks.x86_64-linux.config-roundtrip    # merge script preserves use
 | `extraArgs` | `listOf str` | `[]` | Extra args for `hermes gateway` |
 | `extraPackages` | `listOf package` | `[]` | Extra packages available to the agent. Added to the hermes user's per-user profile so terminal commands, skills, and cron jobs all see them |
 | `extraPlugins` | `listOf package` | `[]` | Directory plugin packages to symlink into `$HERMES_HOME/plugins/`. Each must contain `plugin.yaml` |
-| `extraPythonPackages` | `listOf package` | `[]` | Python packages added to PYTHONPATH for entry-point plugin discovery. Use the selected package’s `python.pkgs` |
-| `extraDependencyGroups` | `listOf str` | `[]` | pyproject.toml optional extras added to the groups `package` already ships (e.g. `["google-meet"]`). Resolved by uv — no collisions |
+| `extraPythonPackages` | `listOf package` | `[]` | Python packages added to the sealed venv for entry-point plugin discovery. Use the selected package’s `python.pkgs` |
+| `extraDependencyGroups` | `listOf str` | `[]` | pyproject.toml optional extras added to the groups `package` already ships (e.g. `["mistral"]`). Resolved by uv — no collisions |
 | `restart` | `str` | `"always"` | The systemd `Restart=` policy. macOS does not use it. |
 | `restartSec` | `int` | `5` | The systemd `RestartSec=` value. macOS does not use it. |
 
@@ -2962,7 +3028,7 @@ With `hermes --tui -w`, closing the terminal detaches from the gateway-owned
 session. A clean worktree is removed with its branch on quit unless something
 still needs it. It is retained when it has uncommitted changes or unpushed
 commits, when the gateway still has a turn queued or running there, when a
-session in it has an active `/loop`, `/heartbeat` or `/goal`, when an enabled
+session in it has an active `/loop` (or a saved heartbeat) or `/goal`, when an enabled
 cron job runs in it or is bound to such a session, or when another viewer (a
 Desktop window, say) still holds that session. Resuming a session uses its
 working directory: if quit removed the worktree, `hermes --tui --resume <id>`,
@@ -3220,7 +3286,7 @@ Common examples:
 | `/title My Session` | Name the current session |
 | `/status` | Show session info — model/profile/tokens/duration — followed by a local **Session recap** block (recent turn counts, top tools used, files touched, latest user prompt + assistant reply). Pure local compute; no LLM call. |
 | `/context [all]` | Visual context-usage breakdown — glyph block grid + per-category token table (system prompt / tools / skills / memory / conversation / free space). `/context all` adds per-skill and per-toolset costs. |
-| `/sessions` | Open an interactive session picker right inside the classic CLI (same surface the TUI uses). Type to filter, arrow keys to navigate, Enter to resume. |
+| `/resume` | List recent sessions in the classic CLI; type a number (or `/resume <number, title or id>`) to resume one. |
 
 For the full built-in CLI and messaging lists, see [Slash Commands Reference](../reference/slash-commands.md).
 
@@ -3711,10 +3777,10 @@ All slash commands work unchanged. A few are TUI-owned — they produce richer o
 |---------|--------------|
 | `/help` | Overlay with categorized commands, arrow-key navigable |
 | `/rewind` | Transcript browsing (no prime step): **←/→** pick an earlier prompt, **Enter** puts it in the composer to edit and resend (everything from it on is removed when you send), **f** forks a new session from just before it, **Esc** goes back. Also `Esc`, `Esc` on an empty composer |
-| `/sessions` (alias `/switch`) | Live session switcher — list open TUI sessions, switch between them, close them, or start another one |
+| `/resume` | Session switcher — list open TUI sessions, switch between them, close them, or start another one |
 | `/model` | Modal model picker grouped by provider, with cost hints |
 | `/skin` | Live preview — theme change applies as you browse |
-| `/details` | Toggle verbose tool-call details (global or per-section) |
+| `/verbose details` | Toggle verbose tool-call details (global or per-section) |
 | `/usage` | Rich token / cost / context panel |
 | `/agents` (alias `/tasks`) | Observability overlay — live subagent tree with kill/pause controls, per-branch cost / token / file rollups, turn-by-turn history |
 | `/connectors` | Connector accounts list: rename, add, reconnect or remove accounts, and show retired ones. See [Slash Commands](../reference/slash-commands.md#tools--skills) for the keys |
@@ -3730,8 +3796,8 @@ Use the live session switcher when you want one terminal to act as a dispatcher 
 Open it with any of these:
 
 - `Ctrl+X` from the TUI.
-- `/sessions` or `/switch`.
-- `/sessions new` to create a fresh live session immediately.
+- `/resume`.
+- `/resume new` to create a fresh live session immediately.
 - Click the `N live sessions` count in the status line.
 
 <img alt="Hermes TUI Session Orchestrator with one live session and a +new row" src="/docs/img/docs/tui-session-orchestrator/session-orchestrator.png" />
@@ -3770,14 +3836,14 @@ export HERMES_TUI_THEME=light
 
 ## Busy indicator styles
 
-The status-bar busy indicator is pluggable — the default rotates Hermes' kawaii face palette every 2.5 seconds during agent work. Pick a different style via config or the `/indicator` slash command:
+The status-bar busy indicator is pluggable — the default rotates Hermes' kawaii face palette every 2.5 seconds during agent work. Pick a different style via config or the `/statusbar indicator` slash command:
 
 ```yaml
 display:
   tui_status_indicator: kaomoji   # kaomoji | emoji | unicode | ascii
 ```
 
-Or in-session: `/indicator emoji` (etc.). Styles ship with matched glyph widths so the rest of the status bar doesn't jitter on rotation.
+Or in-session: `/statusbar indicator emoji` (etc.). Styles ship with matched glyph widths so the rest of the status bar doesn't jitter on rotation.
 
 ## Auto-resume
 
@@ -3842,9 +3908,11 @@ display:
 
 Runtime toggles:
 
-- `/details [hidden|collapsed|expanded|cycle]` — set the global mode
-- `/details <section> [hidden|collapsed|expanded|reset]` — override one section
+- `/verbose details [hidden|collapsed|expanded|cycle]` — set the global mode
+- `/verbose details <section> [hidden|collapsed|expanded|reset]` — override one section
   (sections: `thinking`, `tools`, `subagents`, `activity`)
+- `/verbose density [on|off|toggle]` and `/verbose focus [on|off|status]` set density and focus
+  view: `/verbose` is the one "how much detail do I see" command
 
 **Default visibility**
 
@@ -3867,7 +3935,7 @@ global `details_mode`. To reshape the layout:
 - `display.sections.thinking: collapsed` — put thinking back under a chevron
 - `display.sections.tools: collapsed` — put tool calls back under a chevron
 - `display.sections.activity: collapsed` — opt the activity panel back in
-- `/details <section> <mode>` at runtime
+- `/verbose details <section> <mode>` at runtime
 
 Anything set explicitly in `display.sections` wins over the defaults, so
 existing configs keep working unchanged.
@@ -4270,6 +4338,40 @@ Hermes does **not** change your system-wide `HOME`, your shell startup files, or
 the operating system account home. This setting only controls the environment
 passed to subprocesses that Hermes launches through tools such as `terminal`,
 background terminal processes, `execute_code`, and ACP helper processes.
+
+#### Foreground command isolation (systemd gateways)
+
+On Linux, when the gateway runs as a systemd service and the gateway user has a
+user systemd session, each **foreground** `terminal` command is launched in its own
+transient user scope (`systemd-run --user --scope --unit hermes-fg-<gateway-pid>-<suffix>`).
+An OOM, a memory-limit breach, or a `systemd-oomd` cgroup kill inside that command
+therefore stops the command's own cgroup instead of the gateway's — the messaging
+control plane keeps serving. This is the same isolation [cron
+workers](features/cron.md#restart-safe-workers-under-systemd) and
+[kanban workers](features/kanban.md#workers-and-systemd-cgroups) already get, and
+the same machinery `terminal(background=true)` uses.
+
+Two consequences worth knowing:
+
+- **Foreground commands are no longer charged to the gateway unit's memory limit.** With
+  `agent.agent_cache.memory_high_mb: auto` the budget is derived from the unit's own cgroup
+  charge, which no longer includes them ([Gateway Agent Cache](#gateway-agent-cache)) — a heavy build no
+  longer counts as gateway memory pressure, and the gateway's own `MemoryMax` no longer
+  applies to the command.
+- **The scope needs a user session.** Hosts without one (containers, minimal LXCs, a service
+  user without linger) keep the old behaviour: the command runs unwrapped in the gateway's
+  cgroup, and the gateway logs one warning per process so the degraded failure domain is not
+  silent. The remedy is the same as for cron: `sudo loginctl enable-linger <gateway-user>`
+  (plus `XDG_RUNTIME_DIR` / `DBUS_SESSION_BUS_ADDRESS` in the unit for system-level installs),
+  then restart the gateway.
+
+The scope name carries the gateway's PID. On a graceful exit the gateway stops its own
+scopes; if it is SIGKILLed (OOM victim, `TimeoutStopSec` escalation, a crash) the
+`ExecStopPost` reaper (`gateway/cgroup_cleanup.py`) enumerates the loaded `hermes-fg-*`
+scopes and stops each one whose PID is no longer alive, so a live gateway's commands are
+never matched and no PID file has to survive the crash. Treat it as a best-effort backstop
+rather than a guarantee: an unreachable systemd manager or an unnameable unit means no stop
+at all, and the reaper enqueues the stop instead of waiting for it.
 
 #### `terminal.home_mode`
 
@@ -5056,7 +5158,7 @@ The same limit is also a **fail-closed bound on what the model is sent** wheneve
 
 `hygiene_total_ceiling_seconds` (default `600`) bounds the total wait even while tokens are still moving, so a degenerate trickle stream can't hold a turn hostage indefinitely. It is clamped to at least `hygiene_timeout_seconds`. Time a llama.cpp server spends reading the prompt does not count toward it (see `context_total_ceiling_seconds`).
 
-`hygiene_max_turn_hold_seconds` (default `10`) is the gateway's **turn-hold budget** — the maximum wall-clock the incoming message is held waiting on hygiene compression before the gateway stops waiting and proceeds on the uncompressed transcript. It exists because `hygiene_total_ceiling_seconds` alone can leave the wire silent for far longer than a chat transport's idle-timeout: a summary model that keeps streaming tokens keeps resetting the inactivity slice, so without a turn-hold budget the wait can stretch toward the ceiling while zero bytes reach the user — Telegram (and similar transports) then drop the connection and the turn appears frozen. Capping the turn's wait at this budget (well under the typical ~30s transport idle-timeout) guarantees the message is answered promptly. **The compression is not lost when the budget expires**: the worker keeps running detached and — when its commit is watermark-fenced (the normal case with a session DB) — it keeps its commit admission, so the finished summary is adopted at the next safe boundary and turns appended after the wait was abandoned survive verbatim as concurrent tail. This matters especially for **thinking/reasoning summary models** (DeepSeek, QwQ, etc.) whose reasoning phase alone can exceed the budget: their summaries land one turn late instead of never. If the commit cannot be safely fenced, the late result is discarded (`CompressionCommitFence`) and it cannot overwrite newer turns. Raise the budget if you'd rather have compression apply within the same turn and your transport tolerates the wait; lower it for snappier recovery on very slow backends.
+`hygiene_max_turn_hold_seconds` (default `10`) is the gateway's **turn-hold budget** — the maximum wall-clock the incoming message is held waiting on hygiene compression before the gateway stops waiting and proceeds on the uncompressed transcript. It exists because `hygiene_total_ceiling_seconds` alone can leave the wire silent for far longer than a chat transport's idle-timeout: a summary model that keeps streaming tokens keeps resetting the inactivity slice, so without a turn-hold budget the wait can stretch toward the ceiling while zero bytes reach the user — Telegram (and similar transports) then drop the connection and the turn appears frozen. Capping the turn's wait at this budget (well under the typical ~30s transport idle-timeout) guarantees the message is answered promptly. **The compression is not lost when the budget expires**: the worker keeps running detached and — when its commit is watermark-fenced (the normal case with a session DB) — it keeps its commit admission, so the finished summary is adopted at the next safe boundary and turns appended after the wait was abandoned survive verbatim as concurrent tail. This matters especially for **thinking/reasoning summary models** (DeepSeek, QwQ, etc.) whose reasoning phase alone can exceed the budget: their summaries land one turn late instead of never. If the commit cannot be safely fenced, the late result is discarded (`CompressionCommitFence`) and it cannot overwrite newer turns. Raise the budget if you'd rather have compression apply within the same turn and your transport tolerates the wait; lower it for snappier recovery on very slow backends. The same budget bounds how long a new message waits when it arrives while an earlier compression of that session is still running: a compression that finishes inside the budget is the history the new turn starts from, instead of the transcript it is about to replace.
 
 `hygiene_failure_cooldown_seconds` controls that per-session cooldown after a hygiene compression timeout or abort. During the cooldown, the gateway skips repeated hygiene attempts for the same oversized session so every incoming message does not block on the same broken auxiliary backend. `/compress`, `/reset`, or a healthy later turn can still recover the session.
 
@@ -5270,7 +5372,7 @@ agent:
 
 `max_size` and `idle_ttl_secs` bound the cache by count and by time. Neither knows how many bytes it holds, so `memory_high_mb` adds a third bound: once anonymous memory crosses the budget, it sheds least-recently-used transcripts, which reload from the stored session on the next turn. Lower it if the gateway is competing for memory with other services; raise it (or set `0` to switch the pass off) if you would rather keep every prefix warm.
 
-`auto` derives the budget from the memory limit the gateway actually runs under — the cgroup limit for a container or systemd unit, total RAM otherwise — so a `MemoryMax`/`MemoryHigh` on the unit is respected without a second number to keep in sync. Under such a limit the measurement is scoped the same way: the cgroup's own anonymous charge (`memory.stat` `anon`), which includes child processes such as `execute_code` kernels and terminal commands that count against the unit's limit. Uncapped, the gateway's own anonymous RSS is measured.
+`auto` derives the budget from the memory limit the gateway actually runs under — the cgroup limit for a container or systemd unit, total RAM otherwise — so a `MemoryMax`/`MemoryHigh` on the unit is respected without a second number to keep in sync. Under such a limit the measurement is scoped the same way: the cgroup's own anonymous charge (`memory.stat` `anon`), which includes child processes such as `execute_code` kernels. Terminal commands are included only when they run inside the unit — on a systemd gateway with a user session a foreground `terminal` command runs in its own transient scope and is charged there instead ([Foreground command isolation](#foreground-command-isolation-systemd-gateways)). Uncapped, the gateway's own anonymous RSS is measured.
 
 Sessions that are mid-turn, the `protect_recent` most recently used ones, and any session whose transcript has not finished being written to disk are never shed. Eviction is logged at WARNING with the measured RSS and the sessions dropped:
 
@@ -5494,6 +5596,8 @@ The 1h tier writes at 2x the base input price (5m writes at 1.25x) and only pays
 The cache rules follow the API spec of the request, not the vendor. A request with cache markers is Anthropic spec (Claude on any wire or gateway, and Anthropic-compatible endpoints such as MiniMax, Kimi or z.ai): the 5m or 1h it asks for is trusted, clamped by the route ceiling, and the tier restarts on every read. Every request without markers (OpenAI of any generation, DeepSeek, Qwen, GLM and other OpenAI-compatible routes, and Nous Portal models its catalog lists without a cache-write price) caches automatically and is treated as 30 minutes, refreshed to at least 30 minutes after each read; a proven 12-hour write keeps its deadline at write time + 12h. `proven` means the response named the tier (Anthropic's `ephemeral_5m/1h_input_tokens`, OpenAI Responses' `ttl_30m/12h_tokens`). `declared` is the tier the marked request sent (clamped by a route ceiling) or the 30-minute automatic cache. `assumed` has no guarantee (a resumed session with no stored clock).
 
 The clock is saved with the session (`sessions.prompt_cache_clock`), so a resumed session (and `/context` on a session with no running agent) shows the same window. A compaction committed since the clock was saved makes it unknown, even across a restart.
+
+The status bars answer the one question you usually have before sending: is the cache still warm, and for how long? The CLI and TUI show `● live 4m` (the time left, in whole minutes, `<1m` in the last one) until the window above ends and `○ cold` after it (the TUI from 76 columns; field `cache_state`), the Desktop status bar shows **Cache live · 4m** / **Cache cold** (hover for the time it goes cold), and `/usage` adds `Prompt cache: live, 3m 12s left (until 14:32)` or `Prompt cache: cold`. A keep-alive between messages moves the deadline on, so the indicator stays live across a pause the keep-alives cover. Reopening a chat (`--resume`, the session list, after a gateway restart) shows its state before you send anything, from the window saved with the chat. After a compaction, `/model` switch or `/new` it reads cold, since the next message writes the prompt afresh. It is hidden while the window is unknown (no cached request yet, a route with no known lifetime, a local server that never expires).
 
 ### Keeping the prompt cache warm
 
@@ -5858,7 +5962,7 @@ These options apply to **auxiliary task configs** (`auxiliary:`, `compression:`)
 | `"auto"` | Best available (default). Vision tries OpenRouter → Nous → Codex. | — |
 | `"openrouter"` | Force OpenRouter — routes to any model (Gemini, GPT-4o, Claude, etc.) | `OPENROUTER_API_KEY` |
 | `"nous"` | Force Nous Portal | `hermes auth` |
-| `"codex"` | Force Codex OAuth (ChatGPT account). Set `model` explicitly (e.g. `gpt-5.4`). | `hermes model` → ChatGPT or Codex Subscription |
+| `"codex"` | Force Codex OAuth (ChatGPT account). Set `model` explicitly (e.g. `gpt-6-sol`). | `hermes model` → ChatGPT or Codex Subscription |
 | `"minimax-oauth"` | Force MiniMax OAuth (browser login, no API key). Uses MiniMax-M2.7-highspeed for auxiliary tasks. | `hermes model` → MiniMax (OAuth) |
 | `"xai-oauth"` | Force xAI Grok OAuth (browser login for SuperGrok or X Premium+ subscribers, no API key). Same OAuth token covers chat, TTS, image, video, and transcription. | `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) |
 | `"main"` | Use your active custom/main endpoint. This can come from `OPENAI_BASE_URL` + `OPENAI_API_KEY` or from a custom endpoint saved via `hermes model` / `config.yaml`. Works with OpenAI, local models, or any OpenAI-compatible API. **Auxiliary tasks only — not valid for `model.provider`.** | Custom endpoint credentials + base URL |
@@ -5912,7 +6016,7 @@ auxiliary:
 auxiliary:
   vision:
     provider: "codex"     # uses your ChatGPT OAuth token
-    model: "gpt-5.4"      # no implicit default on the Codex route
+    model: "gpt-6-sol"    # no implicit default on the Codex route
 ```
 
 **Using MiniMax OAuth** (browser login, no API key needed):
@@ -6231,6 +6335,8 @@ Hard stops are designed to catch **replays** — the same call, unchanged, with 
 
 - **Edit → re-run is never a loop.** Any successful mutating call (`write_file`, `patch`, a green `terminal`/`execute_code`, a browser action, a job/message/cron mutation) marks progress for every failing call still being counted. The next identical retry (re-running a red test after a fix, re-snapshotting after a click) starts a fresh streak instead of accumulating toward a block.
 - **Distinct red commands are diagnosis, not a loop.** For tools whose non-zero exit is ordinary output (`terminal`, `execute_code`, process pollers, `browser_exec`, `web_extract`) the `same_tool_failure` threshold only warns and never halts. Only an exact-args replay with no intervening change, or an identical-result streak, can stop them.
+- **A replayed successful action is warned, then bounded.** A state-changing call repeated with the same tool and arguments keeps succeeding even when it only duplicates its effect, and each result can differ (a new comment or resource id), so the identical-result checks never see it. This check compares results with their identifier fields (`*_id`, `url`, `*_at`, ...) left out, so a call whose result changes in anything else (a status poll whose progress moves) is observation and never counts. From the 3rd consecutive identical successful call a notice is appended telling the model the action is already done (gated by `agent.stall_guards`, like the identical-call notice). When hard stops are active, the call after `hard_stop_after.idempotent_no_progress` (default 5) such successes is blocked before it runs (`repeated_successful_call_block`) and the turn stops. Observation is exempt: read-only tools (which have `idempotent_no_progress` instead) and live readers with no side effect (`read_terminal`, `read_window_below`, `vision_analyze`, `kanban_show`, `kanban_list`), failure-tolerant execution/navigation tools (`terminal`, `execute_code`, `process_manage`, `process`, `browser_navigate`, `web_extract`), pollers (`*_get_result`, `*_poll`), browser and desktop drivers (`browser_*`, `computer_use`: the same scroll or page script repeats while the page moves) and calls whose `action` only reads (`list`, `status`, `get`, `show`, `poll`, `wait`, ...). A failure, a different call, or a new turn restarts the count.
+- **Deferred-tool lookups count as read-only.** `tool_search` and `tool_describe` are covered by `idempotent_no_progress`, so a bridge query re-issued with an unchanged answer is warned from its 2nd repeat and, when hard stops are active, blocked at the threshold, even when other searches run between the repeats.
 - **A halt ends the turn, not the session.** The agent replies with which guardrail fired and why; replying "continue" resumes with fresh per-turn counters.
 
 ### Per-turn runaway-loop caps
@@ -6318,7 +6424,7 @@ This controls both the `text_to_speech` tool and spoken replies in voice mode (`
 display:
   tool_progress: all      # off | new | all | verbose
   tool_progress_command: false  # Enable /verbose slash command in messaging gateway
-  focus_view: false       # CLI focus view (/focus) — reduced output, display-only
+  focus_view: false       # CLI focus view (/verbose focus) — reduced output, display-only
   platforms: {}           # Per-platform display overrides (see below)
   interim_assistant_messages: true  # Gateway: send natural mid-turn assistant updates as separate messages
   suppress_warning_notifications: false  # Opt-in: hide automatic warning/diagnostic notices, incl. the silence-marker notice (see messaging guide)
@@ -6444,13 +6550,13 @@ Tool progress requires a gateway adapter that can display progress updates safel
 
 `off` hides tool-call *chrome* only. Application state that has its own surface in the Desktop app and TUI — the task list (`todo_list`), subagent progress, clarify questions, and MCP consent cards — keeps flowing regardless of this setting.
 
-### Focus view (`/focus`, CLI + TUI)
+### Focus view (`/verbose focus`, CLI + TUI)
 
 `display.focus_view: true` enables **focus view** — a reduced-output display mode for when you want the answer, not the play-by-play. It is a thin layer over the same `tool_progress` machinery rather than a second suppression path:
 
 - turning it on pins `tool_progress` to `off` and stashes your previous mode in `display.focus_saved_tool_progress`;
-- `/focus off` restores that mode exactly, so a `/verbose verbose` setup survives a round trip;
-- each completed turn ends with a dim recovery line — `⋯ 7 tool lines hidden · /focus off to show` — counted against your *pre-focus* mode, so it never claims to have hidden lines you had already turned off;
+- `/verbose focus off` restores that mode exactly, so a `/verbose verbose` setup survives a round trip;
+- each completed turn ends with a dim recovery line — `⋯ 7 tool lines hidden · /verbose focus off to show` — counted against your *pre-focus* mode, so it never claims to have hidden lines you had already turned off;
 - a persistent `◉ focus` badge sits in the status bar (both the prompt_toolkit CLI and the Ink TUI) so the reduced mode is never invisible;
 - cycling `/verbose` while focus is on hands the mode back to `/verbose` and clears the badge.
 
@@ -6466,7 +6572,7 @@ display:
     fields: ["model", "duration", "total_tokens"]   # visibility only; built-in order is preserved
 ```
 
-Supported fields: `model`, `context_detail` (used/total tokens), `context_pct` (percent + meter), `cache_hit` (prompt cache hit ratio — resets on model switch and compression), `latency` (rolling mean API latency, last 10 calls), `tps` (rolling output tokens/sec, last 10 calls), `compressions`, `bg_tasks`, `bg_processes`, `bg_subagents`, `goal`, `git_branch` (⎇ current git branch of the working directory — opt-in only, never shown by default; detached HEAD shows the abbreviated commit), `duration`, `prompt_elapsed`, `idle_since`, `focus`, `yolo`, `stash`, `battery`, `title` (right-aligned session badge), and `total_tokens` (session Σ — opt-in only, never shown by default).
+Supported fields: `model`, `context_detail` (used/total tokens), `context_pct` (percent + meter), `cache_hit` (prompt cache hit ratio — resets on model switch and compression), `cache_state` (`● live` while the provider's prompt cache is still warm, `○ cold` once it has expired or the next message must rewrite it after a compaction or model switch; follows the background keep-alives, hidden while the cache lifetime is unknown), `latency` (rolling mean API latency, last 10 calls), `tps` (rolling output tokens/sec, last 10 calls), `compressions`, `bg_tasks`, `bg_processes`, `bg_subagents`, `goal`, `git_branch` (⎇ current git branch of the working directory — opt-in only, never shown by default; detached HEAD shows the abbreviated commit), `duration`, `prompt_elapsed`, `idle_since`, `focus`, `yolo`, `stash`, `battery`, `title` (right-aligned session badge), and `total_tokens` (session Σ — opt-in only, never shown by default).
 
 Notes:
 
@@ -6474,8 +6580,8 @@ Notes:
 - The config controls **visibility, not order**; fields render in their built-in positions.
 - Narrow terminals still drop wide-mode-only fields (`context_detail`, `cache_hit`, `latency`, `tps`, `prompt_elapsed`, `idle_since`) regardless of config (`cache_hit` also shows in the medium ≥52-col tier).
 - `latency`/`tps` stay hidden until API calls have been recorded (e.g. the Codex app-server backend reports no latency).
-- `battery` and `title` visibility here compose with their own toggles (`/battery`, `/title`) — both must be on for the segment to show.
-- The same key also filters the **Ink TUI** status rule (`hermes tui`), where `cache_hit`, `latency`, and `tps` render as width-budgeted tail segments (◎ / ◷ / ↑) on terminals ≥96/104/110 columns respectively.
+- `battery` and `title` visibility here compose with their own toggles (`/statusbar battery`, `/title`) — both must be on for the segment to show.
+- The same key also filters the **Ink TUI** status rule (`hermes tui`), where `cache_hit`, `latency`, and `tps` render as width-budgeted tail segments (◎ / ◷ / ↑) on terminals ≥96/104/110 columns respectively, and `cache_state` from 76 columns. The Desktop status bar shows the same live/cold state as **Cache live** / **Cache cold**, and `/usage` prints it as a `Prompt cache:` line on every surface.
 - Display-only: no effect on prompt caching or request payloads. Changes take effect on the next session start.
 
 ### Runtime-metadata footer (gateway only)
@@ -6529,7 +6635,7 @@ display:
 
 From the CLI, use the canonical path — `hermes config set display.platforms.telegram.streaming false`. The shorthand `hermes config set platforms.telegram.streaming false` is accepted too: because per-platform *display* settings (`streaming`, `show_reasoning`, `tool_progress`, …) are only ever read from `display.platforms`, `config set`/`get`/`unset` redirect that shorthand to the canonical key and print a note. Connection keys under the top-level `platforms.<name>` block (`token`, `enabled`, `reply_to_mode`, `extra`) are not redirected. Writing them under the nested prefix (`hermes config set gateway.platforms.telegram.enabled true`) is redirected to the top-level `platforms.telegram.enabled` with a note: the gateway reads both blocks, but the top-level one wins on shared keys, so a nested write would be silently shadowed by an existing top-level value.
 
-Platforms without an override fall back to the global `tool_progress` value. Valid platform keys: `telegram`, `discord`, `slack`, `signal`, `whatsapp`, `matrix`, `mattermost`, `email`, `sms`, `dingtalk`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, plus the name of any plugin platform (e.g. `homeassistant` from the Home Assistant plugin). The legacy `display.tool_progress_overrides` key still loads for backward compatibility but is deprecated and migrated into `display.platforms` on first load.
+Platforms without an override fall back to the global `tool_progress` value. Valid platform keys: `telegram`, `discord`, `slack`, `signal`, `whatsapp`, `matrix`, `mattermost`, `email`, `sms`, `feishu`, `wecom`, `weixin`, `bluebubbles`, `qqbot`, plus the name of any plugin platform (e.g. `homeassistant` from the Home Assistant plugin, `dingtalk` from the DingTalk plugin). The legacy `display.tool_progress_overrides` key still loads for backward compatibility but is deprecated and migrated into `display.platforms` on first load.
 
 Signal is listed as a valid platform key because the setting can be saved per platform, but the current Signal adapter cannot edit sent messages and does not render tool-progress bubbles. Keep Signal `tool_progress` set to `off`; use the CLI or an editing-capable messaging platform if you need to watch each tool call live.
 
@@ -7956,7 +8062,7 @@ it first, or pass `--force`; see [Session storage recovery](session-storage-reco
 Compression reduces the active context; it is not a privacy delete.
 Pass a name to `/new` (e.g. `/new payments-refactor`) to set the new session's
 initial title up front — useful for finding it later with `/resume <name>` or
-in the `/sessions` picker.
+in the bare `/resume` list.
 :::
 
 ### Session Sources
@@ -7981,7 +8087,7 @@ Each session is tagged with its source platform:
 | `wecom` | WeCom (WeChat Work) |
 | `weixin` | Weixin (personal WeChat) |
 | `bluebubbles` | Apple iMessage via BlueBubbles macOS server |
-| `qqbot` | QQ Bot (Tencent QQ) via Official API v2 |
+| `qqbot` | QQ Bot (Tencent QQ) via Official API v2 (official plugin) |
 | `homeassistant` | Home Assistant events (plugin) |
 | `webhook` | Incoming webhooks |
 | `api-server` | API server requests |
@@ -8720,9 +8826,10 @@ What it finds and does:
 | `profile_name` disagrees with the row's own session key | relabel from the key |
 | rows sitting in another profile's store | move (with all messages) to the owning profile's store |
 | `parent_session_id` pointing at another profile's row | sever the link; the row's own identity is kept |
-| routing rows outside the default store (under multiplexing) | move to the default store; an existing row there wins |
+| routing rows outside the default store (under multiplexing) | move to the default store; an existing row there wins. Un-scoped local/API routes stay in their own profile's store |
 | routing rows / `sessions.json` entries for a profile that no longer exists | delete |
 | Telegram topic bindings and voice-mode entries missing their bot's profile | relabel from the sessions that hold the chat |
+| local/API receipts still on `agent:main:…` after an older `--legacy-main rekey` moved their row | rewrite the receipt and routing rows to the row's namespace |
 
 Two cases are reported but never repaired without being told what they are:
 rows keyed to a profile that does not exist (create the profile, or
@@ -8731,7 +8838,10 @@ a named profile's store. The latter are either the history of a gateway that
 used to run standalone for that profile (`--legacy-main rekey` gives them the
 profile's namespace) or default-profile chats that leaked in under a scoped
 write (`--legacy-main move` sends them to the default store) — the rows
-themselves cannot tell the two apart.
+themselves cannot tell the two apart. `--legacy-main rekey` rewrites the row,
+its local/API receipts and its routing rows together, so Desktop can resume
+the chat afterwards. A profile that still runs its own gateway
+(`gateway.standalone: true`) is skipped: its `agent:main:…` rows are its own.
 
 `--apply` refuses while a gateway owns any of the stores (it holds the routing
 index in memory and would write it back), and is safe to re-run: a second run
@@ -9012,7 +9122,7 @@ holds across gateway crashes, restarts, and updates:
 | SQLite database | `~/.hermes/state.db` | All session metadata + messages with FTS5 |
 | Gateway messages    | `~/.hermes/state.db`   | SQLite — canonical store for all session messages |
 | Gateway routing index | `gateway_routing` table in `~/.hermes/state.db` | Maps session keys to active session IDs (origin metadata, expiry flags) |
-| Legacy routing mirror | `~/.hermes/sessions/sessions.json` | Backward-compat mirror of the routing index, written when `gateway.write_sessions_json: true` (the default) |
+| Legacy routing mirror | `~/.hermes/sessions/sessions.json` | Backward-compat mirror of the routing index, written when `gateway.write_sessions_json: true` (the default). Refreshed on full-index saves; per-turn bookkeeping (activity time, active-turn markers, working directory, silence decisions, Slack thread watermarks) is normally saved as a single `state.db` row and reaches the mirror only with a later successful full save |
 
 The SQLite database uses WAL mode for concurrent readers and a single writer, which suits the gateway's multi-platform architecture well.
 
@@ -9098,7 +9208,12 @@ session stays resumable — and the row is aged from its close, so it is only
 deleted by a *later* pass after a further full retention window. Messaging
 platform sessions (Telegram, Discord, …), TUI/desktop sessions, pinned
 sessions, and sessions with a live turn or compression in progress are
-never closed by this sweep.
+never closed by this sweep. One exception deletes rather than closes: an
+open row of a fire-driven source (`cron`, `kanban`, `subagent`, `tool`,
+`recovered`) that is untitled, holds no messages, and has been idle for at
+least 24 hours holds nothing to resume, so startup maintenance deletes it
+outright (never a `cli`, `api_server` or `acp` row, which may be a live
+process's own session between turns).
 
 **Local sessions nobody closed.** A CLI, TUI or Desktop session whose last
 viewer disappeared without closing it (a killed terminal, a dropped connection,
@@ -10348,7 +10463,7 @@ Each profile created with `hermes profile create <name>` gets:
 - A dedicated s6 service slot at `/run/hermes-service/gateway-<name>/`, registered dynamically by the runtime — no container rebuild required.
 - Auto-restart on crash, backoff-managed by `s6-supervise`.
 - Per-profile rotated logs at `${HERMES_HOME}/logs/gateways/<name>/current` (10 archives × 1 MB each).
-- State persistence across container restarts: the boot-time reconciler reads `gateway_state.json` from each profile directory and brings the slot back up only for profiles whose last recorded state was `running`. Only a gateway you explicitly stopped (`hermes gateway stop`) stays down across a restart — a container restart, image upgrade, or unexpected exit leaves the recorded state as `running`, so the gateway auto-starts on the next boot.
+- State persistence across container restarts: the boot-time reconciler reads `gateway_state.json` from each profile directory and brings the slot back up only for profiles whose recorded run intent is `running` (`desired_state`, written by `hermes gateway start`/`stop`; on older volumes the legacy `gateway_state`, which boot records as `desired_state` for a slot it starts so a restart mid-boot can't erase it). A non-standalone profile's slot stays down: its intent starts the root gateway that multiplexes it. Only a gateway you explicitly stopped (`hermes gateway stop`) stays down across a restart — a container restart, image upgrade, or unexpected exit leaves the recorded state as `running`, so the gateway auto-starts on the next boot.
 
 A profile created from the **host** against a bind-mounted `~/.hermes` gets its directory but no slot (the host process cannot reach the container's `/run/hermes-service`). Inside the container, `hermes -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real profile directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered profile and a mistyped `-p` name still fail with `✗ no such gateway`.
 
@@ -10661,6 +10776,16 @@ or install rebuilds them; the generation that held them is collected once it
 is a day old. Set `security.allow_lazy_installs: false` to refuse on-demand
 installs. The old `lazy-packages` overlay is not used.
 
+Before services start, the container also installs the catalog's default
+plugins (`default: true` entries) that `/opt/data` does not have yet, with a
+300-second cap. Start waits only for the kinds read once when a process starts
+(model and memory providers, tools, hooks, skills, commands). Default
+`category: platform` plugins install after them in the background while the
+gateway boots, and the running gateway starts each platform's adapter as its
+plugin lands, without a restart. The outcome of every install is in
+`/opt/data/logs/default-plugins.log`. A home with
+`security.allow_lazy_installs: false` fetches none of them.
+
 Image provenance lives at `/etc/hermes/image-provenance.json`, outside both the
 source and data mounts. The build stamp lives at `/opt/hermes/install-stamp.json`.
 A local build without a supplied stamp reports an unknown revision rather than
@@ -10671,7 +10796,7 @@ The container's `ENTRYPOINT` is a small dispatcher (`docker/entrypoint-dispatch.
 
 On the PID-1 path, `/init`:
 1. Runs `/etc/cont-init.d/01-hermes-setup` (= `docker/stage2-hook.sh`) as root: optional UID/GID remap, fixes volume ownership, seeds `.env` / `config.yaml` / `SOUL.md` on first boot, runs non-interactive config-schema migrations unless `HERMES_SKIP_CONFIG_MIGRATION=1`, syncs bundled skills.
-2. Runs `/etc/cont-init.d/02-reconcile-profiles` (= `hermes_cli.container_boot`): walks `$HERMES_HOME/profiles/<name>/`, recreates the per-profile gateway s6 service slot under `/run/hermes-service/gateway-<profile>/`, and auto-starts only those whose last recorded state was `running` (see [Per-profile gateway supervision](#per-profile-gateway-supervision)).
+2. Runs `/etc/cont-init.d/02-reconcile-profiles` (= `hermes_cli.container_boot`): walks `$HERMES_HOME/profiles/<name>/`, recreates the per-profile gateway s6 service slot under `/run/hermes-service/gateway-<profile>/`, and auto-starts only those whose recorded run intent is `running` (see [Per-profile gateway supervision](#per-profile-gateway-supervision)).
 3. Starts the static `main-hermes` and `dashboard` s6-rc services.
 4. Exec's the container's CMD as the main program (`/opt/hermes/docker/main-wrapper.sh`), which routes the arguments the user passed to `docker run`:
    - no args → `hermes` (the default)
@@ -10724,7 +10849,7 @@ Each profile created with `hermes profile create <name>` automatically gets an s
 
 - Gateway crashes are auto-restarted by `s6-supervise` after a ~1s backoff.
 - Dashboard, when enabled with `HERMES_DASHBOARD=1`, is supervised on the same supervision tree and gets the same auto-restart treatment.
-- `docker restart`, image upgrades (`docker compose up -d --force-recreate`), and unexpected exits preserve running gateways: the cont-init reconciler reads `$HERMES_HOME/profiles/<name>/gateway_state.json` and brings the slot back up if the last recorded state was `running`. Only an explicit `hermes gateway stop` records `stopped` and keeps the gateway down across the restart; the container/s6 SIGTERM sent on a restart or upgrade is treated as "still running" and auto-starts.
+- `docker restart`, image upgrades (`docker compose up -d --force-recreate`), and unexpected exits preserve running gateways: the cont-init reconciler reads `$HERMES_HOME/profiles/<name>/gateway_state.json` and brings the slot back up if its recorded run intent is `running`. Only an explicit `hermes gateway stop` records `stopped` and keeps the gateway down across the restart; the container/s6 SIGTERM sent on a restart or upgrade is treated as "still running" and auto-starts.
 - Per-profile gateway logs persist under `$HERMES_HOME/logs/gateways/<profile>/current` (rotated by `s6-log`), and the reconciler's actions are appended to `$HERMES_HOME/logs/container-boot.log` per boot. See [Where the logs go](#where-the-logs-go) for the full routing map.
 
 `hermes status --full` inside the container reports `Manager: s6 (container supervisor)`. Use `/command/s6-svstat /run/hermes-service/gateway-<name>` for the raw supervisor view (note `/command/` is on PATH for supervision-tree processes only; pass the absolute path when calling from `docker exec`).
@@ -11090,7 +11215,7 @@ approvals:
   cron_mode: deny                 # deny | approve — what cron jobs do when they hit a dangerous command
   single_query_mode: deny         # deny | approve — what single-query (-q) sessions do on a dangerous command
   unattended_mode: deny           # deny | approve — what webhook/API sessions do on a dangerous command
-  mcp_reload_confirm: true        # /reload-mcp asks before invalidating the MCP tool cache
+  mcp_reload_confirm: true        # /reload mcp asks before invalidating the MCP tool cache
   destructive_slash_confirm: true # /clear, /new, /reset, /undo prompt before discarding state
 ```
 
@@ -11105,7 +11230,8 @@ The full set of keys:
 | `single_query_mode` | `deny` | How one-shot [`hermes chat -q`](./cli.md) sessions behave when they trigger a dangerous-command prompt. A `-q` session runs a single turn and exits with no user waiting to answer prompts; `deny` blocks the command (the agent must find another path), `approve` auto-approves everything in single-query context. Mirrors `cron_mode`. |
 | `unattended_mode` | `deny` | How sessions on unattended programmatic platforms (webhook, msgraph_webhook, api_server) behave when they trigger a dangerous-command prompt. These surfaces have no human who can answer `/approve`, so instead of blocking for the full approval timeout, `deny` blocks the command instantly (the agent must find another path) and `approve` auto-approves everything in unattended context. Exception: an api_server session whose client can answer the card (`/v1/runs` and streaming chat completions, via `POST /v1/runs/{id}/approval`) still gets the approval request. Mirrors `cron_mode`. |
 | `approvers` | `["*"]` | Who may answer a pending approval from a messaging chat. `["*"]`: any admitted member. `[]` or a list of user ids: the requester, those ids and the platform admins only — see [Who can answer an approval in a shared chat](#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers). |
-| `mcp_reload_confirm` | `true` | When true, `/reload-mcp` asks before rebuilding the MCP tool set. Rebuilding invalidates the provider prompt cache (tool schemas live in the system prompt), so the next message re-sends full input tokens. Users who click **Always Approve** flip this key to `false`. |
+| `approvers_only` | `false` | Opt-in for independent approval of dangerous commands: the requester is not automatically trusted, only explicitly listed ids or chat-scope admins may approve. Deny remains available to admitted members. Use a finite `approvers` list (not `["*"]`). |
+| `mcp_reload_confirm` | `true` | When true, `/reload mcp` asks before rebuilding the MCP tool set. Rebuilding invalidates the provider prompt cache (tool schemas live in the system prompt), so the next message re-sends full input tokens. Users who click **Always Approve** flip this key to `false`. |
 | `destructive_slash_confirm` | `true` | When true, destructive session slash commands (`/clear`, `/new`, `/reset`, `/undo`) prompt before discarding conversation state. Three-option dialog (Approve Once / Always Approve / Cancel) routed through native yes/no buttons on Telegram, Discord, and Slack; text fallback elsewhere. Users who click **Always Approve** flip this key to `false`. The TUI also honors this setting for its `/clear`, `/new`, and `/reset` modal; `HERMES_TUI_NO_CONFIRM=1` force-skips that modal regardless of the configured value. |
 
 | Mode | Behavior |
@@ -11366,7 +11492,7 @@ Identical commands raised at the same time by two different requesters get one p
 
 When anyone else clicks a button, adds a reaction, or sends `/approve`, `/deny` or a bare "yes", they get *Only &lt;name&gt; can answer this approval.* The command stays pending, so the requester can still answer it. Where the platform supports a private reply, only the clicker sees that note: a Slack ephemeral message, a Discord ephemeral reply, a Telegram callback alert, a Feishu toast or a Teams card response. Matrix, WhatsApp and the relay post it in the chat instead.
 
-The same rule covers the other prompts a member can answer for someone else: a slash-command confirmation (`/reload-mcp`'s Approve Once / Always / Cancel) and the agent's clarify question (a choice button, "Other", or a typed answer). Another member's tap gets the same note and the prompt stays pending; another member's typed message is handled as their own message, never as the answer.
+The same rule covers the other prompts a member can answer for someone else: a slash-command confirmation (`/reload mcp`'s Approve Once / Always / Cancel) and the agent's clarify question (a choice button, "Other", or a typed answer). Another member's tap gets the same note and the prompt stays pending; another member's typed message is handled as their own message, never as the answer.
 
 **With slash admin gating (`allow_admin_from` / `group_allow_admin_from`) set for the chat's scope**, the default `approvers: ["*"]` no longer means "any admitted member": answering an approval is `/approve` or `/deny`, and answering a slash-command confirmation runs that command, so only someone allowed to run that command in the chat can answer, on every path (button, reaction, typed `/approve`, bare `yes` / `always`, typed confirm reply). That is the scope's admins, plus members whose `user_allowed_commands` lists `approve` (who may then also deny) or `deny` (deny only), or the confirmed command. Anyone else, the member whose message raised the approval included, can answer neither way: they get *⛔ /approve is admin-only here* and the prompt stays pending for an admin, or is denied when it times out.
 
@@ -11384,7 +11510,17 @@ Discord interactions through the relay are checked more tightly. The relay forwa
 
 Picker cards (`/model`, `/reasoning`, `/fast` and the usage-limit switch offer) and the `/update` Yes/No prompt always belong to the member who opened them, whatever `approvers` says: only that member and the chat scope's admins can tap them or, for `/update`, answer by typing. Anyone else gets the same private note and the card stays open; their typed text is an ordinary message. A member refused an admin-only command therefore cannot apply an admin's open card instead.
 
-The setting is read when the approval is raised, so with multiplexed profiles each profile's own `config.yaml` decides. Host surfaces (CLI, TUI, Desktop, the API server) answer as the host and are not affected. Matrix keeps its own stricter `MATRIX_APPROVAL_REQUIRE_SENDER` (default on). QQBot already accepts clicks only from the session's own user.
+The setting is read when the approval is raised, so with multiplexed profiles each profile's own `config.yaml` decides. Host surfaces (CLI, TUI, Desktop, the API server) answer as the host and are not affected. Matrix keeps its own stricter `MATRIX_APPROVAL_REQUIRE_SENDER` (default on), except for independently approved exec prompts. QQBot already accepts clicks only from the session's own user.
+
+For a shared Matrix room where another bot can request commands, enable independent approvals rather than relying on the requester identity:
+
+```yaml
+approvals:
+  approvers: ["@operator:example.org"]
+  approvers_only: true
+```
+
+This opt-in applies to **dangerous-command approvals**, not slash confirmations, clarify questions or host UI approvals. For those exec requests, only explicitly listed chat user ids and scoped admins can **approve** (once, session, or always); the requester is not trusted solely for asking. A listed requester can still approve, so omit bot ids from the list. Any admitted chat member can **deny** via a reaction or reply. With `approvers_only: true`, the default wildcard `approvers: ["*"]` grants **no** approval authority by itself (explicit admins still qualify). Matrix allows a separately listed approver to react even with `MATRIX_APPROVAL_REQUIRE_SENDER` enabled, and silently ignores unauthorized exec-approval reactions to avoid bot loops. Typed slash commands still honor the chat's command access policy.
 
 ### Permanent Allowlist
 
@@ -12540,7 +12676,7 @@ Hermes Agent includes a rich set of capabilities that extend far beyond basic ch
 - **[Fallback Providers](fallback-providers.md)** — Automatic failover to backup LLM providers when your primary model encounters errors, including independent fallback for auxiliary tasks like vision and compression.
 - **[Credential Pools](credential-pools.md)** — Distribute API calls across multiple keys for the same provider. Automatic rotation on rate limits or failures.
 - **[Prompt caching](../configuration#prompt-caching)** — Built-in cross-session 1-hour prefix cache for Claude on native Anthropic, OpenRouter, and Nous Portal. Always-on; no configuration required.
-- **[Memory Providers](memory-providers.md)** — Plug in external memory backends (RetainDB, ByteRover, plus Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic from the plugin catalog) for cross-session user modeling and personalization beyond the built-in memory system.
+- **[Memory Providers](memory-providers.md)** — Plug in external memory backends (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic and the Hermes Labs ByteRover and RetainDB plugins from the plugin catalog) for cross-session user modeling and personalization beyond the built-in memory system.
 - **[API Server](api-server.md)** — Expose Hermes as an OpenAI-compatible HTTP endpoint. Connect any frontend that speaks the OpenAI format — Open WebUI, LobeChat, LibreChat, and more.
 - **[IDE Integration (ACP)](acp.md)** — Use Hermes inside ACP-compatible editors such as VS Code, Zed, and JetBrains. Chat, tool activity, file diffs, and terminal commands render inside your editor.
 - **[Batch Processing](batch-processing.md)** — Run the agent over many prompts or tasks in parallel from the CLI, with structured outputs and trajectory capture suitable for evals or downstream training pipelines.
@@ -13056,7 +13192,7 @@ fixed so the provider's prompt cache keeps working. When a skill is installed, c
 while a conversation is open (from the Skills Hub, `hermes skills install` in another
 terminal, a plugin, the curator, or the agent itself), your next message to the agent carries a short
 note naming the new skills with their descriptions and the removed ones. The note is sent once per change;
-the system prompt itself picks up the change at the next compaction. `/reload-skills` is not needed
+the system prompt itself picks up the change at the next compaction. `/reload skills` is not needed
 for this, it still refreshes the `/skill-name` slash commands.
 
 ## SKILL.md Format
@@ -15000,7 +15136,7 @@ Full details in [Gating agent skill writes](./skills.md#gating-agent-skill-write
 
 ## External Memory Providers
 
-For deeper, persistent memory that goes beyond MEMORY.md and USER.md, Hermes ships with 2 external memory provider plugins — RetainDB and ByteRover — and more, such as Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic, are available from the [plugin catalog](plugins.md) via `hermes plugins install <name>`.
+For deeper, persistent memory that goes beyond MEMORY.md and USER.md, external memory provider plugins such as Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic (plus the unsupported Hermes Labs ByteRover and RetainDB plugins) are available from the [plugin catalog](plugins.md) via `hermes plugins install <name>`.
 
 External providers run **alongside** built-in memory (never replacing it) and add capabilities like knowledge graphs, semantic search, automatic fact extraction, and cross-session user modeling.
 
@@ -15018,7 +15154,7 @@ See the [Memory Providers](./memory-providers.md) guide for full details on each
 
 # Memory Providers
 
-Hermes Agent ships with 2 external memory provider plugins (RetainDB and ByteRover) that give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md, and more (such as Honcho, Hindsight, Supermemory and Holographic) are available from the [plugin catalog](./plugins.md). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
+External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the Hermes Labs ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
 
 ## Quick Start
 
@@ -15034,9 +15170,8 @@ Or set manually in `~/.hermes/config.yaml`:
 
 ```yaml
 memory:
-  provider: retaindb  # or byterover,
-                      # or honcho / hindsight / supermemory / mem0 / openviking / holographic
-                      # (plugin catalog — run `hermes plugins install <name>` first)
+  provider: honcho  # or hindsight / supermemory / mem0 / openviking / holographic / byterover / retaindb
+                    # (plugin catalog — run `hermes plugins install <name>` first)
 ```
 
 ## How It Works
@@ -15616,60 +15751,6 @@ If you installed Nous Research's interim copy by URL (`NousResearch/hermes-plugi
 
 ---
 
-### RetainDB
-
-Cloud memory API with hybrid search (Vector + BM25 + Reranking), 7 memory types, and delta compression.
-
-| | |
-|---|---|
-| **Best for** | Teams already using RetainDB's infrastructure |
-| **Requires** | RetainDB account + API key |
-| **Data storage** | RetainDB Cloud |
-| **Cost** | $20/month |
-
-**Tools (10):** `retaindb_profile` (user profile), `retaindb_search` (semantic search), `retaindb_context` (task-relevant context), `retaindb_remember` (store with type + importance), `retaindb_forget` (delete memories), plus file tools: `retaindb_upload_file`, `retaindb_list_files`, `retaindb_read_file`, `retaindb_ingest_file`, `retaindb_delete_file`
-
-**Setup:**
-```bash
-hermes memory setup    # select "retaindb"
-# Or manually:
-hermes config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
-```
-
----
-
-### ByteRover
-
-Persistent memory via the `brv` CLI — hierarchical knowledge tree with tiered retrieval (fuzzy text → LLM-driven search). Local-first with optional cloud sync.
-
-| | |
-|---|---|
-| **Best for** | Developers who want portable, local-first memory with a CLI |
-| **Requires** | ByteRover CLI (`npm install -g byterover-cli` or [install script](https://byterover.dev)) |
-| **Data storage** | Local (default) or ByteRover Cloud (optional sync) |
-| **Cost** | Free (local) or ByteRover pricing (cloud) |
-
-**Tools:** `brv_query` (search knowledge tree), `brv_curate` (store facts/decisions/patterns), `brv_status` (CLI version + tree stats)
-
-**Setup:**
-```bash
-# Install the CLI first
-curl -fsSL https://byterover.dev/install.sh | sh
-
-# Then configure Hermes
-hermes memory setup    # select "byterover"
-# Or manually:
-hermes config set memory.provider byterover
-```
-
-**Key features:**
-- Automatic pre-compression extraction (saves insights before context compression discards them)
-- Knowledge tree stored at `$HERMES_HOME/byterover/` (profile-scoped)
-- SOC2 Type II certified cloud sync (optional)
-
----
-
 ### Supermemory
 
 :::info Plugin catalog
@@ -15762,11 +15843,47 @@ Base URL precedence is `supermemory.json` → `SUPERMEMORY_BASE_URL` → `https:
 
 Supermemory used to ship inside the Hermes tree (and as the `hermes-agent[supermemory]` pip extra). If your `config.yaml` already has `memory.provider: supermemory`, there is nothing to do for most users:
 
-- `hermes update` installs the catalog plugin into every profile home that names the provider (this runs even when `security.allow_lazy_installs` is `false`).
+- `hermes update` installs the catalog plugin into every profile home that names the provider. Without a terminal (the Desktop app, a script, a service) a profile with `security.allow_lazy_installs: false` gets the `hermes -p <profile> plugins install supermemory` command instead.
 - If the plugin is still missing on the first agent start (`hermes chat`, the gateway, …), Hermes installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
 - With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `hermes plugins install supermemory`.`` — and you run `hermes plugins install supermemory` yourself.
 
 What changes on disk: the plugin appears in `~/.hermes/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `hermes memory status` (provider active) and `hermes plugins list` (plugin installed and enabled).
+
+### ByteRover and RetainDB (Hermes Labs)
+
+:::caution Hermes Labs plugins: not supported
+ByteRover and RetainDB used to ship inside Hermes. They now install from the plugin catalog as
+[Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) plugins: built by Nous Research,
+**not supported**, and likely not maintained going forward. Fixes from the community are welcome.
+A profile that already had `memory.provider: byterover` or `retaindb` gets the plugin installed
+automatically (same migration as the other providers below) with a one-time notice saying so.
+When a cron job migrates first, the notice waits for your next CLI, TUI, Desktop or chat session.
+A profile whose `plugins.disabled` lists the provider is left alone. The plugins need Hermes 0.22.0
+or newer.
+:::
+
+**ByteRover** — persistent memory via the external `brv` CLI: a hierarchical knowledge tree with
+tiered retrieval (fuzzy text, then LLM-driven search), local-first with optional cloud sync
+(`BRV_API_KEY`). Tools: `brv_query`, `brv_curate`, `brv_status`. Knowledge tree at
+`$HERMES_HOME/byterover/`.
+
+```bash
+npm install -g byterover-cli          # the brv CLI (installed separately)
+hermes plugins install byterover
+hermes config set memory.provider byterover
+```
+
+**RetainDB** — cloud memory API (paid RetainDB account, `RETAINDB_API_KEY`; `RETAINDB_BASE_URL`
+for a self-hosted instance) with hybrid search over seven memory types, a user profile,
+remember/forget tools and a file store. Project names are derived per profile.
+
+```bash
+hermes plugins install retaindb
+hermes config set memory.provider retaindb
+echo "RETAINDB_API_KEY=your-key" >> ~/.hermes/.env
+```
+
+---
 
 ### Memori
 
@@ -15813,9 +15930,9 @@ package command. Restart Hermes after successful dependency preparation.
 | **Mem0** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `hermes plugins install mem0` | Server-side LLM extraction + self-hosted/OSS modes |
 | **Hindsight** (plugin catalog) | Cloud/Local | Free/Paid | 3 | `hermes plugins install hindsight` | Knowledge graph + reflect synthesis |
 | **Holographic** (plugin catalog) | Local | Free | 2 | `hermes plugins install holographic` | HRR algebra + trust scoring |
-| **RetainDB** | Cloud | $20/mo | 10 | `requests` | Delta compression |
-| **ByteRover** | Local/Cloud | Free/Paid | 3 | `brv` CLI | Pre-compression extraction |
 | **Supermemory** (plugin catalog) | Cloud/Self-hosted | Free/Paid | 4 | `hermes plugins install supermemory` | Context fencing + session graph ingest + multi-container |
+| **ByteRover** (Hermes Labs, unsupported) | Local/Cloud | Free/Paid | 3 | `hermes plugins install byterover` + `brv` CLI | Pre-compression extraction |
+| **RetainDB** (Hermes Labs, unsupported) | Cloud | Paid | 10 | `hermes plugins install retaindb` | Delta compression |
 | **Memori** | Cloud | Free/Paid | 5 | `hermes-memori` | Tool-aware memory + structured recall |
 
 ## Profile Isolation
@@ -15837,16 +15954,21 @@ published through the [plugin catalog](./plugins.md). Hindsight moved first (see
 [Migrating from bundled Mem0](#migrating-from-bundled-mem0)) and OpenViking (see
 [Migrating from bundled OpenViking](#migrating-from-bundled-openviking)) and Holographic (now
 maintained by itpartypattaya, see
-[Migrating from bundled Holographic](#migrating-from-bundled-holographic)). RetainDB and
-ByteRover leave core on October 15, 2026; their standalone repositories are unmaintained and
-open for a new maintainer. Nothing changes for you: the
+[Migrating from bundled Holographic](#migrating-from-bundled-holographic)). Nothing changes for you: the
 provider name, the settings it reads, its data directory and its tools stay the same.
 When a provider you have configured stops shipping with Hermes, `hermes update` installs its
-catalog plugin for every profile that names it; if you update through the Desktop app, the
+catalog plugin for every profile that names it (only providers that shipped with Hermes: a
+`memory.provider` naming any other catalog plugin is never installed for you); if you update through the Desktop app, the
 agent does the same the first time it starts. Every outcome is shown to you — in the terminal,
 in Desktop, or with the first reply on a messaging platform. If the install cannot happen
 (`security.allow_lazy_installs: false`, offline, declined), the warning includes the exact
 `hermes plugins install <name>` command.
+
+ByteRover and RetainDB found no maintainer, so they moved to the
+[Hermes Labs](https://github.com/NousResearch/hermes-labs-plugins) repository instead (built by
+Nous Research, not supported). They migrate the same way: `hermes update` or the next agent start
+installs the catalog plugin for a profile that names one, and that install line adds once that it
+is now an unsupported Hermes Labs plugin. Your config, data directory and keys stay as they are.
 
 ## Building a Memory Provider
 
@@ -17987,8 +18109,6 @@ The repo ships these bundled plugins under `plugins/`. All are opt-in — enable
 |---|---|---|
 | `disk-cleanup` | hooks + slash command | Auto-track ephemeral files and clean them on session end |
 | `security-guidance` | hooks | Pattern-match dangerous code on `write_file`/`patch` and append a security warning (or block) — 25 rules (Apache-2.0 fork of Anthropic's `claude-plugins-official` patterns) |
-| `teams_pipeline` | standalone | Microsoft Teams meeting pipeline — Graph-backed, transcript-first meeting summaries |
-| `google_meet` | standalone | Join Meet calls, live-caption transcription, optional realtime duplex audio |
 | `image_gen/openai` | image backend | OpenAI GPT Image 2 and 2.5 Flare/Sunburst generation and editing (API key) |
 | `image_gen/openai-codex` | image backend | OpenAI image generation via Codex OAuth |
 | `image_gen/xai` | image backend | xAI `grok-2-image` backend |
@@ -18083,6 +18203,51 @@ enabled automatically by `hermes update` (or on the first start after updating),
 and keep tracing to the same Langfuse project. Setup, tuning and capture modes
 are documented in the [plugin's README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse).
 
+### Google Meet and Teams meeting pipeline (moved to the plugin catalog)
+
+The Google Meet participant and the Microsoft Teams meeting pipeline are no
+longer bundled with Hermes. They ship as the official
+[`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet)
+and [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline)
+catalog plugins. Both stay opt-in — install only the one you want:
+
+```bash
+hermes plugins install google-meet --enable      # meet_join / meet_status / meet_transcript / meet_leave / meet_say
+hermes plugins install teams-pipeline --enable   # Graph-backed Teams meeting summaries
+```
+
+Profiles that had `google_meet` or `teams_pipeline` enabled get the matching
+plugin installed and enabled automatically by `hermes update` (or on the next
+agent or gateway start). The old names keep working as aliases in
+`plugins.enabled` / `plugins.disabled`. Tool names, the `google_meet` toolset,
+the `hermes meet` and `hermes teams-pipeline` commands, the `HERMES_MEET_*` and
+`MSGRAPH_*` environment variables, `platforms.teams.extra.meeting_pipeline`
+and the stored data (`workspace/meetings/`, `teams_pipeline_store.json`) are
+unchanged.
+
+What the `google-meet` plugin sends off the machine: the bot opens the Meet
+URL in Playwright's Chromium (Google Meet sees the guest name and the bot's
+camera and microphone, which are Chromium's fake devices in transcribe mode);
+captions are scraped from the page into a local `transcript.txt` and reach
+your model provider only as `meet_transcript` tool output. Realtime mode sends
+the `meet_say` text (plus the session instructions and voice) to the OpenAI
+Realtime API and plays the returned speech into the call; meeting audio is
+never sent to OpenAI. A remote node is reached over a plain WebSocket with a
+shared token. The plugin's README has the full list with code references.
+
+Known limitation: Hermes runs `on_session_end` after every agent turn, and the
+plugin's hook stops a running bot, so a meeting joined with `meet_join` is left
+when that turn ends
+([hermes-official-plugins#518](https://github.com/NousResearch/hermes-official-plugins/issues/518)).
+Remote nodes run transcribe mode only.
+
+The `hermes-agent[google-meet]` extra is gone: `hermes plugins install
+google-meet` installs Playwright and `websockets` itself, and `hermes meet
+install` still installs Chromium and the audio tools. The
+[Microsoft Graph webhook adapter](../messaging/msgraph-webhook.md) and the
+[Teams](../messaging/teams.md) chat platform stay in core; see
+[Teams meetings](../messaging/teams-meetings.md) for pipeline setup.
+
 ### NeMo Relay native integration (migration note)
 
 NeMo Relay no longer uses a bundled Hermes plugin. Hermes supports it directly, so do not run `hermes plugins enable observability/nemo_relay`.
@@ -18152,39 +18317,6 @@ gateway:
 | `max_turns` | `0` | Rotate after every N completed turns; `0` disables the cap. |
 
 Both defaults preserve one session scope for the full session. Rotated spans retain the same `session_id` and add `hermes.session.segment` plus `hermes.session.segment_reason` (`compaction` or `max_turns`).
-
-### google_meet
-
-Lets the agent **join, transcribe, and participate in Google Meet calls** — take notes on a meeting, summarize the back-and-forth after, follow up on specific points, and (optionally) speak replies back into the call via TTS.
-
-**What it adds:**
-
-- A headless virtual participant that joins a Meet URL using browser automation
-- Live transcription derived from Meet's own live captions (the bot never decodes the meeting audio, so no STT billing — and captions are lossy and English-biased)
-- A `meet_join` / `meet_status` / `meet_transcript` / `meet_leave` / `meet_say` toolset the agent invokes to join calls, poll the live transcript, and act on what it heard
-- Post-meeting artifacts (transcript, status) saved under `~/.hermes/workspace/meetings/<meeting_id>/`
-
-**Setup:**
-
-```bash
-hermes plugins enable google_meet
-hermes meet setup   # preflight: playwright, chromium, auth file
-hermes meet auth    # opens a browser to sign into Google and saves session state —
-                    # needs a Google account with Meet access. Host approval may be
-                    # required if the meeting enforces "only invited participants can join".
-```
-
-Usage from chat:
-
-> "Join meet.google.com/abc-defg-hij and take notes. After the call, send me a summary with action items."
-
-The agent kicks off the meeting join, streams the transcription back into its context as the call proceeds, and produces a structured summary when the meeting ends (or when you tell it to stop).
-
-**Realtime mode (`mode='realtime'`) is speak-only on the audio side.** The bot's replies are synthesized by OpenAI Realtime and played into the call through a virtual microphone; what it *hears* is still the caption stream, not the meeting audio — nothing from the call is sent to the Realtime session. `meet_status` reports `micState` (`unmuted`, `unmuted_clicked` when the bot had to unmute itself after admission, or `unknown` when Meet's toggle was not found) so a silent bot can be diagnosed.
-
-**When to use it:** recurring standups where you want a bot to transcribe + summarize for async attendees; deposition-style interviews where you want structured notes; any case where you'd otherwise need Fireflies / Otter / Grain. When you'd rather not have an AI listening in — don't enable it.
-
-**Disabling:** `hermes plugins disable google_meet`. Any saved transcripts stay in `~/.hermes/workspace/meetings/` until you remove them.
 
 ### hermes-achievements
 
@@ -18942,7 +19074,8 @@ When scheduling jobs, you specify where the output goes:
 | `"wecom"` | WeCom | |
 | `"weixin"` | Weixin (WeChat) | |
 | `"bluebubbles"` | BlueBubbles (iMessage) | |
-| `"qqbot"` | QQ Bot (Tencent QQ) | |
+| `"qqbot"` | QQ Bot (Tencent QQ) (plugin) | Uses `QQBOT_HOME_CHANNEL`; requires the [`qqbot` plugin](../messaging/qqbot.md) |
+| `"inbox"` | The Desktop/Web Inbox: the run's own session, unread, continuable | Default for jobs created in a Desktop/Web chat (not Bot Chat) |
 | `"bot-chat"` | This profile's canonical Bot Chat — the bot reads the output and responds | Machine-local |
 | `"bot-chat:research"` | Another local profile's Bot Chat | Validated at create time |
 | `"all"` | Fan out to every connected home channel | Resolved at fire time |
@@ -18972,6 +19105,36 @@ issue, and a manual `cronjob run` reports `success: false` with the delivery
 error. A delivery failure does not count toward the job's `failure_streak`
 (the agent did its job); the next fully successful run returns the status to
 `ok`.
+
+### Inbox delivery (`inbox`)
+
+`inbox` files each run's own session (the transcript the scheduler already writes for that
+fire) into the profile's **Inbox**, a sidebar entry in the Desktop app and the Web app with an
+unread badge and a notification when a new result lands. Nothing is copied: the inbox item IS
+the run session, and its read state is the session's normal unread watermark on the backend,
+so every client sees the same unread items.
+
+**A run that compressed is filed at its live tip.** Rotation gives the conversation a continuation
+child and carries the inbox marker to it, so the item you open is the transcript that produced the
+preview, not the truncated segment the fire started in. The listing reads the newest live marked
+sessions under a cap, through an index on the marker, so its cost is the page rather than the
+profile's history.
+
+**Default.** A job created from a Desktop or Web chat that is not the canonical Bot Chat, with
+`deliver` omitted or `origin`, delivers to `inbox`. Before this, such a job wrote its result
+into the creating chat as a note. Jobs created in the Bot Chat keep Bot Chat delivery, and
+CLI/TUI jobs keep the local-chat note. A script-only job (`no_agent`) writes no run session, so it
+keeps its old default, and an explicit `inbox` target on one is refused when the job is created
+or updated. A fire that fails before its run session exists has nothing to file, so its notice
+goes to the chat that created the job, as `origin` did.
+
+**Continuing.** Open an item and reply from the Desktop or the Web app. A run that finished becomes
+an ordinary chat on the surface you reply from: on that first message the session's frozen cron
+policy is rebuilt once as a fresh chat of that client (the Desktop gets its normal toolset,
+`desktop_ui` included, and the Desktop platform hint), and the run's stored system prompt is
+rebuilt for it. That one turn re-sends the prompt prefix uncached; afterwards the conversation is
+cached like any other chat. A run that is still executing stays read-only until it finishes, and
+a reply from the CLI or TUI keeps the run read-only.
 
 ### Bot Chat delivery (`bot-chat`)
 
@@ -19216,7 +19379,7 @@ Failed jobs always deliver regardless of the `[SILENT]` marker — only successf
 
 ### Declaring a failed run
 
-Only runtime failures (exceptions, timeouts, an unreachable model) mark a run as failed. When the agent itself
+Runtime failures (exceptions, timeouts, an unreachable model) mark a run as failed. When the agent itself
 finishes its turn but the work did not get done — for example a delegated subagent or a script it ran failed —
 it can declare the run failed by putting `[CRON_FAILURE]` alone on the **first line** of its response, followed
 by the explanation:
@@ -19231,6 +19394,11 @@ all reflect it) and the failure notice is delivered like any other failed run. T
 under `~/.hermes/cron/output/` for triage. The marker is strict: mentioning or quoting `[CRON_FAILURE]` anywhere
 else in a report leaves the run successful. Script-only (`no_agent`) jobs ignore it — a script signals failure
 with a non-zero exit code.
+
+A run in which every tool call was refused before it ran (by a plugin `pre_tool_call` block, a
+guardrail or scope, or a terminal command the approval policy or a terminal guard refused) is recorded
+as failed automatically. A run where at least one tool ran, or a text-only run, is unchanged; so is a
+call that execution middleware answered without running the tool, since that may be a real result.
 
 ## Script timeout
 
@@ -20385,7 +20553,7 @@ With `delegation.auto_resume: true` the gateway continues stopped background chi
 
 ### From the TUI / gateway (session-facing)
 
-`steer_subagent(subagent_id, text)` in `tools/delegate_tool_registry.py` is the redirection-side mirror of `interrupt_subagent()`: it queues text into a live child through the same mechanism as [`/steer`](../../reference/slash-commands.md) — the text is delivered as a user message after the child's current tool batch, the in-flight tool call is never cut, and the child sees it as an out-of-band user message. Programmatic hosts reach it through the session-scoped `subagent.steer` gateway RPC, which sits beside `subagent.interrupt`:
+`steer_subagent(subagent_id, text)` in `agent/subagents/registry.py` is the redirection-side mirror of `interrupt_subagent()`: it queues text into a live child through the same mechanism as [`/steer`](../../reference/slash-commands.md) — the text is delivered as a user message after the child's current tool batch, the in-flight tool call is never cut, and the child sees it as an out-of-band user message. Programmatic hosts reach it through the session-scoped `subagent.steer` gateway RPC, which sits beside `subagent.interrupt`:
 
 ```json
 {"method": "subagent.steer", "params": {"session_id": "owning-ui-session", "subagent_id": "sa-0-1a2b3c4d", "text": "focus on pricing instead"}}
@@ -20509,7 +20677,7 @@ display:
 The mode is part of a session's tool schema, which is pinned with the conversation. A
 change to `gateway_mode` or to `interim_assistant_messages` applies from the next session
 (`/new`). A running chat keeps the mode it started with across gateway restarts, agent
-cache evictions, context compaction and `/reload-mcp`. A scheduled heartbeat turn mutes
+cache evictions, context compaction and `/reload mcp`. A scheduled heartbeat turn mutes
 interim messages only for itself and does not change the chat's mode. One exception: the
 first turn after a Hermes update rebuilds the session's tool definitions from the new
 code, so the chat adopts the current setting at that turn.
@@ -21658,8 +21826,8 @@ All commands are also available as a slash command in the interactive CLI and in
 
 | Config key | Default | What it does |
 |------------|---------|--------------|
-| `kanban.max_in_progress` | unset (unlimited) | Caps the number of simultaneously running tasks. When the board already has N running, the dispatcher skips spawning more — useful for slow workers (local LLMs, resource-constrained hosts) so they finish what they have before more pile up and time out. Invalid or below-1 values log a warning and behave as unlimited. |
-| `kanban.max_in_progress_per_profile` | unset (unlimited) | Per-profile variant of `max_in_progress` — caps how many tasks any single assignee profile may run concurrently. Useful when one profile is slow or rate-limited but others should keep flowing. Applies alongside the board-wide `max_in_progress`; both must allow a spawn for it to proceed. |
+| `kanban.max_in_progress` | unset (memory-derived) | Caps the number of simultaneously running tasks. When the board already has N running, the dispatcher skips spawning more — useful for slow workers (local LLMs, resource-constrained hosts) so they finish what they have before more pile up and time out. Unset derives a default from system memory (`MemTotal / 512 MiB`, clamped 2–8; no cap where memory is unreadable). Invalid or below-1 values log a warning and behave as unset. Live: an edit applies on the next dispatcher tick, no gateway restart. |
+| `kanban.max_in_progress_per_profile` | unset (unlimited) | Per-profile variant of `max_in_progress` — caps how many tasks any single assignee profile may run concurrently. Useful when one profile is slow or rate-limited but others should keep flowing. Applies alongside the board-wide `max_in_progress`; both must allow a spawn for it to proceed. Live like `max_in_progress`. |
 | `kanban.dispatch_profiles` | unset (any existing profile) | Per-home claim allowlist for boards shared across Hermes homes. When the key is present, this home's dispatcher only claims cards whose assignee is listed — fail-closed: an empty list, `null` or a bare `dispatch_profiles:` claims nothing, and a config read that fails logs a warning and claims nothing; other assignees land in `skipped_nonspawnable`. Only omitting the key means "any existing profile". `hermes kanban diagnostics` prints the resolved value for this home (`any`, the listed names, or `none (fail-closed: …)`). See [Shared boards across homes](#shared-boards-across-homes). |
 | `kanban.auto_promote_children` | `true` | After `decompose_triage_task()` produces children with no parent-blocker dependencies, they're automatically promoted to `ready` so the dispatcher can pick them up. Set to `false` to require manual review — children stay in `todo` until you promote them. |
 | `kanban.default_workdir` | unset | Board-level default working directory applied to new tasks when neither `--workspace` nor the task itself overrides it. Per-task `workspace:` still wins. |
@@ -21670,6 +21838,14 @@ kanban:
   auto_promote_children: false
   default_workdir: ~/work/active-project
 ```
+
+The concurrency caps — `kanban.max_in_progress`, `kanban.max_in_progress_per_profile` and
+`kanban.max_spawn` — are re-read on every dispatcher tick, so an edit takes effect within one
+`kanban.dispatch_interval_seconds` **without restarting the gateway** (a restart interrupts every
+in-flight worker). A changed cap logs one line naming the old and new value. Lowering a cap never
+stops a running worker: the dispatcher stops spawning until the running count is back under it.
+The interval, failure limit, stale timeout, orphan reconcile and default assignee settings are
+read once at gateway start.
 
 ### Scheduled task starts (`scheduled_at`)
 
@@ -21682,7 +21858,7 @@ hermes kanban create "nightly backup audit" \
 
 ### Respawn guard
 
-The dispatcher refuses to re-spawn a ready task when it hit a quota/auth/429 error on the previous run (`blocker_auth`), or completed a run successfully within the guard window (`recent_success`), or a recent task comment links to a GitHub PR (`active_pr`). Two cooldowns hold a card without ever counting against it: `rate_limit_cooldown` after a quota-wall requeue and `infrastructure_cooldown` after the host refused to place the worker (no restart-safe systemd scope — see [Workers and systemd cgroups](#workers-and-systemd-cgroups)); both share the `HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS` window (default 300 s). This prevents repeat worker storms on the same bug or task while a human catches up. See the `respawn_guarded` row in the [event reference](#event-reference).
+The dispatcher refuses to re-spawn a ready or review task when its latest ended run recorded a quota/auth/429 error (`blocker_auth`; crashes and rate-limit requeues don't count, a card with no ended run, or whose latest run is a failed spawn, timeout or give-up with a NULL error, is judged on its last failure text, and completion, unblocking a blocked or scheduled card, a manual reclaim or `hermes kanban assign` to another profile clears it). For a ready task it also holds a successful run within the guard window (`recent_success`) and a recent task comment that links to a GitHub PR (`active_pr`). Two cooldowns hold a card without ever counting against it: `rate_limit_cooldown` after a quota-wall requeue and `infrastructure_cooldown` after the host refused to place the worker (no restart-safe systemd scope — see [Workers and systemd cgroups](#workers-and-systemd-cgroups)); both share the `HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS` window (default 300 s). This prevents repeat worker storms on the same bug or task while a human catches up. See the `respawn_guarded` row in the [event reference](#event-reference).
 
 To see why a ready card is not spawning, run `hermes kanban dispatch --dry-run` — the output lists `Guarded (<reason>): <task id>` per held card (and `respawn_guarded`, `rate_limited`, `skipped_locked`, `memory_pressure` with `--json`). The gateway's and the standalone daemon's "dispatcher stuck" warning also names what the last tick held back, e.g. `Last tick held back: active_pr=1`.
 
@@ -21780,6 +21956,25 @@ Built-in decomposition also inherits its root's durable session. Session lineage
 `notify-unsubscribe` to change where events are delivered.
 
 A chat-originated auto-subscribe is created in `notify+wake` mode: on a terminal event the destination agent both receives the passive message **and** takes a real turn, so it can read the board context and reply in its own voice. See [Delivery modes](#delivery-modes) below.
+
+To stop new tasks from automatically subscribing the current chat, set this in
+the originating profile's `config.yaml`:
+
+```yaml
+kanban:
+  auto_subscribe_on_create: false
+```
+
+This applies to both the `kanban_create` tool and gateway `/kanban create`.
+Task creation still succeeds; the gateway omits the subscription confirmation.
+Existing subscriptions and inherited worker subscriptions remain in place. An
+idempotent create retry also preserves an existing subscription's delivery
+mode instead of replacing it with the automatic default. For a passive
+notification on a particular task, explicitly use
+`/kanban notify-subscribe <task-id> --platform <platform> --chat-id <chat-id> --delivery-mode notify`;
+include `--thread-id <thread-id>` when targeting a thread. Passive `notify`
+delivery does not start an agent turn. An explicit `notify+wake` or `wake`
+subscription continues to request one.
 
 ### Output truncation in messaging
 
@@ -22126,7 +22321,7 @@ Every transition appends a row to `task_events`. Each row carries an optional `r
 | `timed_out` | `{pid, elapsed_seconds, limit_seconds, sigkill}` | `max_runtime_seconds` exceeded; dispatcher SIGTERM'd (then SIGKILL'd after 5 s grace) and re-queued. |
 | `stale` | `{elapsed_seconds, last_heartbeat_at, heartbeat_age_seconds, timeout_seconds, pid, terminated}` | Task ran longer than `kanban.dispatch_stale_timeout_seconds` (default 4 h) AND no `kanban_heartbeat` arrived in the last hour. Dispatcher SIGTERM'd the host-local worker (if any), reset the task to `ready` for re-dispatch. Does NOT tick the failure counter (stale is dispatcher-side absence detection, not a worker fault). Workers running long operations should call `kanban_heartbeat` at least once an hour to avoid this. |
 | `reconciled` | `{reason, claim_lock, claim_expires, worker_pid}` | Orphaned-card reconciliation: the card was `running` with broken claim bookkeeping (`claim_lock` or `claim_expires` NULL — crash mid-claim, manual SQL, DB restore) and no live worker, so none of the TTL/crash/stale paths could ever recover it. The dispatcher requeued it to `ready` with an explanatory comment. Gated by `kanban.reconcile_orphans` in config.yaml (default `true`). |
-| `respawn_guarded` | `{reason}` | Dispatcher refused to re-spawn this ready task this tick. Reasons: `infrastructure_cooldown` (the host refused the last spawn — no restart-safe systemd scope — and the cooldown has not elapsed; never counted against the card), `rate_limit_cooldown` (the last run hit a quota wall; same cooldown, never counted), `blocker_auth` (last failure was a quota/auth/429 error — wait for the rate window to reset), `recent_success` (a completed run happened in the last hour — wait for review before re-running), `active_pr` (a GitHub PR URL appears in a recent comment — a prior worker already opened a PR). The task stays in `ready`; the next tick gets another chance to spawn. If the underlying condition persists, the normal `consecutive_failures` circuit breaker will auto-block via `gave_up` after `failure_limit` failures. |
+| `respawn_guarded` | `{reason}` | Dispatcher refused to re-spawn this ready or review task this tick. Reasons: `infrastructure_cooldown` (the host refused the last spawn — no restart-safe systemd scope — and the cooldown has not elapsed; never counted against the card), `rate_limit_cooldown` (the last run hit a quota wall; same cooldown, never counted), `blocker_auth` (the latest ended run — or, with none, the card's last failure — recorded a quota/auth/429 error that has not been cleared; crashes and rate-limit requeues don't count. It does not expire: it lifts when a newer run ends without such an error (a failed spawn, timeout or give-up with a NULL error still falls back to the last failure) or the stamp is cleared by completion, unblocking a blocked or scheduled card, a manual reclaim or reassignment to another profile), `recent_success` (ready lane only: a completed run happened in the last hour — wait for review before re-running), `active_pr` (ready lane only: a GitHub PR URL appears in a recent comment — a prior worker already opened a PR). The task stays in its lane; the next tick gets another chance to spawn. A guarded tick is not a failure: `consecutive_failures` and the `gave_up` breaker only advance on real spawn or run failures. |
 | `spawn_failed` | `{error, failures}` | One spawn attempt failed (missing PATH, workspace unmountable, …). Counter increments; task returns to `ready` for retry. |
 | `skipped_nonspawnable` | `{assignee}` | Dispatcher refused to spawn because the assignee profile does not exist in this home (or is not in `kanban.dispatch_profiles`, or a plugin runs it elsewhere). Written once per card — repeated only when another event landed in between — so `show`/`tail` name the missing profile without a row per tick. The card stays in `ready`; reassign it or install the profile. |
 | `protocol_violation` | `{pid, claimer, exit_code, protocol_violation, worker_output?}` | Worker exited successfully while the task was still `running`, usually because it answered without a terminal board call (`kanban_complete`, `kanban_request_review` or `kanban_block`). Emitted on every violation (the payload's `protocol_violation: true` marker is copied into the run metadata and feeds the violation-only retry budget). Below the budget — up to `_PROTOCOL_VIOLATION_FAILURE_LIMIT` (default 3) *consecutive* violations, per-task `max_retries` overriding — the task simply returns to `ready` for another attempt; when the streak reaches the bound the dispatcher also emits `gave_up` and auto-blocks. `worker_output` carries the worker's own last printed text (usually its explanation of why it stopped), also folded into `last_failure_error` and shown to the retry worker as the prior-attempt error. |
@@ -22571,22 +22766,22 @@ stop when: a DB schema migration is required
 
 The first non-field line(s) are the goal headline; recognized field prefixes (`verify:`, `verified by:`, `constraints:`, `preserve:`, `boundaries:`, `scope:`, `stop when:`, `blocked:`, …) populate the contract. A plain goal with an incidental colon (`Fix bug: the parser drops commas`) is **not** mangled — only known field prefixes are pulled out.
 
-Use `/goal show` to review the active contract. Contracts persist in the session store's `state_meta` alongside the goal, so they survive `/resume`. Old goals from before this feature load unchanged (no contract). Contracts and `/subgoal` criteria compose: subgoals fold into the contract as extra criteria the judge must also satisfy.
+Use `/goal show` to review the active contract. Contracts persist in the session store's `state_meta` alongside the goal, so they survive `/resume`. Old goals from before this feature load unchanged (no contract). Contracts and `/goal add` criteria compose: subgoals fold into the contract as extra criteria the judge must also satisfy.
 
-## Adding criteria mid-goal: `/subgoal`
+## Adding criteria mid-goal: `/goal add`
 
-While a goal is active you can append extra acceptance criteria with `/subgoal <text>` without resetting the loop. Each call adds one numbered item to the goal's subgoal list; the **continuation prompt** the agent sees on the next turn includes the original goal plus an "Additional criteria the user added mid-loop" block, and the **judge prompt** is rewritten so the verdict must consider every subgoal — the goal isn't marked done until the original objective **and** every subgoal are met.
+While a goal is active you can append extra acceptance criteria with `/goal add <text>` without resetting the loop. Each call adds one numbered item to the goal's subgoal list; the **continuation prompt** the agent sees on the next turn includes the original goal plus an "Additional criteria the user added mid-loop" block, and the **judge prompt** is rewritten so the verdict must consider every subgoal — the goal isn't marked done until the original objective **and** every subgoal are met.
 
 | Command | What it does |
 |---|---|
-| `/subgoal <text>` | Append a new criterion to the active goal. Requires an active `/goal`. |
-| `/subgoal` (no args) | Show the current numbered subgoal list. |
-| `/subgoal remove <N>` | Remove the Nth subgoal (1-based). |
-| `/subgoal clear` | Drop every subgoal but keep the original goal intact. |
+| `/goal add <text>` | Append a new criterion to the active goal. Requires an active `/goal`. |
+| `/goal subgoals` | Show the current numbered subgoal list. |
+| `/goal remove <N>` | Remove the Nth subgoal (1-based). |
+| `/goal remove all` | Drop every subgoal but keep the original goal intact. |
 
 Subgoals are persisted alongside the goal in the session store's `state_meta`, so they survive `/resume`. Setting a new `/goal <text>` replaces the goal and clears the subgoal list; `/goal clear` does the same.
 
-Use this when you start a loop ("fix the failing tests") and notice partway through that you also want it to "and add a regression test for the bug you just patched" — `/subgoal add a regression test` tightens the success criteria without breaking the running loop.
+Use this when you start a loop ("fix the failing tests") and notice partway through that you also want it to "and add a regression test for the bug you just patched" — `/goal add a regression test` tightens the success criteria without breaking the running loop.
 
 ## Quality gates
 
@@ -23573,7 +23768,7 @@ Payload fields below are the exact event-specific fields supplied by each call s
 | `pre_gateway_dispatch` | Directive/control | Once per incoming non-internal message, at ingress: platform-adapter messages before auth/pairing/dispatch; webhook and relay deliveries after their authorization, before the admission commits; never for local CLI/TUI/Desktop or API turns, a retry of a committed delivery, or a queued admission when it executes. First valid `skip`, `rewrite`, or `allow` controls flow. | `event`, `gateway`, `session_store` | Extremely privileged in-process objects expose inbound user/routing data and host handles. |
 | `post_gateway_admission` | Directive/control (fail-open) | Admitted non-internal message after auth, pause/drain, pending-reply, running-session and slash-command lanes, inside the claimed session slot and the routed profile's scope; first `handled` result skips the agent turn, anything else (including a raise or timeout) runs it. | `session_key`, `platform`, `source` (dict snapshot), `message_id`, `text` | Inbound text is untrusted user data; no runner or session-store handles are passed. |
 | `gateway_platform_event` | Observer | After the gateway's profile-scoped authorization succeeds, when a supported platform-native event is normalized at the gateway boundary (Telegram: reactions, message edits; Discord: message edits/deletes, thread created/renamed); return ignored. | `platform`, `event_type`, `payload` (event-type-specific dict — see the per-event contracts below) | Normalized plain-dict envelope only; raw SDK objects, adapter handles, and bot clients are never exposed. |
-| `pre_command` | Observer | Recognized slash command about to be dispatched, before the handler runs, on CLI and gateway cold-path dispatch; return ignored in v1 (directive-shaped dicts are logged at debug). A command the classic CLI, TUI or Desktop sends to the gateway through `slash.exec` or `command.dispatch` fires it once, in the gateway, with `surface` and `platform` both `"cli"` as before (Ink and Desktop fired it through the CLI slash worker) and `session_key` the session id. A recognized command the classic CLI runs itself is reported to the gateway (`command.observe`) once it has run, and so are these TUI commands: `/help`, `/history`, `/clear`, `/new`, `/tools` (not `enable`/`disable`), `/usage` and `/reasoning` (a level once the gateway accepts it). The gateway fires it there after replying, so neither client loads plugin code; a command either client refuses fires nothing. This is a deliberate change from the classic CLI before the unified gateway, which fired it for every recognized command just before dispatch: now a command fires it only if it runs, so one that is refused or that the client has no handler for (`/handoff` in a gateway session, `/start`) fires nothing. A TUI change the gateway applies, such as `/reasoning high`, fires it once the gateway accepts the change, so after the change has taken effect. A gateway older than the client fires no hook for those commands (the classic CLI prints a one-time notice). Known gap: Desktop's own pickers, actions and dedicated RPCs (commands it answers without `slash.exec`) fire nothing yet, and neither do the other commands the TUI answers itself or through a dedicated gateway call, such as `/title`, `/undo`, `/retry`, `/model`, `/compress`, `/branch`, `/save`, `/copy`, `/queue`, `/steer`, `/bg`, `/btw`, `/skin`, `/yolo`, `/busy`, `/fast`, `/verbose`, `/rollback`, `/reload-mcp`, `/quit` and `/reasoning --global`. During a local session's turn every command that still runs fires it except `/stop`, `/approve` and `/deny`; a command that is refused (rejected while busy, or named as unavailable on the gateway) fires nothing. Each callback is timeout-bounded (`plugins.hook_callback_timeout`); each delivery waits on a thread of its own, never a worker shared with other sessions or the event loop's executor. One session's commands reach it in order, and a callback still running for that session (hung) is skipped for its later commands instead of running out of order, without holding up other sessions. Gateway running-agent intercept commands (`/stop`, `/approve` during an active run) are deliberately excluded — control-plane escape hatches must stay outside plugin reach. | `surface` (`"cli"` \| `"gateway"`), `command` (canonical name), `alias_used`, `args_raw`, `session_key`, `platform` | `args_raw` may contain user content or secrets typed after the command. |
+| `pre_command` | Observer | Recognized slash command about to be dispatched, before the handler runs, on CLI and gateway cold-path dispatch; return ignored in v1 (directive-shaped dicts are logged at debug). A command the classic CLI, TUI or Desktop sends to the gateway through `slash.exec` or `command.dispatch` fires it once, in the gateway, with `surface` and `platform` both `"cli"` as before (Ink and Desktop fired it through the CLI slash worker) and `session_key` the session id. A recognized command the classic CLI runs itself is reported to the gateway (`command.observe`) once it has run, and so are these TUI commands: `/help`, `/history`, `/clear`, `/new`, `/tools` (not `enable`/`disable`), `/usage` and `/reasoning` (a level once the gateway accepts it). The gateway fires it there after replying, so neither client loads plugin code; a command either client refuses fires nothing. This is a deliberate change from the classic CLI before the unified gateway, which fired it for every recognized command just before dispatch: now a command fires it only if it runs, so one that is refused or that the client has no handler for (`/handoff` in a gateway session, `/start`) fires nothing. A TUI change the gateway applies, such as `/reasoning high`, fires it once the gateway accepts the change, so after the change has taken effect. A gateway older than the client fires no hook for those commands (the classic CLI prints a one-time notice). Known gap: Desktop's own pickers, actions and dedicated RPCs (commands it answers without `slash.exec`) fire nothing yet, and neither do the other commands the TUI answers itself or through a dedicated gateway call, such as `/title`, `/undo`, `/retry`, `/model`, `/compress`, `/branch`, `/save`, `/copy`, `/queue`, `/steer`, `/bg`, `/btw`, `/skin`, `/yolo`, `/busy`, `/fast`, `/verbose`, `/rollback`, `/reload mcp`, `/quit` and `/reasoning --global`. During a local session's turn every command that still runs fires it except `/stop`, `/approve` and `/deny`; a command that is refused (rejected while busy, or named as unavailable on the gateway) fires nothing. Each callback is timeout-bounded (`plugins.hook_callback_timeout`); each delivery waits on a thread of its own, never a worker shared with other sessions or the event loop's executor. One session's commands reach it in order, and a callback still running for that session (hung) is skipped for its later commands instead of running out of order, without holding up other sessions. Gateway running-agent intercept commands (`/stop`, `/approve` during an active run) are deliberately excluded — control-plane escape hatches must stay outside plugin reach. | `surface` (`"cli"` \| `"gateway"`), `command` (canonical name), `alias_used`, `args_raw`, `session_key`, `platform` | `args_raw` may contain user content or secrets typed after the command. |
 | `pre_approval_request` | Observer | Before prompted or smart approval; return ignored. | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id` | Command may contain secrets; smart observer preparation force-redacts, but surfaces do not all have identical redaction. |
 | `post_approval_response` | Observer | After a decision, timeout, or gateway notification failure; return ignored. | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id`, `choice`; smart path may add `decided_by` | Same command sensitivity plus decision metadata. |
 | `on_human_input_request` | Observer | The agent is about to block on a person — sudo password prompt, `clarify` question, or dangerous-command approval — on CLI, Ink TUI/Desktop, ACP and gateway platforms; return ignored. | `kind` (`"sudo"` \| `"clarify"` \| `"approval"`), `request_id`, `session_id`, `session_key`, `platform`, `prompt` | `prompt` is always force-redacted; the typed password or answer is never passed. |
@@ -24373,7 +24568,7 @@ def my_callback(parent_session_id: str | None,
 | `child_role` | `str` | Effective child role after delegation policy is applied, for example `"leaf"` or `"orchestrator"`. |
 | `child_goal` | `str` | Delegated goal/prompt that the child agent will execute. |
 
-**Fires:** In `tools/delegate_tool.py`, inside `_build_child_agent()`, after the child `AIAgent` has been constructed and annotated with subagent identity metadata, and before `_run_single_child()` runs the child.
+**Fires:** In `agent/subagents/spawn.py`, inside `_build_child_agent()`, after the child `AIAgent` has been constructed and annotated with subagent identity metadata, and before `_run_single_child()` runs the child.
 
 **Return value:** Ignored. This is an observer hook only; returning a value does not block or mutate the child agent run.
 
@@ -24436,7 +24631,7 @@ def my_callback(parent_session_id: str, child_role: str | None,
 | `tool_call_history` | `list[dict]` | Ordered metadata-only tool calls: `tool_name`, bounded `tool_input`, `input_bytes`, `output_bytes`, and `status`; raw inputs and outputs are excluded |
 | `duration_ms` | `int` | Wall-clock time spent running the child, in milliseconds |
 
-**Fires:** In `tools/delegate_tool.py`, after `ThreadPoolExecutor.as_completed()` drains all child futures. `invoke_hook("subagent_stop", ...)` is marshalled to the parent thread so authors don't see child-pool re-entrancy, and callbacks stay on that caller thread.
+**Fires:** In `agent/subagents/spawn.py`, after `ThreadPoolExecutor.as_completed()` drains all child futures. `invoke_hook("subagent_stop", ...)` is marshalled to the parent thread so authors don't see child-pool re-entrancy, and callbacks stay on that caller thread.
 
 **Return value:** Ignored.
 
@@ -24852,7 +25047,7 @@ def register(ctx):
 
 ### `pre_transcription`
 
-Fires inside the STT dispatcher (`tools.transcription_tools.transcribe_audio`) **after** the provider has been resolved and **before** any backend is invoked, whether that backend is built-in, a `type: command` provider, or a plugin-registered provider. Lets a plugin steer the transcription request itself instead of only observing the transcript afterwards.
+Fires inside the STT dispatcher (`speech.transcription.transcriber.transcribe_audio`) **after** the provider has been resolved and **before** any backend is invoked, whether that backend is built-in, a `type: command` provider, or a plugin-registered provider. Lets a plugin steer the transcription request itself instead of only observing the transcript afterwards.
 
 **Callback signature:**
 
@@ -28553,14 +28748,14 @@ connected. An enabled platform can correctly show **Messaging gateway stopped**.
 | Home Assistant (plugin) | — | — | — | — | — | — | — |
 | Mattermost | ✅ | ✅ | ✅ | ✅ | — | ✅ | ✅ |
 | Matrix | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| DingTalk | — | ✅ | ✅ | — | ✅ | — | ✅ |
-| Feishu/Lark | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| WeCom | ✅ | ✅ | ✅ | — | — | — | — |
-| WeCom Callback | — | — | — | — | — | — | — |
-| Weixin | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| DingTalk (Labs plugin) | — | ✅ | ✅ | — | ✅ | — | ✅ |
+| Feishu/Lark (plugin) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| WeCom (Labs plugin) | ✅ | ✅ | ✅ | — | — | — | — |
+| WeCom Callback (Labs plugin) | — | — | — | — | — | — | — |
+| Weixin (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | BlueBubbles | — | ✅ | ✅ | — | ✅ | ✅ | — |
 | Photon (iMessage) | ✅ | ✅ | ✅ | — | ✅ | ✅ | — |
-| QQ | ✅ | ✅ | ✅ | — | — | ✅ | — |
+| QQ (plugin) | ✅ | ✅ | ✅ | — | — | ✅ | — |
 | Yuanbao (Labs plugin) | ✅ | ✅ | ✅ | — | — | ✅ | ✅ |
 | Microsoft Teams | — | ✅ | — | ✅ | — | ✅ | — |
 | LINE | — | ✅ | ✅ | — | — | ✅ | — |
@@ -28593,13 +28788,13 @@ flowchart TB
             ha[Home Assistant]
             mm[Mattermost]
             mx[Matrix]
-            dt[DingTalk]
-    fs[Feishu/Lark]
+            dt["DingTalk (plugin)"]
+    fs["Feishu/Lark (plugin)"]
     wc[WeCom]
     wcb[WeCom Callback]
-    wx[Weixin]
+    wx["Weixin (plugin)"]
     bb[BlueBubbles]
-    qq[QQ]
+    qq["QQ (plugin)"]
     yb["Yuanbao (plugin)"]
     ms[Microsoft Teams]
     api["API Server<br/>(OpenAI-compatible)"]
@@ -28776,7 +28971,7 @@ progress is still killed.
 | `/compress` | Manually compress conversation context |
 | `/title [name]` | Set or show the session title |
 | `/resume [name]` | Resume a previously named session |
-| `/sessions [all] [search <query>]` | List previous sessions; `search <query>` filters by title or id |
+| `/resume [all] [full] [search <query>]` | List previous sessions; `/resume <number, name or id>` resumes one; `search <query>` filters by title or id |
 | `/usage` | Show token usage for this session (`/usage reset [--force]` redeems a banked Codex limit reset) |
 | `/insights [days]` | Show usage insights and analytics |
 | `/reasoning [level\|show\|hide]` | Change reasoning effort or toggle reasoning display |
@@ -28784,7 +28979,7 @@ progress is still killed.
 | `/rollback [number]` | List or restore filesystem checkpoints |
 | `/bg <prompt>` | Run a prompt in a separate background session |
 | `/btw <question>` | Ask a side question about the current conversation without interrupting it |
-| `/reload-mcp` | Reload MCP servers from config |
+| `/reload mcp` | Reload MCP servers from config |
 | `/update` | Update Hermes Agent to the latest version |
 | `/help` | Show available commands |
 | `/<skill-name>` | Invoke any installed skill |
@@ -28795,9 +28990,9 @@ progress is still killed.
 
 Sessions persist across messages until they reset. The agent remembers your conversation context.
 
-### Finding Past Sessions (`/sessions`)
+### Finding Past Sessions (`/resume`)
 
-`/sessions` lists your previous sessions for the current chat — including the one you're in now, marked `(current)` — and `/sessions <name>` resumes one (shorthand for `/resume`). When the list grows long, `/sessions search <query>` (alias `find`) filters by title or session-id match, ordered by most recently active. Cross-origin listing with `/sessions all` is admin-only — regular users get a notice explaining the list stayed chat-scoped, and only ever see sessions from their own chat origin.
+`/resume` lists your previous named sessions for the current chat, most recently active first — including the one you're in now, marked `(current)` — and `/resume <number>`, `/resume <name>` or `/resume <id>` resumes one. `/resume full` adds unnamed sessions; when the list grows long, `/resume search <query>` (alias `find`) filters by title or session-id match, ordered by most recently active. Cross-origin listing with `/resume all` is admin-only — regular users get a notice explaining the list stayed chat-scoped, and only ever see sessions from their own chat origin.
 
 ### Persistent `/model` Overrides
 
@@ -29021,11 +29216,13 @@ gateway:
 
 **Backward compat:** if `allow_admin_from` is not set for a scope, the tier split is disabled for that scope and every allowed user has full access. Existing installs keep working with no changes — opt in when you want the distinction.
 
-**Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload-mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](../security.md#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
+**Folded forms have their own key.** Allowing a command does not allow these forms of it: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+
+**Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](../security.md#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
 
 #### Inspecting your access
 
-Use `/whoami` from any platform to see the active scope, your tier (admin / user / unrestricted), and which slash commands you can run. When an admin list is configured, `/help` and `/commands` show a non-admin only the commands they can actually run (`/help`, `/whoami`, plus `user_allowed_commands`); admins see the full catalog. See the [Telegram](./telegram.md#slash-command-access-control) and [Discord](./discord.md#slash-command-access-control) pages for platform-specific examples.
+Use `/whoami` from any platform to see the active scope, your tier (admin / user / unrestricted), and which slash commands you can run. When an admin list is configured, `/help` and `/help <page>` show a non-admin only the commands they can actually run (`/help`, `/whoami`, plus `user_allowed_commands`); admins see the full catalog. See the [Telegram](./telegram.md#slash-command-access-control) and [Discord](./discord.md#slash-command-access-control) pages for platform-specific examples.
 
 ## Redirecting the Agent
 
@@ -29350,13 +29547,13 @@ Each platform has its own toolset:
 | Home Assistant (plugin) | `hermes-homeassistant` | Full tools + HA device control (ha_list_entities, ha_get_state, ha_call_service, ha_list_services) from the `homeassistant` catalog plugin |
 | Mattermost | `hermes-mattermost` | Full tools including terminal |
 | Matrix | `hermes-matrix` | Full tools including terminal |
-| DingTalk | `hermes-dingtalk` | Full tools including terminal |
-| Feishu/Lark | `hermes-feishu` | Full tools including terminal |
-| WeCom | `hermes-wecom` | Full tools including terminal |
-| WeCom Callback | `hermes-wecom-callback` | Full tools including terminal |
-| Weixin | `hermes-weixin` | Full tools including terminal |
+| DingTalk (Labs plugin) | `hermes-dingtalk` | Full tools including terminal, from the `dingtalk` Hermes Labs plugin |
+| Feishu/Lark (plugin) | `hermes-feishu` | Full tools + the `feishu_doc` / `feishu_drive` document-comment tools from the official `feishu` plugin |
+| WeCom (Labs plugin) | `hermes-wecom` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
+| WeCom Callback (Labs plugin) | `hermes-wecom-callback` | Full tools including terminal, from the `wecom` Hermes Labs plugin |
+| Weixin (plugin) | `hermes-weixin` | Full tools including terminal, from the official `weixin` plugin (installed by default) |
 | BlueBubbles | `hermes-bluebubbles` | Full tools including terminal |
-| QQBot | `hermes-qqbot` | Full tools including terminal |
+| QQBot (plugin) | `hermes-qqbot` | Full tools including terminal, from the official `qqbot` plugin (installed by default) |
 | Yuanbao (Labs plugin) | `hermes-yuanbao` | Full tools + the `yb_*` group/DM/sticker tools from the `yuanbao` Hermes Labs plugin |
 | Microsoft Teams | `hermes-teams` | Full tools including terminal |
 | API Server | `hermes-api-server` | Full tools (drops `clarify`, `text_to_speech` — programmatic access doesn't have an interactive user) |
@@ -29608,14 +29805,14 @@ Defaults to `false`. Only platforms whose adapter implements `delete_message` ho
 - [Home Assistant Integration](homeassistant.md) (plugin catalog)
 - [Mattermost Setup](mattermost.md)
 - [Matrix Setup](matrix.md)
-- [DingTalk Setup](dingtalk.md)
-- [Feishu/Lark Setup](feishu.md)
-- [WeCom Setup](wecom.md)
-- [WeCom Callback Setup](wecom-callback.md)
-- [Weixin Setup (WeChat)](weixin.md)
+- [DingTalk](dingtalk.md) (Hermes Labs plugin)
+- [Feishu/Lark](feishu.md) (official plugin)
+- [WeCom](wecom.md) (Hermes Labs plugin)
+- [WeCom Callback](wecom-callback.md) (Hermes Labs plugin)
+- [Weixin (WeChat)](weixin.md) (official plugin, installed by default)
 - [BlueBubbles Setup (iMessage)](bluebubbles.md)
 - [Photon Setup (iMessage)](photon.md)
-- [QQBot Setup](qqbot.md)
+- [QQ Bot](qqbot.md) (official plugin, installed by default)
 - [Yuanbao](yuanbao.md) (Hermes Labs plugin)
 - [Microsoft Teams Setup](teams.md)
 - [Teams Meetings Pipeline](teams-meetings.md)
@@ -29859,7 +30056,7 @@ platforms:
 
 Priority is applied to the **combined** candidate list (core commands, plugin commands, and skill commands) before the cap is enforced — so a prioritized skill command is guaranteed a menu slot even when core commands alone would fill the menu. Previously skills were always trimmed first and alphabetically, so late-alphabet skills could never appear regardless of `priority`.
 
-Telegram allows up to 100 BotCommands, but large command payloads can fail. Hermes defaults to 60 for reliability and clamps configured values to `1..100`; use `/commands` for the full command list.
+Telegram allows up to 100 BotCommands, but large command payloads can fail. Hermes defaults to 60 for reliability and clamps configured values to `1..100`; use `/help <page>` (e.g. `/help 2`) for the full command list.
 
 ### Inline command picker: search every command (no cap)
 
@@ -30640,7 +30837,7 @@ Hermes will:
 2. If both are true, enable multi-session topic mode for this DM
 3. Reply with a list of previous unlinked Telegram sessions the user can restore
 
-After activation, the **root DM is a lobby**: normal prompts are rejected with guidance pointing at **All Messages**. System commands (`/status`, `/sessions`, `/usage`, `/help`, etc.) still work in the root.
+After activation, the **root DM is a lobby**: normal prompts are rejected with guidance pointing at **All Messages**. System commands (`/status`, `/resume`, `/usage`, `/help`, etc.) still work in the root.
 
 ### Creating a new topic (end-user flow)
 
@@ -31032,6 +31229,7 @@ gateway:
 
 - A user listed in `allow_admin_from` for a scope (DM or group) can run **every** registered slash command — built-in commands AND plugin-registered ones — through the live registry.
 - A user in `allow_from` but **not** in `allow_admin_from` can only run commands listed in `user_allowed_commands`, plus the always-allowed floor: `/help` and `/whoami`.
+- Forms folded into another command keep their own key, so allowing the parent alone does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
 - Plain chat (non-slash messages) is unaffected. Non-admin users can still talk to the agent normally, they just can't trigger arbitrary commands.
 - **Backward compat:** if `allow_admin_from` is not set for a scope, slash command gating is disabled for that scope. Existing installs keep working with no changes.
 - DM admin status does not imply group admin status. Each scope has its own admin list.
@@ -31996,6 +32194,7 @@ gateway:
 
 - A user in `allow_admin_from` for a scope (DM or server channel) can run **every** registered slash command — built-in AND plugin-registered — through the live command registry.
 - A user not in `allow_admin_from` can only run commands listed in `user_allowed_commands`, plus the always-allowed floor: `/help` and `/whoami`.
+- Forms folded into another command keep their own key, so allowing the parent alone does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
 - Plain chat (non-slash messages) is unaffected. Non-admin users can still talk to the agent normally; they just can't trigger arbitrary commands.
 - **Backward compat:** if `allow_admin_from` is not set for a scope, slash command gating is disabled for that scope. Existing installs keep working with no changes.
 - DM admin status does not imply server-channel admin status. Each scope has its own admin list.
@@ -34621,7 +34820,7 @@ Before setup, here's the part most people want to know: how Hermes behaves once 
 | **Rooms** | By default, Hermes requires an `@mention` to respond. Set `MATRIX_REQUIRE_MENTION=false` or add room IDs to `MATRIX_FREE_RESPONSE_ROOMS` for free-response rooms. Room invites are auto-accepted. A deliberately-created 2-person room is still classified as a DM (see above) and silently bypasses `MATRIX_ALLOWED_ROOMS`, `MATRIX_REQUIRE_MENTION`, and `MATRIX_FREE_RESPONSE_ROOMS` — add a third member if you need it to behave like a regular room. |
 | **Threads** | Hermes supports Matrix threads (MSC3440). If you reply in a thread, Hermes keeps the thread context isolated from the main room timeline. Threads where the bot has already participated do not require a mention. |
 | **Auto-threading** | By default, Hermes auto-creates a thread for each message it responds to in a room. This keeps conversations isolated. Set `MATRIX_AUTO_THREAD=false` to disable. Set `MATRIX_DM_AUTO_THREAD=true` (default false) to also auto-create threads for DM messages — this is distinct from `MATRIX_DM_MENTION_THREADS`, which only starts a thread when the bot is `@mentioned` in a DM. Rooms with 2 or fewer joined members are DM-classified (see above) and follow `MATRIX_DM_AUTO_THREAD`, not `MATRIX_AUTO_THREAD`. |
-| **Commands** | Hermes accepts normal `/commands` when your Matrix client sends them. If your client reserves `/` for local commands, use `!commands` instead; Hermes normalizes known `!command` aliases to `/command`. |
+| **Commands** | Hermes accepts normal `/commands` when your Matrix client sends them. If your client reserves `/` for local commands, use `!help` instead; Hermes normalizes known `!command` aliases to `/command`. |
 | **Interactive controls** | Dangerous-command approval and `/model` selection can use Matrix reactions. Approval reactions can be limited to the user who requested the action. |
 | **Thinking and tool activity** | Matrix uses threaded, editable thinking/tool-activity panes when gateway progress is enabled, so updates do not flood the main room timeline. |
 | **Shared rooms with multiple users** | By default, Hermes isolates session history per user inside the room. Two people talking in the same room do not share one transcript unless you explicitly disable that. |
@@ -34928,6 +35127,21 @@ message in the room or the room has gone 10 minutes without a notice. Set
 `gateway.bot_loop_guard.bot_replies_expect_reply: true` in `config.yaml` for a
 workflow that needs back-and-forth (still capped at `max_hops`, default 4).
 
+### Messages sent while the gateway is offline
+
+Startup drops old events by default, and logs one WARNING per connect with the count and age range (`Matrix: initial sync skipped N message(s) older than startup …`; with E2EE, one more `decrypted backlog skipped …` line for events decrypted after the sync). Opt in with `config.yaml` (seconds, clamped to 0–86400; default `0`):
+
+```yaml
+platforms:
+  matrix:
+    extra:
+      catch_up_window_seconds: 3600
+```
+
+On restart, a saved per-profile sync cursor makes the newest 20 old messages per room within the window eligible, up to 100 overall; normal room, ignore-pattern, and mention rules still apply. The first start has no saved cursor and does not replay history. Catch-up excludes your account's own messages, events older than the saved checkpoint (with a 5-second tolerance), and rooms whose state or timeline contains your account's join or rejoin at or after that bound. Display-name or avatar changes with a previous membership of `join` do not count; without previous membership, a join is treated as real and the room is skipped (lossy, safe direction).
+
+Limited timelines after long downtime are logged; their gaps are not recovered. The cursor is saved before dispatch: a crash mid-batch loses messages rather than duplicating them. Only the gateway reads or advances the cursor: a cron delivery or `hermes send` while the gateway is stopped leaves the offline messages for the gateway's next start. If the homeserver rate-limits the catch-up sync, Hermes backs off and retries; when the limit outlasts that, the connect fails with the cursor kept and the gateway's reconnect retries it. See also Telegram's [drop_pending_on_cold_boot](./telegram.md) and Discord's [missed_message_backfill](./discord.md).
+
 Outbound whole-room notifications are disabled by default. Keep
 `MATRIX_ALLOW_ROOM_MENTIONS=false` unless the bot is explicitly allowed to wake
 the whole room with `@room`.
@@ -35152,8 +35366,8 @@ To find a Room ID: in Element, go to the room → **Settings** → **Advanced** 
 ## Commands in Matrix
 
 Hermes supports the same gateway commands in Matrix that it supports on other
-messaging platforms, including `/commands`, `/model`, `/stop`, `/queue`,
-`/steer`, `/goal`, `/subgoal`, `/bg`, `/btw`, `/tasks`, and
+messaging platforms, including `/help`, `/model`, `/stop`, `/queue`,
+`/steer`, `/goal`, `/bg`, `/btw`, `/tasks`, and
 `/yolo`.
 
 Some Matrix clients reserve leading `/` for local client commands and may not
@@ -35161,7 +35375,7 @@ send unknown slash commands to the room. In that case, use `!` as a Matrix-safe
 alias:
 
 ```text
-!commands
+!help
 !model
 !model gpt-5.5 --provider openrouter
 !queue continue with the next task
@@ -35183,6 +35397,8 @@ such as `!important` remain normal chat messages.
 ### Bot joins rooms but silently drops every message (clock skew)
 
 **Cause**: The host's system clock is set ahead of real time. The Matrix adapter applies a 5-second startup-grace filter (`event_ts < startup_ts - 5`) to ignore events replayed from initial sync. When the wall clock is ahead, every incoming event looks "older than startup" and is dropped before reaching the message handler — the bot appears connected but never replies. See [#12614](https://github.com/NousResearch/hermes-agent/issues/12614).
+
+Offline catch-up only exempts selected startup events; it does not fix clock skew.
 
 **Symptom**: Gateway log shows `Matrix: dropped N live events as 'too old' more than 30s after startup`.
 
@@ -36997,7 +37213,7 @@ Speech-to-text supports eight providers: local faster-whisper (free, runs on-dev
 ## Memory & Personalization
 
 - **[Built-in Memory](../user-guide/features/memory.md)** — Persistent, curated memory via `MEMORY.md` and `USER.md` files. The agent maintains bounded stores of personal notes and user profile data that survive across sessions.
-- **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Two providers ship with Hermes: RetainDB (hybrid search) and ByteRover (CLI-based); Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `hermes plugins install <name>`.
+- **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `hermes plugins install <name>`, as are ByteRover (CLI-based) and RetainDB (hybrid search), now unsupported Hermes Labs plugins.
 
 ## Messaging Platforms
 
@@ -37095,7 +37311,7 @@ You need at least one way to connect to an LLM. Use `hermes model` to switch pro
 | **AWS Bedrock** | `hermes model` → "AWS Bedrock" (provider: `bedrock`; standard AWS credentials chain via boto3) |
 | **NVIDIA Build** | `NVIDIA_API_KEY` in `~/.hermes/.env` (provider: `nvidia`; NIM-hosted models on build.nvidia.com) |
 | **Ollama Cloud** | `hermes model` → "Ollama Cloud" (provider: `ollama-cloud`; cloud-hosted Ollama API) |
-| **Qwen OAuth** | `hermes model` → "Qwen OAuth" (provider: `qwen-oauth`; browser PKCE login) |
+| **Qwen OAuth** | Discontinued: Qwen ended the free tier on 2026-04-15. Use Alibaba Cloud (Token Plan), Alibaba Cloud (Coding Plan) or Qwen Cloud instead (see [Qwen Portal (OAuth)](#qwen-portal-oauth)) |
 | **MiniMax OAuth** | `hermes model` → "MiniMax (OAuth)" (provider: `minimax-oauth`; browser PKCE login) |
 | **StepFun** | `STEPFUN_API_KEY` in `~/.hermes/.env` (provider: `stepfun`) |
 | **LM Studio** | `hermes model` → "LM Studio" (provider: `lmstudio`, optional `LM_API_KEY`) |
@@ -37364,7 +37580,7 @@ If your ChatGPT plan doesn't include GPT-6.2, select `gpt-6-sol` instead.
 If your plan includes GPT-6.2 but the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md)
 rejects it on an older binary, update the binary Hermes launches (including any explicit
 `model.codex_bin` path) to a compatible release, such as [0.169.1](https://github.com/openai/codex/releases/tag/rust-v0.169.1).
-Alternatively, use `/codex-runtime auto` and start a fresh session to use Hermes' native route.
+Alternatively, use `/model --runtime auto` and start a fresh session to use Hermes' native route.
 Neither option changes your plan's model access.
 
 Both models use Responses for tool calling, accept text and images, and support reasoning
@@ -37517,18 +37733,13 @@ vertex:
 
 ### Qwen Portal (OAuth)
 
-Alibaba's Qwen Portal with browser-based OAuth login. Pick **Qwen OAuth (Portal)** in `hermes model`, sign in through the browser, and Hermes persists the refresh token.
+:::warning Discontinued
+Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `hermes model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet ([#156945](https://github.com/NousResearch/hermes-agent/issues/156945)).
+:::
 
-```bash
-hermes model
-# → pick "Qwen OAuth (Portal)"
-# → browser opens; sign in with your Alibaba account
-# → confirm — credentials are saved to ~/.hermes/auth.json
+`qwen-oauth` reads the token file the old Qwen CLI free-tier login wrote (`~/.qwen/oauth_creds.json`) and keeps working only while an existing token from that login is still accepted. Hermes refreshes that token in place but cannot create a new login.
 
-hermes chat   # uses portal.qwen.ai/v1 endpoint
-```
-
-Or configure `config.yaml`:
+To use an existing token, configure `config.yaml`:
 ```yaml
 model:
   provider: "qwen-oauth"
@@ -37538,7 +37749,7 @@ model:
 Set `HERMES_QWEN_BASE_URL` only if the portal endpoint relocates (default: `https://portal.qwen.ai/v1`).
 
 :::tip Qwen OAuth vs Qwen Cloud (Alibaba DashScope)
-`qwen-oauth` uses the consumer-facing Qwen Portal with OAuth login — ideal for individual users. The `alibaba` provider uses Qwen Cloud (Alibaba DashScope) with a `DASHSCOPE_API_KEY` — ideal for programmatic / production workloads. Both route to Qwen-family models but live at different endpoints.
+`qwen-oauth` used the consumer Qwen Portal through the old Qwen CLI login, which is discontinued. The `alibaba` provider uses Qwen Cloud (Alibaba DashScope) with a `DASHSCOPE_API_KEY`, and `alibaba-token-plan` / `alibaba-coding-plan` use Alibaba Cloud's subscription keys. Both route to Qwen-family models but live at different endpoints.
 :::
 
 ### Alibaba Cloud (Coding Plan)
@@ -38921,7 +39132,7 @@ API key is required.
 4. Complete browser OAuth. If needed, run `hermes mcp login n8n-official`
    or use **Authorize** on the configured server in Desktop or the dashboard.
 5. Review tools with `hermes mcp configure n8n-official`, then start a new
-   session or use `/reload-mcp`.
+   session or use `/reload mcp`.
 
 The Hermes backend must be able to reach the URL. n8n controls permissions
 and workflow exposure; some tools modify or run workflows. See
@@ -39043,7 +39254,7 @@ mcp_servers:
 
 Read the entry's `post_install` notes for the exact app type and redirect URL
 to register, then run `hermes mcp login <name>` and restart (or
-`/reload-mcp`) the session or gateway that should expose the tools. The
+`/reload mcp`) the session or gateway that should expose the tools. The
 dashboard / Desktop **Authorize** button works too: because the client is
 pre-registered with a pinned `redirect_port`, Hermes keeps the registered
 loopback callback (`http://localhost:27890/callback`) instead of the
@@ -39285,7 +39496,7 @@ Hermes reads MCP config from `~/.hermes/config.yaml` under `mcp_servers`.
 | `enabled` | bool | If `false`, Hermes skips the server entirely |
 | `supports_parallel_tool_calls` | bool | If `true`, tools from this server may run concurrently |
 | `events` | bool | If `true`, register the experimental MCP events tools for this server (default `false`). See [MCP Events](#mcp-events-experimental) |
-| `single_instance` | bool | If `true`, this stdio server must have exactly one live child system-wide (a single-writer datastore). A second Hermes context that finds the resource already held parks quietly — no timed self-probe — and is revived by an explicit reconnect (`/reload-mcp` or `hermes mcp` refresh) once the owning instance exits. |
+| `single_instance` | bool | If `true`, this stdio server must have exactly one live child system-wide (a single-writer datastore). A second Hermes context that finds the resource already held parks quietly — no timed self-probe — and is revived by an explicit reconnect (`/reload mcp` or `hermes mcp` refresh) once the owning instance exits. |
 | `tools` | mapping | Per-server tool filtering and utility policy |
 
 ### Minimal stdio example
@@ -39532,7 +39743,7 @@ That keeps the tool list clean.
 
 Hermes discovers MCP servers at startup and registers their tools into the normal tool registry.
 
-Servers are connected at most **4 at a time** per discovery pass (startup, `/reload-mcp`, config
+Servers are connected at most **4 at a time** per discovery pass (startup, `/reload mcp`, config
 watcher). Every stdio server spawns its own child-process tree, so an unbounded pass with many servers
 used to launch them all in the same instant — a CPU/RAM spike and, on multi-profile fleets, a burst of
 simultaneous provider calls. Tune it in `config.yaml`:
@@ -39551,7 +39762,7 @@ A server with `lazy: true` is registered from the on-disk schema cache instead: 
 
 ### Dynamic Tool Discovery
 
-MCP servers can notify Hermes when their available tools change at runtime by sending a `notifications/tools/list_changed` notification. When Hermes receives this notification, it automatically re-fetches the server's tool list and updates the registry — no manual `/reload-mcp` required.
+MCP servers can notify Hermes when their available tools change at runtime by sending a `notifications/tools/list_changed` notification. When Hermes receives this notification, it automatically re-fetches the server's tool list and updates the registry — no manual `/reload mcp` required.
 
 This is useful for MCP servers whose capabilities change dynamically (e.g. a server that adds tools when a new database schema is loaded, or removes tools when a service goes offline).
 
@@ -39562,16 +39773,16 @@ The refresh is lock-protected so rapid-fire notifications from the same server d
 If you change MCP config, use:
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
-This reloads MCP servers from config and refreshes the available tool list. It is also the explicit way to re-probe availability-gated tools (Docker, plugin credentials such as `HASS_TOKEN`, OAuth…): a session's tool set is otherwise frozen, so a credential or daemon that appears mid-session is only picked up on `/reload-mcp`, `/new`, or context compaction. For runtime tool changes pushed by the server itself, see [Dynamic Tool Discovery](#dynamic-tool-discovery) above.
+This reloads MCP servers from config and refreshes the available tool list. It is also the explicit way to re-probe availability-gated tools (Docker, plugin credentials such as `HASS_TOKEN`, OAuth…): a session's tool set is otherwise frozen, so a credential or daemon that appears mid-session is only picked up on `/reload mcp`, `/new`, or context compaction. For runtime tool changes pushed by the server itself, see [Dynamic Tool Discovery](#dynamic-tool-discovery) above.
 
-A running messaging gateway (`hermes gateway run`) also watches `config.yaml` on its own: within about a minute of you removing an `mcp_servers` entry or setting `enabled: false`, that server's connection is torn down; a newly added entry is connected. A server whose first connect failed (an unreachable host, or an OAuth server on a headless box that had no token yet) is retried automatically on its connect cooldown schedule (30 s, doubling up to 10 min) once you fix the cause. No restart or `/reload-mcp` needed for the edit to take effect.
+A running messaging gateway (`hermes gateway run`) also watches `config.yaml` on its own: within about a minute of you removing an `mcp_servers` entry or setting `enabled: false`, that server's connection is torn down; a newly added entry is connected. A server whose first connect failed (an unreachable host, or an OAuth server on a headless box that had no token yet) is retried automatically on its connect cooldown schedule (30 s, doubling up to 10 min) once you fix the cause. No restart or `/reload mcp` needed for the edit to take effect.
 
-**Parked servers.** A server that keeps failing (its initial connect attempts or its reconnect budget are used up) is parked: its tools are removed and Hermes tries one reconnect on its own after 5 minutes, then waits twice as long after each failed try, up to one hour. Each try starts the server once, so a broken `npx`/`uvx` command is not re-run in a tight loop. A healthy session resets the wait to 5 minutes, and `/reload-mcp` retries at once.
+**Parked servers.** A server that keeps failing (its initial connect attempts or its reconnect budget are used up) is parked: its tools are removed and Hermes tries one reconnect on its own after 5 minutes, then waits twice as long after each failed try, up to one hour. Each try starts the server once, so a broken `npx`/`uvx` command is not re-run in a tight loop. A healthy session resets the wait to 5 minutes, and `/reload mcp` retries at once.
 
-**Expired OAuth tokens in the background.** The gateway, `/reload-mcp`, and the periodic self-probe of a parked server never open a browser — nobody is there to complete the flow. When a refresh token dies, the server parks with a warning in `gateway.log` and you re-authorize once with `hermes mcp login <server>` (or the Desktop/dashboard *Authorize* button); the parked server picks the new token up on its next probe. Until the token files change, starting new sessions does not retry the rejected token: only the timed self-probe does, so a dead grant cannot hammer the provider's token endpoint.
+**Expired OAuth tokens in the background.** The gateway, `/reload mcp`, and the periodic self-probe of a parked server never open a browser — nobody is there to complete the flow. When a refresh token dies, the server parks with a warning in `gateway.log` and you re-authorize once with `hermes mcp login <server>` (or the Desktop/dashboard *Authorize* button); the parked server picks the new token up on its next probe. Until the token files change, starting new sessions does not retry the rejected token: only the timed self-probe does, so a dead grant cannot hammer the provider's token endpoint.
 
 ### Toolsets
 
@@ -41930,7 +42141,7 @@ The command exits with status 1 when any entry is not ready, so cron jobs and CI
 | xAI (Grok) | `xai` (alias `grok`) | `XAI_API_KEY` (optional: `XAI_BASE_URL`) |
 | xAI Grok OAuth (SuperGrok) | `xai-oauth` (alias `grok-oauth`) | `hermes model` → xAI Grok OAuth (browser login; SuperGrok subscription) |
 | AWS Bedrock | `bedrock` | Standard boto3 auth (`AWS_REGION` + `AWS_PROFILE` or `AWS_ACCESS_KEY_ID`) |
-| Qwen Portal (OAuth) | `qwen-oauth` | `hermes model` (Qwen Portal OAuth; optional: `HERMES_QWEN_BASE_URL`) |
+| Qwen Portal (OAuth) | `qwen-oauth` | Discontinued; existing `~/.qwen/oauth_creds.json` token only (optional: `HERMES_QWEN_BASE_URL`) |
 | MiniMax (OAuth) | `minimax-oauth` | `hermes model` (MiniMax portal OAuth) |
 | OpenCode Zen | `opencode-zen` | `OPENCODE_ZEN_API_KEY` |
 | CommandCode | `commandcode` (alias `commandcode-chat`; Claude via `commandcode-anthropic`) | `COMMANDCODE_API_KEY` |
@@ -42559,6 +42770,10 @@ CLI while its only credential is benched or quarantined, startup prints the fail
 the remaining cooldown (or the `hermes auth add <provider>` re-login for a dead one) — the first-run
 "No inference provider is configured yet" wizard is offered only when the resolver finds nothing
 configured at all.
+
+## Agent-CLI providers (several logins in one profile)
+
+A provider plugin that runs an agent CLI (for example the Claude Subscription DirectSDK plugin, which runs Claude Code) can pool that CLI's logins the same way: `hermes auth add <provider>` stores one row per login (the plugin decides what a row is: a CLI config directory, or a long-lived token), and every request, auxiliary call and rotation hands the selected row to the CLI. A usage-limit error benches that login until its reset time and the next request uses the next login; a signed-out login shows as `signed out (left rotation; sign in again)` in `hermes auth list` and is skipped. `credential_pool_strategies` applies to them like any pool: the pick moves on each runtime resolution, not each turn (a chat keeps the login it started on until that login is benched; a one-shot run can resolve more than once), and every resolution is saved, so `least_used` and `round_robin` balance across sessions, one-shot runs and processes. Keep the default `fill_first` for these: every switch to another account starts with a cold prompt cache there. When every login is cooling down or signed out, the turn is refused with the soonest reset instead of running the CLI on its default login; an auxiliary task (titles, compression) with a `fallback_chain` uses that backup instead. A signed-out login stays in the pool (it is not pruned after a day like a dead API key), so the profile keeps refusing until you sign it in again or `hermes auth remove` it. These logins belong to the profile that added them: unlike API keys, a named profile never falls back to the root profile's rows, so its own login (and the plugin's profile-isolation setting) still applies.
 
 ## Custom Endpoint Pools
 
@@ -44316,7 +44531,7 @@ You can verify MCP in a few ways:
 
 - Hermes banner/status should show MCP integration when configured
 - ask Hermes what tools it has available
-- use `/reload-mcp` after config changes
+- use `/reload mcp` after config changes
 - check logs if the server failed to connect
 - run `hermes mcp test <server>` from a shell — it connects, lists the
   discovered tools, and exits `0` on a completed connect, `1` when the
@@ -44395,7 +44610,7 @@ hermes mcp test chrome-devtools-win
 Then start a fresh Hermes session or run:
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ### Typical prompt
@@ -44662,7 +44877,7 @@ tools:
 Then reload:
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ### Phase 3: add a second server with different policy
@@ -44720,7 +44935,7 @@ Examples:
 ### Reload after config changes
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 Do this after changing:
@@ -47243,15 +47458,18 @@ hermes-agent/
 │   ├── file_tools.py         # read_file, write_file, patch, search_files
 │   ├── web_tools.py          # web_search, web_extract
 │   ├── browser_use_cli.py    # browser_exec — Python over CDP (browser-harness)
-│   ├── browser_session.py    # Per-task browser sessions (+ browser_session_*.py siblings)
-│   ├── browser_launcher.py   # Local Chromium launch, reuse and orphan reaping
 │   ├── code_execution_tool.py # execute_code sandbox
-│   ├── delegate_tool.py      # Subagent delegation
-│   ├── mcp_tool.py           # MCP client facade (+ mcp_tool_*.py siblings)
+│   ├── delegate_task_tool.py # The delegate_task tool (runtime: agent/subagents/)
+│   ├── mcp/                  # MCP client package (client.py + sibling modules)
 │   ├── credential_files.py   # File-based credential passthrough
 │   ├── env_passthrough.py    # Env var passthrough for sandboxes
 │   ├── ansi_strip.py         # ANSI escape stripping
 │   └── environments/         # Terminal backends (local, docker, ssh, modal, daytona, vercel_sandbox)
+│
+├── browser/                  # Browser sessions, Chromium launch and the CDP supervisor
+│   ├── session.py            # Per-task browser sessions (+ session_*.py siblings)
+│   ├── launcher.py           # Local Chromium launch, reuse and orphan reaping
+│   └── supervisor.py         # Persistent CDP supervisor (dialogs, frames)
 │
 ├── gateway/                  # Messaging platform gateway
 │   ├── run.py                # GatewayRunner facade — message dispatch (+ run_*.py siblings)
@@ -47265,12 +47483,13 @@ hermes-agent/
 │                             #   msgraph_webhook
 │
 ├── plugins/platforms/        # Bundled platform plugins: telegram, discord, slack,
-│                             #   whatsapp, matrix, mattermost, email, sms, dingtalk,
-│                             #   feishu, wecom, irc, line, teams, google_chat,
+│                             #   whatsapp, matrix, mattermost, email, sms,
+│                             #   feishu, irc, line, teams, google_chat,
 │                             #   buzz, ntfy, photon, raft, simplex, whatsapp_cloud,
-│                             #   signal, weixin, bluebubbles, qqbot
+│                             #   signal, weixin, bluebubbles
 │                             #   (Home Assistant: `homeassistant` catalog plugin;
-│                             #    Yuanbao: `yuanbao` Hermes Labs plugin)
+│                             #    QQ Bot: official `qqbot` plugin, installed by default;
+│                             #    Yuanbao, DingTalk, WeCom: Hermes Labs plugins)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)
@@ -47423,7 +47642,7 @@ model_tools.py  (imports tools/registry + triggers tool discovery)
 run_agent.py, cli.py, batch_runner.py, environments/
 ```
 
-This chain means tool registration happens at import time, before any agent instance is created. Any `tools/*.py` file with a top-level `registry.register()` call is auto-discovered — no manual import list needed.
+This chain means tool registration happens at import time, before any agent instance is created. `discover_builtin_tools()` imports the tool modules named in `_TOOL_MODULES` in `tools/registry.py`; `just check` fails when a file that registers a tool is missing from that list.
 
 ---
 
@@ -48372,7 +48591,7 @@ auxiliary:
 | `in_place` | `true` | bool | Compact on the same session id instead of rotating to a new one (see below) |
 | `prepare_ahead` | `false` | bool | Opt-in: near the trigger, write the next summary in the background and splice it at the next automatic compaction when it still covers the same messages (see below) |
 
-Cache-edge compaction is step 2 of the prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no key; see Prompt caching below). Every compaction path summarizes first and archives after. `CompactionWindowMixin._plan_compaction_window` (`agent/context_compressor_window.py`) is write-free and only sets the boundaries; `summary_view` puts the window's ORIGINAL tool results back for the summarizer (a `clarify` result keeps its filtered one-liner, which drops legacy headless notices), and `_commit_window` runs only once a summary exists: `tool_result_storage.archive_compaction_drops` writes each removed or shortened original byte-exact to `cache/pruned/` (short and duplicate string results too) and points its stub at the file, `_offload_window_results` archives the window's whole results, and lean mode demotes stale tail results. The prepared pass (`agent/prepared_compaction.py`) summarizes `summary_view` rows and writes nothing; the splicing `compress()` archives. An aborted summary writes no archive; a failed write keeps that result whole and the compaction proceeds; on a sandboxed backend the stub names the path the sandbox reads (`tool_result_storage._archive_stub_path`: `cache/pruned` is in `credential_files._CACHE_DIRS`, so docker bind-mounts it and modal/ssh/daytona/vercel_sandbox sync it), and only a backend that does not publish the folder (plugin, hosted scope; `_archive_backend()` is None) keeps plain stubs.
+Cache-edge compaction is step 2 of the prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no key; see Prompt caching below). Every compaction path summarizes first and archives after. `CompactionWindowMixin._plan_compaction_window` (`agent/context_compressor_window.py`) is write-free and only sets the boundaries; `summary_view` puts the window's ORIGINAL tool results back for the summarizer (a `clarify` result keeps its filtered one-liner, which drops legacy headless notices), and `_commit_window` runs only once a summary exists: `tools.results.archive_compaction_drops` writes each removed or shortened original byte-exact to `cache/pruned/` (short and duplicate string results too) and points its stub at the file, `_offload_window_results` archives the window's whole results, and lean mode demotes stale tail results. The prepared pass (`agent/prepared_compaction.py`) summarizes `summary_view` rows and writes nothing; the splicing `compress()` archives. An aborted summary writes no archive; a failed write keeps that result whole and the compaction proceeds; on a sandboxed backend the stub names the path the sandbox reads (`tools.results._archive_stub_path`: `cache/pruned` is in `credential_files._CACHE_DIRS`, so docker bind-mounts it and modal/ssh/daytona/vercel_sandbox sync it), and only a backend that does not publish the folder (plugin, hosted scope; `_archive_backend()` is None) keeps plain stubs.
 
 ### In-place compaction (single stable session id)
 
@@ -49077,7 +49296,7 @@ An optional `profile` selector must match the owning daemon's profile. Caller so
 and routing overrides are rejected; another authenticated actor cannot operate the
 session.
 
-Supported read commands are `/help`, `/commands`, `/status`, `/context`, `/version`,
+Supported read commands are `/help` (including `/help <page>`), `/status`, `/context`, `/version`,
 and `/whoami` (`session:read`). `/title` requires `session:control`, even for a query,
 and retains the existing busy rejection. Registry aliases work. Handler results use
 `{type: "exec", output}`.
@@ -49470,8 +49689,11 @@ canonicalized like Python's `Path.resolve`:
 
 - **POSIX (Linux, macOS):** the candidate must be a directory you own that others cannot write
   (a group-writable home needs the group-privacy check Python does: use the CLI). Use
-  `<candidate>/gateway.sock` when it exists; it must be a socket you own with no group or other
-  access. Otherwise read `<candidate>/gateway.sock.path` (opened without following links: a
+  `<candidate>/gateway.sock` when it exists and is a socket you own with no group or other access.
+  An owned socket that still has group or other access (a shared mount such as a Docker Desktop
+  bind mount that ignores chmod and cannot remove the node) is replaced by the pointer: when the
+  pointer below passes every check, use its target; otherwise refuse with the direct socket's
+  permission error. Without a direct socket, read `<candidate>/gateway.sock.path` (opened without following links: a
   regular file you own, mode 0600, at most 4096 bytes). Its target must be absolute and end in
   `hermes-gw-<sha256 of the canonical home, 16 hex>/control.sock`, inside a 0700 directory you own,
   and be a 0600 socket you own. Do not compare the target's temp root with your own `TMPDIR`: a
@@ -49714,16 +49936,12 @@ plugins/platforms/                  # plugin-packaged adapters (one dir each)
 ├── mattermost/adapter.py   # Mattermost WebSocket API
 ├── email/adapter.py        # Email via IMAP/SMTP
 ├── sms/adapter.py          # SMS via Twilio
-├── dingtalk/adapter.py     # DingTalk WebSocket
 ├── feishu/adapter.py       # Feishu/Lark WebSocket or webhook
-├── wecom/adapter.py        # WeCom (WeChat Work) callback
 ├── line/adapter.py         # LINE Messaging API
 ├── teams/adapter.py        # Microsoft Teams
 ├── signal/adapter.py       # Signal via signal-cli HTTP daemon (SSE + JSON-RPC)
 ├── irc/adapter.py          # IRC (canonical scoped-lock example)
 ├── bluebubbles/adapter.py  # Apple iMessage via BlueBubbles macOS server
-├── weixin/adapter.py       # Weixin (personal WeChat) via iLink Bot API
-├── qqbot/                  # QQ Bot (Tencent QQ) via Official API v2
 └── …                       # google_chat, ntfy, photon, raft, simplex, …
 
 gateway/platforms/                  # core base + HTTP ingress adapters
@@ -50805,7 +51023,7 @@ Hermes supports a configured fallback provider chain — a list of `(provider, m
 
 ### What does NOT support fallback
 
-- **Subagent delegation** (`tools/delegate_tool.py`): subagents inherit the parent's provider but not the fallback config
+- **Subagent delegation** (`agent/subagents/spawn.py`): subagents inherit the parent's provider but not the fallback config
 - **Auxiliary tasks**: use their own independent provider auto-detection chain (see Auxiliary model routing above)
 
 Unpinned cron jobs **do** support fallback: `run_job()` reads `fallback_providers` (or legacy `fallback_model`) from `config.yaml` and passes it to `AIAgent(fallback_model=...)`, matching the gateway's `_load_fallback_model()` pattern. A job with its own `provider` / `model` / `base_url` gets no chain, the same rule as a pinned delegation child. See [Cron Internals](./cron-internals.md).
@@ -50850,12 +51068,13 @@ Make it a **Tool** when it requires end-to-end integration with API keys, custom
 
 ## Overview
 
-Adding a tool touches **2 files**:
+Adding a tool touches **3 files**:
 
 1. **`tools/your_tool.py`** — handler, schema, check function, `registry.register()` call
-2. **`toolsets.py`** — add tool name to `_HERMES_CORE_TOOLS` (or a specific toolset)
+2. **`tools/registry.py`** — add the module name to `_TOOL_MODULES`, the list of tool modules imported at startup
+3. **`toolsets.py`** — add tool name to `_HERMES_CORE_TOOLS` (or a specific toolset)
 
-Any `tools/*.py` file with a top-level `registry.register()` call is auto-discovered at startup — no manual import list required.
+`just check` fails when a file under `tools/` calls `registry.register()` at its top level and is not in `_TOOL_MODULES`.
 
 ## Step 1: Create the Built-in Tool File
 
@@ -50961,9 +51180,18 @@ _HERMES_CORE_TOOLS = [
 },
 ```
 
-## ~~Step 3: Add Discovery Import~~ (No longer needed)
+## Step 3: List the Module
 
-Tool modules with a top-level `registry.register()` call are auto-discovered by `discover_builtin_tools()` in `tools/registry.py`. No manual import list to maintain — just create your file in `tools/` and it's picked up at startup.
+Add the module name to `_TOOL_MODULES` in `tools/registry.py`:
+
+```python
+_TOOL_MODULES: tuple[str, ...] = (
+    ...
+    "tools.your_tool",
+)
+```
+
+`discover_builtin_tools()` imports exactly the modules in this list at startup, in this order. `scripts/check_tool_discovery.py` (part of `just check`) fails when a module that registers a tool is missing from it. A tool that is a package registers from `tools/<pkg>/tool.py` and is listed as `tools.<pkg>.tool`.
 
 ## Async Handlers
 
@@ -50981,7 +51209,7 @@ registry.register(
     schema=WEATHER_SCHEMA,
     handler=lambda args, **kw: weather_tool_async(args.get("location", "")),
     check_fn=check_weather_requirements,
-    is_async=True,  # registry calls _run_async() automatically
+    is_async=True,  # registry calls run_async() automatically
 )
 ```
 
@@ -51808,7 +52036,7 @@ lists each import of it.
 | Fetch a URL with an existing `aiohttp.ClientSession`, every redirect hop SSRF-checked (credential-bearing cross-origin hops refused, one `total` timeout for the chain) | `async with gateway.platforms.helpers.ssrf_checked_aiohttp_get(session, url, **get_kwargs) as resp:` (raises `ValueError` on a blocked hop) |
 | Own DM/group policy (`dm_policy` / `group_policy` / allowlists) | `from gateway.platforms.access_policy_mixin import OwnAccessPolicyMixin` |
 | Resolve an approval from a native button | `from tools.approval import resolve_gateway_approval_card` (pass the card's request id; a call without one resolves nothing. Every request starts Deny-only: render through `_send_exec_approval_prompt` so the base `send_exec_approval` can lift the mark once the card shows the whole command. `resolve_gateway_approval` answers the oldest pending request) |
-| Refuse a click from someone who may not answer the approval (not its requester when `approvals.approvers` is narrowed; not allowed `/approve` / `/deny` when the chat sets `allow_admin_from`) | `from gateway.approval_actor import approval_refusal, refusal_text`: call `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` before resolving (the `choice` lets the chat's slash admin gate check the answer's own `/approve` or `/deny`); a non-`None` result is the requester's name, reply privately with `refusal_text(name)` and leave the approval pending. Then settle with `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)`, which rechecks the clicker against the entry it settles in the same critical section. Slash-confirm and clarify taps use `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` and `clarify_refusal(clarify_id, clicker_id, extra=...)` the same way, before `slash_confirm.resolve` / `resolve_gateway_clarify` / `mark_awaiting_text` |
+| Refuse a click from someone who may not answer the approval (not its requester when `approvals.approvers` is narrowed; not allowed `/approve` / `/deny` when the chat sets `allow_admin_from`) | `from gateway.approval_actor import approval_refusal, approval_is_list_only, refusal_text`: call `approval_refusal(session_key, clicker_id, extra=self.config.extra, request_id=..., choice=choice)` before resolving (the `choice` lets the chat's slash admin gate check the answer's own `/approve` or `/deny`); a non-`None` result is the requester's name, reply privately with `refusal_text(name)` and leave the approval pending (stay silent instead when `approval_is_list_only(session_key, request_id)` is true: under `approvals.approvers_only` a visible refusal in a peer-bot room can become another bot's input). Then settle with `resolve_gateway_approval_card(session_key, choice, request_id, actor_id=clicker_id, extra=self.config.extra)`, which rechecks the clicker against the entry it settles in the same critical section. Slash-confirm and clarify taps use `slash_confirm_refusal(session_key, confirm_id, clicker_id, extra=...)` and `clarify_refusal(clarify_id, clicker_id, extra=...)` the same way, before `slash_confirm.resolve` / `resolve_gateway_clarify` / `mark_awaiting_text` |
 | Refuse a picker-card (`send_model_picker` / `send_choice_picker`) or `/update` prompt click from someone other than its opener | `from gateway.approval_actor import picker_refusal, update_prompt_refusal, refusal_text`: `picker_refusal(on_selected, clicker_id, extra=self.config.extra)` with the callback the picker was sent with, or `update_prompt_refusal(clicker_id, extra=self.config.extra)`; a non-`None` result is the opener's name: reply privately with `refusal_text(name)` and leave the card open. The opener and the chat scope's admins always pass |
 | Native clarify buttons | `tools.clarify_gateway`: `get_pending(clarify_id)` (the pending entry or `None`; read `session_key`, `choices`, `multi_select`), `resolve_gateway_clarify(clarify_id, text)`, `mark_awaiting_text(clarify_id)`, `SKIPPED` |
 | `setup_fn` wizard steps | `hermes_cli.gateway_setup_wizard`: `print_setup_header(title)`, `confirm_reconfigure(label, *env_vars)`, `offer_home_channel(home_var, user_id, what)`, `save_env_values(**values)`, `prompt_csv(text, default)`; prompts from `hermes_cli.setup` (`prompt`, `prompt_choice`, `prompt_yes_no`); output from `hermes_cli.cli_output` (`print_info`, `print_success`, `print_warning`, `print_error`); `.env` access through `hermes_cli.config` (`save_env_value`, `get_env_value`) |
@@ -52496,8 +52724,8 @@ async def disconnect(self):
 | Adapter | Pattern | Complexity | Good reference for |
 |---------|---------|------------|-------------------|
 | `plugins/platforms/bluebubbles/adapter.py` | REST + webhook | Medium | Simple REST API integration |
-| `plugins/platforms/weixin/adapter.py` | Long-poll + CDN | High | Media handling, encryption |
-| `plugins/platforms/wecom/callback_adapter.py` | Callback/webhook | Medium | HTTP server, AES crypto, multi-app |
+| `weixin/adapter.py` in [hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin) | Long-poll + CDN | High | Media handling, encryption |
+| `wecom/callback_adapter.py` in [hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom) | Callback/webhook | Medium | HTTP server, AES crypto, multi-app |
 | `plugins/platforms/irc/adapter.py` | Long-poll + IRC protocol | High | Full-featured plugin adapter with scoped token lock |
 
 ---
@@ -53195,7 +53423,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes peer` | Register peer Hermes gateways on other machines and DM their agents' canonical Bot Chats (`hermes peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine bot-to-bot messaging. |
 | `hermes secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.hermes/.env`. |
 | `hermes migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
-| `hermes codex-runtime` | Noninteractive counterpart of `/codex-runtime`: `migrate [--dry-run] [--json]` regenerates the Hermes-managed block in `~/.codex/config.toml` for the selected profile. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
+| `hermes codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Hermes-managed block in `~/.codex/config.toml` for the selected profile. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `hermes status` | Show agent, auth, and platform status. |
 | `hermes usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
 | `hermes cron` | Inspect and tick the cron scheduler. |
@@ -53786,7 +54014,7 @@ Common flags for migration subcommands:
 hermes codex-runtime migrate [--dry-run] [--json]
 ```
 
-Runs the `~/.codex/config.toml` migration that `/codex-runtime codex_app_server` triggers, without a chat session: Hermes' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected profile (`hermes -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Hermes server is preserved and the Hermes projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
+Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_server` triggers, without a chat session: Hermes' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected profile (`hermes -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Hermes server is preserved and the Hermes projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
 
 | Flag | Description |
 |------|-------------|
@@ -54763,7 +54991,7 @@ See [Hooks](../user-guide/features/hooks.md) for event signatures and payload sh
 hermes memory <subcommand>
 ```
 
-Set up and manage external memory provider plugins. Bundled providers: retaindb, byterover; honcho, hindsight, supermemory, mem0, openviking and holographic (plugin catalog) after `hermes plugins install <name>` (`hermes update` does this automatically for a provider already named in `memory.provider`). Only one external provider can be active at a time. Built-in memory (MEMORY.md/USER.md) is always active.
+Set up and manage external memory provider plugins: honcho, hindsight, supermemory, mem0, openviking and holographic (plugin catalog) after `hermes plugins install <name>` (`hermes update` does this automatically for a provider already named in `memory.provider`). Only one external provider can be active at a time. Built-in memory (MEMORY.md/USER.md) is always active.
 
 Subcommands:
 
@@ -54994,7 +55222,7 @@ hermes pets <list|install|select|show|off|scale|remove|doctor>
 | `remove` | Delete an installed pet. |
 | `doctor` | Check pet setup + terminal graphics support. |
 
-You can also generate a brand-new pet from a text description with the `/hatch` slash command. See [Pets](../user-guide/features/pets.md).
+You can also generate a brand-new pet from a text description with the `/pet hatch` slash command. See [Pets](../user-guide/features/pets.md).
 
 ## `hermes sessions`
 
@@ -55110,7 +55338,7 @@ hermes serve [options]
 
 Start the Hermes **backend server** — the JSON-RPC/WebSocket gateway the [desktop app](../user-guide/desktop.md) and remote clients connect to. It is the same server `hermes dashboard` runs, but **headless**: it never opens a browser UI. The desktop app launches its own `hermes serve` backend; use this command directly when you want a headless backend on a remote host. Accepts the same `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` options as `hermes dashboard` below (a non-loopback bind engages the same auth gate). Requires the `[web]` extra; the embedded Chat socket additionally needs `[pty]` on a POSIX host.
 
-**Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `hermes serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `HERMES_BACKEND_READY port=<port>`). When the holder is this profile's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so and that the old command is no longer needed there, and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
+**Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `hermes serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `HERMES_BACKEND_READY port=<port>`). When the holder is this profile's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so, that the address serves the Webapp and not the Web Dashboard's pages, and that the old command cannot start on that port (`--port <other>` runs it beside the gateway), and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
 ## `hermes dashboard`
 
 ```bash
@@ -55327,7 +55555,7 @@ external update owner. See [Updating & Uninstalling](../getting-started/updating
 
 `hermes update` follows this installation's update channel. A source checkout of the official repository defaults to `stable`, the latest published `vX.Y.Z` GitHub release at its exact commit; forks and mirrors default to `main`. To follow every commit on `main` instead, run `hermes update --set-channel main`; `hermes update --set-channel stable` switches back. On the `main` channel, a checkout on another branch may be switched to the update branch before pulling. Commit branch work before updating when you want to keep it outside the update autostash flow.
 
-After an update, when this profile still runs an old `hermes dashboard` / `hermes serve` backend, `hermes update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `hermes -p <profile> gateway migrate --backends --apply --dry-run` (`hermes -p default` for the default profile). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks profiles up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes hermes -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` in PowerShell; a home that is not a profile is named the same way with its own path (see [Planning a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Hermes older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated hermes first. The update looks for such a backend (the way `hermes gateway migrate --backends` reports them) only when it already met a serve/dashboard backend of this profile (not a Desktop's, not another profile's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
+After an update, when this profile still runs an old `hermes dashboard` / `hermes serve` backend, `hermes update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `hermes -p <profile> gateway migrate --backends --apply --dry-run` (`hermes -p default` for the default profile). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks profiles up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes hermes -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` in PowerShell; a home that is not a profile is named the same way with its own path (see [Planning a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Hermes older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated hermes first. The update looks for such a backend (the way `hermes gateway migrate --backends` reports them) only when it already met a serve/dashboard backend of this profile (not a Desktop's, not another profile's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
 
 | Option | Description |
 |--------|-------------|
@@ -55389,6 +55617,8 @@ Installed skills are also exposed as dynamic slash commands on both surfaces. (`
 
 Every messaging platform that supports a per-user allowlist (Telegram, Discord, Slack, Matrix, Mattermost, Signal, …) also supports a two-tier slash command split: **admins** get every registered command, **regular users** only get the names you list in `user_allowed_commands` (plus the always-allowed floor `/help` and `/whoami`). Configure `allow_admin_from` and `user_allowed_commands` (and the per-group equivalents `group_allow_admin_from` / `group_user_allowed_commands`) inside the platform's `extra:` block in `~/.hermes/config.yaml`.
 
+A few forms that folded into another command keep their own `user_allowed_commands` key, so allowing the parent command does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+
 See the per-platform docs for examples — the structure is identical across platforms:
 
 - [Telegram](../user-guide/messaging/telegram.md#slash-command-access-control)
@@ -55408,7 +55638,7 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 
 | Command | Description |
 |---------|-------------|
-| `/new [name]` (alias: `/reset`) | Start a new session (fresh session ID + history). Optional `[name]` sets the initial session title — e.g. `/new my-experiment` opens a fresh session already titled `my-experiment` so it's easy to find later with `/resume` or `/sessions`. Append `now`, `--yes`, or `-y` to skip the confirmation modal — e.g. `/reset now`, `/new --yes my-experiment`. |
+| `/new [name]` (alias: `/reset`) | Start a new session (fresh session ID + history). Optional `[name]` sets the initial session title — e.g. `/new my-experiment` opens a fresh session already titled `my-experiment` so it's easy to find later with `/resume`. Append `now`, `--yes`, or `-y` to skip the confirmation modal — e.g. `/reset now`, `/new --yes my-experiment`. |
 | `/clear` | Clear screen and start a new session |
 | `/history` | Show conversation history (respects `/timestamps`) |
 | `/save <json\|md\|html> [filename] [redact]` | Export the current session as a JSON snapshot, a Markdown transcript, or a standalone HTML page (`markdown` and `snapshot` are accepted aliases). `redact` scrubs API keys, tokens, and credentials before writing and always comes last, after the optional filename: `/save md notes.md redact`. The file is written on your machine, even when the session runs on a remote gateway (an older gateway without `session.export` can only save default-named JSON on its own host). CLI and TUI: `filename` resolves against the current directory, otherwise the file is auto-named under `~/.hermes/sessions/saved/`. Desktop opens a save dialog (pre-filled with `filename` when given). A bare `/save` prints usage in the classic CLI and saves JSON in the TUI and Desktop. |
@@ -55420,22 +55650,21 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 | `/compress [here [N] \| focus topic]` | Manually compress conversation context (flush memories + summarize). `/compress here [N]` summarizes everything except the most recent N exchanges (default 2), kept verbatim — pick your own compression boundary. A focus topic narrows what a full summary preserves. |
 | `/rollback` | List or restore filesystem checkpoints (usage: /rollback [number]) |
 | `/diff [staged\|all\|session] [--stat] [path...]` | Show git changes in the working directory. Default: unstaged changes plus untracked files. `staged` shows what's staged for commit, `all` everything since HEAD, and `session` the cumulative diff of everything Hermes changed here (from the earliest retained checkpoint baseline — requires checkpoints to be enabled; complements `/rollback diff <N>`). `--stat` prints just the changed-file summary; path arguments restrict the diff. |
-| `/snapshot [create\|restore <id>\|prune]` (alias: `/snap`) | Create or restore state snapshots of Hermes config/state. `create [label]` saves a snapshot, `restore <id>` reverts to it, `prune [N]` removes old snapshots, or list all with no args. In classic `hermes chat`, restore closes the local readers and drains the local gateway before restoring offline, then reconnects with the restored history (or creates a new session if the snapshot predates it). A multiplexed secondary profile is stopped and re-served without restarting the other profiles; restoring the launch profile drains the whole gateway. Database restoration retains its exclusive-maintenance gate and SQLite backup safety checks: a holder that cannot be stopped still prevents restoration. |
-| `/stop` | Kill all running background processes |
+| `/backup` | **CLI only.** One command for state snapshots and profile archives: `snapshot`, `export`, `import` (below). Bare `/backup` lists the three. Desktop runs `/backup export [profile]` and `/backup import` with its own file dialogs; there, bare `/backup` or `/backup snapshot` shows those two forms. |
+| `/backup snapshot [create\|restore <id>\|prune]` | **CLI only.** Create or restore state snapshots of Hermes config/state. `create [label]` saves a snapshot, `restore <id>` reverts to it, `prune [N]` removes old snapshots, or list all with no args. In classic `hermes chat`, restore closes the local readers and drains the local gateway before restoring offline, then reconnects with the restored history (or creates a new session if the snapshot predates it). A multiplexed secondary profile is stopped and re-served without restarting the other profiles; restoring the launch profile drains the whole gateway. Database restoration retains its exclusive-maintenance gate and SQLite backup safety checks: a holder that cannot be stopped still prevents restoration. |
+| `/stop` | Interrupt the running turn, then end this session's running background processes and its background subagents. Messaging `/stop` does the same for that chat's session: see [Messaging slash commands](#messaging-slash-commands). |
+| `/pause [reason \| off]` | Global emergency stop, the in-session form of [`hermes pause`](./cli-commands.md): puts new cron, kanban and gateway work (CLI, TUI and Desktop turns included) on hold until `/pause off`. In-flight work finishes normally; slash commands keep working while paused. Same effect and wording as in a messaging chat. |
+| `/discard <admission_id>` | Drop a turn the gateway lost in a restart without re-running it, so your next prompts can run. Hermes prints the id when it pauses on a lost turn; the turn is recorded as interrupted. |
 | `/queue <prompt>` (alias: `/q`) | Queue a prompt for the next turn (doesn't interrupt the current agent response). In the CLI, `/queue` with no arguments lists the pending queue, and `/queue list`, `/queue edit N <new prompt>`, `/queue rm N`, `/queue move A B`, and `/queue clear` inspect and manage queued prompts before they are sent. Prompts that begin with a management word can be force-queued with `/queue add <prompt>`. On the gateway's session, prompts queued mid-run live in the gateway's shared queue for the session: `list`/`rm`/`edit`/`clear` act on every prompt queued there (other windows' too), and `move` is refused for prompts the gateway holds, because it runs them in order. |
 | `/steer <prompt>` | Inject a mid-run note that arrives at the agent **after the next tool call** — no interrupt, no new user turn. The text is appended to the last tool result's content once the current tool completes, giving the agent new context without breaking the current tool-calling loop. Use this to nudge direction mid-task (e.g. "focus on the auth module" while the agent is running tests). |
-| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. After each turn an auxiliary judge model decides whether the goal is done; if not, Hermes auto-continues. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`. Budget defaults to 20 turns (`goals.max_turns`); any real user message preempts the continuation loop, and state survives `/resume`. See [Persistent Goals](../user-guide/features/goals.md) for the full walkthrough. |
-| `/subgoal <text>` | Append a user-supplied criterion to the active goal mid-loop. The continuation prompt surfaces all subgoals to the agent verbatim, and the judge factors them into its DONE/CONTINUE verdict — so the goal isn't marked done until the original goal **and** every subgoal are met. Subcommands: `/subgoal` (list), `/subgoal remove <N>`, `/subgoal clear`. Requires an active `/goal`. |
-| `/heartbeat every <interval> <prompt>` (alias: `/hb`) | Set a recurring prompt that re-enters **this session** as a normal user turn whenever it's idle and the interval has elapsed (min 60s; missed ticks coalesce). Subcommands: `/heartbeat status`, `/heartbeat pause`, `/heartbeat resume`, `/heartbeat clear`. Session-scoped and in-process — use `hermes cron` for durable isolated schedules. See [Session Heartbeats](../user-guide/features/heartbeat.md). |
-| `/loop [interval] <prompt> [--times N] [--until <condition>]` (alias: `/proactive`) | Re-run a prompt (or another slash command) on a recurring interval in **this session** — fixed cadence (`/loop 5m check the deploy`) or continuous re-fire when no interval is given. `--times N` caps the run count; `--until <condition>` lets an auxiliary judge stop the loop when the condition is met. Subcommands: `/loop status`, `/loop pause`, `/loop resume`, `/loop stop`. See [Loops](../user-guide/features/loops.md). |
+| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. After each turn an auxiliary judge model decides whether the goal is done; if not, Hermes auto-continues. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`; extra criteria: `/goal add <criterion>`, `/goal subgoals` (list), `/goal remove <N>`, `/goal remove all`. Budget defaults to 20 turns (`goals.max_turns`); any real user message preempts the continuation loop, and state survives `/resume`. See [Persistent Goals](../user-guide/features/goals.md) for the full walkthrough. |
+| `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <condition>]` | Re-run a prompt (or another slash command) on a recurring interval in **this session** — fixed cadence (`/loop 5m check the deploy`; `1.5h`, `10min`, `2hours`, `1d` spellings work too) or self-paced when no interval is given. `--times N` caps the run count (default cap: 100 runs, `loops.max_ticks`); `--forever` removes the cap; `--later` holds the first run one interval instead of firing now; `--until <condition>` lets an auxiliary judge stop the loop when the condition is met. `/loop 10m <prompt> --later --forever` is the old `/heartbeat every 10m <prompt>`. Subcommands: `/loop status`, `/loop pause`, `/loop resume`, `/loop stop` (or `off`). See [Loops](../user-guide/features/loops.md). |
 | `/refine [focus]` | Run the background memory/skill self-improvement review **now** instead of waiting for the automatic post-turn trigger. Optional focus text steers the review (e.g. `/refine save the deploy workflow as a skill`). Runs in a background fork against a conversation snapshot — the live session and prompt cache are untouched; results are reported when done. |
 | `/review [instructions]` | Spawn an independent, full-privilege reviewer subagent to review the work just discussed — a PR, code, docs, any artifact referenced in the last 10 chat messages. It investigates in the background (opens the PR, reads the diff, runs code) and its full review re-enters this session as a background-subagent completion the primary agent can act on. Pin a dedicated review model via `auxiliary.review` in config.yaml (defaults to your main model). See [Subagent Delegation](../user-guide/features/delegation.md#the-review-command). |
 | `/moa <prompt>` | Run a single prompt through the default [Mixture of Agents](../user-guide/features/mixture-of-agents.md) preset, then restore your current model. One-shot — does not change your session model. |
-| `/resume [name]` | Resume a previously-named session. Bare `/resume` lists this chat's named sessions ranked by most recent activity (a long-running conversation that compression has rotated several times counts as one entry, shown at its live tip). In the classic CLI this (and `/sessions <id>`) is refused while a turn is running — the CLI shares one agent across sessions, so switching mid-turn would file the rest of the running turn under the other session. |
-| `/sessions` (TUI alias: `/switch`) | Classic CLI: browse and resume previous sessions in an interactive picker. TUI: open the live session switcher for currently open TUI sessions. Use `/sessions new` in the TUI to start another live session immediately. |
-| `/egress [status]` | Show Docker egress proxy status — enabled/configured/running state, credential source, token mappings, uncovered providers, and next remediation step. Works in CLI, TUI, Desktop chat, and messaging gateway. |
+| `/resume [name\|id\|number]` | The one way back into an earlier conversation. Bare `/resume` lists recent sessions (classic CLI: a numbered table, then type a number; TUI: the session switcher overlay); `/resume <name, id or number>` switches to it. In the TUI, `/resume new` starts another live session immediately. In the classic CLI this is refused while a turn is running — the CLI shares one agent across sessions, so switching mid-turn would file the rest of the running turn under the other session. |
 | `/redraw` | Force a full UI repaint (recovers from terminal drift after tmux resize, mouse selection artifacts, etc.) |
-| `/status` | Show session info — model, provider, profile, session ID, working directory, title, created/updated timestamps, token totals, agent-running state — followed by a local **Session recap** block (recent user/assistant turn counts, tool result count, top tools used, last few files touched, the latest user prompt, and the latest assistant reply). The recap is computed locally from the in-memory conversation; no LLM call, no prompt-cache impact. |
+| `/status` | Show session info — model, provider, profile, session ID, working directory, title, created/updated timestamps, token totals, agent-running state — followed by a local **Session recap** block (recent user/assistant turn counts, tool result count, top tools used, last few files touched, the latest user prompt, and the latest assistant reply). The recap is computed locally from the in-memory conversation; no LLM call, no prompt-cache impact. When the Docker egress proxy is enabled or set up, its status block follows — enabled/configured/running state, credential source, token mappings, uncovered providers, and the next remediation step. |
 | `/context [all]` (alias: `/ctx`) | Visual context-window breakdown. On the CLI/TUI: a 5×20 glyph block grid (each cell ≈ 1% of the model window) plus an estimated per-category table — system prompt, tool definitions, rules, skills index, MCP, subagents, memory, conversation — versus free space. On messaging platforms: a usage gauge with auto-compression threshold/headroom, compression stats, cumulative throughput, and the same category table in plain text. On the CLI, messaging platforms, and TUI/Desktop sessions on a compute host, the output ends with a per-file **Context files** listing (.hermes.md, AGENTS.md chain, CLAUDE.md, .cursorrules + .cursor/rules/*.mdc, SOUL.md) showing each file's token estimate and whether it was loaded, truncated over `context_file_max_chars`, shadowed by a higher-priority context type, blocked by the injection scan, empty/unreadable, skipped because it resolves outside the project (or to a protected file), or suppressed by the install-tree guard — the answer to "why is my CLAUDE.md ignored?". `/context all` appends per-skill and per-toolset cost listings (index cost vs SKILL.md load cost; schema tokens per toolset). Read-only and computed locally — no LLM call, no prompt-cache impact. |
 | `/agents` (alias: `/tasks`) | Show active agents and running tasks across the current session. |
 | `/bg <prompt>` | Run a prompt in a separate background session. The agent processes your prompt independently — your current session stays free for other work. Results appear as a panel when the task finishes. See [CLI Background Sessions](../user-guide/cli.md#background-sessions). |
@@ -55450,25 +55679,21 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 | Command | Description |
 |---------|-------------|
 | `/config` | Show current configuration |
-| `/model [model-name]` | Show or change the current model. Supports: `/model claude-sonnet-4`, `/model provider:model` (switch providers), `/model custom:model` (custom endpoint), `/model custom:name:model` (named custom provider), `/model custom` (auto-detect from endpoint), OpenRouter account presets (`/model @preset/<slug>` or `/model <model>@preset/<slug>` — presets are account-scoped, so they skip the public model-listing check), and user-defined aliases (`/model fav`, `/model grok` — see [Custom model aliases](#custom-model-aliases)). Flags: `--global` persists the change to config.yaml; `--session` forces session-only; `--once` applies to the next turn only; `--refresh` re-fetches the provider's model list; `--provider <name>` switches backend (session-only unless `--global`); `--reasoning <level>` sets the reasoning effort (`none`, `minimal` … `ultra`) in the same step and with the same scope as the pick. `/model reset` (no flags) drops this session's pick and goes back to `config.yaml`'s model without losing the conversation. A plain `/model <name>` is session-only unless `model.persist_switch_by_default: true` is set — except when no `model.default`/`model.provider` is configured yet, in which case the first pick persists so the profile gets a real default. The same rule governs the desktop composer picker. **Interactive picker:** running `/model` with no arguments opens the provider→model picker; on the model list you can **type to fuzzy-filter** the models (e.g. type `grok` to narrow to matching models), Backspace to trim the filter, Esc to clear it (or close the picker). Selection always resolves to one concrete model — the filter only narrows the list, it never guesses. After the model, a third step offers the reasoning effort for that model (or **Keep current effort**); it is skipped when the catalog says the route has no reasoning control. **Note:** `/model` can only switch between already-configured providers. To add a new provider, exit the session and run `hermes model` from your terminal. **Cost note:** switching models mid-conversation resets the prompt cache — the cache key includes the model, so your next turn re-reads the entire conversation at full input price instead of the ~75%-discounted cached rate. Expected and unavoidable, but worth knowing on long sessions. |
-| `/codex-runtime [auto\|codex_app_server\|on\|off]` | Toggle the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime) for OpenAI/Codex models and named custom providers that are also defined in `~/.codex/config.toml`. `auto` (default) uses Hermes' standard chat completions; `codex_app_server` hands eligible turns to a `codex app-server` subprocess for native shell, apply_patch, ChatGPT subscription auth, and migrated Codex plugins. Effective on next session. |
+| `/model [model-name]` | Show or change the current model. Supports: `/model claude-sonnet-4`, `/model provider:model` (switch providers), `/model custom:model` (custom endpoint), `/model custom:name:model` (named custom provider), `/model custom` (auto-detect from endpoint), OpenRouter account presets (`/model @preset/<slug>` or `/model <model>@preset/<slug>` — presets are account-scoped, so they skip the public model-listing check), and user-defined aliases (`/model fav`, `/model grok` — see [Custom model aliases](#custom-model-aliases)). Flags: `--global` persists the change to config.yaml; `--session` forces session-only; `--once` applies to the next turn only; `--refresh` re-fetches the provider's model list; `--provider <name>` switches backend (session-only unless `--global`); `--reasoning <level>` sets the reasoning effort (`none`, `minimal` … `ultra`) in the same step and with the same scope as the pick; `/model --runtime [auto\|codex_app_server\|on\|off]` toggles the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime) for OpenAI/Codex models and named custom providers that are also defined in `~/.codex/config.toml`: `auto` (default) uses Hermes' standard chat completions; `codex_app_server` hands eligible turns to a `codex app-server` subprocess for native shell, apply_patch, ChatGPT subscription auth, and migrated Codex plugins. Effective on next session. `/model reset` (no flags) drops this session's pick and goes back to `config.yaml`'s model without losing the conversation. A plain `/model <name>` is session-only unless `model.persist_switch_by_default: true` is set — except when no `model.default`/`model.provider` is configured yet, in which case the first pick persists so the profile gets a real default. The same rule governs the desktop composer picker. **Interactive picker:** running `/model` with no arguments opens the provider→model picker; on the model list you can **type to fuzzy-filter** the models (e.g. type `grok` to narrow to matching models), Backspace to trim the filter, Esc to clear it (or close the picker). Selection always resolves to one concrete model — the filter only narrows the list, it never guesses. After the model, a third step offers the reasoning effort for that model (or **Keep current effort**); it is skipped when the catalog says the route has no reasoning control. **Note:** `/model` can only switch between already-configured providers. To add a new provider, exit the session and run `hermes model` from your terminal. **Cost note:** switching models mid-conversation resets the prompt cache — the cache key includes the model, so your next turn re-reads the entire conversation at full input price instead of the ~75%-discounted cached rate. Expected and unavoidable, but worth knowing on long sessions. |
 | `/personality` | Set a predefined personality. `/personality none` (or `default` / `neutral`) clears the overlay and returns to base behavior. |
-| `/verbose` | Cycle tool progress display: off → new → all → verbose. Can be [enabled for messaging](#notes) via config. |
-| `/focus [on\|off\|status]` | Toggle **focus view** — a display-only reduced-output mode showing just your prompt and the final response. Composes with `/verbose`: turning it on snaps tool progress to `off` and remembers your previous mode, and `/focus off` restores it. Each turn ends with a dim recovery line (`⋯ 7 tool lines hidden · /focus off to show`) and a persistent `◉ focus` badge sits in the status bar so you always know you're in the reduced view. Nothing is sent differently to the model — detail is hidden, never discarded. |
+| `/verbose [off\|new\|all\|verbose]` | The one "how much detail do I see" command. Bare `/verbose` cycles tool progress display: off → new → all → verbose; a mode word sets it. `/verbose focus [on\|off\|status]` toggles **focus view** — a display-only reduced-output mode showing just your prompt and the final response: turning it on snaps tool progress to `off` and remembers your previous mode, and `/verbose focus off` restores it. Each turn ends with a dim recovery line (`⋯ 7 tool lines hidden · /verbose focus off to show`) and a persistent `◉ focus` badge sits in the status bar. Nothing is sent differently to the model — detail is hidden, never discarded. In the TUI, `/verbose details [...]` and `/verbose density [...]` set the details and density modes. Can be [enabled for messaging](#notes) via config. |
 | `/fast [normal\|fast\|auto\|cold\|status]` | Fast mode — OpenAI Priority Processing / Anthropic Fast Mode. `fast` = every request; `auto` = only requests in the first `agent.fast_auto_seconds` (default 60s) of each turn; `cold` = that same window on the first turn of a session only. Default `normal` (off). See [Fast mode](../user-guide/configuration.md#fast-mode). |
 | `/reasoning [level\|show\|hide\|full\|clamp] [--global]` | Manage reasoning effort and display. Levels include `none` / `minimal` / `low` / `medium` / `high` / `xhigh` / `max` / `ultra`. `show` / `hide` (or `on` / `off`) toggle reasoning display; `full` and `clamp` adjust how reasoning is shown. `--global` persists effort to config. |
 | `/skin` | Show or change the display skin/theme |
-| `/export [profile] [-o out.tar.gz]` | **CLI only.** Pack a profile into a shareable `.tar.gz` — skills, memory, persona, crons, plugins, settings, and (from the desktop) themes and layout. Credentials (`auth.json`, `.env`) are stripped. Defaults to the active profile and `<name>.tar.gz` in the current directory. Same archive as `hermes profile export`; for a versioned, updatable share use a [profile distribution](../user-guide/profile-distributions.md) instead. |
-| `/import <archive.tar.gz> [--name <name>]` | **CLI only.** Install a profile archive as a new profile, inferring the name from the archive unless `--name` is given. Refuses to overwrite an existing profile and cannot import as `default`. Creates a shell wrapper when the name is free. See [Export and import a profile file](../user-guide/profile-distributions.md#export-and-import-a-profile-file). |
-| `/statusbar` (alias: `/sb`) | Toggle the context/model status bar on or off |
-| `/battery [on\|off\|status]` | Toggle a color-coded battery read-out as the first status-bar element (off by default; no-op without a battery). |
+| `/backup export [profile] [-o out.tar.gz]` | **CLI only.** Pack a profile into a shareable `.tar.gz` — skills, memory, persona, crons, plugins, settings, and (from the desktop) themes and layout. Credentials (`auth.json`, `.env`) are stripped. Defaults to the active profile and `<name>.tar.gz` in the current directory. Same archive as `hermes profile export`; for a versioned, updatable share use a [profile distribution](../user-guide/profile-distributions.md) instead. |
+| `/backup import <archive.tar.gz> [--name <name>]` | **CLI only.** Install a profile archive as a new profile, inferring the name from the archive unless `--name` is given. Refuses to overwrite an existing profile and cannot import as `default`. Creates a shell wrapper when the name is free. See [Export and import a profile file](../user-guide/profile-distributions.md#export-and-import-a-profile-file). |
+| `/statusbar` (alias: `/sb`) | Toggle the context/model status bar on or off. `/statusbar battery [on\|off\|status]` toggles a color-coded battery read-out as the first status-bar element (off by default; no-op without a battery). `/statusbar indicator [kaomoji\|emoji\|unicode\|ascii]` (CLI-only) picks the TUI busy-indicator style. |
 | `/voice [on\|off\|tts\|status]` | Toggle CLI voice mode and spoken playback. Recording uses `voice.record_key` (default: `Ctrl+B`). |
 | `/yolo` | Toggle YOLO mode — skip all dangerous command approval prompts. |
 | `/approvals [manual\|smart\|off]` | Show or set the persistent dangerous-command approval mode. |
 | `/footer [on\|off\|status]` | Toggle the gateway runtime-metadata footer on final replies (shows model, context %, and cwd). |
 | `/busy [queue\|steer\|interrupt\|status]` | Control what happens when you message while Hermes is working — queue the new message, steer mid-turn, or interrupt immediately. Works in the CLI and messaging gateway. |
 | `/autoprune [on\|off\|later\|status]` | Decide automatic pruning of old ended sessions (off by default). Hermes asks once when the disk holding `state.db` runs low; `on`/`off` save `sessions.auto_prune` and end the question, `later` reminds you in a week. Works in the CLI, TUI, Desktop and messaging gateway (on Slack: `/hermes autoprune`). |
-| `/indicator [kaomoji\|emoji\|unicode\|ascii]` | CLI-only: pick the TUI busy-indicator style. |
 | `/timestamps [on\|off\|status]` | CLI-only: toggle `[HH:MM]` timestamps on messages and in `/history`. |
 | `/wake [on\|off\|status]` | CLI-only: toggle the "Hey Hermes" wake word listener. |
 
@@ -55490,13 +55715,10 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 | `/blueprint [name] [slot=value ...]` (alias: `/bp`) | Set up an automation from a blueprint template. Bare `/blueprint` lists the catalog; `/blueprint <name>` starts a guided slot-filling flow on the next agent turn; `/blueprint <name> slot=value ...` creates the job directly. |
 | `/curator` | Background skill maintenance — `status`, `run`, `pin`, `archive`. See [Curator](../user-guide/features/curator.md). |
 | `/kanban <action>` | Drive the multi-profile, multi-project collaboration board without leaving chat. Full `hermes kanban` surface is available: `/kanban list`, `/kanban show t_abc`, `/kanban create "title" --assignee X`, `/kanban comment t_abc "text"`, `/kanban unblock t_abc`, `/kanban dispatch`, etc. Multi-board support included: `/kanban boards list`, `/kanban boards create <slug>`, `/kanban boards switch <slug>`, `/kanban --board <slug> <action>`. See [Kanban slash command](../user-guide/features/kanban.md#kanban-slash-command). |
-| `/reload-mcp` (alias: `/reload_mcp`) | Reload MCP servers from config.yaml and re-probe tool availability (credentials/daemons that appeared mid-session) |
 | `/connectors` | TUI-only. Open the connector accounts list: one row per account, `app · name · status`. Keys: ↑/↓ select, `r` rename (inline input; Enter saves, Esc cancels), `a` add another account (pick the app, enter a name, then open the link), `c` reconnect the selected account (offered only when it needs repair: failed, expired, revoked or inactive), `x` remove (asks to confirm), Tab show or hide retired accounts, Esc or `q` close. See [Multiple connector accounts](../user-guide/features/tool-gateway.md#multiple-connector-accounts). |
-| `/reload-skills` (alias: `/reload_skills`) | Re-scan `~/.hermes/skills/` for newly installed or removed skills |
-| `/reload` | Reload `.env` variables into the running session (picks up new API keys without restarting) |
+| `/reload [mcp\|skills]` | Bare `/reload` reloads `.env` variables into the running session (picks up new API keys without restarting). `/reload mcp` reloads MCP servers from config.yaml and re-probes tool availability (credentials/daemons that appeared mid-session); it asks first (Approve Once / Always Approve / Cancel), because it invalidates the prompt cache. `/reload skills` re-scans `~/.hermes/skills/` for newly installed or removed skills. |
 | `/plugins [update\|auto-update [on\|off]]` | List installed plugins and their status; `update` updates every plugin that has an update, `auto-update` shows or sets unattended plugin updates |
-| `/pet [list\|<slug>]` | Toggle or adopt a [petdex](../user-guide/features/pets.md) mascot. `/pet` toggles the pane, `/pet list` shows installed pets, `/pet <slug>` adopts a specific one. |
-| `/hatch <description>` (alias: `/generate-pet`) | Generate a brand-new petdex pet from a text description, using the configured image backend (OpenRouter / Nous Portal). See [Pets](../user-guide/features/pets.md). |
+| `/pet [list\|hatch <description>\|<slug>]` | Toggle or adopt a [petdex](../user-guide/features/pets.md) mascot. `/pet` toggles the pane, `/pet list` shows installed pets, `/pet <slug>` adopts a specific one, `/pet hatch <description>` generates a brand-new petdex pet from a text description, using the configured image backend (OpenRouter / Nous Portal). |
 
 ### Info
 
@@ -55507,12 +55729,11 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 | `/version` | Show Hermes Agent version, build, and environment info. |
 | `/whoami` | Show your slash command access level (admin / user). |
 | `/usage` | Show token usage, cost breakdown, session duration, and — when available from the active provider — an **Account limits** section with remaining quota / credits / plan usage pulled live from the provider's API. |
-| `/topup` | Show your Nous balance and manage billing on the portal (replaces the old `/credits` and `/billing` commands). |
-| `/subscription` (alias: `/upgrade`) | **CLI only.** View your Nous plan and change it in the browser. |
+| `/billing [topup\|upgrade]` | Your Nous balance and plan. `/billing topup` shows your balance and manages billing on the portal; `/billing upgrade` views your plan and changes it in the browser. |
 | `/login` | Sign in with a Nous account. Runs off-turn: the consent link and code arrive in the session, and the sign-in settles when you approve it in the browser. |
 | `/insights` | Show usage insights and analytics (last 30 days) |
 | `/update` | Update Hermes Agent to the latest version. |
-| `/platforms` (alias: `/gateway`) | Show gateway/messaging platform status (CLI-only summary view). |
+| `/platforms [list\|pause <name>\|resume <name>]` | Bare `/platforms` (or `list`) shows messaging platform status on every surface. In a chat, `pause <name>` stops the reconnect watcher of an adapter that is already failing and `resume <name>` re-queues it; neither acts on a connected adapter. In the CLI and TUI, `pause`/`resume` point you to a messaging chat. |
 | `/paste` | Attach a clipboard image |
 | `/copy [number]` | Copy the last assistant response to clipboard (or the Nth-from-last with a number). CLI-only. |
 | `/image <path>` | Attach a local image file for your next prompt. |
@@ -55618,25 +55839,23 @@ The messaging gateway supports the following built-in commands inside Telegram, 
 |---------|-------------|
 | `/start` | Platform-protocol command. Many chat platforms (Telegram, Discord, …) send `/start` automatically the first time a user opens a bot conversation. Hermes acknowledges the ping silently — no agent reply, no session burn — so first-contact handshakes don't waste a turn. You can also send it explicitly to confirm the gateway is reachable. |
 | `/new [name]` (alias: `/reset`) | Start a new session (fresh session ID + history). Optional `[name]` sets the initial session title. Append `now`, `--yes`, or `-y` to skip the confirmation modal — e.g. `/reset now`, `/new --yes my-experiment`. |
-| `/status` | Show session info, followed by a local **Session recap** block (recent turn counts, top tools used, files touched, latest prompt + reply). |
-| `/stop` | Kill all running background processes and interrupt the running agent. |
+| `/status` | Show session info, followed by a local **Session recap** block (recent turn counts, top tools used, files touched, latest prompt + reply). When the Docker egress proxy is enabled or set up, its status block follows. |
+| `/stop` | Interrupt the running agent and its background subagents, and kill every background process this chat's session started, earlier turns included (also when no turn is running). Other chats' and other profiles' processes keep running. |
 | `/discard` | Drop a turn Hermes lost in a restart so this chat's queued messages run again. The lost turn is not re-run (only you know whether to send it again); it is recorded as interrupted. Hermes offers this when it pauses a conversation on a lost turn. On Slack use `/hermes discard`. |
 | `/pause [reason \| off]` | Global emergency stop, the in-chat form of [`hermes pause`](./cli-commands.md): puts new cron, kanban and gateway work on hold until `/pause off`. In-flight work finishes normally, and slash commands keep working while paused, so a messaging-only operator can always lift it. |
-| `/model [provider:model]` | Show or change the model. Supports provider switches (`/model zai:glm-5`), custom endpoints (`/model custom:model`), named custom providers (`/model custom:local:qwen`), auto-detect (`/model custom`), OpenRouter account presets (`/model @preset/<slug>` — account-scoped, skips the public model-listing check), and user-defined aliases (`/model fav`, `/model grok` — see [Custom model aliases](#custom-model-aliases)). `/model reset` clears this chat's session override (memory, the persisted copy, and any pending `--once` restore) so `channel_overrides` / config.yaml decide the model again, keeping the conversation. Use `--global` to persist the change to config.yaml; a successful `--global` pick (typed or picker) also drops this chat's session-only override, so config.yaml alone decides the model after a gateway restart (a chat with a `channel_overrides` model keeps the override, since the channel setting would otherwise outrank config.yaml; the CLI/TUI deliberately keep their per-session pin so resume restores the model that chat used). **Note:** `/model` can only switch between already-configured providers. To add a new provider or set up API keys, use `hermes model` from your terminal (outside the chat session). **Cost note:** a mid-session model switch resets the prompt cache (the cache key includes the model), so the next message re-reads the whole conversation at full input price. |
-| `/codex-runtime [auto\|codex_app_server\|on\|off]` | Toggle the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime). Persists to `model.openai_runtime` in config.yaml and evicts the cached agent so the next message picks up the new runtime. Effective on next session. |
+| `/model [provider:model]` | Show or change the model. Supports provider switches (`/model zai:glm-5`), custom endpoints (`/model custom:model`), named custom providers (`/model custom:local:qwen`), auto-detect (`/model custom`), OpenRouter account presets (`/model @preset/<slug>` — account-scoped, skips the public model-listing check), and user-defined aliases (`/model fav`, `/model grok` — see [Custom model aliases](#custom-model-aliases)). `/model reset` clears this chat's session override (memory, the persisted copy, and any pending `--once` restore) so `channel_overrides` / config.yaml decide the model again, keeping the conversation. Use `--global` to persist the change to config.yaml; a successful `--global` pick (typed or picker) also drops this chat's session-only override, so config.yaml alone decides the model after a gateway restart (a chat with a `channel_overrides` model keeps the override, since the channel setting would otherwise outrank config.yaml; the CLI/TUI deliberately keep their per-session pin so resume restores the model that chat used). **Note:** `/model` can only switch between already-configured providers. To add a new provider or set up API keys, use `hermes model` from your terminal (outside the chat session). **Cost note:** a mid-session model switch resets the prompt cache (the cache key includes the model), so the next message re-reads the whole conversation at full input price. `/model --runtime [auto\|codex_app_server\|on\|off]` toggles the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime): it persists to `model.openai_runtime` in config.yaml and evicts the cached agent so the next message picks up the new runtime (effective on next session). |
 | `/personality [name]` | Set a personality overlay for the session. `/personality none` (or `default` / `neutral`) clears it. |
 | `/fast [normal\|fast\|auto\|cold\|status]` | Fast mode — OpenAI Priority Processing / Anthropic Fast Mode. `auto`/`cold` open a bounded fast window per turn / per session. |
 | `/retry` | Retry the last message. |
 | `/undo` | Remove the last exchange. |
-| `/sethome` (alias: `/set-home`) | Mark the current chat as the platform home channel for deliveries. |
+| `/sethome` | Mark the current chat as the platform home channel for deliveries. |
 | `/compress [here [N] \| focus topic]` | Manually compress conversation context. `/compress here [N]` keeps the most recent N exchanges (default 2) verbatim and summarizes the rest. A focus topic narrows what a full summary preserves. |
 | `/topic [off\|help\|session-id]` | **Telegram DM only.** Manage user-managed multi-session topic mode. `/topic` enables it or shows status; `/topic off` disables it and clears bindings; `/topic help` shows usage; `/topic <session-id>` inside a topic restores a previous session. See [Multi-session DM mode](../user-guide/messaging/telegram.md#multi-session-dm-mode-topic). |
 | `/save <json\|md\|html> [filename] [redact]` | Export the current session as JSON, Markdown, or HTML and send the file into the chat as a document. Bare `/save` shows usage; `redact` scrubs secrets first. |
 | `/title [name]` | Set or show the session title. |
-| `/resume [name]` | Resume a previously named session. |
-| `/sessions [all] [search <query>]` | List previous sessions for this chat; the active session appears with a `(current)` marker. `/sessions search <query>` filters by title/id match (most recently active first); `/sessions all` lists across origins (admin only — non-admins get a notice and the chat-scoped list). |
+| `/resume [all] [full] [search <query> \| <number\|name\|id>]` | Bare `/resume` lists this chat's named sessions ranked by most recent activity, the active one marked `(current)`; `/resume <number>` resumes that row (with the same `all`/`full` words), `/resume <name or id>` resumes it directly. `full` includes unnamed sessions, `search <query>` (alias `find`) filters by title/id match, `all` lists across origins (admin only — non-admins get a notice and the chat-scoped list). |
 | `/usage` | Show token usage, estimated cost breakdown (input/output), context window state, session duration, and — when available from the active provider — an **Account limits** section with remaining quota / credits pulled live from the provider's API. |
-| `/topup` | Show your Nous balance and manage billing on the portal. |
+| `/billing [topup\|upgrade]` | Your Nous balance; `/billing topup` is the same view, `/billing upgrade` links the plan page on the portal (Slack: `/hermes billing`). |
 | `/login` | Sign in with a Nous account. **Paired direct messages only** — in a group, channel, or broadcast-shaped platform Hermes refuses. On Slack use `/hermes login`. |
 | `/whoami` | Show your slash command access level (admin / user). |
 | `/insights [days]` | Show usage analytics. |
@@ -55648,54 +55867,52 @@ The messaging gateway supports the following built-in commands inside Telegram, 
 | `/btw <question>` | Ask a side question about the current conversation without interrupting it. Answered from a transcript snapshot; the answer is sent to the chat when ready. |
 | `/queue <prompt>` (alias: `/q`) | Queue a prompt for the next turn without interrupting the current one. |
 | `/steer <prompt>` | Inject a message after the next tool call without interrupting — the model picks it up on its next iteration rather than as a new turn. |
-| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. A judge model checks after each turn; if not done, Hermes auto-continues until it is, you pause/clear it, or the turn budget (default 20) is hit. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`. Safe to run mid-agent for status/pause/clear; setting a new goal requires `/stop` first. See [Persistent Goals](../user-guide/features/goals.md). |
-| `/subgoal <text>` | Append criteria to the active `/goal` mid-loop (`/subgoal`, `/subgoal remove <N>`, `/subgoal clear`). |
-| `/heartbeat every <interval> <prompt>` (alias: `/hb`) | Set a recurring prompt that re-enters this session when idle. Subcommands: `status`, `pause`, `resume`, `clear`. On Slack use `/hermes heartbeat …`. |
-| `/loop [interval] <prompt> [--times N] [--until <condition>]` (alias: `/proactive`) | Re-run a prompt on a recurring interval in this session. Subcommands: `status`, `pause`, `resume`, `stop`. See [Loops](../user-guide/features/loops.md). |
+| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. A judge model checks after each turn; if not done, Hermes auto-continues until it is, you pause/clear it, or the turn budget (default 20) is hit. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`, `/goal add <criterion>`, `/goal subgoals`, `/goal remove <N\|all>`. Safe to run mid-agent for status/pause/clear; setting a new goal requires `/stop` first. See [Persistent Goals](../user-guide/features/goals.md). |
+| `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <condition>]` | Re-run a prompt on a recurring interval in this session (`--forever`: no run cap; `--later`: first run after one interval). Subcommands: `status`, `pause`, `resume`, `stop` (or `off`). See [Loops](../user-guide/features/loops.md). |
 | `/refine [focus]` | Run the memory/skill self-improvement review now, optionally with focus instructions. Works on a chat left idle (no message needed first): it reviews the stored conversation and posts the result in the same chat. On Slack use `/hermes refine …`. |
 | `/review [instructions]` | Spawn an independent reviewer subagent for the work just discussed (PR, code, docs); its review re-enters this chat when done. On Slack use `/hermes review …`. |
 | `/moa <prompt>` | Run one prompt through the default [Mixture of Agents](../user-guide/features/mixture-of-agents.md) preset, then restore the session model. |
 | `/branch [--here] [name]` (alias: `/fork`) | Branch the current session. Thread-capable platforms (Discord, Telegram, Slack, Matrix) open the branch in a new sibling thread and keep this chat on the original; `--here` switches this chat onto the branch. |
 | `/agents` (alias: `/tasks`) | Show active agents and running tasks. |
-| `/sessions` | Browse and resume previous sessions. |
 | `/context [all]` (alias: `/ctx`) | Context-window usage gauge and category breakdown (messaging-friendly text form). `/context all` adds per-skill / per-toolset cost detail. A prompt-cache line says until when the cached prompt stays warm (with how sure Hermes is: proven, declared or assumed), how long ago it expired, or that it is unknown. |
-| `/egress [status]` | Show Docker egress proxy status. |
 | `/init [notes]` | Generate or update `AGENTS.md` from a repo scan. |
 | `/learn <what to learn from>` | Distill a reusable skill from anything you describe. |
 | `/plan [task]` | Write a markdown implementation plan to `.hermes/plans/`; no execution. |
 | `/bundles` | List configured skill bundles (`/<name>` aliases that preload several skills). |
-| `/reload-skills` (alias: `/reload_skills`) | Re-scan `~/.hermes/skills/` for newly installed or removed skills. |
+| `/reload skills` | Re-scan `~/.hermes/skills/` for newly installed or removed skills. |
 | `/footer [on\|off\|status]` | Toggle the runtime-metadata footer on final replies (shows model, context %, and cwd). |
+| `/mute [duration]` | Toggle silence for this chat: `/mute` mutes, `/mute` again unmutes. While muted, the gateway drops incoming messages deterministically (no agent turn, no tokens, no reply, no typing indicator or reactions); slash commands still work, including the turns they start (`/queue`, `/goal`). `/mute 30m`, `/mute 2h`, `/mute 1d` mute for that long instead (bare numbers are minutes). Messages count by when they arrived: one sent just before `/mute` still runs, one sent while muted stays dropped. A turn already running finishes (use `/stop` to end it); messages sent meanwhile never reach it, except an answer to a question it is waiting on (a clarify prompt, or a bare `yes`/`no` to a command approval). The mute belongs to this bot in this chat and survives gateway restarts. |
 | `/curator [status\|run\|pin\|archive]` | Background skill maintenance controls. |
 | `/suggestions [accept\|dismiss N\|catalog\|clear]` | Review suggested automations right in chat. `/suggestions` lists pending suggestions, `catalog` adds curated starter automations, and `clear` prunes resolved suggestion records. Accepted suggestions keep this chat/thread as the job delivery origin. |
 | `/blueprint [name] [slot=value ...]` | Browse cron blueprints, start a guided slot-filling conversation, or create a blueprint job directly. Directly created jobs deliver back to the current chat/thread. |
 | `/memory [pending\|approve\|reject\|approval]` | Review pending memory writes staged by the write-approval gate (`memory.write_approval`) — approve or reject them right in chat — and toggle the gate with `/memory approval on\|off`. See [Controlling memory writes](../user-guide/features/memory.md#controlling-memory-writes-write_approval). |
 | `/skills [pending\|approve\|reject\|diff\|approval]` | Review pending **skill** writes staged by the write-approval gate (`skills.write_approval`). Shows a one-line gist per staged write; `/skills diff <id>` is truncated for chat — read the full diff on the CLI or in `~/.hermes/pending/skills/<id>.json`. Only appears when the gate is on (or staged writes remain); search/install stay CLI-only. |
 | `/kanban <action>` | Drive the multi-profile, multi-project collaboration board from chat — identical argument surface to the CLI. Bypasses the running-agent guard, so `/kanban unblock t_abc`, `/kanban comment t_abc "…"`, `/kanban list --mine`, `/kanban boards switch <slug>`, etc. work mid-turn. `/kanban create …` auto-subscribes the originating chat to the new task's terminal events. See [Kanban slash command](../user-guide/features/kanban.md#kanban-slash-command). |
-| `/platform <list\|pause\|resume> [name]` | Operate a running gateway platform right from chat. `/platform list` shows every adapter and its state (running, paused-by-breaker, manually-paused); `/platform pause <name>` stops dispatching new messages to that adapter without unloading it; `/platform resume <name>` re-enables it and clears a tripped circuit breaker once the upstream is healthy. |
-| `/reload-mcp` (alias: `/reload_mcp`) | Reload MCP servers from config and re-probe tool availability. |
-| `/verbose` | Cycle tool progress display. **Off by default on messaging** — enable with `display.tool_progress_command: true` in `config.yaml`. |
+| `/platforms [list\|pause <name>\|resume <name>]` | Status of every adapter (bare or `list`); `pause <name>` stops retrying an adapter that is already failing, `resume <name>` re-queues a paused one. A connected adapter cannot be paused. |
+| `/reload mcp` | Reload MCP servers from config and re-probe tool availability (asks first: it invalidates the prompt cache). Bare `/reload` lists both subcommands. |
+| `/verbose [off\|new\|all\|verbose\|log]` | Cycle tool progress display, or set it with a mode word. **Off by default on messaging** — enable with `display.tool_progress_command: true` in `config.yaml`. |
 | `/yolo` | Toggle YOLO mode — skip all dangerous command approval prompts. |
-| `/commands [page]` | Browse all commands and skills (paginated). |
 | `/approve [session\|always]` | Approve and execute a pending dangerous command. `session` approves for this session only; `always` adds to permanent allowlist. |
 | `/deny` | Reject a pending dangerous command. |
 | `/update` | Update Hermes Agent to the latest version. |
 | `/restart` | Gracefully restart the gateway after draining active runs. When the gateway comes back online, it sends a confirmation to the requester's chat/thread. |
 | `/debug [upload]` | Bare `/debug` shows the privacy notice and uploads nothing; `/debug upload` uploads an allowlisted summary (versions, config key names, error counts; no log or message text) to a public paste and returns a shareable link; full logs go only to private storage via `hermes debug share --nous`. |
-| `/help` | Show messaging help. |
+| `/help [page]` | Show messaging help; `/help <page>` browses all commands and skills page by page |
 | `/<skill-name>` | Invoke any installed skill by name. |
 
 ## Notes
 
-- `/skin`, `/snapshot`, `/export`, `/import`, `/reload`, `/tools`, `/toolsets`, `/browser`, `/config`, `/cron`, `/platforms`, `/paste`, `/image`, `/statusbar`, `/battery`, `/focus`, `/plugins`, `/indicator`, `/wake`, `/journey`, `/redraw`, `/clear`, `/history`, `/copy`, `/handoff`, `/prompt`, `/pet`, `/hatch`, `/timestamps`, `/subscription`, and `/quit` are **CLI-only** commands.
+- `/skin`, `/backup`, bare `/reload` (`.env`), `/tools`, `/toolsets`, `/browser`, `/config`, `/cron`, `/paste`, `/image`, `/statusbar`, `/plugins`, `/wake`, `/journey`, `/redraw`, `/clear`, `/history`, `/copy`, `/handoff`, `/prompt`, `/pet`, `/timestamps`, and `/quit` are **CLI-only** commands.
 - `/skills` is **CLI-only for search/browse/install**; its write-approval review subcommands (`pending`, `approve`, `reject`, `diff`, `approval`) also work on messaging platforms when `skills.write_approval` is on. `/memory` works on **both** surfaces.
 - `/verbose` is **CLI-only by default**, but can be enabled for messaging platforms by setting `display.tool_progress_command: true` in `config.yaml`. When enabled, it cycles the `display.tool_progress` mode and saves to config.
-- `/focus` and `/verbose` share one suppression path (`display.tool_progress`), so they can never contradict each other: `/focus on` pins tool progress to `off` and stashes your mode under `display.focus_saved_tool_progress`; `/focus off` restores it; cycling `/verbose` while focus is on takes the mode back and clears the focus badge. Focus view is display-only — it never changes conversation history, the system prompt, or anything sent to the model, so it has zero prompt-cache impact.
-- `/sethome`, `/restart`, `/approve`, `/deny`, `/topic`, `/platform`, `/pause`, `/discard`, and `/commands` are **messaging-only** commands.
-- `/status`, `/egress`, `/version`, `/whoami`, `/bg`, `/btw`, `/queue`, `/steer`, `/voice`, `/reload-mcp`, `/reload-skills`, `/rollback`, `/diff`, `/debug`, `/fast`, `/approvals`, `/busy`, `/footer`, `/curator`, `/kanban`, `/topup`, `/login`, `/suggestions`, `/blueprint`, `/learn`, `/init`, `/sessions`, `/loop`, and `/yolo` work in **both** the CLI and the messaging gateway.
+- `/verbose focus` and the `/verbose` modes share one suppression path (`display.tool_progress`), so they can never contradict each other: `/verbose focus on` pins tool progress to `off` and stashes your mode under `display.focus_saved_tool_progress`; `/verbose focus off` restores it; cycling `/verbose` while focus is on takes the mode back and clears the focus badge. Focus view is display-only — it never changes conversation history, the system prompt, or anything sent to the model, so it has zero prompt-cache impact.
+- `/sethome`, `/restart`, `/approve`, `/deny`, `/topic`, `/mute`, and `/start` are **messaging-only** commands. Typed in the CLI, they answer that they run in messaging chats instead of suggesting a different command. The TUI and Desktop do not offer them, except `/approve` and `/deny` (they answer a pending approval there too).
+- `/discard` works in the CLI (`/discard <admission_id>`) and in messaging chats (bare `/discard`).
+- The TUI and Desktop offer only the commands they run. The TUI does not suggest the classic-CLI-only `/handoff`, `/worktree`, `/backup`, `/pet hatch` or `/palette`; Desktop does not offer `/prompt`, `/statusbar battery`, `/verbose focus`, `/tools` or `/billing upgrade` (Settings shows the plan).
+- `/status`, `/version`, `/whoami`, `/bg`, `/btw`, `/queue`, `/steer`, `/voice`, `/reload mcp`, `/reload skills`, `/rollback`, `/diff`, `/debug`, `/fast`, `/approvals`, `/busy`, `/footer`, `/curator`, `/kanban`, `/billing`, `/login`, `/suggestions`, `/blueprint`, `/learn`, `/init`, `/resume`, `/loop`, `/pause`, and `/yolo` work in **both** the CLI and the messaging gateway.
 - `/voice join`, `/voice channel`, and `/voice leave` are only meaningful on Discord.
 - `/connectors` is **TUI-only**.
-- In the TUI, `/sessions` shows live sessions in the current TUI process. Use `/resume [name]` or `hermes --tui --resume <id-or-title>` for saved or closed transcripts.
+- In the TUI, bare `/resume` opens the session switcher (live sessions in this TUI process plus saved ones). `hermes --tui --resume <id-or-title>` opens a saved transcript at launch.
 
 ## Confirmation prompts for destructive commands
 
@@ -55713,6 +55930,36 @@ For each of these the CLI opens a three-choice modal: **Approve Once** (proceed 
 **Inline skip:** append `now`, `--yes`, or `-y` to bypass the modal for a single invocation — e.g. `/reset now`, `/new --yes my-session`, `/clear -y`, `/undo -y`. Useful when the modal doesn't render correctly on your terminal (see [issue #30768](https://github.com/NousResearch/hermes-agent/issues/30768) for native Windows PowerShell) or when scripting against the CLI.
 
 Set `approvals.destructive_slash_confirm: false` in `~/.hermes/config.yaml` to disable the prompts globally; set it back to `true` to re-enable. See [Security — Destructive slash command confirmation](../user-guide/security.md#dangerous-command-approval) for context.
+
+## Renamed commands
+
+A renamed command runs nothing: typing the old name answers one line pointing at the new one. `_` and `-` are the same character in every command name (`/set_home` is `/set-home`), so underscore spellings are not listed.
+
+| Old | New |
+|---|---|
+| `/set-home` | `/sethome` |
+| `/platform` | `/platforms` |
+| `/gateway` | `/platforms` |
+| `/snapshot`, `/snap` | `/backup snapshot` |
+| `/export` | `/backup export` |
+| `/import` | `/backup import` |
+| `/sessions`, `/session`, `/switch` | `/resume` (`/sessions all` → `/resume all`, `/sessions full` → `/resume full`, `/sessions search <q>` → `/resume search <q>`) |
+| `/reload-mcp` | `/reload mcp` |
+| `/reload-skills` | `/reload skills` |
+| `/focus` | `/verbose focus` |
+| `/battery` | `/statusbar battery` |
+| `/indicator` | `/statusbar indicator` |
+| `/egress` | `/status` (shows the egress block when the Docker egress proxy is enabled or set up) |
+| `/codex-runtime` | `/model --runtime` |
+| `/hatch`, `/generate-pet` | `/pet hatch` |
+| `/subgoal` | `/goal add` (`/subgoal` → `/goal subgoals`, `/subgoal remove <N>` → `/goal remove <N>`, `/subgoal clear` → `/goal remove all`) |
+| `/commands` | `/help` (`/commands <page>` → `/help <page>`) |
+| `/topup` | `/billing topup` |
+| `/subscription`, `/upgrade` | `/billing upgrade` |
+| `/details`, `/detail` (TUI) | `/verbose details` |
+| `/density` (TUI) | `/verbose density` |
+| `/heartbeat`, `/hb` | `/loop … --later --forever` (`/heartbeat every 10m <prompt>` → `/loop 10m <prompt> --later --forever`; `/heartbeat clear` → `/loop stop`) |
+| `/proactive` | `/loop` |
 
 ---
 
@@ -56492,11 +56739,11 @@ For native Anthropic auth, Hermes prefers Claude Code's own credential files whe
 | `MEM0_HOST` | Base URL of a self-hosted Mem0 server (switches the plugin off the Platform API) |
 | `MEM0_USER_ID` | Override the user id Mem0 memories are stored under |
 | `MEM0_AGENT_ID` | Override the agent id Mem0 memories are tagged with |
-| `RETAINDB_API_KEY` | RetainDB API key for persistent memory ([retaindb.com](https://retaindb.com)) |
-| `RETAINDB_BASE_URL` | Base URL for self-hosted RetainDB instances (default: `https://api.retaindb.com`) |
+| `RETAINDB_API_KEY` | RetainDB API key, read by the [`retaindb` Hermes Labs plugin](https://github.com/NousResearch/hermes-labs-plugins/tree/main/retaindb) ([retaindb.com](https://retaindb.com)) |
+| `RETAINDB_BASE_URL` | Base URL for self-hosted RetainDB instances (default: `https://api.retaindb.com`), read by the `retaindb` plugin |
 | `OPENVIKING_API_KEY` | OpenViking API key (leave blank for local dev mode) |
 | `OPENVIKING_ENDPOINT` | OpenViking server URL (default: `http://127.0.0.1:1933`) |
-| `BRV_API_KEY` | ByteRover API key (optional, for cloud sync — local-first by default) ([app.byterover.dev](https://app.byterover.dev)) |
+| `BRV_API_KEY` | ByteRover cloud-sync key (optional, local-first by default), read by the [`byterover` Hermes Labs plugin](https://github.com/NousResearch/hermes-labs-plugins/tree/main/byterover) |
 | `SUPERMEMORY_API_KEY` | Semantic long-term memory with profile recall and session ingest ([supermemory.ai](https://supermemory.ai)) |
 | `DAYTONA_API_KEY` | Daytona cloud sandboxes ([daytona.io](https://daytona.io/)) |
 | `SPRITES_TOKEN` | Sprites cloud sandboxes, read by the [`sprites` plugin](https://github.com/NousResearch/hermes-plugin-sprites) ([fly.io/sprites](https://fly.io/sprites)) |
@@ -56752,12 +56999,12 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `EMAIL_HOME_ADDRESS_NAME` | Display name for the email home target |
 | `EMAIL_POLL_INTERVAL` | Email polling interval in seconds |
 | `EMAIL_ALLOW_ALL_USERS` | Allow all inbound email senders |
-| `DINGTALK_CLIENT_ID` | DingTalk bot AppKey from developer portal ([open.dingtalk.com](https://open.dingtalk.com)) |
-| `DINGTALK_CLIENT_SECRET` | DingTalk bot AppSecret from developer portal |
-| `DINGTALK_ALLOWED_USERS` | Comma-separated DingTalk user IDs allowed to message the bot |
-| `DINGTALK_WEBHOOK_URL` | Static robot webhook URL for cross-platform / cron delivery. |
-| `DINGTALK_HOME_CHANNEL` | Default conversation ID for cron / notification delivery. |
-| `DINGTALK_HOME_CHANNEL_NAME` | Display name for the DingTalk home channel. |
+| `DINGTALK_CLIENT_ID` | DingTalk plugin: bot AppKey from developer portal ([open.dingtalk.com](https://open.dingtalk.com)); requires the `dingtalk` Hermes Labs plugin, see [DingTalk](../user-guide/messaging/dingtalk.md) |
+| `DINGTALK_CLIENT_SECRET` | DingTalk plugin: bot AppSecret from developer portal |
+| `DINGTALK_ALLOWED_USERS` | DingTalk plugin: comma-separated DingTalk user IDs allowed to message the bot |
+| `DINGTALK_WEBHOOK_URL` | DingTalk plugin: static robot webhook URL for cross-platform / cron delivery. |
+| `DINGTALK_HOME_CHANNEL` | DingTalk plugin: default conversation ID for cron / notification delivery. |
+| `DINGTALK_HOME_CHANNEL_NAME` | DingTalk plugin: display name for the DingTalk home channel. |
 | `FEISHU_APP_ID` | Feishu/Lark bot App ID from [open.feishu.cn](https://open.feishu.cn/) |
 | `FEISHU_APP_SECRET` | Feishu/Lark bot App Secret |
 | `FEISHU_DOMAIN` | `feishu` (China) or `lark` (international). Default: `feishu` |
@@ -56765,7 +57012,7 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `FEISHU_ENCRYPT_KEY` | Optional encryption key for webhook mode |
 | `FEISHU_VERIFICATION_TOKEN` | Optional verification token for webhook mode |
 | `FEISHU_ALLOWED_USERS` | Comma-separated Feishu user IDs allowed to message the bot |
-| `FEISHU_ALLOW_BOTS` | `none` (default) / `mentions` / `all` — accept inbound messages from other bots. See [bot-to-bot messaging](../user-guide/messaging/feishu.md#bot-to-bot-messaging) |
+| `FEISHU_ALLOW_BOTS` | `none` (default) / `mentions` / `all` — accept inbound messages from other bots. See [bot-to-bot messaging](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu#bot-to-bot-messaging) in the `feishu` plugin guide |
 | `FEISHU_REQUIRE_MENTION` | `true` (default) / `false` — whether group messages must @mention the bot. Override per-chat via `group_rules.<chat_id>.require_mention`. |
 | `FEISHU_HOME_CHANNEL` | Feishu chat ID for cron delivery and notifications |
 | `FEISHU_HOME_CHANNEL_NAME` | Display name for the Feishu home channel. |
@@ -56802,7 +57049,7 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `BLUEBUBBLES_HOME_CHANNEL` | Phone/email for cron/notification delivery |
 | `BLUEBUBBLES_ALLOWED_USERS` | Comma-separated authorized users |
 | `BLUEBUBBLES_ALLOW_ALL_USERS` | Allow all users (`true`/`false`) |
-| `QQ_APP_ID` | QQ Bot App ID from [q.qq.com](https://q.qq.com) |
+| `QQ_APP_ID` | QQ Bot plugin: App ID from [q.qq.com](https://q.qq.com) (from the official `qqbot` plugin, installed by default; see [QQ Bot](../user-guide/messaging/qqbot.md)) |
 | `QQ_CLIENT_SECRET` | QQ Bot App Secret from [q.qq.com](https://q.qq.com) |
 | `QQ_STT_API_KEY` | API key for external STT fallback provider (optional, used when QQ built-in ASR returns no text) |
 | `QQ_STT_BASE_URL` | Base URL for external STT provider (optional) |
@@ -56902,7 +57149,7 @@ Three dashboard-auth providers ship in the box. For a remote Hermes Desktop conn
 
 ### Microsoft Graph (Teams Meetings)
 
-App-only credentials for the Microsoft Graph REST client used by the upcoming Teams meeting summary pipeline. See [Register a Microsoft Graph application](../guides/microsoft-graph-app-registration.md) for the Azure portal walkthrough and the exact API permissions required.
+App-only credentials for the Microsoft Graph REST client, read by the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (formerly bundled as `teams_pipeline`). The plugin must be installed (`hermes plugins install teams-pipeline --enable`) before any of these take effect. See [Register a Microsoft Graph application](../guides/microsoft-graph-app-registration.md) for the Azure portal walkthrough and the exact API permissions required.
 
 | Variable | Description |
 |----------|-------------|
@@ -56926,7 +57173,7 @@ Inbound change-notification listener for Graph events (Teams meetings, calendar,
 
 ### Teams Meeting Summary Delivery
 
-Only used when the [`teams_pipeline` plugin](../user-guide/messaging/msgraph-webhook.md) is enabled. Settings are also configurable under `platforms.teams.extra` in `config.yaml` — env vars take priority when both are set. See [Microsoft Teams → Meeting Summary Delivery](../user-guide/messaging/teams.md#meeting-summary-delivery-teams-meeting-pipeline).
+Read by the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (install with `hermes plugins install teams-pipeline --enable`); inert without it. Settings are also configurable under `platforms.teams.extra` in `config.yaml` — env vars take priority when both are set. See [Microsoft Teams → Meeting Summary Delivery](../user-guide/messaging/teams.md#meeting-summary-delivery-teams-meeting-pipeline).
 
 | Variable | Description |
 |----------|-------------|
@@ -57101,7 +57348,7 @@ Advanced per-platform knobs for throttling the outbound message batcher. Most us
 | `HERMES_GATEWAY_BUSY_INPUT_MODE` | Default gateway busy-input behavior: `queue`, `steer`, or `interrupt`. Can be overridden for the active profile with `/busy`. |
 | `HERMES_GATEWAY_BUSY_ACK_ENABLED` | Whether the gateway sends an acknowledgment message (⚡/⏳/⏩) when a user sends input while the agent is busy (default: `true`). Set to `false` to suppress these messages entirely — the input is still queued/steered/interrupts as normal, only the chat reply is silenced. Bridged from `display.busy_ack_enabled` in `config.yaml`. |
 | `HERMES_GATEWAY_NO_SUPERVISE` | Inside the s6-overlay Docker image, opt out of auto-supervision when running `hermes gateway run` and use pre-s6 foreground semantics (no auto-restart, gateway is the container's main process). Truthy values: `1`, `true`, `yes`. Equivalent to the `--no-supervise` CLI flag. No-op outside the s6 image. |
-| `HERMES_GATEWAY_BOOTSTRAP_STATE` | Inside the s6-overlay Docker image, declare the gateway's **initial** supervised state on a fresh volume. On a blank volume there is no persisted `gateway_state.json`, so the boot reconciler registers the `gateway-default` slot but leaves it **down** (it only auto-starts when the last recorded state was `running`). Set this to `running` and the first-boot setup hook seeds `gateway_state.json` *before* the reconciler runs, so the gateway comes up on the very first boot. Only the literal value `running` is honoured. First-boot-only: an existing `gateway_state.json` is never overwritten, so a deliberately-stopped gateway stays stopped across restarts. No-op outside the s6 image. |
+| `HERMES_GATEWAY_BOOTSTRAP_STATE` | Inside the s6-overlay Docker image, declare the gateway's **initial** supervised state on a fresh volume. On a blank volume there is no persisted `gateway_state.json`, so the boot reconciler registers the `gateway-default` slot but leaves it **down** (it only auto-starts when the recorded run intent is `running`). Set this to `running` and the first-boot setup hook seeds `gateway_state.json` *before* the reconciler runs, so the gateway comes up on the very first boot. Only the literal value `running` is honoured. First-boot-only: an existing `gateway_state.json` is never overwritten, so a deliberately-stopped gateway stays stopped across restarts. No-op outside the s6 image. |
 | `GATEWAY_RELAY_URL` | Experimental relay connector WebSocket base URL. When set, the gateway registers the generic `relay` adapter and dials the connector outbound. Mirrors `gateway.relay_url` in `config.yaml`. |
 | `GATEWAY_RELAY_ID` | Relay gateway identifier assigned by `hermes gateway enroll` or managed self-provisioning. Mirrors `gateway.relay_id`. |
 | `GATEWAY_RELAY_SECRET` | Per-gateway relay secret used to authenticate the WebSocket. If this is already configured, managed self-provisioning is skipped. Mirrors `gateway.relay_secret`. |
@@ -57298,7 +57545,7 @@ Use `hermes config set` to set environment variables — every `UPPER_SNAKE` nam
 
 This page documents Hermes' built-in tools, grouped by toolset. Availability varies by platform, credentials, and enabled toolsets.
 
-**Quick counts (current registry):** ~85 tools — 4 browser tools (`browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault`), 4 file tools, 2 terminal tools (`terminal`, `process_manage`), 11 desktop-GUI tools (`read_terminal`, `close_terminal`, `desktop_preview`, `drive_preview`, `annotate_preview`, `read_window_below`, `focus_pane`, `react_to_message`, `gui_tour`, `show_tip`, `set_theme` — desktop-app sessions only), 2 web tools, 5 Feishu tools, 14 kanban tools (registered when the kanban dispatcher spawns the agent), 1 project tool (`desktop_project`; desktop/GUI sessions), 2 Discord tools, 3 video tools (`video_generate`, `xai_video_edit`, `xai_video_extend`), and a handful of standalone tools (`memory`, `clarify`, `delegate_task`, `execute_code`, `cronjob_manage`, `session_search`, `skill_view`/`skill_manage`/`skills_list`, `text_to_speech`, `image_generate`, `vision_analyze`, `video_analyze`, `todo_list`, `computer_use`, `x_search`).
+**Quick counts (current registry):** ~85 tools — 4 browser tools (`browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault`), 4 file tools, 2 terminal tools (`terminal`, `process_manage`), 11 desktop-GUI tools (`read_terminal`, `close_terminal`, `desktop_preview`, `drive_preview`, `annotate_preview`, `read_window_below`, `focus_pane`, `react_to_message`, `gui_tour`, `show_tip`, `set_theme` — desktop-app sessions only), 2 web tools, 14 kanban tools (registered when the kanban dispatcher spawns the agent), 1 project tool (`desktop_project`; desktop/GUI sessions), 2 Discord tools, 3 video tools (`video_generate`, `xai_video_edit`, `xai_video_extend`), and a handful of standalone tools (`memory`, `clarify`, `delegate_task`, `execute_code`, `cronjob_manage`, `session_search`, `skill_view`/`skill_manage`/`skills_list`, `text_to_speech`, `image_generate`, `vision_analyze`, `video_analyze`, `todo_list`, `computer_use`, `x_search`).
 
 :::tip MCP Tools
 In addition to built-in tools, Hermes can load tools dynamically from MCP servers. MCP tools appear with the prefix `mcp__<server>__` (e.g., `mcp__github__create_issue` for the `github` MCP server). See [MCP Integration](../user-guide/features/mcp.md) for configuration.
@@ -57366,25 +57613,6 @@ token). Other sessions do not see it.
 |------|-------------|----------------------|
 | `delegate_task` | Spawn isolated subagents. Each gets its own conversation, terminal session, and toolset, and only its final summary returns to you. `tasks` takes one entry per subagent; `action` lists, steers, stops or continues children. | — |
 
-## `feishu_doc` toolset
-
-Scoped to the Feishu document-comment intelligent-reply handler (`gateway/platforms/feishu_comment.py`). Not exposed on `hermes-cli` or the regular Feishu chat adapter.
-
-| Tool | Description | Requires environment |
-|------|-------------|----------------------|
-| `feishu_doc_read` | Read the full text content of a Feishu/Lark document (Docx, Doc, or Sheet) given its file_type and token. | Feishu app credentials |
-
-## `feishu_drive` toolset
-
-Scoped to the Feishu document-comment handler. Drives comment read/write operations on drive files.
-
-| Tool | Description | Requires environment |
-|------|-------------|----------------------|
-| `feishu_drive_add_comment` | Add a top-level comment on a Feishu/Lark document or file. | Feishu app credentials |
-| `feishu_drive_list_comments` | List whole-document comments on a Feishu/Lark file, most recent first. | Feishu app credentials |
-| `feishu_drive_list_comment_replies` | List replies on a specific Feishu comment thread (whole-doc or local-selection). | Feishu app credentials |
-| `feishu_drive_reply_comment` | Post a reply on a Feishu comment thread, with optional `@`-mention. | Feishu app credentials |
-
 ## `file` toolset
 
 | Tool | Description | Requires environment |
@@ -57411,6 +57639,8 @@ For local files, a full unredacted read (including all pages of the same file ve
 **Spotify tools** (`spotify_playback`, `spotify_devices`, `spotify_queue`, `spotify_search`, `spotify_playlists`, `spotify_albums`, `spotify_library`, toolset `spotify`) are no longer built-in. They come from the `spotify` catalog plugin (`hermes plugins install spotify`, then `hermes spotify login`). See [Spotify](../user-guide/features/spotify.md).
 
 **Yuanbao tools** (`yb_query_group_info`, `yb_query_group_members`, `yb_send_dm`, `yb_search_sticker`, `yb_send_sticker`, toolset `yuanbao`) are no longer built-in. They come from the `yuanbao` Hermes Labs plugin (`hermes plugins install yuanbao`). See [Yuanbao](../user-guide/messaging/yuanbao.md).
+
+**Feishu / Lark tools** (`feishu_doc_read`, `feishu_drive_list_comments`, `feishu_drive_list_comment_replies`, `feishu_drive_reply_comment`, `feishu_drive_add_comment`, toolsets `feishu_doc` / `feishu_drive`) are no longer built-in. They come from the official `feishu` plugin (`hermes plugins install feishu`; profiles that already used Feishu get it automatically on upgrade), offered to the model only once Feishu's App ID and App Secret are set. See [Feishu / Lark](../user-guide/messaging/feishu.md).
 :::
 
 ## `image_gen` toolset
@@ -57716,8 +57946,6 @@ Or in-session:
 | `delegation` | `delegate_task` | Spawn isolated subagent instances for parallel work. |
 | `discord` | `discord` | Core Discord text/embed/DM actions (gateway-only). Active on the `hermes-discord` toolset. |
 | `discord_admin` | `discord_admin` | Discord moderation (bans, role changes, channel management). Active on the `hermes-discord` toolset; requires the bot to hold the relevant Discord permissions. |
-| `feishu_doc` | `feishu_doc_read` | Read Feishu/Lark document content. Used by the Feishu document-comment intelligent-reply handler. |
-| `feishu_drive` | `feishu_drive_add_comment`, `feishu_drive_list_comments`, `feishu_drive_list_comment_replies`, `feishu_drive_reply_comment` | Feishu/Lark drive comment operations. Scoped to the comment agent; not exposed on `hermes-cli` or other messaging toolsets. |
 | `file` | `patch`, `read_file`, `search_files`, `write_file` | File reading, writing, searching, and editing. |
 | `computer_use` | `computer_use` | Background desktop control via cua-driver — does not steal cursor/focus. Works with any tool-capable model. macOS, Windows, and Linux; requires `cua-driver` on `$PATH`. |
 | `context_engine` | (varies) | Runtime tools exposed by the active context-engine plugin (empty until a plugin populates it). |
@@ -57760,16 +57988,10 @@ Platform toolsets define the complete tool configuration for a deployment target
 | `hermes-email` | Same as `hermes-cli`. |
 | `hermes-sms` | Same as `hermes-cli`. |
 | `hermes-bluebubbles` | Same as `hermes-cli`. |
-| `hermes-dingtalk` | Same as `hermes-cli`. |
-| `hermes-feishu` | Adds the five `feishu_doc_*` / `feishu_drive_*` tools (only used by the document-comment handler, not the regular chat adapter). |
-| `hermes-qqbot` | Same as `hermes-cli`. |
-| `hermes-wecom` | Same as `hermes-cli`. |
-| `hermes-wecom-callback` | Same as `hermes-cli`. |
-| `hermes-weixin` | Same as `hermes-cli`. |
 | `hermes-webhook` | Restricted safe subset — only `web_search`, `web_extract`, `vision_analyze`, and `clarify`. Webhook-triggered runs get no terminal, file, or browser access. |
 | `hermes-gateway` | Internal gateway orchestrator toolset — union of every `hermes-<platform>` toolset; used when the gateway needs to accept any message source. |
 
-Platforms provided by plugins get an implicit `hermes-<platform>` bundle that is not part of `hermes-gateway`. For example, `hermes-homeassistant` and `hermes-yuanbao` still resolve once the `homeassistant` / `yuanbao` catalog plugin is installed, but they are no longer built-in toolsets.
+Platforms provided by plugins get an implicit `hermes-<platform>` bundle that is not part of `hermes-gateway`. For example, `hermes-homeassistant`, `hermes-yuanbao`, `hermes-dingtalk`, `hermes-feishu`, `hermes-wecom` / `hermes-wecom-callback`, `hermes-weixin` and `hermes-qqbot` still resolve once the `homeassistant` / `yuanbao` / `dingtalk` / `feishu` / `wecom` / `weixin` / `qqbot` catalog plugin is installed (`weixin` is installed by default), but they are no longer built-in toolsets.
 
 ## Dynamic Toolsets
 
@@ -57815,7 +58037,7 @@ custom_toolsets:
 
 A handful of tools have an additional availability check on top of toolset membership and are **not** turned on by `all`/`*` alone:
 
-- **Capability-gated** tools (browser, `computer_use`, `code_execution`, Feishu, cronjob) appear only when their backend/credential prerequisite is configured.
+- **Capability-gated** tools (browser, `computer_use`, `code_execution`, cronjob) appear only when their backend/credential prerequisite is configured.
 - **Workflow-gated** tools — the `kanban` toolset — are deliberately opt-in. `all`/`*` does **not** enable kanban; you must list `kanban` explicitly (or be a dispatcher-spawned worker with `HERMES_KANBAN_TASK` set). Kanban tools mutate shared board state, so they stay off by default even under `all`.
 
 ## Relationship to `hermes tools`
@@ -58122,7 +58344,7 @@ Notes:
 After changing MCP config, reload servers with:
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ## Tool naming
@@ -59432,7 +59654,7 @@ mcp_servers:
 - Ensure the server responds to the `tools/list` RPC method
 - Review any `tools.include`, `tools.exclude`, `tools.resources`, `tools.prompts`, or `enabled` settings under that server
 - Remember that resource/prompt utility tools are only registered when the session actually supports those capabilities
-- Use `/reload-mcp` after changing config
+- Use `/reload mcp` after changing config
 
 ```bash
 # Verify MCP servers are configured
@@ -59960,12 +60182,12 @@ silently dropping the refusal.
 ## 1. `billing.state` shapes → render
 
 Source: `ui-tui/src/components/billingOverlay.tsx` (`OverviewScreen`,
-`BuyScreen`, `AutoReloadScreen`), `ui-tui/src/app/slash/commands/topup.ts` (`/topup` run).
+`BuyScreen`, `AutoReloadScreen`), `ui-tui/src/app/slash/commands/topup.ts` (`/billing topup` run).
 
 | State shape | Render |
 |---|---|
-| Logged out (`s.logged_in === false`) | Overlay never opens. `sys`: `💳 Not logged into Nous Portal — run /portal to log in, then /topup.` |
-| `billing.state` RPC fetch fails (transport/timeout) | **Fail-closed**: `.catch(ctx.guardedErr)` — overlay never opens, no state is assumed. `sys`: `error: <message or "request failed">`. Never renders "no card" or any other guessed state; user must retry `/topup`. |
+| Logged out (`s.logged_in === false`) | Overlay never opens. `sys`: `💳 Not logged into Nous Portal — run /portal to log in, then /billing topup.` |
+| `billing.state` RPC fetch fails (transport/timeout) | **Fail-closed**: `.catch(ctx.guardedErr)` — overlay never opens, no state is assumed. `sys`: `error: <message or "request failed">`. Never renders "no card" or any other guessed state; user must retry `/billing topup`. |
 | `card: null` (no saved card), full menu (`is_admin && cli_billing_enabled`) | Overview shows `No saved card on file — "Add funds" walks you through adding one.` "Add funds" opens the **add-card path**: `Add a card on the portal` / `I've added it — check again` / `Back` (never an amount picker, which would 403 `no_payment_method`). |
 | `card` present, `resolved_via` set | `Card: {display}` (e.g. `Visa ····4242 — the card on your subscription`) using the provenance-aware `display` field. |
 | `card` present, `resolved_via` absent (older NAS) | Falls back to the generic `Card: {masked}`; Confirm screen adds `Your card saved on the portal will be charged.` |
@@ -59998,7 +60220,7 @@ Source: `renderBillingError` in `ui-tui/src/app/slash/commands/topup.ts:37-149`.
 | `consent_required` | `This action needs a one-time card confirmation and consent step on the portal before it can proceed.` | if present | — |
 | `org_access_denied` | `This token isn't bound to an org you can manage. Sign in with the right org, or manage this on the portal.` | if present | — |
 | `upgrade_cap_exceeded` | `🔴 Daily plan-change limit reached (5 per org) — try again tomorrow, or manage this on the portal.` | if present | — |
-| `auto_top_up_disabled_failures` | `Auto-reload was turned off after repeated charge failures. Fix the card issue, then re-enable it from /topup → Auto-reload.` | if present | — |
+| `auto_top_up_disabled_failures` | `Auto-reload was turned off after repeated charge failures. Fix the card issue, then re-enable it from /billing topup → Auto-reload.` | if present | — |
 | `idempotency_conflict` | `🔴 That charge key was already used for a different amount. Start a fresh top-up.` | if present | — |
 | `no_payment_method` | `💳 No saved card for terminal charges yet. Set one up on the portal (one-time credit buys don't save a reusable card).` | if present | — |
 | `monthly_cap_exceeded` | `🔴 Monthly spend cap reached — ${remainingUsd} headroom left.` if `payload.remainingUsd` present, else `🔴 Monthly spend cap reached.` | if present | — |
@@ -60022,7 +60244,7 @@ keep the poll alive forever.
 | `status: 'failed'`, `reason: 'card_declined'` | `🔴 Your card was declined. Try another card on the portal.` | + `Portal:` line. |
 | `status: 'failed'`, `reason: 'processing_error'` | `🔴 The charge didn't go through (processing_error).` | + `Portal:` line. |
 | `status: 'failed'`, unrecognized/missing `reason` | `🔴 The charge didn't go through ({reason \|\| 'processing_error'}).` | Same portal funnel — parity with `cli.py`'s `_billing_portal_hint`. |
-| Poll timeout (still `pending` past the 5-min cap) | `🟡 Still processing after 5 minutes — this is a timeout, not a failure. Check /topup or the portal shortly.` | + `Portal:` line if `portalUrl`. Explicitly NOT called a failure. |
+| Poll timeout (still `pending` past the 5-min cap) | `🟡 Still processing after 5 minutes — this is a timeout, not a failure. Check /billing topup or the portal shortly.` | + `Portal:` line if `portalUrl`. Explicitly NOT called a failure. |
 | Revocation mid-poll (`remote_spending_revoked` / `session_revoked` while polling) | Renders the matching §2 copy, **then** appends: `🟡 Your last charge's outcome is unconfirmed — check your balance/history before retrying.` | CF-7 rule 4: a post-revoke 403 while polling is ambiguous (the charge may have already settled) — never call it "failed". |
 | 429/503 while polling (`rate_limited`/`temporarily_unavailable`/`stripe_unavailable`) | No error shown; backs off using `retry_after` (default 5s, capped at 30s) and keeps polling until the 5-min cap, then reads as timeout. | Not a payment failure. |
 | Other `!ok` status-check error | `🔴 Could not check the charge: {message \|\| error \|\| 'error'}` | |
@@ -60059,7 +60281,7 @@ order — `reason` is checked *before* `status`):
 
 | Condition | Result |
 |---|---|
-| `r === null` (transport failure on the charging route) | `Couldn't confirm the upgrade — your card may or may not have been charged. Re-run /subscription to check your plan before trying again.` — ambiguous, never a blind retry. |
+| `r === null` (transport failure on the charging route) | `Couldn't confirm the upgrade — your card may or may not have been charged. Re-run /billing upgrade to check your plan before trying again.` — ambiguous, never a blind retry. |
 | `reason: 'authentication_required'` **or** `reason: 'subscription_payment_intent_requires_action'` | `Please verify your card in the portal to finish this upgrade.` → `recovery_url`. **Both reasons map to the same SCA copy** — the client branches on `reason`, not `status`, specifically so an SCA case that pre-#711 NAS mislabels with `status: 'payment_failed'` (no distinguishing reason yet) still routes to the correct "verify your card" copy instead of reading as a hard decline. |
 | `reason: 'card_declined'` | `Your card was declined — try a different card on the portal.` → `recovery_url`. |
 | `ok && status: 'already_on_tier'` | `You are already on {target_tier_name}.` (success) |
@@ -60098,20 +60320,20 @@ this change on the portal.`
 `_subscription_overview` render the same state shapes (balance title, two-bar
 dollar usage, auto-reload line, card line, monthly cap) and share the
 "fail-open on logged-out/portal-hiccup, never crash" discipline. The CLI's
-`/subscription` gives a paid admin/owner in an interactive context the **full
+`/billing upgrade` gives a paid admin/owner in an interactive context the **full
 in-terminal change flow** (tier picker → preview → confirm → apply, parity
 with the TUI overlay); members and non-interactive contexts fall back to
-`_billing_portal_hint`'s deep-link to `subscription_manage_url`. `/topup`'s
+`_billing_portal_hint`'s deep-link to `subscription_manage_url`. `/billing topup`'s
 interactive modal (prompt_toolkit) mirrors the TUI overlay the same way, and
 non-interactive contexts fall back to the same text + portal-link rendering,
 never prompting.
 
 | CLI surface / state | Behavior (parity with TUI / desktop) |
 | --- | --- |
-| `/subscription` on **Free** + admin/owner + interactive | `_subscription_free_catalog` prints the plan catalog from the same `tiers[]` data the TUI uses — one row per enabled paid tier, cheapest first, `name · $/mo · $credits/mo` (monthly credits are DOLLARS → `$22 credits/mo`, never a bare number). A numbered pick opens the `/manage-subscription` deep-link with `plan=<tier_id>` appended so the portal preselects the chosen plan. Starting a new subscription needs a fresh card, so the only action is the portal hand-off (the terminal never charges here). |
+| `/billing upgrade` on **Free** + admin/owner + interactive | `_subscription_free_catalog` prints the plan catalog from the same `tiers[]` data the TUI uses — one row per enabled paid tier, cheapest first, `name · $/mo · $credits/mo` (monthly credits are DOLLARS → `$22 credits/mo`, never a bare number). A numbered pick opens the `/manage-subscription` deep-link with `plan=<tier_id>` appended so the portal preselects the chosen plan. Starting a new subscription needs a fresh card, so the only action is the portal hand-off (the terminal never charges here). |
 | Any CLI-built manage/subscribe URL | `subscription_manage_url(state, tier_id=…)` appends `plan=<tier_id>` (the stable `tiers[]` id, never a name/slug) **only when a tier was picked** (the Free catalog). The portal validates it server-side and ignores an unknown tier, so the CLI appends unconditionally on a pick, mirroring the TUI's `?plan=`. `org_id` is emitted first, `plan` second. |
 | **Downgrades** in the CLI | Stay **native / in-app** for normal changes (chargeless scheduling via `put_subscription_pending_change`). A blocked downgrade may still print the generic manage URL, but it never carries `plan=<tier_id>` — selected-tier deep-links are reserved for new subscriptions and upgrades. |
-| `/topup` overview action copy | Splits one-time top-up from automatic refill, the distinction stated up front in each first sentence: `Add funds now — a single charge, added to your balance today.` vs `Refill when low — charges $X automatically when your balance falls below $Y.` ("credits" stays out of the dollars-only `/topup` surface — "Add funds now" carries the one-time meaning without it). When auto-reload is off, the automatic line omits concrete amounts. |
+| `/billing topup` overview action copy | Splits one-time top-up from automatic refill, the distinction stated up front in each first sentence: `Add funds now — a single charge, added to your balance today.` vs `Refill when low — charges $X automatically when your balance falls below $Y.` ("credits" stays out of the dollars-only `/topup` surface — "Add funds now" carries the one-time meaning without it). When auto-reload is off, the automatic line omits concrete amounts. |
 
 ## Forward compatibility
 
@@ -60141,7 +60363,7 @@ Browser backends are one of several **backend plugins** Hermes supports. The oth
 
 A browser provider does **not** implement browsing. It implements **session lifecycle**: create a remote browser session, hand back a CDP websocket URL, and tear the session down. Hermes hands the CDP URL you return to `browser_exec`, which drives the page from there — every provider gets the full browser toolset (`browser_exec`, `browser_cdp`, `browser_dialog`, `browser_vault`) for free.
 
-The active provider is selected by `browser.cloud_provider` in `config.yaml`; the resolver in `tools/browser_session_cloud.py` is a pure registry lookup with no per-provider conditionals.
+The active provider is selected by `browser.cloud_provider` in `config.yaml`; the resolver in `browser/session_cloud.py` is a pure registry lookup with no per-provider conditionals.
 
 ## Discovery
 
@@ -60498,11 +60720,11 @@ expiry, while the supervisor's long-lived connection keeps a valid session.
 
 ## File layout
 
-- `tools/browser_supervisor.py` — `CDPSupervisor`, `SupervisorRegistry`, `PendingDialog`, `FrameInfo`
-- `tools/browser_supervisor_capture.py` — `CapturedCDP` / `CapturedCDPInvalid`, the trusted-plugin CDP seam behind `SUPERVISOR_REGISTRY.capture`
+- `browser/supervisor.py` — `CDPSupervisor`, `SupervisorRegistry`, `PendingDialog`, `FrameInfo`
+- `browser/supervisor_capture.py` — `CapturedCDP` / `CapturedCDPInvalid`, the trusted-plugin CDP seam behind `SUPERVISOR_REGISTRY.capture`
 - `tools/browser_dialog_tool.py` — `browser_dialog` tool handler
-- `tools/browser_session_cdp.py` — `ensure_cdp_supervisor` / `stop_cdp_supervisor`, `/browser connect` reattach, dialog-policy config
-- `tools/browser_session_lifecycle.py` — per-session teardown (supervisor stopped first)
+- `browser/session_cdp.py` — `ensure_cdp_supervisor` / `stop_cdp_supervisor`, `/browser connect` reattach, dialog-policy config
+- `browser/session_lifecycle.py` — per-session teardown (supervisor stopped first)
 - `toolsets.py` — registers `browser_dialog` in `browser`, `hermes-acp`, `hermes-api-server`, and core toolsets (gated on CDP reachability)
 - `hermes_cli/config.py` — `browser.dialog_policy` and `browser.dialog_timeout_s` defaults
 
@@ -60515,7 +60737,7 @@ expiry, while the supervisor's long-lived connection keeps a valid session.
 
 ## Testing
 
-Unit tests (`tests/tools/test_browser_supervisor.py`) use an asyncio mock CDP
+Unit tests (`tests/browser/test_browser_supervisor.py`) use an asyncio mock CDP
 server that speaks enough of the protocol to exercise all state transitions:
 attach, enable, navigate, dialog fire, dialog dismiss, frame attach/detach,
 child target attach, session teardown. Real-backend E2E (Browserbase + local
@@ -61184,7 +61406,7 @@ Hermes is a large repository, and most contributions touch exactly one subsystem
 | Skills (bundled & optional) | `skills/`, `optional-skills/` | [Creating Skills](creating-skills.md) |
 | Cron / scheduled jobs | `cron/` | [Cron Internals](cron-internals.md) |
 | Session storage | `persistence/`, `persistence/sqlite/`, `persistence_assembly.py` | [Session Storage](session-storage.md) |
-| Browser stack | `tools/browser_use_cli.py` (`browser_exec`), `tools/browser_session*.py`, `tools/browser_launcher.py`, `tools/browser_supervisor.py`, `tools/browser_cdp_tool.py` | [Browser Supervisor](browser-supervisor.md) |
+| Browser stack | `tools/browser_use_cli.py` (`browser_exec`), `browser/session*.py`, `browser/launcher.py`, `browser/supervisor.py`, `tools/browser_cdp_tool.py` | [Browser Supervisor](browser-supervisor.md) |
 | Egress firewall | `agent/proxy_sources/iron_proxy.py` | [Egress Internals](egress-internals.md) |
 | ACP (IDE integration) | `acp_adapter/` | [ACP Internals](acp-internals.md) |
 | Desktop app | `apps/desktop/` | [Desktop Plugin SDK](desktop-plugin-sdk.md), [Worktree UI Development](worktree-ui-dev.md) |
@@ -61231,7 +61453,7 @@ notifications, in their original order; they are not folded into completion batc
 - **Noninteractive/headless consumers:** this change does not create a new
   autonomous notification loop for an API request, ACP client, or one-shot CLI.
 
-The shared renderer is `tools/process_registry_notifications.py::ProcessNotificationBatch`.
+The shared renderer is `agent/completion_notices/rendering.py::ProcessNotificationBatch`.
 Neither a batch nor its delivery status is persisted into the system prompt.
 Addressed events still require a provable owner; another live session cannot adopt
 them. Delegation delivery continues through its existing durable claim/complete
@@ -61296,7 +61518,7 @@ backend, the managed scope (`/etc/hermes`) stays an overlay on top of the user l
 backend ignores the managed `config.yaml`: config and locks come only from Remote Config, and
 `hermes doctor` flags the file if it exists. The managed `.env` still applies in both modes.
 
-Related keys that must change together (a model switch's `model.*` keys, the TUI `/focus`
+Related keys that must change together (a model switch's `model.*` keys, the TUI `/verbose focus`
 toggle) go through `write_config_keys(path, {key: value, ...})`. A remote backend sends them
 as one CAS write, so a lock on any of them refuses all of them.
 
@@ -62107,7 +62329,7 @@ Most platforms also accept an optional thread/topic as a third segment: `platfor
 | DingTalk | `dingtalk` or `dingtalk:<chat_id>` | Bare name delivers to DingTalk |
 | WeCom | `wecom` or `wecom:<chat_id>` | Bare name delivers to WeCom |
 | BlueBubbles | `bluebubbles` or `bluebubbles:<chat_guid>` | Bare name delivers to iMessage via BlueBubbles |
-| QQ Bot | `qqbot` or `qqbot:<chat_id>` | Bare name delivers to QQ (Tencent) via Official API v2 |
+| QQ Bot (plugin) | `qqbot` or `qqbot:<chat_id>` | Bare name delivers to `QQBOT_HOME_CHANNEL`; from the official `qqbot` plugin (installed by default) |
 | Bot Chat | `bot-chat` or `bot-chat:<profile>` | Inject into a local profile's canonical Bot Chat (the bot responds) |
 
 Platforms in the first group have explicit, validated target syntax — named channels (`#channel`), topics/threads, room/user IDs, group IDs, or phone numbers. The remaining platforms accept the generic `platform:<chat_id>` form (the value after the colon is used verbatim as the destination ID); a bare platform name always delivers to the home channel.
@@ -62374,7 +62596,7 @@ runs in the plugin host process.
 Load the plugin through the real discovery path against a temporary `HERMES_HOME` whose
 `config.yaml` sets `plugins.enabled`, `delegation.backend` and `delegation.backends.<name>`, then assert on behaviour: the
 `delegate_task` definition from `tools.registry.registry.get_definitions({"delegate_task"})` carries
-your parameter, and `tools.delegate_tool.delegate_task(...)` hands each child the route you chose.
+your parameter, and `agent.subagents.spawn.delegate_task(...)` hands each child the route you chose.
 `tests/tools/test_delegation_backends.py` in the Hermes repo is a complete example.
 
 ---
@@ -65455,7 +65677,7 @@ narrower routes (`hermes_cli/gateway_chat_commands.py`).
 setting to this local session (its next turn and `config.get`), saving config.yaml only where the
 handler does; `client-local (cli_only)` commands are terminal/UI features of a client.
 
-105 registry commands: 29 control, 19 read, 57 refused.
+90 registry commands: 26 control, 18 read, 46 refused.
 
 | Command | Gateway (`slash.exec`) | Classic CLI | Ink | Desktop | ACP | Notes |
 |---|---|---|---|---|---|---|
@@ -65463,8 +65685,9 @@ handler does; `client-local (cli_only)` commands are terminal/UI features of a c
 | `/approvals` | control | HermesCLI._handle_approvals_command | slash.exec | slash.exec | slash.exec | per-session setting (gateway handler) |
 | `/approve` | control | messaging-only: unknown command | slash.exec | slash.exec | slash.exec | messaging-only |
 | `/autoprune` | control | HermesCLI._handle_autoprune_command | slash.exec | slash.exec | slash.exec |  |
-| `/battery` | refused | HermesCLI._handle_battery_command | sidecar: system.battery (preference not saved) | slash.exec: refused | slash.exec: refused | client-local (cli_only) |
+| `/backup` | refused | HermesCLI._cmd_backup | slash.exec: refused | action: backup | slash.exec: refused | client-local (cli_only) |
 | `/bg` | refused | HermesCLI._handle_background_command | prompt.background | action: background | slash.exec: refused |  |
+| `/billing` | read | HermesCLI._handle_billing_command | local | slash.exec | slash.exec |  |
 | `/blueprint` (/bp) | control | HermesCLI._handle_blueprint_command | slash.exec | slash.exec | slash.exec |  |
 | `/branch` (/fork) | refused | HermesCLI._handle_branch_command | canonical route | action: branch | ACP fork_session |  |
 | `/browser` | refused | HermesCLI._handle_browser_command | sidecar: browser.manage | action: browser | slash.exec: refused | client-local (cli_only) |
@@ -65472,8 +65695,6 @@ handler does; `client-local (cli_only)` commands are terminal/UI features of a c
 | `/bundles` | read | HermesCLI._handle_bundles_command | slash.exec | slash.exec | slash.exec |  |
 | `/busy` | control | HermesCLI._handle_busy_command | canonical route | unavailable: terminal | slash.exec | per-session setting (gateway handler) |
 | `/clear` | refused | HermesCLI._cmd_clear | local | action: new | session.mutate reset | client-local (cli_only) |
-| `/codex-runtime` (/codex_runtime) | control | HermesCLI._handle_codex_runtime | slash.exec | slash.exec | slash.exec | per-session setting (gateway handler) |
-| `/commands` | read | messaging-only: unknown command | slash.exec | action: help | slash.exec | messaging-only |
 | `/compress` (/compact) | refused | HermesCLI._manual_compress | canonical route | action: compress | session.mutate compress |  |
 | `/config` | refused | HermesCLI.show_config | canonical route | action: config | slash.exec: refused | client-local (cli_only) |
 | `/context` (/ctx) | read | HermesCLI._show_context_breakdown | slash.exec | slash.exec | slash.exec | TUI session: main's live /context with the category table |
@@ -65483,81 +65704,67 @@ handler does; `client-local (cli_only)` commands are terminal/UI features of a c
 | `/debug` | control | HermesCLI._handle_debug_command | slash.exec | slash.exec | slash.exec | `/debug upload` uploads a summary to a public paste (bare `/debug` is the privacy notice) |
 | `/deny` | control | messaging-only: unknown command | slash.exec | slash.exec | slash.exec | messaging-only |
 | `/diff` | read | HermesCLI._handle_diff_command | slash.exec | slash.exec | slash.exec |  |
-| `/discard` | refused | HermesCLI._handle_discard_command | slash.exec: refused | slash.exec: refused | prompt.resolve_unknown |  |
-| `/egress` | control | HermesCLI._cmd_egress | slash.exec | slash.exec | slash.exec |  |
-| `/export` | refused | HermesCLI._handle_export_command | slash.exec: refused | action: export | slash.exec: refused | client-local (cli_only) |
+| `/discard` | refused | HermesCLI._handle_discard_command | slash.exec: refused | unavailable: terminal | prompt.resolve_unknown |  |
 | `/fast` | control | HermesCLI._handle_fast_command | config.get, config.set | unavailable: advanced | slash.exec | per-session setting (gateway handler) |
-| `/focus` | refused | HermesCLI._handle_focus_command | local (preference not saved) | slash.exec: refused | slash.exec: refused | client-local (cli_only) |
 | `/footer` | control | HermesCLI._handle_footer_command | slash.exec | unavailable: terminal | slash.exec | per-session setting (gateway handler) |
 | `/goal` | control | HermesCLI._handle_goal_command | slash.exec | slash.exec | slash.exec |  |
 | `/handoff` | refused | HermesCLI._handle_handoff_command | slash.exec: refused | action: handoff | slash.exec: refused | client-local (cli_only) |
-| `/hatch` (/generate-pet) | refused | HermesCLI._handle_hatch_command | slash.exec: refused | action: hatch | slash.exec: refused | client-local (cli_only) |
-| `/heartbeat` (/hb) | control | HermesCLI._handle_heartbeat_command | slash.exec | slash.exec | slash.exec |  |
 | `/help` | read | HermesCLI._cmd_help | local | action: help | local |  |
 | `/history` | refused | HermesCLI.show_history | local | action: history | slash.exec: refused | client-local (cli_only) |
 | `/image` | refused | HermesCLI._handle_image_command | local | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
-| `/import` | refused | HermesCLI._handle_import_command | slash.exec: refused | action: import | slash.exec: refused | client-local (cli_only) |
-| `/indicator` | refused | HermesCLI._handle_indicator_command | config.get, config.set | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/init` | control | HermesCLI._handle_init_command | slash.exec | slash.exec | slash.exec |  |
 | `/insights` | read | HermesCLI._show_insights | slash.exec | unavailable: advanced | slash.exec |  |
 | `/journey` (/learning, /memory-graph) | refused | HermesCLI._handle_journey_command | local | action: journey | slash.exec: refused | client-local (cli_only) |
 | `/kanban` | read (list/show/stats/assignees/context/runs/log/diagnostics) | HermesCLI._handle_kanban_command | slash.exec | unavailable: advanced | slash.exec |  |
 | `/learn` | control | HermesCLI._handle_learn_command | slash.exec | slash.exec | slash.exec |  |
 | `/login` | control | HermesCLI._handle_login_command | slash.exec | unavailable: settings | slash.exec |  |
-| `/loop` (/proactive) | control | HermesCLI._handle_loop_command | slash.exec | slash.exec | slash.exec |  |
+| `/loop` | control | HermesCLI._handle_loop_command | slash.exec | slash.exec | slash.exec |  |
 | `/memory` | read (bare / `pending`) | HermesCLI._handle_memory_command | slash.exec | slash.exec | slash.exec |  |
 | `/moa` | control | HermesCLI._cmd_moa | slash.exec | slash.exec | slash.exec |  |
 | `/model` | refused | HermesCLI._handle_model_switch | canonical route | picker: model | session.mutate model |  |
+| `/mute` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: messaging | slash.exec: refused | messaging-only |
 | `/new` (/reset) | refused | HermesCLI._cmd_new | local | action: new | session.mutate reset |  |
 | `/palette` | refused | HermesCLI._open_command_palette | slash.exec: refused | action: palette | slash.exec: refused | client-local (cli_only) |
 | `/paste` | refused | HermesCLI._handle_paste_command | local | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
-| `/pause` | refused | messaging-only: unknown command | slash.exec: refused | slash.exec: refused | slash.exec: refused | messaging-only |
+| `/pause` | control | HermesCLI._handle_pause_command | slash.exec | slash.exec | slash.exec |  |
 | `/personality` | control | HermesCLI._handle_personality_command | canonical route | slash.exec | slash.exec | per-session setting (gateway handler) |
 | `/pet` | refused | HermesCLI._handle_pet_command | slash.exec | action: pet | slash.exec: refused | client-local (cli_only) |
 | `/plan` | control | HermesCLI._handle_plan_command | slash.exec | slash.exec | slash.exec |  |
-| `/platform` | refused | messaging-only: unknown command | slash.exec: refused | slash.exec: refused | slash.exec: refused | messaging adapters; `pause`/`resume` mutate them |
-| `/platforms` (/gateway) | read | HermesCLI._show_gateway_status | slash.exec | unavailable: terminal | slash.exec | client-local (cli_only) |
+| `/platforms` | read | HermesCLI._cmd_platforms | slash.exec | unavailable: terminal | slash.exec |  |
 | `/plugins` | refused | HermesCLI._cmd_plugins | slash.exec | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/profile` | read | HermesCLI._handle_profile_command | slash.exec | action: profile | slash.exec |  |
-| `/prompt` (/compose) | refused | HermesCLI._handle_prompt_compose_command | local | slash.exec: refused | slash.exec: refused | client-local (cli_only) |
+| `/prompt` (/compose) | refused | HermesCLI._handle_prompt_compose_command | local | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/queue` (/q) | refused | HermesCLI._cmd_queue | local | action: queue | prompt.submit |  |
 | `/quit` (/exit) | refused | HermesCLI._cmd_exit | local | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/reasoning` | control | HermesCLI._handle_reasoning_command | canonical route | action: reasoning | slash.exec | per-session setting (gateway handler) |
 | `/redraw` | refused | HermesCLI._cmd_redraw | local | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/refine` | control | HermesCLI._handle_refine_command | slash.exec | slash.exec | slash.exec |  |
-| `/reload` | refused | HermesCLI._cmd_reload | canonical route | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
-| `/reload-mcp` (/reload_mcp) | refused | HermesCLI._confirm_and_reload_mcp | canonical route | unavailable: advanced | slash.exec: refused |  |
-| `/reload-skills` (/reload_skills) | refused | HermesCLI._cmd_reload_skills | commands.catalog, skills.reload | unavailable: advanced | slash.exec: refused |  |
-| `/restart` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: terminal | slash.exec: refused | messaging-only |
-| `/resume` | refused | HermesCLI._handle_resume_command | local | picker: session | slash.exec: refused | switches the messaging chat's session; local clients resume by id |
+| `/reload` | refused | HermesCLI._cmd_reload | canonical route | unavailable: advanced | slash.exec: refused |  |
+| `/restart` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: messaging | slash.exec: refused | messaging-only |
+| `/resume` | refused | HermesCLI._handle_resume_command | local | picker: session | slash.exec: refused | switches the messaging chat's session; local clients resume by id; bare lists origin-scoped (`/resume all` needs a messaging admin) |
 | `/retry` | refused | HermesCLI._cmd_retry | canonical route | action: retry | session.mutate rewind + resubmit |  |
 | `/review` | control | HermesCLI._handle_review_command | slash.exec | slash.exec | slash.exec |  |
 | `/rewind` | refused | HermesCLI._handle_rewind_command | local | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/rollback` | refused | HermesCLI._handle_rollback_command | rollback.diff, rollback.list, rollback.restore | action: rollback | slash.exec: refused | restores filesystem checkpoints |
 | `/save` | refused | HermesCLI.save_conversation | canonical route | action: save | slash.exec: refused | the gateway handler writes its file on the gateway host; Desktop saves `session.export` text through its own dialog |
-| `/sessions` | refused | HermesCLI._handle_sessions_command | local | picker: session | slash.exec: refused | messaging origin-scoped listing (`/sessions all` needs a messaging admin) |
-| `/sethome` (/set-home) | refused | messaging-only: unknown command | slash.exec: refused | unavailable: terminal | slash.exec: refused | messaging-only |
+| `/sethome` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: messaging | slash.exec: refused | messaging-only |
 | `/skills` | read (bare/`pending`/`diff`; `approve`/`reject`/`approval` control; hub refused) | HermesCLI._cmd_skills | slash.exec; sidecar: skills.manage | slash.exec | slash.exec | client-local (cli_only) |
 | `/skin` | refused | HermesCLI._handle_skin_command | config.get, config.set | action: skin | slash.exec: refused | client-local (cli_only) |
-| `/snapshot` (/snap) | refused | HermesCLI._handle_snapshot_command | slash.exec: refused | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
-| `/start` | refused | messaging-only: unknown command | slash.exec: refused | slash.exec: refused | slash.exec: refused | messaging-only |
+| `/start` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: messaging | slash.exec: refused | messaging-only |
 | `/status` | read | HermesCLI._show_session_status | canonical route | slash.exec (rpc fallback) | slash.exec | TUI session: main's `Hermes TUI Status` |
 | `/statusbar` (/sb) | refused | HermesCLI._cmd_statusbar | local (preference not saved) | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
 | `/steer` (/s) | refused | HermesCLI._cmd_steer | canonical route | action: steer | session.steer |  |
 | `/stop` | refused | HermesCLI._handle_stop_command | canonical route | action: stop | slash.exec: refused |  |
-| `/subgoal` | control | HermesCLI._handle_subgoal_command | slash.exec | slash.exec | slash.exec |  |
-| `/subscription` (/upgrade) | refused | HermesCLI._show_subscription | sidecar: subscription.state | slash.exec: refused | slash.exec: refused | client-local (cli_only) |
 | `/suggestions` (/suggest) | read (bare only) | HermesCLI._handle_suggestions_command | slash.exec | slash.exec | slash.exec |  |
 | `/timestamps` (/ts) | refused | HermesCLI._handle_timestamps_command | config.set | action: timestamps | slash.exec: refused | client-local (cli_only) |
 | `/title` | control | HermesCLI._cmd_title | canonical route | action: title | session.mutate rename (bare: slash.exec) |  |
-| `/tools` | refused | HermesCLI._handle_tools_command | refused: not available yet | slash.exec: refused | session.info | client-local (cli_only) |
+| `/tools` | refused | HermesCLI._handle_tools_command | refused: not available yet | unavailable: terminal | session.info | client-local (cli_only) |
 | `/toolsets` | read | HermesCLI.show_toolsets | slash.exec | unavailable: terminal | slash.exec | client-local (cli_only) |
-| `/topic` | refused | messaging-only: unknown command | slash.exec: refused | slash.exec: refused | slash.exec: refused | messaging-only |
-| `/topup` | read | HermesCLI._show_billing | sidecar: billing.state | slash.exec | slash.exec |  |
+| `/topic` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: messaging | slash.exec: refused | messaging-only |
 | `/undo` | refused | HermesCLI._cmd_undo | canonical route | action: undo | session.mutate rewind |  |
 | `/update` | refused | HermesCLI._cmd_update | local | unavailable: terminal | slash.exec: refused |  |
 | `/usage` | read (bare only (`reset` refused)) | HermesCLI._handle_usage_command | canonical route | slash.exec | slash.exec |  |
-| `/verbose` | control | HermesCLI._toggle_verbose | config.set | unavailable: terminal | slash.exec | per-session setting (gateway handler) |
+| `/verbose` | control | HermesCLI._handle_verbose_command | config.set | unavailable: terminal | slash.exec | per-session setting (gateway handler) |
 | `/version` (/v) | read | HermesCLI._cmd_version | slash.exec | slash.exec | slash.exec |  |
 | `/voice` | control | HermesCLI._handle_voice_command | config.get, slash.exec; sidecar: voice.toggle; `tts` refused | unavailable: composer-voice | slash.exec | per-session setting (gateway handler) |
 | `/wake` | refused | HermesCLI._handle_wake_command | local | action: wake | slash.exec: refused | client-local (cli_only) |
@@ -66821,7 +67028,7 @@ post-command drain starts it right away instead of the session idling until the 
 message. Whether a wake pinned to a session that `/new` just closed may still run is decided at
 processing time (`_resolve_async_delegation_session`, fail-closed).
 
-Both commands also end the session's **background delegations** (`tools.async_delegation.
+Both commands also end the session's **background delegations** (`agent.subagents.background.
 interrupt_for_session`, selected by routing key and by the spawner's durable session id):
 `_interrupt_and_clear_session` fans the stop out for the busy path, and `_handle_stop_command`
 does the same for an idle session whose dispatching turn already ended (replying "Stopped" rather
@@ -66917,7 +67124,9 @@ the cgroup throttles and SIGTERM can no longer flush inside systemd's stop timeo
 `_sweep_agent_cache_under_pressure()` is the valve. Each watcher tick it compares anonymous
 memory against `memory_high_mb` — the cgroup's own `memory.stat` `anon` when the gateway runs
 under a cgroup limit (the scope the budget is charged against, so same-unit children such as
-`execute_code` kernels count; #110549), otherwise the process's own anonymous RSS; over budget, it evicts LRU agents
+`execute_code` kernels count; #110549 — while a foreground `terminal` command counts only when
+it runs unwrapped, because a systemd gateway with a user session gives it its own
+`hermes-fg-*` scope), otherwise the process's own anonymous RSS; over budget, it evicts LRU agents
 through the same soft path the cap enforcer uses (`_commit_then_release_soft`), then
 runs `malloc_trim` so the freed arenas actually return to the OS. Evicted sessions
 rebuild their transcript from the persisted session on the next turn.
@@ -69444,6 +69653,18 @@ class MyAgentProfile(ProviderProfile):
 
 Keep the class attributes in step with the profile's `process_*` fields. Override `_handle_server_message(msg, *, process, cwd, text_parts, reasoning_parts, allow_file_requests=True)` to render extra `session/update` kinds (call `super()` for the rest). `hermes_cli.auth.resolve_external_process_provider_credentials(name)` returns the resolved `command`/`args`/`base_url` for a `fetch_models()` probe.
 
+### Several logins in one profile (credential pool)
+
+An agent CLI keeps its login outside Hermes (a config directory, a keychain entry, a long-lived token), so by default one profile means one login. To let a user put several of their logins in one profile, ship an `auth_handler` whose `add` step stores one credential-pool row per login (`agent.credential_pool.load_pool(name).add_entry(PooledCredential(...))`). The row's `access_token` is whatever names that login to your CLI: a token, or a reference such as `my-cli-config-dir:/home/u/.my-cli-work`. Core then does the rest with the pool's own machinery:
+
+| Step | What core does |
+|---|---|
+| Every client | The main agent, its rebuild after a rotation, and the auxiliary client (titles, compression, vision) call `create_client(api_key=<row>, command=..., args=...)` with a pooled row: the runtime picks it through the pool's selection (so `credential_pool_strategies` applies), and the auxiliary client uses the main agent's row while it is in rotation (else the row the pool would serve, read without moving the pool). With an empty pool, `api_key` is the placeholder (the provider id) and your client keeps its default login; a pool whose every row is benched or signed out refuses the request instead (`AuthError`, code `model_rate_limited` naming the soonest reset, or a sign-in-again message), so the CLI never falls back to its default login, which is another account or none. An auxiliary task then moves on to its `fallback_chain` / the main fallback providers. `agent.credential_pool_plugin.external_process_pool_key(name)` returns that same row for spawns core does not make (setup probes, `/usage`), or `None`; a plugin can also import it to detect a Hermes that has this seam. |
+| Usage limit | An error with `status_code = 429` (a `body` with `resets_at` epoch seconds sets the bench until then) benches the row and the next request rotates to the next one, after one retry (at once when the error carries the rejected plan window's `anthropic-ratelimit-unified-*` headers as `response.headers`); `status_code = 402` rotates at once. The default `fill_first` strategy stays on the first row until it is benched, which keeps the prompt cache warm on one account; `round_robin` and `least_used` move on each runtime resolution (not each turn: a session keeps its row until it is benched; a one-shot run can resolve more than once), and each pick is saved under the auth-store lock, so concurrent processes advance it too. |
+| Signed out | An error with `status_code = 401` and `body = {"type": "invalid_token"}` (any reason in the pool's terminal set) takes the row out of rotation; `hermes auth list` shows it as signed out until `hermes auth reset <name> <row>`. |
+
+`hermes auth list/remove/reset/priority` stay core's. Rows are per profile, and a named profile never reads an agent CLI's rows through the root `auth.json` fallback that API-key pools use (`hermes_cli.auth_plugin_providers.pool_is_per_profile`). Rotation happens between requests (core builds a new client), so a client keeps one login for its whole life.
+
 `agent.copilot_acp_client.CopilotACPClient` is a deprecated alias of `ACPClient` with the old GitHub Copilot launch defaults. The module keeps its whole former surface for listed catalog plugins pinned to it (`ACP_MARKER_BASE_URL`, its former private helpers, `subprocess` for `Popen` patching); the first access of any of its names warns once per process. Subclass `ACPClient` instead (set `placeholder_model` to your own placeholder id). The alias stays for at least two minor releases.
 
 ### Picker rows for non-api-key plugins
@@ -69555,7 +69776,7 @@ Every `api_mode` gate (`determine_api_mode`, runtime resolution, agent construct
 |---|---|---|
 | `api_key` | Single env var carries a static API key | Most providers |
 | `oauth_device_code` | Device-code OAuth flow | Nous Portal; out-of-tree plugins via `auth_handler` |
-| `oauth_external` | User signs in elsewhere, tokens land in `auth.json` | Anthropic OAuth, MiniMax OAuth, Qwen Portal, Nous Portal |
+| `oauth_external` | User signs in elsewhere, tokens land in `auth.json` | Anthropic OAuth, MiniMax OAuth, Nous Portal; Qwen Portal (legacy: reads `~/.qwen/oauth_creds.json` from older Qwen CLI versions) |
 | *plugin-defined* | Any other value: login and refresh are provider-owned (`auth_handler`, `refresh_credential`, the credential hooks below); `registry_auth_type` names the auth-registry row when it differs | e.g. `copilot` in the [`github-copilot` labs plugin](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot) |
 | `aws_sdk` | AWS SDK credential chain (IAM role, profile, env) | `bedrock` plugin only |
 | `external_process` | Auth handled by a subprocess the agent spawns (see [External-process providers](#external-process-acp-providers)) | out-of-tree ACP plugins (e.g. `copilot-acp` in the `github-copilot` labs plugin) |
@@ -71374,10 +71595,11 @@ plugin's own tools, and spends your main model's tokens."
 ### Signature and rules
 
 `ctx.fork_session(token, prompt, *, tools=(), max_iterations=8,
-input_budget=None, task=None, timeout=None)` returns a handle, or `None`
+input_budget=None, task=None, timeout=None, on_tool=None)` returns a handle, or `None`
 when nothing was started.
 
-* `token` is `post_llm_call`'s `side_question_token`: the [lease
+* `token` is `post_llm_call`'s `side_question_token` (or a slash command's,
+  see [From a slash command](#from-a-slash-command)): the [lease
   rules](#lease-rules) above apply unchanged. One token backs one request
   per turn, a side question *or* a fork, shared by every plugin;
   unattended turns (cron, subagents) get none; another profile's plugin
@@ -71393,7 +71615,8 @@ when nothing was started.
   registered with `register_tool` (the name's current registration is
   this plugin's, and Hermes dispatches it to the tool registry), plus
   the core tools Hermes marks fork-safe in one central list (currently
-  none). Every other tool is outside it: another plugin's tools, every
+  none), plus the core tools the user grants this plugin by name in
+  `plugins.entries.<plugin id>.fork_tools` (below). Every other tool is outside it: another plugin's tools, every
   MCP tool, and every core tool not marked fork-safe, including
   `delegate_task`, `message_agent`, `cronjob_manage` and the Kanban
   tools. A name Hermes dispatches before the tool registry is outside
@@ -71431,7 +71654,10 @@ when nothing was started.
   input tokens are bounded like the background review's
   (`auxiliary.background_review.max_input_tokens`, default 75% of the
   context window); `input_budget` can only lower that bound.
-* Dangerous-command approvals are auto-denied, and nothing the fork does
+* An approval the fork needs (a dangerous command, an `execute_code`
+  script, a plugin-flagged action) is denied before any prompt: no
+  approval card reaches the session's chat or terminal and the guardian
+  LLM is not asked, whatever `approvals.mode` says. Nothing the fork does
   is written to the transcript or the session database.
 * The fork is cancelled as soon as the session starts its next turn,
   whether it is running, starting or still deferred; a deferred fork
@@ -71471,6 +71697,124 @@ when nothing was started.
   waits for the machine to go idle like the background review
   (`outcome == "deferred"`); a newer deferred fork of the same plugin for
   the same session replaces the queued one (`"superseded"`).
+
+* `on_tool(name, args)` is called on the fork's thread as each allowed tool
+  call starts, with a copy of the call's arguments, secrets redacted:
+  editing it never changes the call that runs. Use it for live progress (`ctx.post_message` and
+  `handle.edit`, or `ctx.emit_to_session` for a Desktop pane); an exception it
+  raises is logged and never reaches the fork. A denied call never reaches it.
+
+### Granting core tools to one plugin's forks (`fork_tools`)
+
+No core tool is fork-safe by default: a handler like `terminal` starts
+processes, and `read_file` reads whatever the workspace holds. The user can
+still let ONE plugin's forks call named core tools:
+
+```yaml
+plugins:
+  entries:
+    btw-explore:
+      granted_capabilities: [llm.session_fork]
+      fork_tools: [read_file, search_files, web_search, web_extract, terminal]
+```
+
+The grant is read from the plugin's own profile at request time and again
+when the fork starts, so removing a name takes effect on the next fork, and a
+fork queued while the plugin is disabled, uninstalled or reloaded starts with
+neither its tools nor the grant. Only
+tools Hermes ships count: naming an MCP server's tool or another plugin's tool
+grants nothing. A
+granted name must still be in the session and still dispatch to the tool
+registry: an agent-level tool (`delegate_task`, `memory`, ...), a legacy
+alias, the Tool Search bridge, a connector name and the session's memory and
+context-engine tools stay refused whatever the grant says. Approvals are
+denied without a prompt and secret prompts are never shown. The fork has
+exactly the tools granted here; nothing makes them read-only. A granted
+`terminal` runs in the session's own terminal environment (the same machine,
+container or remote host the session's commands run in), and a granted
+`process_manage` can list, read, write to and kill the session's background
+processes: both resolve against the session the fork belongs to, not the
+fork's own task id. Grant only what the plugin's job needs: an MCP tool or a tool that
+starts background work can outlive the fork's dispatch guard.
+
+### From a slash command
+
+A slash-command handler that names a `side_question_token` keyword gets a
+lease on the calling session's live agent, taken when the command runs, on
+every surface (classic CLI, TUI, Desktop, messaging). It is redeemed exactly
+like the turn's token, by `ctx.side_question` or `ctx.fork_session`, with the
+same rules: one request, 60 seconds, void once the session's next turn starts,
+another profile's plugin cannot spend it. It is `None` before the session's
+first turn and when no plugin holding `llm.side_question` or
+`llm.session_fork` is granted. It does not spend or replace the turn's own
+`post_llm_call` token.
+
+The command may run while the main turn is still working (register it with
+`busy_policy="dispatch"`, or the classic CLI and messaging chats hold it until
+the turn ends): the fork replays the
+conversation up to the last finished assistant reply (a half-finished tool
+round is left out), on the warm prompt cache, and the main turn keeps going.
+The fork is cancelled when the session's *next* turn starts, and by an
+interrupt or the session ending, like every plugin fork.
+
+### Building a side-thread plugin (the `/btw --explore` pattern)
+
+These pieces are enough to run a tool-using side investigation beside the main
+conversation, report back, and bring the report in only when the user asks:
+
+```python
+import contextvars
+import threading
+
+THREADS = {}  # session key -> handle; keep plain data, never the fork
+
+
+def register(ctx):
+    def explore(raw_args, *, side_question_token=None, session_key=""):
+        task = raw_args.strip()
+        if task.startswith("--promote"):
+            report = THREADS.get(session_key)
+            if report is None or not report.done or not report.result:
+                return "No finished side thread to promote."
+            # A user turn is the cache-safe way in: history only grows by real turns. On a
+            # messaging chat the gateway needs the chat's session key to find the conversation.
+            delivered = ctx.inject_message(f"[side thread findings, verify before acting]\n{report.result}",
+                                           session_key=session_key or None)
+            if not delivered:
+                return "Promotion refused: set allow_gateway_injection, or the session is gone."
+            return "Promoted the side thread's report as your next message."
+        status = ctx.post_message(f"🔭 exploring: {task}")
+        handle = ctx.fork_session(
+            side_question_token,
+            "SIDE THREAD. Investigate only this, then report with evidence: " + task,
+            tools=["read_file", "search_files", "web_search"], max_iterations=12,
+            on_tool=lambda name, args: status.edit(f"🔭 {task}\n┊ {name}"))
+        if handle is None:
+            return "Side thread unavailable (no grant, no live session, or a tool is not granted)."
+        THREADS[session_key] = handle
+
+        def _report():
+            handle.wait(900)
+            status.edit(f"🔭 {task}\n\n{handle.result or handle.outcome}\n\n/explore --promote")
+
+        # The status handle is bound to this command's conversation: keep its context.
+        threading.Thread(target=contextvars.copy_context().run, args=(_report,), daemon=True).start()
+        return None
+
+    # busy_policy="dispatch": /explore runs while the main turn is still working, as /btw does.
+    ctx.register_command("explore", explore, description="Explore in a side thread", args_hint="<task>",
+                         busy_policy="dispatch")
+```
+
+With `capabilities: [llm.session_fork]` in `plugin.yaml`, the user's
+`granted_capabilities` and `fork_tools` grant above, and
+`allow_gateway_injection: true` for promotion on gateway-hosted sessions.
+On Desktop the same plugin can dock its side chat beside the conversation: a
+`panes` contribution with `placement: 'right'` (see the
+[Desktop Plugin SDK](./desktop-plugin-sdk.md#panes)) fed by
+`ctx.emit_to_session(session_id, "thread.progress", {...})` from `on_tool`,
+with its follow-up box sending the plugin's slash command for the session, so
+each follow-up gets a fresh `side_question_token`.
 
 ### The handle
 
@@ -71946,7 +72290,42 @@ The same refactor moved a few turn helpers into `session_rules.turns` and folded
 | `hermes_state_common.TITLE_SOURCE_DERIVED`, `TITLE_SOURCE_LLM` | the values stored in `sessions.title_source` |
 | `hermes_state_wal` (the whole module, e.g. `apply_wal_with_fallback`) | `sqlite_support` |
 
-They follow the `hermes_state` window: supported through v0.26 and removed no earlier than v0.27.0. No other moved name is carried. A plugin should import from `session_rules.turns` and `sqlite_support` now.
+They follow the `hermes_state` window: supported through v0.26 and removed no earlier than v0.27.0. A plugin should import from `session_rules.turns` and `sqlite_support` now.
+
+#### Moved modules kept for pinned catalog plugins
+
+Some internal modules moved to the package that owns their work. Pinned catalog plugins import them by their old module name, so each old name below stays importable and gives the same module object as the new one:
+
+| Old module | Module now |
+|---|---|
+| `tools.async_delegation` | `agent.subagents.background` |
+| `tools.browser_session_cdp` | `browser.session_cdp` |
+| `tools.browser_session_lifecycle` | `browser.session_lifecycle` |
+| `tools.delegate_tool` | `agent.subagents.spawn` |
+| `tools.delegate_tool_config` | `agent.subagents.config` |
+| `tools.delegate_tool_registry` | `agent.subagents.registry` |
+| `tools.delegation_live_log` | `agent.subagents.live_log` |
+| `tools.interrupt` | `tools.context` |
+| `tools.mcp_oauth_manager` | `tools.mcp.oauth_manager` |
+| `tools.mcp_tool` | `tools.mcp.client` |
+| `tools.mcp_tool_common` | `tools.mcp.common` |
+| `tools.mcp_tool_config` | `tools.mcp.config` |
+| `tools.mcp_tool_handlers` | `tools.mcp.handlers` |
+| `tools.mcp_tool_schema` | `tools.mcp.schema` |
+| `tools.mcp_tool_scope` | `tools.mcp.scope` |
+| `tools.process_registry_awaiting` | `agent.completion_notices.awaiting` |
+| `tools.send_message_targets` | `gateway.outbound.targets` |
+| `tools.send_message_tool` | `gateway.outbound.send` |
+| `tools.thread_context` | `tools.context` |
+| `tools.transcription_cloud` | `speech.transcription.cloud` |
+| `tools.transcription_tools` | `speech.transcription.transcriber` |
+| `tools.tts_text_normalize` | `speech.synthesis.text_normalize` |
+| `tools.tts_tool_providers` | `speech.synthesis.providers` |
+| `tools.voice_live` | `speech.voice.live` |
+| `tools.voice_mode` | `speech.voice.mode` |
+| `tools.voice_mode_transcript` | `speech.voice_mode_transcript` |
+
+These modules are internal under both names: neither is on the published plugin API, and a name inside one can change in any release. The old module names follow the same window: supported through v0.26 and removed no earlier than v0.27.0. No other moved name is carried.
 
 #### Core PRs that break a pinned catalog plugin
 
@@ -72026,7 +72405,7 @@ This tells Hermes: "I'm a plugin called calculator, I provide tools and hooks." 
 
 List every tool your `register()` registers in `provides_tools`. The field does **not** decide whether a user-installed plugin's tools load: once the plugin is enabled, everything `register()` registers is available, declared or not. What it does drive:
 
-- **`hermes plugins validate`**: the "declared tools" check fails when the registered tools don't match the list, which blocks catalog admission.
+- **`hermes plugins validate`**: the "declared tools" check fails when the registered tools don't match the list, which blocks catalog admission. The "built-in tool collisions" check fails a declared or registered name core already ships, with one exception: a `kind: platform` plugin named after a platform core still bundles may declare that platform's own tools (the extras in its `hermes-<platform>` toolset, never the shared core tools) as long as it does not register them on that core. That lets one manifest serve a core that ships the platform (the plugin stands down) and the core that drops it.
 - **Catalog listing**: the "N tools" chips and tool-name search in the catalog and the dashboard/Desktop Plugins page.
 - **Dashboard auth hint**: only declared tools' availability checks are used to show "needs auth" and the `hermes auth <name>` command.
 - **Bundled `kind: platform` plugins only**: the field is the switch that loads `tools.py` in CLI/TUI sessions while the adapter stays deferred. See [Outbound client tools](../adding-platform-adapters.md#outbound-client-tools-provides_tools).
@@ -72294,7 +72673,7 @@ this Hermes understands still loads with a warning.
 | `python_dependencies` | list of str | Declared Python requirements (e.g. `"requests>=2.0,<3"`). Installation requests consent; enabling admits the candidate through PM with the existing core, extras, and enabled-plugin union. Successful preparation publishes the environment and configuration transactionally; failure preserves the previous selection and enabled set. Declining leaves the installed plugin disabled. Pin upper bounds. |
 | `python_runtime` | str | `external` — the plugin manages its own interpreter/venv (sidecar pattern); Hermes installs nothing and leaves any `pyproject.toml` alone. |
 | `config_schema` | mapping | JSON-schema-ish description of keys under `plugins.entries.<id>.settings`: `api_url: {type: str, default: "", description: "...", required: false}`. Validated at load; mismatches log actionable warnings naming the key and expected type — never load failures. Types: `str`, `int`, `float`, `bool`, `list`, `dict` (plus JSON-schema aliases) and `secret`. Also drives the settings form in the Desktop Plugins tab — see [Settings form in the Desktop](#settings-form-in-the-desktop). |
-| `config_keys` | list | Dotted paths in Hermes' own config sections that your code reads (e.g. `memory.retaindb`). Each path covers itself and everything below it, so `hermes config get/set` recognizes those keys instead of warning "not a recognized config key", but only while the plugin is active (enabled, or the selected `memory.provider`). A path must be at least two segments deep, and paths Hermes already defines are ignored, so a declaration never hides a typo elsewhere in the section. Settings for your plugin alone belong in `config_schema`; use this only for a core section your plugin reads. Portable `plugin.json` packages put it under `extensions."com.nousresearch.hermes".config_keys`. |
+| `config_keys` | list | Dotted paths in Hermes' own config sections that your code reads (e.g. `memory.mem0`). Each path covers itself and everything below it, so `hermes config get/set` recognizes those keys instead of warning "not a recognized config key", but only while the plugin is active (enabled, or the selected `memory.provider`). A path must be at least two segments deep, and paths Hermes already defines are ignored, so a declaration never hides a typo elsewhere in the section. Settings for your plugin alone belong in `config_schema`; use this only for a core section your plugin reads. Portable `plugin.json` packages put it under `extensions."com.nousresearch.hermes".config_keys`. |
 | `license` | str | SPDX-style license id (e.g. `MIT`). |
 | `homepage` | str | Project URL. |
 | `tags` | list of str | Free-form discovery tags (e.g. `[gateway, telegram]`). |
@@ -72609,7 +72988,7 @@ def register(ctx):
 
 **What `register()` does:**
 - Called exactly once at startup
-- `ctx.register_tool()` puts your tool in the registry — the model sees it immediately
+- `ctx.register_tool()` puts your tool in the registry — the model sees it immediately. A plugin toolset is on for every platform until the user saves a choice in `hermes tools`; pass `default_platforms=("feishu",)` for a tool that only works on some platforms, so its toolset defaults on there and off elsewhere (a user who enables it elsewhere keeps it). The default is per toolset: it is scoped only when every tool in it sets `default_platforms` (to their union); one tool without it keeps the toolset on everywhere
 - `ctx.register_hook()` subscribes to lifecycle events
 - `ctx.register_cli_command()` registers a CLI subcommand (e.g. `hermes my-plugin <subcommand>`)
 - `ctx.register_command()` registers an in-session slash command (e.g. `/myplugin <args>` inside CLI / gateway chat) — see [Register slash commands](#register-slash-commands) below
@@ -72668,6 +73047,26 @@ Windows-safe namespace. Malformed existing state is reported and preserved.
 Config and state have different owners: settings are user-visible behavior in
 `config.yaml`, while state is plugin-owned runtime data under
 `<HERMES_HOME>/plugin-data/`. Neither API exposes another plugin's namespace.
+
+### Process-local expiry deadlines
+
+Use `hermes_time.deadline_clock()` for temporary token and cache lifetimes that
+must expire while the computer is asleep. It advances through system suspend
+on Linux, macOS and Windows. Where no supported native clock is available, it
+uses Python's monotonic clock. For example:
+
+```python
+from hermes_time import deadline_clock
+
+expires_at = deadline_clock() + ttl_seconds
+# On later cache reads:
+expired = deadline_clock() >= expires_at
+```
+
+Create and check each deadline with this same clock. Its epoch is unspecified:
+do not persist these values in `ctx.state` or compare them with `time.time()`
+or `time.monotonic()`. Existing execution-duration and watchdog clocks keep
+their own semantics.
 
 ### Settings form in the Desktop
 
@@ -73026,6 +73425,23 @@ def wait_before_retry(response, fallback=5.0):
     time.sleep(fallback if seconds is None else seconds)
 ```
 
+### Price a main-endpoint call with the key Hermes uses
+
+Hermes prices a model on a custom OpenAI-compatible endpoint from that endpoint's `/models` list,
+and a keyed endpoint (LiteLLM, vLLM with `--api-key`) answers that list only with its key. A plugin
+that prices a call itself, such as an observability exporter, gets the same key Hermes' own pricing
+sends from `agent.aux_accounting.main_endpoint_pricing_key(base_url)`. It returns the key only when
+`base_url` is the configured main endpoint (`model.base_url`), so a saved key never goes to another
+host. It returns `None` when a credential source (`key_cmd`) owns that endpoint or when config cannot
+be read, so price without a key then. Call it per request: it reads the served profile's config.
+
+```python
+from agent.aux_accounting import main_endpoint_pricing_key
+
+def pricing_key(base_url):
+    return main_endpoint_pricing_key(base_url) or ""
+```
+
 ### Send the Hermes User-Agent header
 
 `hermes_cli.version_info.hermes_user_agent(product)` returns `<product>/<Hermes version>`, for
@@ -73038,6 +73454,27 @@ from hermes_cli.version_info import hermes_user_agent
 
 def request_headers(api_key):
     return {"Authorization": f"Bearer {api_key}", "User-Agent": hermes_user_agent("Hermes-Agent")}
+```
+
+### Call xAI with the credentials Hermes resolves
+
+`hermes_cli.auth_xai.resolve_xai_http_credentials()` returns `{"provider", "api_key", "base_url"}` for
+a direct xAI HTTP call: the signed-in xAI OAuth account first, then `XAI_API_KEY`, read through the
+profile's secret scope. `base_url` honours `HERMES_XAI_BASE_URL` / `XAI_BASE_URL` when set; send the
+bearer only to that URL. Pass `prefer_api_key=True` for an
+endpoint billed by API key, and `force_refresh=True, api_key_hint=<rejected bearer>` after a 401 so
+the account that issued the bearer is refreshed. It can lock the auth store and refresh a token over
+the network, so `is_available()` uses `has_xai_credentials()` instead: a check of the key and the
+stored tokens that does no I/O beyond reading `auth.json`.
+
+```python
+from hermes_cli.auth_xai import has_xai_credentials, resolve_xai_http_credentials
+
+def is_available():
+    return has_xai_credentials()
+
+def bearer():
+    return resolve_xai_http_credentials().get("api_key", "")
 ```
 
 ### Ship a language pack
@@ -73376,8 +73813,8 @@ Every name in `hermes_cli.plugins.VALID_HOOKS` has at least one core fire site. 
 | `on_session_delete` | `session_retention.py` `emit_session_deleted` |
 | `on_session_open` | `gateway/session_open.py` `_Open._deliver` |
 | `on_skill_lifecycle` | `tools/skill_usage.py` `_emit_skill_lifecycle` |
-| `subagent_start` | `tools/delegate_tool.py` `_build_child_agent` |
-| `subagent_stop` | `tools/delegate_tool_results.py` `_fire_subagent_stop_hooks` |
+| `subagent_start` | `agent/subagents/spawn.py` `_build_child_agent` |
+| `subagent_stop` | `agent/subagents/results.py` `_fire_subagent_stop_hooks` |
 | `pre_gateway_dispatch` | `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_pre_gateway_dispatch_hook`; webhook and relay ingress: `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `post_gateway_admission` | `gateway/run_inbound_consumer.py` `run_post_admission_hook`; `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `agent_loop_stopped` | `gateway/run_agent_cache.py` `GatewayAgentCacheMixin._interrupt_and_clear_session`; `tui_gateway/session_lifecycle.py` `_interrupt_session_turn` |
@@ -73640,13 +74077,14 @@ def register(ctx):
 
 After registration, users can type `/mystatus` in any session. The command appears in autocomplete, `/help` output, and the Telegram bot menu.
 
-**Signature:** `ctx.register_command(name: str, handler: Callable, description: str = "", args_hint: str = "")`
+**Signature:** `ctx.register_command(name: str, handler: Callable, description: str = "", args_hint: str = "", argument_mode: str | None = None, busy_policy: str | None = None)`
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
 | `name` | `str` | Command name without the leading slash (e.g. `"lcm"`, `"mystatus"`) |
 | `handler` | `Callable[[str], str \| None]` | Called with the raw argument string, plus any calling-session keywords it declares (see below). May also be `async`. |
 | `description` | `str` | Shown in `/help`, autocomplete, and Telegram bot menu |
+| `busy_policy` | `str \| None` | `"dispatch"` runs the command while the session's turn is still running, as built-in `/btw` does. By default the classic CLI holds a plugin command until the turn ends and a messaging chat treats it like a follow-up message. The TUI and Desktop already run every plugin command at once. A handler that opts in must return promptly and leave the running turn alone (start a [session fork](../plugin-llm-access.md#from-a-slash-command), post a status). On the classic CLI and messaging chats a `quick_commands` entry of the same name owns the name mid-turn as it does between turns, and waits for the turn. |
 
 **Key differences from `register_cli_command()`:**
 
@@ -73667,6 +74105,7 @@ After registration, users can type `/mystatus` in any session. The command appea
 | `session_key` | The routing key of the calling chat. |
 | `platform` | Where the command came from: `telegram`, `discord`, …, `local` (CLI/Desktop sessions owned by the gateway), `cli`, `tui`, `desktop`. |
 | `source` | The adapter-derived `gateway.session.SessionSource` (`user_id`, `chat_id`, `chat_type`, `thread_id`, …) when the gateway dispatched the command, else `None`. |
+| `side_question_token` | A lease on the calling session's live agent for [`ctx.side_question` / `ctx.fork_session`](../plugin-llm-access.md#from-a-slash-command), or `None` (no live agent yet, no consented plugin loaded). Only a handler that **names** it gets one (`**kwargs` alone does not), because issuing it captures the whole conversation. |
 
 Every surface passes them: messaging platforms, the classic CLI, the TUI and Desktop. Sync handlers run in the gateway executor and async handlers are awaited, as before.
 
@@ -73710,6 +74149,8 @@ A sync slash-command handler can ask the user who ran it to pick one option with
 | Telegram, Discord, Slack | A card with one button per choice (plus "Other") |
 | Other messaging platforms | A numbered list; the user replies with the number or the label |
 | Classic CLI, Ink TUI, Desktop | The clarify picker |
+
+A command running while the agent works (`busy_policy="dispatch"`) can ask while the agent's own `clarify` question is open. The classic CLI shows them one at a time, and each answer goes back to the one that asked it: the command's `clarify` request carries the `ask_owner` token its `slash.exec` sent, as `owner`.
 
 A choice is a string (the label and the value) or a dict `{"value", "label", "description"}`; the description is shown after the label. A typed value or label, in any case, also picks that choice. `ask_choice` returns `None` when the user cancels, types something that is not a choice, or lets the clarify timeout (`agent.clarify_timeout`) pass. It also returns `None` when nothing can ask: a hook, a cron job, an async handler (blocking would stall the event loop that delivers the answer). The handler then falls back to its text usage:
 
@@ -74080,7 +74521,6 @@ def register(ctx):
 | `slack` | `slack_bolt.AsyncApp` | `app.event()` / `app.action()` / `app.command()` |
 | `matrix` | Matrix client | event callbacks |
 | `teams` | Teams `App` | `on_message` / `on_card_action` decorators |
-| `dingtalk` | `DingTalkStreamClient` | `register_callback_handler` for other stream topics |
 | `feishu` | lark_oapi client | API calls; event routing |
 | `line`, `api_server`, `msgraph_webhook` | aiohttp `web.Application` | `router.add_get/post` — custom routes (wired before the router freezes) |
 | everything else (whatsapp, signal, irc, email, sms, ntfy, wecom, weixin, bluebubbles, yuanbao, ...) | `None` | connect-time hook; work through the `adapter` handle |
@@ -74783,7 +75223,7 @@ Evaluation uses `locate`, optional version inspection and the cached GPU fact. I
 
 ## The two gates
 
-- **MCP `check_fn`** (`tools/mcp_tool_handlers.py::_make_check_fn`): connection alive AND, when a declaration with `requires.app` is registered for the server, `availability(decl).offerable`. Returns a plain `bool` because the registry caches `bool(fn())`.
+- **MCP `check_fn`** (`tools/mcp/handlers.py::_make_check_fn`): connection alive AND, when a declaration with `requires.app` is registered for the server, `availability(decl).offerable`. Returns a plain `bool` because the registry caches `bool(fn())`.
 - **Skill `requires_apps:` frontmatter** (`agent/skill_utils.py::skill_matches_apps`): each name resolves through `declaration.lookup`; an unknown name hides the skill (fail closed). Offer-time filter, like `environments:`.
 
 ---
@@ -74976,7 +75416,10 @@ the same file. The README at the pinned commit renders there by default, and
    `requires_hermes` is its only floor: set one when the package needs a recent
    Hermes (a server declaration key an older release ignores). `version` matches the
    pinned code, and Python dependencies resolve under Hermes's core constraints
-   (`hermes plugins validate --install-deps` is what CI runs).
+   (`hermes plugins validate --install-deps` is what CI runs, on the PR's own Hermes;
+   for an entry whose `requires_hermes` excludes that Hermes, such as a cap below it,
+   only the capability probe that imports the plugin may fail there, and every other
+   check still has to pass).
 15. **No skins or forks of bundled plugins.** A change to a bundled plugin is a
    PR against `hermes-agent`, not a competing listing, and vendor-lookalike skins
    are not listed under Nous branding.
@@ -75102,6 +75545,7 @@ with a name allows that one name only.
 | `agent.browser_provider` | whole module | developer-guide / plugins docs |
 | `agent.context_engine` | whole module | developer-guide / plugins docs |
 | `agent.credential_pool` | whole module | developer-guide / plugins docs |
+| `agent.credential_pool_plugin` | `external_process_pool_key` | developer-guide / plugins docs |
 | `agent.delegation_backends` | whole module | developer-guide / plugins docs |
 | `agent.delegation_provider` | whole module | developer-guide / plugins docs |
 | `hermes_cli.auth_model_picker` | `prompt_model_selection` | developer-guide / plugins docs |
@@ -75169,6 +75613,7 @@ with a name allows that one name only.
 | `hermes_state_registry` | `acquire` | developer-guide / plugins docs |
 | `hermes_state_registry` | `release` | developer-guide / plugins docs |
 | `hermes_state_registry` | `release_or_close` | developer-guide / plugins docs |
+| `hermes_time` | `deadline_clock` | developer-guide / plugins docs |
 | `plugins.plugin_storage` | whole module | developer-guide / plugins docs |
 | `plugins.plugin_utils` | whole module | developer-guide / plugins docs |
 | `pm` | whole module | developer-guide / plugins docs |
@@ -75220,6 +75665,7 @@ with a name allows that one name only.
 | `tools.approval` | `resolve_gateway_approval` | adding-platform-adapters.md § Public helpers for platform plugins |
 | `tools.approval` | `resolve_gateway_approval_card` | adding-platform-adapters.md § Public helpers for platform plugins |
 | `gateway.approval_actor` | `approval_refusal` | adding-platform-adapters.md § Public helpers for platform plugins |
+| `gateway.approval_actor` | `approval_is_list_only` | adding-platform-adapters.md § Public helpers for platform plugins |
 | `gateway.approval_actor` | `refusal_text` | adding-platform-adapters.md § Public helpers for platform plugins |
 | `gateway.approval_actor` | `slash_confirm_refusal` | adding-platform-adapters.md § Public helpers for platform plugins |
 | `gateway.approval_actor` | `clarify_refusal` | adding-platform-adapters.md § Public helpers for platform plugins |
@@ -75271,7 +75717,10 @@ with a name allows that one name only.
 | `hermes_yaml` | `safe_dump` | plugins/index.md § Check file paths and read YAML with Hermes's own helpers |
 | `hermes_cli.urllib_security` | `open_credentialed_url` | plugins/index.md § Send a credentialed HTTP request without leaking it on redirect |
 | `agent.retry_utils` | `parse_retry_after_seconds` | plugins/index.md § Read a Retry-After header the way Hermes does |
+| `agent.aux_accounting` | `main_endpoint_pricing_key` | plugins/index.md § Price a main-endpoint call with the key Hermes uses |
 | `hermes_cli.version_info` | `hermes_user_agent` | plugins/index.md § Send the Hermes User-Agent header |
+| `hermes_cli.auth_xai` | `resolve_xai_http_credentials` | plugins/index.md § Call xAI with the credentials Hermes resolves |
+| `hermes_cli.auth_xai` | `has_xai_credentials` | plugins/index.md § Call xAI with the credentials Hermes resolves |
 | `hermes_cli.chat_launch` | `hermes_command` | user-guide/features/plugins.md § A plugin with its own chat client |
 | `hermes_cli.chat_launch` | `print_exit_summary` | user-guide/features/plugins.md § A plugin with its own chat client |
 | `hermes_cli.gateway_chat` | `shell_client_env` | user-guide/features/plugins.md § A plugin with its own chat client |
@@ -75430,7 +75879,7 @@ The following limits from the earlier audit are resolved:
 - Context-only homes share one dependency root across journal recovery,
   selected runtime state, and plugin unions. The regression batch passed
   71 tests with eight host skips.
-- `tests/tools/test_subagent_steer.py` produced the relative `MagicMock`
+- `tests/agent/subagents/test_subagent_steer.py` produced the relative `MagicMock`
   databases. Its mock parents now explicitly have no database. The delegate
   verification batch passed without new debris. Earlier debris is archived
   outside the repository.
@@ -75612,7 +76061,7 @@ Build on the methods the gateway serves. The methods answered by an older handle
 
 **Refused (`-32601`)** (16): `agents.list`, `session.activate`, `session.archive`, `session.branch`, `session.branch_stored`, `session.branch_whole`, `session.close`, `session.compress`, `session.cwd.set`, `session.delete`, `session.set_hidden`, `session.status`, `session.title`, `session.undo`, `session.usage`, `session.workspace.move`
 
-**Served by the gateway** (112): `a2a.forward`, `approval.pending`, `approval.received`, `approval.respond`, `bot_delivery.list`, `bot_relay.cancel`, `bot_relay.deliver`, `bot_relay.outbox.drain`, `bot_relay.reply`, `bot_relay.roster.sync`, `bot_relay.settle`, `clarify.lock`, `clarify.respond`, `command.dispatch`, `command.observe`, `commands.catalog`, `complete.path`, `complete.slash`, `config.get`, `config.set`, `cron.cancel`, `cron.recover`, `cron.status`, `cron.submit`, `delegation.pause`, `file.attach`, `groups.approve`, `groups.attachment.download`, `groups.attachment.upload`, `groups.capabilities`, `groups.context`, `groups.continue`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.log`, `groups.peer.invite`, `groups.peer.register`, `groups.peer.revoke`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`, `handoff.fail`, `handoff.request`, `handoff.state`, `image.attach_bytes`, `kanban.run`, `llm.oneshot`, `message.react`, `model.options`, `onboarding.skip`, `onboarding.start`, `ping`, `plugins.list`, `preview.restart`, `process.kill`, `process.list`, `process.stop`, `profiles.list`, `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.receipt`, `prompt.replace_queued`, `prompt.resolve_unknown`, `prompt.steer_queued`, `prompt.submit`, `reload.env`, `reload.mcp`, `rollback.diff`, `rollback.list`, `rollback.restore`, `rollback.session_diff`, `runtime.describe`, `session.account_usage`, `session.active_list`, `session.automation`, `session.context_breakdown`, `session.control`, `session.control.read`, `session.create`, `session.detach`, `session.events.since`, `session.export`, `session.history`, `session.info`, `session.interrupt`, `session.list`, `session.mutate`, `session.prune`, `session.redirect`, `session.resume`, `session.save`, `session.stats`, `session.steer`, `session.transcript`, `setup.runtime_check`, `setup.status`, `shell.exec`, `skills.reload`, `slash.exec`, `subagent.interrupt`, `subagent.list`, `subagent.steer`, `subagent.tail`, `tools.show`, `worker.adopt`, `worker.persist`, `worker.register`
+**Served by the gateway** (114): `a2a.forward`, `approval.pending`, `approval.received`, `approval.respond`, `bot_delivery.list`, `bot_relay.cancel`, `bot_relay.deliver`, `bot_relay.outbox.drain`, `bot_relay.reply`, `bot_relay.roster.sync`, `bot_relay.settle`, `clarify.lock`, `clarify.respond`, `command.dispatch`, `command.observe`, `commands.catalog`, `complete.path`, `complete.slash`, `config.get`, `config.set`, `cron.cancel`, `cron.recover`, `cron.status`, `cron.submit`, `delegation.pause`, `file.attach`, `groups.approve`, `groups.attachment.download`, `groups.attachment.upload`, `groups.capabilities`, `groups.context`, `groups.continue`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.log`, `groups.peer.invite`, `groups.peer.register`, `groups.peer.revoke`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`, `handoff.fail`, `handoff.request`, `handoff.state`, `image.attach_bytes`, `inbox.list`, `inbox.read`, `kanban.run`, `llm.oneshot`, `message.react`, `model.options`, `onboarding.skip`, `onboarding.start`, `ping`, `plugins.list`, `preview.restart`, `process.kill`, `process.list`, `process.stop`, `profiles.list`, `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.receipt`, `prompt.replace_queued`, `prompt.resolve_unknown`, `prompt.steer_queued`, `prompt.submit`, `reload.env`, `reload.mcp`, `rollback.diff`, `rollback.list`, `rollback.restore`, `rollback.session_diff`, `runtime.describe`, `session.account_usage`, `session.active_list`, `session.automation`, `session.context_breakdown`, `session.control`, `session.control.read`, `session.create`, `session.detach`, `session.events.since`, `session.export`, `session.history`, `session.info`, `session.interrupt`, `session.list`, `session.mutate`, `session.prune`, `session.redirect`, `session.resume`, `session.save`, `session.stats`, `session.steer`, `session.transcript`, `setup.runtime_check`, `setup.status`, `shell.exec`, `skills.reload`, `slash.exec`, `subagent.interrupt`, `subagent.list`, `subagent.steer`, `subagent.tail`, `tools.show`, `worker.adopt`, `worker.persist`, `worker.register`
 
 **Answered by an older handler** (162): `billing.auto_reload`, `billing.charge`, `billing.charge_status`, `billing.keep_going_on_credits`, `billing.state`, `billing.step_up`, `browser.manage`, `cli.exec`, `client.activity`, `client.capabilities`, `clipboard.paste`, `command.resolve`, `config.show`, `connectors.accounts`, `connectors.accounts.remove`, `connectors.accounts.rename`, `connectors.catalog`, `connectors.list`, `connectors.policy.get`, `connectors.policy.set`, `connectors.tools`, `cron.manage`, `delegation.status`, `diagnostics.share_nous`, `display.install`, `display.lease.acquire`, `display.lease.release`, `display.observe`, `display.start`, `display.status`, `display.stop`, `display.switchSandboxImage`, `display.thumbnail`, `free_tier.ack_notice`, `free_tier.challenge_result`, `free_tier.claim_nudge`, `free_tier.provision`, `free_tier.status`, `gateway.capabilities`, `groups.demote`, `groups.promote`, `groups.replica_state`, `groups.replicate`, `i18n.catalog`, `i18n.languages`, `image.attach`, `image.detach`, `image.generate`, `image.render`, `input.detect_drop`, `insights.get`, `learning.delete`, `learning.detail`, `learning.edit`, `learning.frames`, `machine.facts`, `mcp.catalog`, `mcp.servers.add`, `mcp.servers.list`, `mcp.servers.oauth.callback`, `mcp.servers.oauth.cancel`, `mcp.servers.oauth.poll`, `mcp.servers.oauth.start`, `mcp.servers.remove`, `mcp.servers.set_api_key`, `mcp.servers.status`, `mcp.servers.test`, `model.disconnect`, `model.save_key`, `onboarding.set_run`, `onboarding.state`, `paste.collapse`, `pdf.attach`, `pet.cancel`, `pet.cells`, `pet.disable`, `pet.export`, `pet.gallery`, `pet.generate`, `pet.generate.status`, `pet.hatch`, `pet.info`, `pet.info.meta`, `pet.remove`, `pet.rename`, `pet.scale`, `pet.select`, `pet.thumb`, `plugins.catalog.lookup`, `plugins.manage`, `profiles.configure`, `profiles.create`, `profiles.describe`, `profiles.get_asset`, `profiles.set_asset`, `project.facts`, `projects.add_folder`, `projects.archive`, `projects.create`, `projects.delete`, `projects.discover_repos`, `projects.for_cwd`, `projects.get`, `projects.list`, `projects.project_sessions`, `projects.record_repos`, `projects.remove_folder`, `projects.set_active`, `projects.set_primary`, `projects.tree`, `projects.update`, `request.answer`, `session.events.stats`, `session.foreign.import`, `session.foreign.list`, `session.foreign.preview`, `session.most_recent`, `shared_metrics.desktop_daily`, `shared_metrics.desktop_dislike`, `shared_metrics.desktop_feature_use`, `shared_metrics.desktop_friction`, `shared_metrics.desktop_long_frames`, `shared_metrics.desktop_onboarding`, `shared_metrics.set`, `shared_metrics.slash_command`, `shared_metrics.startup_latency`, `shared_metrics.status`, `shared_metrics.update_run`, `skills.manage`, `spawn_tree.list`, `spawn_tree.load`, `spawn_tree.save`, `subagent.roster`, `subscription.change`, `subscription.preview`, `subscription.resume`, `subscription.state`, `subscription.upgrade`, `system.battery`, `terminal.resize`, `tools.configure`, `tools.list`, `toolsets.list`, `usage.bars`, `vault.add`, `vault.list`, `vault.lock`, `vault.preview.fill`, `vault.remove`, `vault.source.set`, `vault.sources`, `vault.unlock`, `verification.status`, `voice.record`, `voice.toggle`, `voice.tts`, `wake.feed`, `wake.pause`, `wake.resume`, `wake.start`, `wake.status`, `wake.stop`
 
@@ -77308,7 +77757,7 @@ leave — only the closed values below.
 
 | Metric | Dimensions | Question it answers |
 |---|---|---|
-| `hermes.file_edit.count` | tool (`patch`, `write_file`), mode (`replace`, `v4a`, `whole_file`), outcome (`applied`, `already_applied`, `no_match`, `ambiguous`, `failed`), match strategy (the patch tool's fuzzy-match chain: `exact`, `line_trimmed`, `whitespace_normalized`, `indentation_flexible`, `escape_normalized`, `trimmed_boundary`, `unicode_normalized`, `block_anchor`, `context_aware`; `none` when nothing was matched) | Which fuzzy-match strategies earn their keep, and how often edits miss or are ambiguous. One row per edit tool call; a multi-hunk V4A patch reports the loosest strategy any hunk needed. |
+| `hermes.file_edit.count` | tool (`patch`, `write_file`), mode (`replace`, `v4a`, `whole_file`), outcome (`applied`, `already_applied`, `no_match`, `ambiguous`, `failed`), match strategy (the patch tool's fuzzy-match chain: `exact`, `line_trimmed`, `whitespace_normalized`, `indentation_flexible`, `escape_normalized`, `trimmed_boundary`, `unicode_normalized`, `whitespace_collapsed`, `block_anchor`, `context_aware`; `none` when nothing was matched) | Which fuzzy-match strategies earn their keep, and how often edits miss or are ambiguous. One row per edit tool call; a multi-hunk V4A patch reports the loosest strategy any hunk needed. |
 | `hermes.loop_guard.count` | provider, model, signal (`repeated_tool_call`, `loop_detected`, `iteration_cap`), detector (`exact_failure`, `idempotent_no_progress`, `same_tool_failure`, `identical_call_streak`, `identical_cycle`, `web_search_cap`, `subagent_cap`, `iteration_budget`) | How often each stuck-loop guard fires, per model. `repeated_tool_call` is a warning the call still ran with, `loop_detected` a block or halt, `iteration_cap` a turn that spent its iteration budget. At most once per turn per signal and detector. |
 | `hermes.tool_recovery.count` | provider, model, tool (built-in name, else `mcp` / `plugin`), next tool (`same`, `different`, `none`), next outcome (`success`, `error`, `no_tool_call`, `gave_up`) | Whether models recover after a failed tool call. One row per failed call, resolved against the model's next round: its next call to the same tool, else its first call; `no_tool_call` when it answered in text instead, `gave_up` when the turn ended without its reply (halted, budget spent, interrupted, errored). |
 | `hermes.terminal.outcome.count` | backend (the terminal backends), command kind (`git`, `package_manager`, `build`, `test_runner`, `python`, `node`, `shell_builtin`, `shell`, `file_ops`, `network`, `container`, `other`), outcome (`ok`, `nonzero`, `timeout`, `killed`) | Which kinds of commands fail or time out, per backend. The kind comes from a fixed table of the first program word (after env assignments and `sudo`-style wrappers). One row per foreground command that reached an exit status; `timeout` / `killed` come from Hermes' own deadline and interrupt flags, so a command's own `exit 124` is `nonzero`. `hermes.execution_backend.count` counts the same calls by whether the backend served them — disjoint dimensions, not a second count of outcomes. |
@@ -78353,8 +78802,13 @@ The macOS dmgbuild acquisition owner is part of packaging preparation, not the
 strict build. Native DMG creation, detach diagnostics, signing and notarization
 must be exercised after tool-provider changes. Windows x64/ARM64 and
 macOS x64/ARM64 cold/warm and signed-artifact acceptance remain separate from
-Linux helper tests. Linux desktop AppImages build on canary tags as diagnostic
-artifacts, with no smoke and no feed.
+Linux helper tests. Linux desktop AppImages build on canary tags and opt-in
+`--with linux` stable claims as diagnostic artifacts with a non-gating
+install-and-chat smoke; canary feeds publish via `publish-linux-updater` only
+when both arches pass smoke, and opt-in stable claims persist
+`linux-evidence.json` under the same condition for post-publication feed
+reconciliation in
+`scripts/releases/sequencer.py`.
 
 Focused helper tests cannot establish all of these requirements:
 
@@ -78776,7 +79230,7 @@ lists every lane.
 | `windows-store` | on | the unsigned Microsoft Store bundle, submitted to Partner Center (needs no Azure signing) |
 | `macos-arm64` | on | macOS Apple Silicon DMG and ZIP |
 | `termux` | off | Termux (Android aarch64) APT package |
-| `linux` | off | diagnostic Linux x64 + arm64 AppImage builds (non-gating; on for canaries) |
+| `linux` | off | diagnostic Linux x64 + arm64 AppImage builds, install/chat smoke, and updater feeds (non-gating; on for canaries, opt-in on stable) |
 | `ci`, `nix`, `docker-tests`, `pm-bundle`, `windows-live`, `install-e2e`, `bootstrap-version` | on | the standalone suites |
 | `termux-checks` | on | Termux verification; runs only with `termux` |
 | `smoke` | on | native install and chat smoke of each built desktop package |
@@ -78903,6 +79357,15 @@ Immutable uploads accept an existing object only when its bytes match. If an
 archive object, final-tag digest, versioned Docker tag, or read-back differs, stop
 recovery rather than replacing the accepted candidate.
 
+Candidate assembly downloads only metadata, never the multi-GB bundles. So the
+Windows bundle job inspects the signed per-arch `.msixbundle` files it just
+built and stages what each one embeds (its `uap13:AutoUpdate` App Installer
+descriptor) as `windows-autoupdate.json` in the `windows-universal` receipt,
+keyed by each bundle's SHA256. Assembly records `windowsAutoUpdate` only when
+those digests are the receipt's own and both architectures point at this
+release's channel feed and bundle URL; a commit claim, which feeds no channel,
+records none.
+
 The candidate manifest binds the admitted claim epoch. Admission recomputes the
 stable Windows quad from that epoch and rejects a merely well-formed but incorrect
 MSIX, executable VERSIONINFO, or App Installer version. Native admission also
@@ -78954,10 +79417,16 @@ retain no downloadable job artifacts.
 
 The desktop workflow takes a `jobs` input with the groups `darwin-arm64`,
 `win32-arm64`, `win32-x64`, `win32-bundle`, `linux-x64`, `linux-arm64`, and
-`termux`. Stable calls it once per group, except the linux groups, whose
-diagnostic AppImage builds no lane selects yet, and the `termux` and any other
-group whose lane the
-claim leaves out, which it does not call. The Mac arch and the Windows bundle
+`termux`. Stable calls it once per group whose lane the claim selects (leaving
+out `termux`, `linux`, and any other disabled lane). The `linux` lane runs
+`candidates-linux-x64` and `candidates-linux-arm64` strictly outside
+`candidate-manifest` and `acceptance`: on canaries `publish-linux-updater`
+publishes `releases/linux/canary/canary-linux{,-arm64}.yml` one-way after
+`publish-canary` when both arches stage and pass smoke; on opt-in `--with linux`
+stable claims `stage-linux-evidence` records `releases/tag/<archive>/linux-evidence.json`
+under the same condition, and `scripts/releases/sequencer.py` reconciles
+`releases/linux/stable/` from it only after publication succeeds (a release with
+no evidence receipt leaves the stable feeds unchanged). The Mac arch and the Windows bundle
 stage a receipt, and each install arm starts from its own receipt as soon as
 its own bytes are staged. `acceptance` is the one join that blocks publication.
 
@@ -79243,9 +79712,9 @@ See [the bundled update contract](https://github.com/NousResearch/hermes-agent/b
   All applicable source CI jobs still run, regardless of changed paths.
 - OSV vulnerability findings retain their existing advisory policy. Required
   scanner execution failures are failures, not advisory findings.
-- Linux desktop AppImages, diagnostic canary builds, are not claimed as
-  shipped. Native Linux
-  PM bundles, Docker, Nix and install/update checks remain required.
+- Linux desktop AppImages (canary and opt-in `--with linux` stable builds)
+  remain diagnostic and non-gating until promoted out of `DIAGNOSTIC_LANES`.
+  Native Linux PM bundles, Docker, Nix and install/update checks remain required.
 - Housekeeping, autofix, comment and skills-index/deploy workflows are not
   release acceptance suites.
 
@@ -79404,18 +79873,18 @@ generation + synthesis.
 The streaming pipeline has four parts:
 
 1. **Producer** — the LLM emits text deltas as it generates a response
-2. **Sentence chunker** — `tools.tts_streaming.SentenceChunker` accumulates
+2. **Sentence chunker** — `speech.synthesis.streaming.SentenceChunker` accumulates
    deltas, strips `<think>` blocks (even split across deltas), and flushes
    complete sentences
 3. **TTS provider** — a registered `StreamingTTSProvider` turns each sentence
    into raw PCM chunks (int16 mono at the provider's declared `sample_rate`)
 4. **Audio sink** — `sounddevice.OutputStream` for local playback
-   (`tools.tts_tool_speaker.stream_tts_to_speaker`), or a gateway platform adapter's
+   (`speech.synthesis.speaker.stream_tts_to_speaker`), or a gateway platform adapter's
    `write_streaming_tts` seam (`gateway/streaming_tts_consumer.py`)
 
 Providers with no chunked API still get per-*sentence* playback via the proven
 sync `text_to_speech_tool` path, so edge (the default) is conversational too.
-All spoken text is cleaned by `tools.tts_text_normalize.prepare_spoken_text`
+All spoken text is cleaned by `speech.synthesis.text_normalize.prepare_spoken_text`
 (one cleaner, all paths).
 
 ## How to pick a provider
@@ -79460,12 +79929,12 @@ upstream-body invariant.
 
 ## Adding a new streaming provider
 
-1. Subclass `StreamingTTSProvider` in `tools/tts_streaming.py`
+1. Subclass `StreamingTTSProvider` in `speech/synthesis/streaming.py`
 2. Set `sample_rate` (and `channels` / `sample_width` if not int16 mono)
 3. Implement `available()` (a pure probe — never install anything) and
    `stream(self, text) -> Iterator[bytes]` yielding raw PCM chunks
 4. Decorate with `@register("yourname")`
-5. Add tests in `tests/tools/test_tts_streaming.py`
+5. Add tests in `tests/speech/test_tts_streaming.py`
 
 The ABC enforces the contract; the registry makes the provider discoverable;
 the dispatcher (`stream_tts_to_speaker`) and the gateway consumer handle the
@@ -79477,8 +79946,8 @@ A plugin `TTSProvider` (registered with `ctx.register_tts_provider()`) joins thi
 path without core changes. It sets `streams_pcm = True` and a positive
 `stream_sample_rate`, and its `stream(text, format="pcm", voice=, model=, speed=)`
 yields int16 mono PCM. `resolve_streaming_provider` adapts it
-(`tools.tts_streaming._PluginPCMStreamer`) under the same routing rules as the
-sync dispatcher (`tools.tts_tool_plugins`): built-in names never reach the
+(`speech.synthesis.streaming._PluginPCMStreamer`) under the same routing rules as the
+sync dispatcher (`speech.synthesis.plugins`): built-in names never reach the
 registry, a same-named `type: command` provider wins, and the plugin gets the
 same `tts.voice` / `tts.model` / `tts.speed` as `synthesize()`. A configured
 plugin streams first. Under `tts.streaming.provider: auto` it is tried only after
@@ -79512,7 +79981,7 @@ audible, the gateway falls back to the legacy whole-file voice reply.
 # Public Subagent Lifecycle API
 
 Plugins can launch and supervise fresh Hermes child sessions without importing
-`tools.delegate_tool`, gateway internals, TUI state, or `AIAgent` fields.
+`agent.subagents.spawn`, gateway internals, TUI state, or `AIAgent` fields.
 The service resolves its parent from the current agent turn, so it works in
 CLI, gateway, non-interactive, and kanban-worker sessions. Launching outside an
 active agent turn fails closed with `No active Hermes parent session`.
@@ -79923,7 +80392,7 @@ the agent's sandbox key; another agent's process is indistinguishable from a
 missing one and its events stay queued for it.
 
 **Refused in a hosted scope.** Tools with no sandbox route yet fail closed
-before any setup, file or process (`tools/hosted_tool_policy.py`): the
+before any setup, file or process (`tools/context.py`): the
 browser tools, computer use and desktop UI, image/video generation, text to
 speech, skills, cron jobs and their scripts, delegation, kanban, catalog and
 connection management, onboarding, and every MCP server from the profile's
@@ -80012,26 +80481,24 @@ Each call creates a `ToolEntry` stored in the singleton `ToolRegistry._tools` di
 
 ### Discovery: `discover_builtin_tools()`
 
-When `model_tools.py` is imported, it calls `discover_builtin_tools()` from `tools/registry.py`. This function scans every `tools/*.py` file using AST parsing to find modules that contain top-level `registry.register()` calls, then imports them:
+When `model_tools.py` is imported, it calls `discover_builtin_tools()` from `tools/registry.py`. This function imports every module named in `_TOOL_MODULES`, the list of built-in tool modules, in order:
 
 ```python
 # tools/registry.py (simplified)
-def discover_builtin_tools(tools_dir=None):
-    tools_path = Path(tools_dir) if tools_dir else Path(__file__).parent
-    for path in sorted(tools_path.glob("*.py")):
-        if path.name in {"__init__.py", "registry.py", "mcp_tool.py"}:
-            continue
-        if _module_registers_tools(path):  # AST check for top-level registry.register()
-            importlib.import_module(f"tools.{path.stem}")
+_TOOL_MODULES = ("tools.browser_cdp_tool", "tools.clarify_tool", ...)
+
+def discover_builtin_tools():
+    for name in _TOOL_MODULES:
+        importlib.import_module(name)
 ```
 
-This auto-discovery means new tool files are picked up automatically — no manual list to maintain. The AST check only matches top-level `registry.register()` calls (not calls inside functions), so helper modules in `tools/` are not imported.
+Nothing is scanned at startup. `scripts/check_tool_discovery.py`, part of `just check`, parses every tracked file under `tools/` and fails when a module with a top-level `registry.register()` call is missing from the list, or a listed module registers nothing. Helper modules in `tools/` are not listed and not imported.
 
 Each import triggers the module's `registry.register()` calls. Errors in optional tools (e.g., missing `fal_client` for image generation) are caught and logged — they don't prevent other tools from loading.
 
 After core tool discovery, MCP tools and plugin tools are also discovered:
 
-1. **MCP tools** — `tools.mcp_tool_discovery.discover_mcp_tools()` (re-exported by the `tools.mcp_tool` facade) reads MCP server config and registers tools from external servers.
+1. **MCP tools** — `tools.mcp.discovery.discover_mcp_tools()` (re-exported by the `tools.mcp.client` facade) reads MCP server config and registers tools from external servers.
 2. **Plugin tools** — `hermes_cli.plugins.discover_plugins()` loads user/project/pip plugins that may register additional tools.
 
 ## Tool availability checking (`check_fn`)
@@ -80110,7 +80577,7 @@ registry.dispatch(name, args, **kwargs)
     ↓
 Look up ToolEntry by name
     ↓
-[Async handler?] → bridge via _run_async()
+[Async handler?] → bridge via run_async()
 [Sync handler?]  → call directly
     ↓
 Return result string (or JSON error)
@@ -80141,7 +80608,7 @@ These tools' schemas are still registered in the registry (for `get_tool_definit
 
 ### Async bridging
 
-When a tool handler is async, `_run_async()` bridges it to the sync dispatch path:
+When a tool handler is async, `run_async()` bridges it to the sync dispatch path:
 
 - **CLI path (no running loop)** — uses a persistent event loop to keep cached async clients alive
 - **Gateway path (running loop)** — spins up a disposable thread with `asyncio.run()`
@@ -80937,7 +81404,7 @@ Declare a third-party plugin's own dependencies in its manifest or
 - **`plugins/web/ddgs/`** — no-key provider that lazy-installs its SDK. Useful pattern for backends that wrap a Python package.
 - **`plugins/web/firecrawl/`** — full multi-capability provider (search + extract + crawl) with multiple format modes.
 - **`plugins/web/searxng/`** — self-hosted, URL-configured backend with no auth.
-- **`plugins/web/xai/`** — LLM-backed search via Grok's server-side `web_search` tool. Shows how to reuse an existing OAuth/env-var credential surface (`tools/xai_http.py`) without adding new env vars, and how to write a cheap `is_available()` that honors the no-network contract.
+- **`plugins/web/xai/`** — LLM-backed search via Grok's server-side `web_search` tool. Shows how to reuse an existing OAuth/env-var credential surface (`hermes_cli/auth_xai.py`) without adding new env vars, and how to write a cheap `is_available()` that honors the no-network contract.
 
 ## Distribute via pip
 
@@ -81204,7 +81671,7 @@ We strive to never break installations and updates for these. Issues & regressio
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **macOS** (Apple Silicon)                                                     | [Hermes Desktop](https://hermes-agent.nousresearch.com/), [`install.sh`](./installation.md) | The macOS desktop bundle (`Hermes Agent.app`) requires **macOS 13 Ventura or later** on Apple Silicon (`arm64`). Intel Macs and macOS 12 or earlier use [`install.sh`](./installation.md#linux--macos--wsl2). |
 | [**Windows 10 / 11**](../user-guide/windows-native.md) (x86_64, aarch64) | [Microsoft Store / MSIX desktop](../user-guide/windows-native.md), [`install.ps1`](./installation.md) | Desktop bundles (Microsoft Store and `.appinstaller` MSIX, x64 or ARM64) require **Windows 11 22H2 or later (`10.0.22621.0`)**. Windows 10 and Windows 11 earlier than 22H2 use [`install.ps1`](./installation.md#windows-native) or [WSL2](../user-guide/windows-wsl-quickstart.md). Optional dependencies have [architecture limits](../user-guide/windows-native.md). |
-| **Linux / [WSL2](../user-guide/windows-wsl-quickstart.md)** (x86_64, aarch64) | [`install.sh`](./installation.md)                                                           | We test on the latest Ubuntu and WSL2. If your distro has glibc, systemd, and follows the Filesystem Hierarchy Standard, it's likely to work pretty well. |
+| **Linux / [WSL2](../user-guide/windows-wsl-quickstart.md)** (x86_64, aarch64) | [`install.sh`](./installation.md) | We test on the latest Ubuntu and WSL2. If your distro has glibc, systemd, and follows the Filesystem Hierarchy Standard, `install.sh` works broadly. Desktop AppImages require **Ubuntu 22.04 / Debian 12 (`glibc 2.35`)** on `x86_64` (CUDA/ROCm local engines require `glibc 2.38`) or **Ubuntu 24.04 / Debian 13 (`glibc 2.39`)** on `arm64`; no download page lists them yet ([details](./installation.md#desktop-packages-on-macos-windows-and-linux)). |
 | [**Docker Container**](../user-guide/docker.md) (x86_64, aarch64) | [`docker pull`](../user-guide/docker.md)                                                                           | Docker installs do not support `hermes update`. Updating is done by running a new image.                                                                  |
 
 ---
@@ -81242,8 +81709,19 @@ when it is cut with `release.py release --with termux`. A release without Termux
 leaves the Termux APT channel on its previous release.
 The legacy `Hermes-Setup.dmg` bootstrap installer is built for Apple Silicon
 only, so on an Intel Mac it reports "not supported on this Mac".
-Linux desktop AppImages are built on canary tags as diagnostic artifacts that no
-release offers yet; local AppImage builds and native Linux PM bundle checks exist.
+Linux desktop AppImages (`x86_64` on Ubuntu 22.04 / Debian 12 `glibc 2.35+`
+with optional CUDA/ROCm engines on `glibc 2.38+`; `arm64` on Ubuntu 24.04 /
+Debian 13 `glibc 2.39+`) are built and install-smoked on canary tags. A canary
+updates the in-app updater feeds (`releases/linux/canary/canary-linux{,-arm64}.yml`)
+only when both architectures build and pass that smoke; otherwise the feeds keep
+the previous canary. A stable release cut with `release.py release --with linux`
+updates `releases/linux/stable/stable-linux{,-arm64}.yml` only after the release
+publishes, and only when the stable sequencer's reconcile finds the receipt
+recording that both architectures passed; otherwise the stable feeds stay where
+they were. Until Linux joins default release
+gating, default stable cuts leave Linux feeds unchanged. No release download
+page lists Linux AppImages yet, so [`install.sh`](./installation.md#linux--macos--wsl2)
+remains the Linux installer.
 
 ## Unsupported
 
@@ -84329,7 +84807,7 @@ hermes chat
 ```
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 Ask a read-only question to confirm the tools are live:
@@ -84386,7 +84864,7 @@ mcp_servers:
       include: [agents]
 ```
 
-Run `/reload-mcp` after changing the config. See [Use MCP with Hermes](./use-mcp-with-hermes.md) for the full filtering model (`include`/`exclude`, `prompts`, `resources`).
+Run `/reload mcp` after changing the config. See [Use MCP with Hermes](./use-mcp-with-hermes.md) for the full filtering model (`include`/`exclude`, `prompts`, `resources`).
 
 ## Troubleshooting
 
@@ -84409,7 +84887,7 @@ hermes mcp add --url https://portal.nousresearch.com/mcp --auth oauth hermes-clo
 Reload MCP inside the session and re-check:
 
 ```text
-/reload-mcp
+/reload mcp
 ```
 
 ```text
@@ -84573,20 +85051,14 @@ chmod 600 ~/.hermes/.env
 
 ## Step 6: Verify the Token Flow
 
-Hermes ships a Graph auth smoke-test. From your Hermes install:
+The Graph auth smoke-test ships with the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin. Install it, then force a token acquisition:
 
-```python
-python -c "
-import asyncio
-from plugins.teams_pipeline.graph_auth import MicrosoftGraphTokenProvider
-provider = MicrosoftGraphTokenProvider.from_env()
-token = asyncio.run(provider.get_access_token())
-print('Token acquired, length:', len(token))
-print(provider.inspect_token_health())
-"
+```bash
+hermes plugins install teams-pipeline --enable
+hermes teams-pipeline token-health --force-refresh
 ```
 
-A successful run prints a long token string and a health dict showing `cached: True` and an `expires_in_seconds` value near 3600. Failures produce a `MicrosoftGraphTokenError` with the Azure error code — the most common are:
+A successful run prints a JSON health payload with `last_refresh_succeeded: true`, an `access_token_length`, and `expires_in_seconds` near 3600. On failure `last_refresh_succeeded` is `false` and `refresh_error` carries the Azure error code — the most common are:
 
 | Azure error | Meaning | Fix |
 |-------------|---------|-----|
@@ -84609,11 +85081,11 @@ Azure client secrets have a hard expiry. Before yours expires:
 
 Once credentials verify cleanly, continue with:
 
-- **Webhook listener setup** — stand up the `msgraph_webhook` gateway platform that receives Graph change notifications.
-- **Pipeline configuration** — configure the Teams meeting pipeline runtime and operator CLI.
-- **Outbound delivery** — wire summaries back into a Teams channel or chat.
+- **Webhook listener setup** — stand up the `msgraph_webhook` gateway platform that receives Graph change notifications: [Microsoft Graph Webhook Listener](../user-guide/messaging/msgraph-webhook.md).
+- **Pipeline configuration** — install the `teams-pipeline` plugin and configure the meeting pipeline and operator CLI: [Teams Meetings](../user-guide/messaging/teams-meetings.md).
+- **Outbound delivery** — wire summaries back into a Teams channel or chat: [Microsoft Teams → Meeting Summary Delivery](../user-guide/messaging/teams.md#meeting-summary-delivery-teams-meeting-pipeline).
 
-Those pages land alongside the PRs that add the corresponding runtime. This credentials setup is a standalone prerequisite and is safe to complete in advance.
+This credentials setup is a standalone prerequisite and is safe to complete in advance.
 
 ---
 
@@ -85287,7 +85759,7 @@ The tokens are written under the Linux user that ran `hermes auth add ...`. If y
 
 # Operate the Teams Meeting Pipeline
 
-Use this guide after you have already enabled the feature from [Teams Meetings](../user-guide/messaging/teams-meetings.md).
+Use this guide after you have already installed the `teams-pipeline` catalog plugin (`hermes plugins install teams-pipeline --enable`) and enabled the feature from [Teams Meetings](../user-guide/messaging/teams-meetings.md).
 
 This page covers:
 - operator CLI flows
@@ -85435,6 +85907,11 @@ hermes teams-pipeline show <job-id>
 ```bash
 hermes teams-pipeline run <job-id>
 ```
+
+`run` re-fetches the meeting artifacts and re-summarizes the stored job into
+the job store, with an empty pipeline config and no sinks: it does not deliver
+the summary anywhere. It has no automated test and has not been run against a
+real tenant.
 
 ### Dry-run meeting artifact fetches
 
@@ -86528,7 +87005,7 @@ You can also help directly: say "remember this for next time" after a productive
 **Check:**
 
 - `/skills` — browse installed skills (a skill the agent relied on may have been removed).
-- `/reload-skills` — re-scan `~/.hermes/skills/` for newly installed or removed skills.
+- `/reload skills` — re-scan `~/.hermes/skills/` for newly installed or removed skills.
 - `/tools list` — see available tools; a tool disabled earlier with `/tools disable` stays out of the agent's toolset for the session.
 - `/context all` — per-skill and per-toolset cost listing, which doubles as an inventory of what's actually loaded.
 
@@ -87952,7 +88429,7 @@ The single line at the bottom of the TUI. Segments appear only when relevant and
 | Symbol | Meaning |
 |--------|---------|
 | `⠋⠙⠹…` (braille patterns) | Busy spinner. Thinking and tool phases use different braille animation sets. |
-| `☤ 🌀 🤔 ✨ 🍵 🔮` | Frames of the `emoji` busy-indicator style (`/indicator emoji`). The default style rotates kaomoji faces instead. |
+| `☤ 🌀 🤔 ✨ 🍵 🔮` | Frames of the `emoji` busy-indicator style (`/statusbar indicator emoji`). The default style rotates kaomoji faces instead. |
 | <code>&#124; / - &#92;</code> | Frames of the `ascii` busy-indicator style. |
 | `⏱` | Per-prompt elapsed time while the turn runs, e.g. `⏱ 12s/3m 45s` (turn time / session time). |
 | `⏲` | The same timer, frozen after the turn completes. |
@@ -88246,6 +88723,9 @@ union, validates the candidate, and publishes configuration or plugin files and
 metadata with the environment selection. It rejects inputs changed during
 preparation. A durable journal permits recovery before application imports,
 including code-only updates that do not require a new environment.
+The default-plugins pass that installs a plugin into every profile sends all of
+its requests to one PM worker, one at a time; each request still carries its
+own profile's environment and is validated and published alone.
 
 Plugin selection changes, including pack enables, use the same admission
 transaction. PM reads the latest selection under its shared lock before applying
@@ -89423,7 +89903,7 @@ See [Profiles](./profiles.md) for the underlying primitive and [Profile Commands
 
 The Hermes desktop app is a native app built around the **same** agent you get from the CLI and the gateway — same config, same API keys, same sessions, same skills, same memory. It is not a separate product or a lightweight clone; it uses the same Hermes Agent core and settings, and drives it through a modern & thoughtfully designed UI. If you have used `hermes` in a terminal, everything you set up there is already here, and anything you do here shows up there.
 
-It runs on **macOS (Apple Silicon), Windows, and Linux**. Packaged bundles cover macOS and Windows; [Platform Support](../getting-started/platform-support.md) lists the OS versions each bundle requires and the installers to use on other systems.
+It runs on **macOS (Apple Silicon), Windows, and Linux**. Packaged bundles cover macOS (DMG/ZIP) and Windows (Microsoft Store and `.appinstaller` MSIX). Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. [Platform Support](../getting-started/platform-support.md) lists the OS versions each bundle requires and the installers to use on other systems.
 
 :::tip Which interface is which?
 Hermes has several front ends that all talk to the same agent:
@@ -89439,13 +89919,13 @@ Pick whichever fits the moment. They share state, so you can start a session in 
 
 Download the desktop package from the [Hermes Desktop product page](https://hermes-agent.nousresearch.com/desktop), or follow the [installation instructions for Hermes Desktop](../getting-started/installation.md), which give each package's OS requirements and the installer to use on older systems.
 
-On Linux, follow the [source install instructions](../getting-started/installation.md#linux--macos--wsl2) first. Once you have a source install of Hermes, run
+On Linux, follow the [source install instructions](../getting-started/installation.md#linux--macos--wsl2) and run
 
 ```bash
 hermes desktop
 ```
 
-That uses your current config, keys, sessions, and skills.
+That uses your current config, keys, sessions, and skills. An AppImage you build yourself uses them too; [Desktop packages on macOS, Windows, and Linux](../getting-started/installation.md#desktop-packages-on-macos-windows-and-linux) covers running one.
 
 ## Use the Desktop workspace from a browser
 
@@ -90282,6 +90762,8 @@ An earlier update that replaced the checkout without keeping `apps/desktop/relea
 ### The local backend stopped in the background
 
 If the local Hermes backend process exits after it was ready, Desktop restarts it on its own and shows a **Hermes stopped working in the background** notice; the chat reconnects once the replacement is up. `HERMES_HOME/logs/desktop.log` records the exit code together with the backend's last output lines (`Hermes backend exited (1)` followed by `Recent backend output:`), so the reason it died is in the log even when the app recovered by itself. A backend that keeps dying within seconds of every restart points at the backend itself — look at the traceback in that tail. After three such restarts within two minutes Desktop stops respawning and shows a **keeps crashing** notice instead of cycling; relaunch the app once the cause is fixed.
+
+After the local gateway has connected once, a failed runtime check during reconnect does not reopen first-run setup. Use **Reconnect gateway** and check `desktop.log` if the failure persists.
 
 ### Failed turns name the failing layer
 
@@ -91809,7 +92291,7 @@ When the model wants one of these, codex spawns the `hermes_tools_mcp_server` su
 
 ### What's NOT available on this runtime
 
-These four Hermes tools require the running AIAgent context (mid-loop state) to dispatch, and a stateless MCP callback can't drive them. Switch back to the default runtime (`/codex-runtime auto`) when you need any of them:
+These four Hermes tools require the running AIAgent context (mid-loop state) to dispatch, and a stateless MCP callback can't drive them. Switch back to the default runtime (`/model --runtime auto`) when you need any of them:
 
 - **`delegate_task`** — spawn subagents
 - **`memory`** — Hermes' persistent memory store
@@ -91945,7 +92427,7 @@ uses:
 In a Hermes session:
 
 ```
-/codex-runtime codex_app_server
+/model --runtime codex_app_server
 ```
 
 That command:
@@ -91957,11 +92439,11 @@ That command:
 - **Writes `default_permissions = ":workspace"`** so the sandbox allows writes within the workspace without prompting for every operation.
 - Tells you what was migrated. Takes effect on the **next** session — the current cached agent keeps the prior runtime so prompt caches stay valid.
 
-Synonyms: `/codex-runtime on`, `/codex-runtime off`, `/codex-runtime auto`.
+Synonyms: `/model --runtime on`, `/model --runtime off`, `/model --runtime auto`.
 
 To check current state without changing anything:
 ```
-/codex-runtime
+/model --runtime
 ```
 
 You can also set it manually in `~/.hermes/config.yaml`:
@@ -91980,7 +92462,7 @@ model:
   codex_bin: /Applications/Codex.app/Contents/Resources/codex   # default: "codex" from PATH
 ```
 
-`model.codex_bin` is used everywhere Hermes spawns codex: the `/codex-runtime` availability
+`model.codex_bin` is used everywhere Hermes spawns codex: the `/model --runtime` availability
 check, native plugin discovery during migration, and the long-lived app-server subprocess.
 The value is a single executable path, not a shell command — no quoting or extra arguments.
 
@@ -92086,7 +92568,7 @@ default_permissions = ":workspace"
 # end hermes-agent managed section
 ```
 
-Anything **outside** that block is yours. Re-running migration (via `/codex-runtime codex_app_server`, whenever you toggle the runtime on, or `hermes codex-runtime migrate`) replaces the managed block in place but preserves user content above and below it verbatim. This means you can:
+Anything **outside** that block is yours. Re-running migration (via `/model --runtime codex_app_server`, whenever you toggle the runtime on, or `hermes codex-runtime migrate`) replaces the managed block in place but preserves user content above and below it verbatim. This means you can:
 
 - Add your own MCP servers Hermes doesn't know about
 - Override `default_permissions` to `:read-only` if you prefer to be prompted
@@ -92106,7 +92588,7 @@ hermes codex-runtime migrate --json     # machine-readable report (migrated, pre
 hermes -p work codex-runtime migrate    # a named profile's mcp_servers
 ```
 
-This is the same migration `/codex-runtime codex_app_server` runs; it is idempotent, writes atomically, and exits non-zero when the report contains errors. It writes `$CODEX_HOME/config.toml` when `CODEX_HOME` is set (see below), otherwise `~/.codex/config.toml`.
+This is the same migration `/model --runtime codex_app_server` runs; it is idempotent, writes atomically, and exits non-zero when the report contains errors. It writes `$CODEX_HOME/config.toml` when `CODEX_HOME` is set (see below), otherwise `~/.codex/config.toml`.
 
 ## Multi-profile / multi-tenant setups
 
@@ -92178,14 +92660,14 @@ When the model calls `web_search` (or another exposed Hermes tool), codex spawns
 
 **Tools available via the callback:** `web_search`, `web_extract`, `vision_analyze`, `image_generate`, `skill_view`, `skills_list`, `text_to_speech`.
 
-**Tools NOT available:** `delegate_task`, `memory`, `session_search`, `todo`, and the browser tools. These need the running AIAgent context to dispatch (mid-loop state) and a stateless MCP callback can't drive them. Use the default Hermes runtime (`/codex-runtime auto`) when you need these.
+**Tools NOT available:** `delegate_task`, `memory`, `session_search`, `todo`, and the browser tools. These need the running AIAgent context to dispatch (mid-loop state) and a stateless MCP callback can't drive them. Use the default Hermes runtime (`/model --runtime auto`) when you need these.
 
 ## Disabling
 
 Switch back at any time:
 
 ```
-/codex-runtime auto
+/model --runtime auto
 ```
 
 Effective on the next session. The Codex managed block stays in `~/.codex/config.toml` so you can re-enable later without losing config — or remove it manually if you prefer.
@@ -92206,7 +92688,7 @@ This runtime is **opt-in beta**. Working as of Hermes Agent 2026.5 + Codex CLI 0
 Known limitations:
 
 - **Hermes auth and codex auth are separate sessions.** You need both `codex login` AND `hermes auth add openai-codex` for the cleanest UX (the runtime uses codex's session for the LLM call). This is a deliberate design choice in Hermes' `_import_codex_cli_tokens` — Hermes won't share OAuth state with codex CLI to avoid clobbering each other on token refresh.
-- **`delegate_task`, `memory`, `session_search`, `todo` are unavailable on this runtime.** They need the running AIAgent context which a stateless MCP callback can't provide. Use `/codex-runtime auto` when you need these.
+- **`delegate_task`, `memory`, `session_search`, `todo` are unavailable on this runtime.** They need the running AIAgent context which a stateless MCP callback can't provide. Use `/model --runtime auto` when you need these.
 - **No inline patch preview in approval prompts when codex doesn't track the changeset.** Codex's `fileChange` approval params don't always carry the changeset. Hermes caches the data from the corresponding `item/started` notification when possible, but if approval arrives before the item has streamed, the prompt falls back to whatever `reason` codex provides.
 - **`fallback_providers` fail over only on quota and rate-limit failures.** When a codex app-server turn fails with a billing / usage-limit / rate-limit error, Hermes switches to the configured [fallback provider](./fallback-providers.md) and retries the same turn on it; auth failures (`codex login` expired), turn timeouts and unknown-model errors do not fail over on this runtime and surface as the turn's error instead.
 - **Prior Hermes history is seeded only into a thread codex starts from scratch.** A codex thread that codex hands back via `thread/resume` already holds the conversation. When no resumable thread exists — the session ran on another provider before `/model` switched to openai-codex, codex could not resume the stored thread, or the running thread was retired — the new thread's `developerInstructions` carry Hermes' system prompt followed by the session's prior turns (user and assistant text, tool names, tool-result previews; the most recent ~32K characters). When the composed prompt changes mid-session (for example `/personality` in the TUI or Desktop), the next turn retires the running thread and starts a new one carrying the updated prompt plus that same history seed.
@@ -94376,69 +94858,36 @@ Dashboard plugins are installed by directory layout, not by pip entry point. The
 <!-- source: website/docs/user-guide/features/heartbeat.md -->
 # Session Heartbeats
 
-# Session Heartbeats (`/heartbeat`)
+# Session Heartbeats (now `/loop`)
 
-`/heartbeat` gives the **current session** one recurring instruction. Whenever the session is idle and the interval has elapsed, the prompt fires as a normal user turn — same conversation, same context, same prompt cache.
+`/heartbeat` (alias `/hb`) retired into [`/loop`](./loops.md). Typing it runs nothing and answers:
 
 ```
-/heartbeat every 10m Check the deployment and report meaningful changes
+`/heartbeat` is now `/loop … --later --forever`.
 ```
 
-Inspired by Prime-Agent's `/heartbeat`. The Hermes adaptation keeps the strict message-flow invariants: the heartbeat is injected only between turns (never mid-run), as a plain user-role message.
+A heartbeat is a loop whose first run waits one interval and that has no run limit:
 
-## Heartbeat vs cron: which one do I want?
-
-They look similar but serve different jobs:
-
-| | `/heartbeat` | [`hermes cron`](./cron) |
-|---|---|---|
-| Runs in | **This conversation** — full context, memory of the discussion | A fresh isolated session per tick |
-| Survives process restart | State survives (session store); gateway watches resume automatically after restart | Yes — fully durable scheduler |
-| How many | One per session | Unlimited jobs |
-| Best for | "Keep an eye on X *in this thread* while we work" | Standing jobs, reports, watchdogs, deliveries |
-
-Rule of thumb: if the recurring prompt needs the conversation's context, use `/heartbeat`. If it's a self-contained job, use cron.
-
-## Commands
-
-| Command | What it does |
+| Old | New |
 |---|---|
-| `/heartbeat every <interval> <prompt>` | Set (or replace) the session's heartbeat. Intervals: `90s`, `10m`, `2h`, `1d` (minimum 60s). |
-| `/heartbeat` or `/heartbeat status` | Show the heartbeat, its interval, and time to next fire. |
-| `/heartbeat pause` | Stop firing without clearing. |
-| `/heartbeat resume` | Resume (re-anchors the timer — no instant stale fire). |
-| `/heartbeat clear` | Remove the heartbeat. |
+| `/heartbeat every 10m Check the deployment` | `/loop 10m Check the deployment --later --forever` |
+| `/heartbeat` or `/heartbeat status` | `/loop status` |
+| `/heartbeat pause` / `/heartbeat resume` | `/loop pause` / `/loop resume` |
+| `/heartbeat clear` | `/loop stop` (or `/loop off`) |
 
-`/hb` is an alias. Works on the CLI, the TUI / Desktop app, and gateway platforms (on Slack, use `/hermes heartbeat …`).
+The interval spellings `/heartbeat` accepted (`90s`, `10min`, `1.5h`, `2hours`, `1d`) work in `/loop` too. A fixed-interval `/loop` tick that comes due while a reply is running waits its turn behind that reply, as a heartbeat did.
 
-## Behavior details
+## Heartbeats you already set
 
-- **Idle-only.** A heartbeat never interrupts a running turn. If the agent is busy when the tick comes due, it fires at the next idle poll. In the gateway, an idle watched session wakes proactively; no new inbound message is needed.
-- **Missed ticks coalesce.** If the session was busy (or the process wasn't running) through several intervals, you get **one** heartbeat turn, not a backlog. The timer re-anchors on every fire.
-- **User messages win.** A queued user message always takes priority; the heartbeat waits for the input queue to drain.
-- **Owned by the surface that set it.** A heartbeat set from a messaging chat fires from the gateway and replies into that chat even while the same session is open in the TUI / Desktop app; the viewer never claims the tick.
-- **Cache-safe.** The injected prompt is an ordinary user message. No system-prompt mutation, no toolset change.
-- **Gateway recovery.** Startup restores active heartbeats using the current persisted conversation and thread routing, in the owning profile. Each poll retries recovery after temporary storage failures or adapter downtime; paused and cleared heartbeats and suspended conversations do not restart. No new chat message is required.
-- **Persistence and conversation boundaries.** State lives in the session store's `state_meta` keyed by `heartbeat:<session_id>` and follows context-compression session rotations. In the messaging gateway, leaving a conversation through reset, switch, or suspension clears its heartbeat; resuming that archived conversation does not resurrect it. Firing requires the owning process (CLI session or gateway) to be running. An already-admitted gateway tick is checked again after session resolution and before agent execution: it may follow a compression child, but cannot carry its old instruction into a reset or switched conversation.
-- **Execution accounting.** The gateway reserves a due tick at adapter admission. If that exact attempt ends before entering the agent runner (including cancellation or a routing, authorization, emergency-stop, or preparation rejection), it refunds the tick unless the schedule has since changed. Once the agent runner is entered, the fire remains counted even if execution fails or is interrupted. This count is **not** proof of a successful model response or outbound delivery; abrupt process death can prevent the refund callback.
-- **Quiet when there is nothing to say (gateway).** A scheduled heartbeat turn may end with a bare silence marker (`NO_REPLY` / `[SILENT]`): the gateway sends nothing, unlike a human message that returns only a marker (that still gets the visible "try again" notice). While the heartbeat works, no typing indicator, tool-progress, streamed draft or "still working" bubble is posted, and a result it does deliver is routed to the chat/topic without quoting the message that set the heartbeat. Approval prompts and failures stay visible.
-- **Don't-invent-work guard.** The injected prompt tells the agent to reply briefly and stop when nothing meaningful changed, so an idle heartbeat doesn't generate busywork.
-
-## Example
+A heartbeat saved before the change keeps firing, uncapped, on its old schedule. `/loop status` shows it as a loop:
 
 ```
-You: /heartbeat every 15m Check whether the CI run for PR #1234 finished; summarize the result when it does
-
-  ♥ Heartbeat set (every 15m): Check whether the CI run for PR #1234 finished; ...
-
-[15 minutes of you working on other things in the same session]
-
-Hermes: [Heartbeat — recurring instruction, fires every 15m]
-  💻 gh pr checks 1234   (1.2s)
-  CI is still running (14/37 checks complete). Nothing to report yet.
+↻ Loop (active, every 10m, no limit, next in 4m): Check the deployment
 ```
 
-When the answer stops changing, `/heartbeat clear` it — or let it keep watch.
+`/loop pause`, `/loop resume` and `/loop stop` act on it while the session has no `/loop` of its own.
+
+See [Recurring Loops](./loops.md) for everything `/loop` does, and [`hermes cron`](./cron) for durable schedules that run outside a conversation.
 
 ---
 
@@ -94804,7 +95253,7 @@ on the next start or the next `display.language` change.
 
 `/loop` re-runs a prompt (or a slash command) on a recurring cadence **inside your current session**. Each wakeup is a real agent turn: Hermes reads the current state fresh — the latest CI result, the newest queue depth, the file as it is now — does the work, reports back, and goes quiet until the next tick.
 
-It's Hermes' take on **Claude Code's `/loop`** (and its `/proactive` alias, which works here too). Where [`/goal`](./goals.md) is judge-driven — "keep working until this objective is achieved" — `/loop` is timer-driven: "do this again every N minutes (or whenever it makes sense) until something says stop."
+It's Hermes' take on **Claude Code's `/loop`**. Where [`/goal`](./goals.md) is judge-driven — "keep working until this objective is achieved" — `/loop` is timer-driven: "do this again every N minutes (or whenever it makes sense) until something says stop."
 
 ## When to use it
 
@@ -94824,8 +95273,10 @@ When the work should run **unattended** — overnight, on a real schedule, survi
 What you'll see:
 
 1. **Loop accepted** — `↻ Loop set (every 5m): check the deploy status…`
-2. **First wakeup fires right away** — on the next idle poll (gateway: the next 15s watcher scan), Hermes injects the wakeup and runs a normal turn against current state.
+2. **First wakeup fires right away** — on the next idle poll (gateway: the next 5s watcher scan, the cadence heartbeats polled at), Hermes injects the wakeup and runs a normal turn against current state.
 3. **Repeat** — every 5 minutes after that, until a stop condition fires or you stop it.
+
+Add `--later` to skip the immediate first run: `/loop 5m check the deploy --later` first fires five minutes from now (a self-paced loop waits its starting delay).
 
 While a loop stands, every surface keeps it in view with a live countdown to the next wakeup:
 
@@ -94843,7 +95294,7 @@ Loop a slash command just as easily:
 
 ## The two cadence modes
 
-**Fixed interval — you set the clock.** Give an interval (`30s`, `5m`, `2h`, `1h30m`) and the loop fires on that schedule. Use it when the thing you're watching changes on its own timeline:
+**Fixed interval — you set the clock.** Give an interval (`30s`, `5m`, `2h`, `1h30m`, or the single-unit spellings `90sec`, `10min`, `1.5h`, `2hours`, `1d`; an optional `every` in front reads the same) and the loop fires on that schedule. Use it when the thing you're watching changes on its own timeline:
 
 ```
 /loop 2m poll the build at ci.example.com/job/42 and ping me the moment it finishes
@@ -94867,35 +95318,39 @@ A loop ends when any of these fires:
 | A run cap | `--times N` — stop after N wakeups. |
 | An evidence-based condition | `--until <condition>` — after each wakeup, the same auxiliary judge that powers `/goal` checks the reply against your condition. If the judge rules the condition unachievable, the loop **pauses** with the reason instead of re-firing until the tick budget (fail-open: a broken judge never wedges the loop). |
 | You | `/loop stop` (or `/loop pause` to keep it around). |
-| The backstop budget | `loops.max_ticks` (default 100) pauses the loop so an unattended session can't burn tokens forever. `0` = unlimited. |
+| The backstop budget | `loops.max_ticks` (default 100) pauses the loop so an unattended session can't burn tokens forever. `0` = unlimited; `--forever` lifts it for one loop. |
 
 Examples:
 
 ```
 /loop 2m poll CI --times 30
 /loop 5m watch the queue --until queue depth reaches zero
+/loop 30m check the inbox and flag anything urgent --forever
 ```
+
+`--forever` drops the backstop budget for that loop: it runs until the agent says `LOOP_COMPLETE`, an `--until` condition is met, or you stop it. `--times N` still caps a `--forever` loop if you give both.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `/loop [interval] <prompt> [--times N] [--until <cond>]` | Start (or replace) the loop for this session. The first wakeup fires immediately; later ones follow the cadence. |
+| `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <cond>]` | Start (or replace) the loop for this session. The first wakeup fires immediately (with `--later`, after one interval); later ones follow the cadence. |
 | `/loop` or `/loop status` | Show cadence, ticks fired, and time to the next wakeup. |
 | `/loop pause` | Stop firing without losing the loop. |
 | `/loop resume` | Pick it back up. |
-| `/loop stop` | End the loop. |
-| `/proactive …` | Alias for `/loop` (Claude Code parity). |
+| `/loop stop` (or `/loop off`) | End the loop. |
 
 Works on the CLI, the TUI (`hermes --tui`), the web dashboard chat, the desktop app, and every gateway platform (Telegram, Discord, Slack, WhatsApp, …). On messaging platforms the gateway fires wakeups even between your messages — the loop belongs to the chat's session, and its results arrive as ordinary replies — also when that session is open in the TUI / Desktop app, which leaves the routed wakeup to the gateway.
 
-In the desktop app and dashboard chat, the backend keeps firing an active loop after you close the window or the app disconnects: a session with an active `/loop` (or `/heartbeat`) is exempt from the disconnected-session reaper, so the wakeups and their results are waiting when you reopen it. The exemption ends when the loop stops, pauses, or reaches its tick budget, and the session is then collected normally. The backend process itself must keep running: if it exits with the app, nothing fires until it is back. For unattended loops, run the session on a long-lived backend (a remote `hermes serve`, or the dashboard).
+In the desktop app and dashboard chat, the backend keeps firing an active loop after you close the window or the app disconnects: a session with an active `/loop` (or a saved heartbeat) is exempt from the disconnected-session reaper, so the wakeups and their results are waiting when you reopen it. The exemption ends when the loop stops, pauses, or reaches its tick budget, and the session is then collected normally. The backend process itself must keep running: if it exits with the app, nothing fires until it is back. For unattended loops, run the session on a long-lived backend (a remote `hermes serve`, or the dashboard).
 
 ## Mixing with `/goal`
 
 Both features inject synthetic turns at idle boundaries, so they follow one rule: **an active goal owns the session.** While a `/goal` is actively driving (judge saying "continue"), loop wakeups defer. The loop resumes using idle time as soon as the goal finishes, pauses, or parks itself on a wait barrier (`/goal wait`, or the judge's automatic WAIT verdict). A parked goal plus a `/loop` is a natural combo: the goal waits on the big async thing while the loop keeps a heartbeat on something else.
 
-A real user message always wins over both — wakeups only fire while the session is idle and nothing of yours is queued.
+A real user message always wins over both — a wakeup never interrupts a running reply.
+
+**When a wakeup comes due mid-reply.** A fixed-interval loop whose tick comes due while a reply is running waits its turn behind that reply: in the messaging gateway it is queued in the chat's durable admission queue, in order with anything else waiting there, and runs as soon as the running reply finishes, instead of waiting for the chat to go fully idle. A self-paced loop keeps the idle-only behaviour: it fires at the next idle poll.
 
 ## Behavior details
 
@@ -94904,6 +95359,21 @@ A real user message always wins over both — wakeups only fire while the sessio
 - **One loop per session.** Setting a new `/loop` replaces the old one. Run several loops by running several sessions (or use cron for a fleet of schedules).
 - **Interrupting a wakeup turn (Ctrl+C) pauses the loop** — recoverable with `/loop resume`, so cancel actually means cancel.
 - **Token cost scales with cadence.** Every tick is a full agent turn. Match the interval to how often the state actually changes; prefer self-pacing for idle waits.
+
+## Heartbeats are loops now
+
+`/heartbeat` (alias `/hb`) and `/proactive` retired into `/loop`. Typing one runs nothing and answers with the new form.
+
+| Old | New |
+|---|---|
+| `/heartbeat every 10m <prompt>` | `/loop 10m <prompt> --later --forever` |
+| `/heartbeat status` / `pause` / `resume` | `/loop status` / `pause` / `resume` |
+| `/heartbeat clear` | `/loop stop` (or `/loop off`) |
+| `/proactive …` | `/loop …` |
+
+`--later --forever` reproduces a heartbeat exactly: the first run waits one interval, there is no run limit, and each run is delivered as quietly as a heartbeat was (no typing indicator, tool progress or status notices, only the reply). Other loops keep showing progress.
+
+Heartbeats saved before the change keep firing, uncapped, on their old schedule. `/loop status` lists one as `↻ Loop (active, every 10m, no limit, next in …): <prompt>`, and `/loop pause`, `/loop resume` and `/loop stop` act on it while the session has no `/loop` of its own. A new `/loop` does not replace a saved heartbeat — both run, and `/loop status` lists both. While both exist, the controls act on the `/loop`; once it is stopped, `/loop stop` ends the heartbeat.
 
 ## Configuration
 
@@ -95813,11 +96283,11 @@ Inside the CLI and TUI you can manage the pet without leaving the session:
 In the TUI, `/pet list` opens an interactive picker overlay; in the desktop app
 it opens the Cmd+K pet palette.
 
-## Generating a pet (`/hatch`)
+## Generating a pet (`/pet hatch`)
 
 Beyond installing pre-made pets from the gallery, Hermes can **generate a brand-new pet** from a text description — its own AI sprite-generation pipeline.
 
-- CLI/TUI: `/hatch <description>` (alias `/generate-pet`), or `hermes pets` → the generate flow.
+- CLI/TUI: `/pet hatch <description>`, or `hermes pets` → the generate flow.
 - Desktop app: the Pokédex-style **generate** UI — an animated egg, hatch FX, and a draft picker.
 
 How generation works (a two-step, cost-bounded flow):
@@ -97532,7 +98002,11 @@ to any progressive-disclosure design, not specific to this implementation:
   only the generic `tool_call.arguments` object. Hermes therefore coerces and
   validates the underlying arguments locally before dispatch; the concrete
   tool or MCP server remains responsible for schemas Hermes cannot safely
-  validate, such as malformed schemas or external references.
+  validate, such as malformed schemas or external references. A built-in
+  tool's own maximums and list-length limits are left to its handler, which
+  cuts or refuses the value as on a direct call; minimums, fixed-length
+  lists, limits that come from the active backend, and every limit of an
+  MCP or plugin tool are still checked locally.
 - **Model-quality dependence.** Tool Search assumes the model can write a
   reasonable search query for the tool it wants. Smaller models do this
   less well; the published Anthropic numbers (49% → 74% on Opus 4 with
@@ -98369,8 +98843,8 @@ onboards Telegram/Discord/etc. users to a paired gateway. Full parity with
 Connect Hermes to any messaging platform from the browser — full parity with
 `hermes setup gateway`. The page lists every supported channel (Telegram,
 Discord, Slack, Matrix, Mattermost, WhatsApp, Signal, BlueBubbles/iMessage,
-Email, SMS/Twilio, DingTalk, Feishu/Lark, WeCom, WeChat, QQ Bot, plus
-the API server and webhook endpoints) with its live connection status; platforms from installed plugins (Yuanbao, Home Assistant, ...) appear too.
+Email, SMS/Twilio, Feishu/Lark, plus
+the API server and webhook endpoints) with its live connection status; platforms from installed plugins (WeChat, QQ Bot, Yuanbao, DingTalk, WeCom, Home Assistant, ...) appear too.
 
 - **Configure** — open a per-platform form with exactly the fields that channel needs (bot token, app token, server URL, allowlist, etc.). Secrets render as password inputs and are stored redacted; leaving a field blank keeps the existing value. Required fields are marked and validated. A "Setup guide" link points to the platform's credential docs.
 - **Enable / disable** — toggle a channel on or off. The credential stays on disk; only the active state changes.
@@ -98522,6 +98996,48 @@ hermes gateway migrate --backends --restore [--yes]   # undo a finished migratio
 hermes gateway migrate --backends --status [--json]   # state of the last or ongoing run
 ```
 
+#### What changes in the browser {#what-changes-in-the-browser}
+
+After a move, the old backend's address is served by the gateway's **Webapp**, the browser version of
+Hermes Desktop. The Web Dashboard is not served at that address any more, so its pages are not there:
+Chat, Sessions, Files, Analytics, Models, Logs, Cron, Skills, Plugins, MCP, Channels, Webhooks, Pairing,
+Profiles, Config, Keys and System. The Webapp is a different interface with its own layout.
+
+How you get in afterwards depends on the address (details in
+[What clients notice after the move](#after-the-move)):
+
+- **An address that asks for sign-in** (a wildcard, one IP address, or a public URL): each browser signs
+  in once more at the same address.
+- **A loopback address with no sign-in** (`127.0.0.1`, `::1` or `localhost`): typing or reloading the
+  address shows a notice instead of the Webapp. Run `hermes webapp` on that computer: it opens the Webapp
+  through a one-use link.
+
+The dry run's last lines and the **Move** card with its confirmation say this before anything changes.
+The `hermes update` notice says that the address will serve the Webapp and points at the dry run.
+
+#### Keeping or restoring the dashboard {#keeping-or-restoring-the-dashboard}
+
+- **To keep the Web Dashboard at its address, do not move it.** Nothing moves by itself: the move runs
+  only when you run `--apply` or confirm the **Move** card, and `hermes update` only prints a notice.
+- **To undo a finished move**, run `hermes gateway migrate --backends --restore`. It puts back
+  `config.yaml` and `.env` from the backups, the gateway service as it was, and the old backend on its
+  address with the enablement it had. It refuses when one of those files changed after the move (see
+  below). `--restore` undoes a move the command carried out: a move done by hand (the steps the plan
+  prints where it cannot carry out the move itself) has no record to restore from.
+- **After a move, `hermes dashboard` cannot start on the gateway's port**: it names the gateway and exits
+  78. Its message offers `--port <other>` to run it beside the gateway. A dashboard started that way is a
+  server of its own: a second copy of Hermes that runs its own chats, apart from the gateway, and
+  `hermes update` names a running one as an old backend again. The old unit stays stopped and disabled,
+  so such a dashboard needs its own launcher.
+- **`--keep-webapp-address`** and a Webapp already enabled on another address decide where the *Webapp*
+  serves, not whether the dashboard keeps running. With the Webapp already enabled on an address other
+  than the old backend's, the plan stops and names `--keep-webapp-address`; with that option the Webapp
+  stays where it is and the old backend's address stops answering. When the two addresses are the same,
+  the Webapp stays on that address and the Web Dashboard's pages are not served there. Either way the
+  move stops the old backend.
+
+The gateway does not serve the dashboard's pages itself, at the moved address or beside the Webapp.
+
 `--apply` serves the old backend's address from the gateway's Webapp instead: same bind (loopback stays
 loopback, a wildcard stays a wildcard, one IP address stays that address, plus the loopback socket the
 gateway adds beside it for this machine's own clients) and same port. Before changing anything it records
@@ -98640,7 +99156,10 @@ that profile. The move is bound to the backend and address you confirmed: if the
 different one, nothing starts, and the card shows what it found and asks you to confirm again. **Move
 anyway** appears only when the sole blockers are running replies, which the move then interrupts. While
 the move runs, the card follows `--status` across the switch. When the dashboard that served the page
-stops, the same address answers from the gateway and asks you to sign in again. A second click, or a
+stops, the same address answers from the gateway and asks you to sign in again (on a loopback address
+with no sign-in it opens only through `hermes webapp`, and the card names that command instead). Before
+you confirm, the card and its confirmation say that the address will serve the Webapp instead of this
+dashboard's pages, and give the `--restore` command that undoes a finished move. A second click, or a
 move started from another window, follows the run already going instead of starting another. When
 nothing confirms that the move started (the start request gets no answer, or the background run does
 not report in time), the card says the outcome is not known and gives the
@@ -99022,6 +99541,11 @@ Configure an auth provider before exposing the dashboard:
 There is no unauthenticated public-bind option — to keep it local, bind
 127.0.0.1 and tunnel in (SSH / Tailscale).
 ```
+
+A gateway hosts the same dashboard routes, so the same refusal applies to it, and it reads the provider configuration from **its own** environment and `config.yaml`: credentials provided only to a separate dashboard service (its `EnvironmentFile`, say) do not reach the gateway. When the refusal stops the gateway from starting any listener (its private loopback listener is gated by `dashboard.public_url`; a refused Webapp listener alone falls back to that one and the gateway keeps running), the gateway prints this message on stderr (the journal, or launchd's log file) and exits with one of two codes:
+
+- `78` (EX_CONFIG) when the configuration decided the refusal. The generated systemd unit stops restarting it (`RestartPreventExitStatus=78`) and the generated launchd service does not relaunch it. Fix the configuration, then `hermes gateway start`.
+- `1` when a restart may register a provider: a plugin that could provide sign-in failed to load (any non-bundled plugin counts, since any of them can register a provider), or plugin loading had not finished. The message lists these under "A restart may register a provider", and the generated units restart the gateway.
 
 #### Worked example: Nous Research
 
@@ -100955,6 +101479,7 @@ Secure by default; every widening step is explicit:
 - **Outbound redaction** — credential-shaped strings (API keys, JWTs, tokens) are scrubbed from replies.
 - **Audit log** — every exchange appends to `~/.hermes/a2a_audit.jsonl`.
 - **Anti-loop** — per-context turn caps stop two agents ping-ponging forever.
+- **Peer Agent Card signatures** (A2A v1.0 §8.4) — off until you set `A2A_TRUSTED_SIGNERS` to a JWKS of the public keys you trust. A peer card whose signature does not verify against one of them is refused by `a2a_discover`, `a2a_call` and `a2a_orchestrate`. An attacker who controls the card can also just drop its signature, so set `A2A_REQUIRE_CARD_SIGNATURE=true` to refuse unsigned or unfetchable cards too; without it an unsigned card is still accepted.
 
 ## Configuration reference
 
@@ -100971,6 +101496,8 @@ Secure by default; every widening step is explicit:
 | `A2A_RATE_LIMIT` | `60` | Requests/minute per identity |
 | `A2A_MAX_PINGPONG_TURNS` | `5` | Anti-loop turn cap per context (max 20) |
 | `A2A_REPLY_TIMEOUT` | `300` | Seconds to wait for the agent's reply. The orphan-task sweep never fails a task before this window elapses (floor 300s), and never while a request is still waiting on it |
+| `A2A_TRUSTED_SIGNERS` | _(unset)_ | JWKS (inline JSON or a file path) of public keys that may sign a peer's Agent Card. When set, a card whose signature does not verify against one of them is refused |
+| `A2A_REQUIRE_CARD_SIGNATURE` | `false` | Also refuse a peer whose card is unsigned or cannot be fetched (calls never fall back to the configured URL) |
 | `A2A_PUSH_SECRET` | bearer token | HMAC secret for push-notification signing |
 | `A2A_ADVERTISED_TOOLSETS` | all registered | Restrict which skills appear on the Agent Card |
 
@@ -101414,892 +101941,58 @@ Check status with `hermes gateway status` — Buzz connection state is reported 
 <!-- source: website/docs/user-guide/messaging/dingtalk.md -->
 # DingTalk
 
-# DingTalk Setup
+# DingTalk
 
-Python dependency commands on this page use a
-[PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Hermes.
-
-Hermes Agent integrates with DingTalk (钉钉) as a chatbot, letting you chat with your AI assistant through direct messages or group chats. The bot connects via DingTalk's Stream Mode — a long-lived WebSocket connection that requires no public URL or webhook server — and replies using markdown-formatted messages through DingTalk's session webhook API.
-
-Before setup, here's the part most people want to know: how Hermes behaves once it's in your DingTalk workspace.
-
-## How Hermes Behaves
-
-| Context | Behavior |
-|---------|----------|
-| **DMs (1:1 chat)** | Hermes responds to every message. No `@mention` needed. Each DM has its own session. |
-| **Group chats** | Hermes responds when you `@mention` it. Without a mention, Hermes ignores the message. |
-| **Shared groups with multiple users** | By default, Hermes isolates session history per user inside the group. Two people talking in the same group do not share one transcript unless you explicitly disable that. |
-
-### Session Model in DingTalk
-
-By default:
-
-- each DM gets its own session
-- each user in a shared group chat gets their own session inside that group
-
-This is controlled by `config.yaml`:
-
-```yaml
-group_sessions_per_user: true
-```
-
-Set it to `false` only if you explicitly want one shared conversation for the entire group:
-
-```yaml
-group_sessions_per_user: false
-```
-
-This guide walks you through the full setup process — from creating your DingTalk bot to sending your first message.
-
-## Prerequisites
-
-Install the required Python packages:
-
-```bash
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['dingtalk'], explicit=True)"
-```
-
-This extra supplies the SDKs alongside core Hermes dependencies:
-
-- `dingtalk-stream` — DingTalk's official SDK for Stream Mode (WebSocket-based real-time messaging)
-- `httpx` — async HTTP client used for sending replies via session webhooks
-- `alibabacloud-dingtalk` — DingTalk OpenAPI SDK for AI Cards, emoji reactions, and media downloads
-
-## Step 1: Create a DingTalk App
-
-1. Go to the [DingTalk Developer Console](https://open-dev.dingtalk.com/).
-2. Log in with your DingTalk admin account.
-3. Click **Application Development** → **Custom Apps** → **Create App via H5 Micro-App** (or **Robot** depending on your console version).
-4. Fill in:
-   - **App Name**: e.g., `Hermes Agent`
-   - **Description**: optional
-5. After creating, navigate to **Credentials & Basic Info** to find your **Client ID** (AppKey) and **Client Secret** (AppSecret). Copy both.
-
-:::warning[Credentials shown only once]
-The Client Secret is only displayed once when you create the app. If you lose it, you'll need to regenerate it. Never share these credentials publicly or commit them to Git.
+:::warning Hermes Labs plugin
+DingTalk is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 :::
 
-## Step 2: Enable the Robot Capability
+The [DingTalk](https://www.dingtalk.com/) gateway platform (Stream Mode bot, AI Cards, QR-code setup) is no longer part of Hermes core. It ships as the `dingtalk` plugin in [NousResearch/hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/dingtalk), which carries the full setup guide.
 
-1. In your app's settings page, go to **Add Capability** → **Robot**.
-2. Enable the robot capability.
-3. Under **Message Reception Mode**, select **Stream Mode** (recommended — no public URL needed).
-
-:::tip
-Stream Mode is the recommended setup. It uses a long-lived WebSocket connection initiated from your machine, so you don't need a public IP, domain name, or webhook endpoint. This works behind NAT, firewalls, and on local machines.
-:::
-
-## Step 3: Find Your DingTalk User ID
-
-Hermes Agent uses your DingTalk User ID to control who can interact with the bot. DingTalk User IDs are alphanumeric strings set by your organization's admin.
-
-To find yours:
-
-1. Ask your DingTalk organization admin — User IDs are configured in the DingTalk admin console under **Contacts** → **Members**.
-2. Alternatively, the bot logs the `sender_id` for each incoming message. Start the gateway, send the bot a message, then check the logs for your ID.
-
-## Step 4: Configure Hermes Agent
-
-### Option A: Interactive Setup (Recommended)
-
-Run the guided setup command:
+## Install
 
 ```bash
-hermes gateway setup
+hermes plugins install dingtalk
 ```
 
-Select **DingTalk** when prompted. The setup wizard can authorize via one of two paths:
+Answer yes when it asks to enable the plugin (or add `--enable`). Plugins are installed per profile; use `hermes -p <profile> plugins install dingtalk` for another profile. Restart the gateway afterwards so it serves the platform.
 
-- **QR-code device flow (recommended).** Scan the QR that prints in your terminal with the DingTalk mobile app — your Client ID and Client Secret are returned automatically and written to `~/.hermes/.env`. No developer-console trip needed.
-- **Manual paste.** If you already have credentials (or QR scanning isn't convenient), paste your Client ID, Client Secret, and allowed user IDs when prompted.
+Every name stays the same: the `DINGTALK_*` environment variables (`DINGTALK_CLIENT_ID`, `DINGTALK_CLIENT_SECRET`, `DINGTALK_ALLOWED_USERS`, `DINGTALK_HOME_CHANNEL`, ...), the `platforms.dingtalk` block in `config.yaml`, the `dingtalk` platform name for cron and webhook delivery, and the `hermes-dingtalk` toolset.
 
-:::note openClaw branding disclosure
-Because DingTalk's `verification_uri_complete` is hardcoded to the openClaw identity at the API layer, the QR currently authorizes under an `openClaw` source string until Alibaba / DingTalk-Real-AI registers a Hermes-specific template server-side. This is purely how DingTalk presents the consent screen — the bot you create is fully yours and private to your tenant.
+:::info Upgrading from a release that bundled DingTalk
+Nothing to do for a profile whose `config.yaml` is from before the move. Every such profile that was already using DingTalk (`DINGTALK_CLIENT_ID` plus `DINGTALK_CLIENT_SECRET` in its `.env`, or `platforms.dingtalk` enabled in `config.yaml`) gets the plugin installed automatically from the catalog by `hermes update`, or the first time the profile starts (agent or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `hermes update` always retries. This happens once per profile: if you later remove the plugin (`hermes plugins remove dingtalk`), it stays removed. A webhook-only profile (`DINGTALK_WEBHOOK_URL` for cron delivery) counts as using DingTalk too.
+
+A profile that sets DingTalk up after upgrading gets nothing installed: Hermes Labs code is installed only when you ask, so the agent and gateway print one line naming `hermes plugins install dingtalk`. Run it, and answer yes when it asks to enable the plugin (the default is no; `hermes plugins enable dingtalk` turns it on later). The dashboard and Desktop Channels pages do not offer Hermes Labs platforms in their list of platforms to add, but once the plugin is enabled and loaded DingTalk appears there and is configured like any other channel.
+
+"From before the move" means the profile's `config.yaml` carries a schema stamp below 55 (`_config_version`), or recorded DingTalk use when it reached 55. A profile with DingTalk settings only in `.env` and no stamped `config.yaml` looks exactly like a new setup, so it is told the command instead: if you ran DingTalk that way before upgrading, run `hermes plugins install dingtalk` once.
 :::
-
-### Option B: Manual Configuration
-
-Add the following to your `~/.hermes/.env` file:
-
-```bash
-# Required
-DINGTALK_CLIENT_ID=your-app-key
-DINGTALK_CLIENT_SECRET=your-app-secret
-
-# Security: restrict who can interact with the bot
-DINGTALK_ALLOWED_USERS=user-id-1
-
-# Multiple allowed users (comma-separated)
-# DINGTALK_ALLOWED_USERS=user-id-1,user-id-2
-
-# Optional: group-chat gating (mirrors Slack/Telegram/Discord/WhatsApp)
-# DINGTALK_REQUIRE_MENTION=true
-# DINGTALK_FREE_RESPONSE_CHATS=cidABC==,cidDEF==
-# DINGTALK_MENTION_PATTERNS=^小马
-# DINGTALK_HOME_CHANNEL=cidXXXX==
-# DINGTALK_ALLOW_ALL_USERS=true
-```
-
-Optional behavior settings in `~/.hermes/config.yaml`:
-
-```yaml
-group_sessions_per_user: true
-
-gateway:
-  platforms:
-    dingtalk:
-      extra:
-        # Require @mention in groups before the bot replies (parity with Slack/Telegram/Discord).
-        # DMs ignore this — the bot always replies in 1:1 chats.
-        require_mention: true
-
-        # Per-platform allowlist. When set, only these DingTalk user IDs can interact with the bot
-        # (same semantics as DINGTALK_ALLOWED_USERS, but scoped here instead of in .env).
-        allowed_users:
-          - user-id-1
-          - user-id-2
-```
-
-- `group_sessions_per_user: true` keeps each participant's context isolated inside shared group chats
-- `require_mention: true` prevents the bot from responding to every group message — it only answers when someone @-mentions it
-- `allowed_users` under `dingtalk.extra` is an alternative to `DINGTALK_ALLOWED_USERS`; set one or the other (if both are set, only users present in both lists are authorized)
-
-### Start the Gateway
-
-Once configured, start the DingTalk gateway:
-
-```bash
-hermes gateway
-```
-
-The bot should connect to DingTalk's Stream Mode within a few seconds. Send it a message — either a DM or in a group where it's been added — to test.
-
-:::tip
-You can run `hermes gateway` in the background or as a systemd service for persistent operation. See the deployment docs for details.
-:::
-
-## Features
-
-### AI Cards
-
-Hermes can reply using DingTalk AI Cards instead of plain markdown messages. Cards provide a richer, more structured display and support streaming updates as the agent generates its response.
-
-To enable AI Cards, configure a card template ID in `config.yaml`:
-
-```yaml
-platforms:
-  dingtalk:
-    enabled: true
-    extra:
-      card_template_id: "your-card-template-id"
-```
-
-You can find your card template ID in the DingTalk Developer Console under your app's AI Card settings. When AI Cards are enabled, all replies are sent as cards with streaming text updates.
-
-### Emoji Reactions
-
-Hermes automatically adds emoji reactions to your messages to show processing status:
-
-- 🤔Thinking — added when the bot starts processing your message
-- 🥳Done — added when the response is complete (replaces the Thinking reaction)
-
-These reactions work in both DMs and group chats.
-
-### Display Settings
-
-You can customize DingTalk's display behavior independently from other platforms:
-
-```yaml
-display:
-  platforms:
-    dingtalk:
-      show_reasoning: false   # Show model reasoning/thinking in replies
-      streaming: true         # Enable streaming responses (works with AI Cards)
-      tool_progress: all      # Show tool execution progress (all/new/off)
-      interim_assistant_messages: true  # Show intermediate commentary messages
-```
-
-To disable tool progress and intermediate messages for a cleaner experience:
-
-```yaml
-display:
-  platforms:
-    dingtalk:
-      tool_progress: off
-      interim_assistant_messages: false
-```
-
-## Troubleshooting
-
-### Bot is not responding to messages
-
-**Cause**: The robot capability isn't enabled, or `DINGTALK_ALLOWED_USERS` doesn't include your User ID.
-
-**Fix**: Verify the robot capability is enabled in your app settings and that Stream Mode is selected. Check that your User ID is in `DINGTALK_ALLOWED_USERS`. Restart the gateway.
-
-### "dingtalk-stream not installed" error
-
-**Cause**: The `dingtalk-stream` Python package is not installed.
-
-**Fix**: Install it:
-
-```bash
-python -c "import pm; pm.sync_venv(['dingtalk'], explicit=True)"
-```
-
-### "DINGTALK_CLIENT_ID and DINGTALK_CLIENT_SECRET required"
-
-**Cause**: The credentials aren't set in your environment or `.env` file.
-
-**Fix**: Verify `DINGTALK_CLIENT_ID` and `DINGTALK_CLIENT_SECRET` are set correctly in `~/.hermes/.env`. The Client ID is your AppKey, and the Client Secret is your AppSecret from the DingTalk Developer Console.
-
-### Stream disconnects / reconnection loops
-
-**Cause**: Network instability, DingTalk platform maintenance, or credential issues.
-
-**Fix**: The adapter automatically reconnects with exponential backoff (2s → 5s → 10s → 30s → 60s). Check that your credentials are valid and your app hasn't been deactivated. Verify your network allows outbound WebSocket connections.
-
-### Bot is offline
-
-**Cause**: The Hermes gateway isn't running, or it failed to connect.
-
-**Fix**: Check that `hermes gateway` is running. Look at the terminal output for error messages. Common issues: wrong credentials, app deactivated, `dingtalk-stream` or `httpx` not installed.
-
-### "No session_webhook available"
-
-**Cause**: The bot tried to reply but doesn't have a session webhook URL. This typically happens if the webhook expired or the bot was restarted between receiving the message and sending the reply.
-
-**Fix**: Send a new message to the bot — each incoming message provides a fresh session webhook for replies. This is a normal DingTalk limitation; the bot can only reply to messages it has received recently.
-
-## Security
-
-:::warning
-Always set `DINGTALK_ALLOWED_USERS` to restrict who can interact with the bot. Without it, the gateway denies all users by default as a safety measure. Only add User IDs of people you trust — authorized users have full access to the agent's capabilities, including tool use and system access.
-:::
-
-For more information on securing your Hermes Agent deployment, see the [Security Guide](../security.md).
-
-## Notes
-
-- **Stream Mode**: No public URL, domain name, or webhook server needed. The connection is initiated from your machine via WebSocket, so it works behind NAT and firewalls.
-- **AI Cards**: Optionally reply with rich AI Cards instead of plain markdown. Configure via `card_template_id`.
-- **Emoji Reactions**: Automatic 🤔Thinking/🥳Done reactions for processing status.
-- **Markdown responses**: Replies are formatted in DingTalk's markdown format for rich text display.
-- **Media support**: Images and files in incoming messages are automatically resolved and can be processed by vision tools.
-- **Message deduplication**: The adapter deduplicates messages with a 5-minute window to prevent processing the same message twice.
-- **Auto-reconnection**: If the stream connection drops, the adapter automatically reconnects with exponential backoff.
-- **Message length limit**: Responses are capped at 20,000 characters per message. Longer responses are truncated.
 
 ---
 
 <!-- source: website/docs/user-guide/messaging/feishu.md -->
 # Feishu / Lark
 
-# Feishu / Lark Setup
+# Feishu / Lark
 
-Python dependency commands on this page use a
-[PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Hermes.
+The [Feishu / Lark](https://open.feishu.cn/) gateway platform and its document-comment tools (`feishu_doc_read`, `feishu_drive_list_comments`, `feishu_drive_list_comment_replies`, `feishu_drive_reply_comment`, `feishu_drive_add_comment`) are no longer part of Hermes core. They ship as the official `feishu` plugin in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/feishu), which carries the full setup guide (WebSocket and webhook modes, QR onboarding, group policies, document comments, meeting invites).
 
-Hermes Agent integrates with Feishu and Lark as a full-featured bot. Once connected, you can chat with the agent in direct messages or group chats, receive cron job results in a home chat, and send text, images, audio, and file attachments through the normal gateway flow.
+## Install
 
-The integration supports both connection modes:
-
-- `websocket` — recommended; Hermes opens the outbound connection and you do not need a public webhook endpoint
-- `webhook` — useful when you want Feishu/Lark to push events into your gateway over HTTP
-
-## How Hermes Behaves
-
-| Context | Behavior |
-|---------|----------|
-| Direct messages | Hermes responds to every message. |
-| Group chats | Hermes responds only when the bot is @mentioned in the chat. |
-| Shared group chats | By default, session history is isolated per user inside a shared chat. |
-
-This shared-chat behavior is controlled by `config.yaml`:
-
-```yaml
-group_sessions_per_user: true
-```
-
-Set it to `false` only if you explicitly want one shared conversation per chat.
-
-## Step 1: Create a Feishu / Lark App
-
-### Recommended: Scan-to-Create (one command)
+Profiles that already used Feishu get the `feishu` plugin automatically on upgrade (see below). Anywhere else, install it, or pick Feishu / Lark in `hermes gateway setup`, which installs it for you:
 
 ```bash
-hermes gateway setup
+hermes plugins install feishu
 ```
 
-Select **Feishu / Lark** and scan the QR code with your Feishu or Lark mobile app. Hermes will automatically create a bot application with the correct permissions and save the credentials.
+Plugins are installed per profile; use `hermes -p <profile> plugins install feishu` for another profile. The plugin stays idle until `FEISHU_APP_ID` and `FEISHU_APP_SECRET` are set (or `app_id` / `app_secret` under `platforms.feishu`): until then the gateway starts no Feishu adapter and the `feishu_doc` / `feishu_drive` tools are not offered to the model; they appear on the next session once the credentials are there. Restart the gateway afterwards so it serves the platform.
 
-### Alternative: Manual Setup
+Every name stays the same: the `FEISHU_*` environment variables (`FEISHU_APP_ID`, `FEISHU_APP_SECRET`, `FEISHU_DOMAIN`, `FEISHU_CONNECTION_MODE`, `FEISHU_ENCRYPT_KEY`, `FEISHU_VERIFICATION_TOKEN`, `FEISHU_HOME_CHANNEL`, ...), the `platforms.feishu` block in `config.yaml`, `feishu_comment_rules.json`, the `feishu_doc` / `feishu_drive` toolsets and the tool names.
 
-If scan-to-create is not available, the wizard falls back to manual input:
+:::info Upgrading from a release that bundled Feishu / Lark
+Nothing to do. Every profile that was already using Feishu (`FEISHU_APP_ID` plus `FEISHU_APP_SECRET` in its `.env`, `platforms.feishu` enabled or carrying an `app_id` in `config.yaml`, or the `feishu_doc` / `feishu_drive` / `hermes-feishu` toolset listed for another platform) gets the plugin installed automatically from the catalog by `hermes update`, or the first time the profile starts (agent or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `hermes update` always retries. Either way it is installed once per profile: if you later remove the plugin (`hermes plugins remove feishu`), it stays removed.
 
-1. Open the Feishu or Lark developer console:
-   - Feishu: [https://open.feishu.cn/](https://open.feishu.cn/)
-   - Lark: [https://open.larksuite.com/](https://open.larksuite.com/)
-2. Create a new app.
-3. In **Credentials & Basic Info**, copy the **App ID** and **App Secret**.
-4. Enable the **Bot** capability for the app.
-5. Run `hermes gateway setup`, select **Feishu / Lark**, and enter the credentials when prompted.
-
-:::warning
-Keep the App Secret private. Anyone with it can impersonate your app.
+One exception: a profile that sets `plugins.isolation: host` loads catalog plugins in the plugin host, where platform adapters cannot run. The plugin installs, but Feishu stays off there until that profile loads plugins in-process; the upgrade notice says so.
 :::
-
-### Configure Permissions
-
-In the Feishu developer console, go to **Permission Management** and add the following scopes. You can bulk-import them in the permissions page.
-
-**Required permissions:**
-
-| Scope | Purpose |
-|-------|---------|
-| `im:message` | Receive and read messages |
-| `im:message:send_as_bot` | Send messages as the bot |
-| `im:resource` | Access images, files, and audio sent by users |
-| `im:chat` | Access chat/group metadata |
-| `im:chat:readonly` | Read chat list and membership |
-
-**Recommended permissions (for full functionality):**
-
-| Scope | Purpose |
-|-------|---------|
-| `im:message.reactions:readonly` | Receive emoji reaction events |
-| `admin:app.info:readonly` | Auto-detect bot identity for @mention gating |
-| `contact:user.id:readonly` | Resolve user IDs for allowlist matching |
-
-### Configure Events
-
-In **Events and Callbacks**:
-
-1. Set the connection mode to **Long Connection (WebSocket)** (recommended) or configure a webhook URL
-2. In the **Event Configuration** tab, subscribe to:
-   - `im.message.receive_v1` — required for receiving messages
-3. In the **Callback Configuration** tab (a separate tab from events), set the same connection mode and add the `card.action.trigger` callback — required for the approval / update-prompt buttons. See [Required Feishu App Configuration](#required-feishu-app-configuration).
-
-### Publish the App
-
-After configuring permissions and events, go to **Version Management** and publish a new version of the app. The permissions won't take effect until a version is published and approved (for enterprise apps, this may require admin approval).
-
-## Step 2: Choose a Connection Mode
-
-### Recommended: WebSocket mode
-
-Use WebSocket mode when Hermes runs on your laptop, workstation, or a private server. No public URL is required. The official Lark SDK opens and maintains a persistent outbound WebSocket connection with automatic reconnection.
-
-```bash
-FEISHU_CONNECTION_MODE=websocket
-```
-
-**Requirements:** The `websockets` Python package must be installed. The SDK handles connection lifecycle, heartbeats, and auto-reconnection internally.
-
-**How it works:** The adapter runs the Lark SDK's WebSocket client in a background executor thread. Inbound events (messages, reactions, card actions) are dispatched to the main asyncio loop. On disconnect, the SDK will attempt to reconnect automatically. If the link dies outright (the SDK's retry ladder gives up or the client thread exits), Hermes' supervisor rebuilds the client with capped backoff. While a link is down, `hermes gateway status` shows the platform as `retrying` until the connection is re-established.
-
-### Optional: Webhook mode
-
-Use webhook mode only when you already run Hermes behind a reachable HTTP endpoint.
-
-```bash
-FEISHU_CONNECTION_MODE=webhook
-```
-
-In webhook mode, Hermes starts an HTTP server (via `aiohttp`) and serves a Feishu endpoint at:
-
-```text
-/feishu/webhook
-```
-
-**Requirements:** The `aiohttp` Python package must be installed.
-
-You can customize the webhook server bind address and path:
-
-```bash
-FEISHU_WEBHOOK_HOST=127.0.0.1   # default: 127.0.0.1
-FEISHU_WEBHOOK_PORT=8765         # default: 8765
-FEISHU_WEBHOOK_PATH=/feishu/webhook  # default: /feishu/webhook
-```
-
-When Feishu sends a URL verification challenge (`type: url_verification`), the webhook responds automatically so you can complete the subscription setup in the Feishu developer console. The challenge response is gated on `FEISHU_VERIFICATION_TOKEN` when set — challenge requests with a missing or mismatched token are rejected so an unauthenticated remote cannot prove endpoint control by echoing attacker-controlled challenge data.
-
-## Step 3: Configure Hermes
-
-### Option A: Interactive Setup
-
-```bash
-hermes gateway setup
-```
-
-Select **Feishu / Lark** and fill in the prompts.
-
-### Option B: Manual Configuration
-
-Add the following to `~/.hermes/.env`:
-
-```bash
-FEISHU_APP_ID=cli_xxx
-FEISHU_APP_SECRET=secret_xxx
-FEISHU_DOMAIN=feishu
-FEISHU_CONNECTION_MODE=websocket
-
-# Optional but strongly recommended
-FEISHU_ALLOWED_USERS=ou_xxx,ou_yyy
-FEISHU_HOME_CHANNEL=oc_xxx
-```
-
-`FEISHU_DOMAIN` accepts:
-
-- `feishu` for Feishu China
-- `lark` for Lark international
-
-## Step 4: Start the Gateway
-
-```bash
-hermes gateway
-```
-
-Then message the bot from Feishu/Lark to confirm that the connection is live.
-
-## Home Chat
-
-Use `/set-home` in a Feishu/Lark chat to mark it as the home channel for cron job results and cross-platform notifications.
-
-You can also preconfigure it:
-
-```bash
-FEISHU_HOME_CHANNEL=oc_xxx
-```
-
-## Security
-
-### User Allowlist
-
-For production use, set an allowlist of Feishu Open IDs:
-
-```bash
-FEISHU_ALLOWED_USERS=ou_xxx,ou_yyy
-```
-
-If you leave the allowlist empty, anyone who can reach the bot may be able to use it. In group chats, the allowlist is checked against the sender's open_id before the message is processed.
-
-### Webhook Encryption Key
-
-When running in webhook mode, set an encryption key to enable signature verification of inbound webhook payloads:
-
-```bash
-FEISHU_ENCRYPT_KEY=your-encrypt-key
-```
-
-This key is found in the **Event Subscriptions** section of your Feishu app configuration. When set, the adapter verifies every webhook request using the signature algorithm:
-
-```
-SHA256(timestamp + nonce + encrypt_key + body)
-```
-
-The computed hash is compared against the `x-lark-signature` header using timing-safe comparison, and the signed `x-lark-request-timestamp` must be within 5 minutes of the gateway's clock, so a captured request cannot be replayed later. Requests with invalid or missing signatures, or a stale timestamp, are rejected with HTTP 401.
-
-:::tip
-In WebSocket mode, signature verification is handled by the SDK itself, so `FEISHU_ENCRYPT_KEY` is optional. In webhook mode, it is strongly recommended for production.
-:::
-
-### Verification Token
-
-An additional layer of authentication that checks the `token` field inside webhook payloads:
-
-```bash
-FEISHU_VERIFICATION_TOKEN=your-verification-token
-```
-
-This token is also found in the **Event Subscriptions** section of your Feishu app. When set, every inbound webhook payload must contain a matching `token` in its `header` object. Mismatched tokens are rejected with HTTP 401.
-
-Both `FEISHU_ENCRYPT_KEY` and `FEISHU_VERIFICATION_TOKEN` can be used together for defense in depth.
-
-## Group Message Policy
-
-The `FEISHU_GROUP_POLICY` environment variable controls whether and how Hermes responds in group chats:
-
-```bash
-FEISHU_GROUP_POLICY=allowlist   # default
-```
-
-| Value | Behavior |
-|-------|----------|
-| `open` | Hermes responds to @mentions from any user in any group. |
-| `allowlist` | Hermes only responds to @mentions from users listed in `FEISHU_ALLOWED_USERS`. |
-| `disabled` | Hermes ignores all group messages entirely. |
-
-In all modes, the bot must be explicitly @mentioned (or @all) in the group before the message is processed. Direct messages always bypass this gate.
-
-With the default `allowlist` policy and an empty `FEISHU_ALLOWED_USERS`, every human group message is rejected while DMs keep working. The first such drop is logged once at `WARNING` with the keys to set; later drops are `DEBUG`. Under a [multiplexed gateway](../multi-profile-gateways.md), each profile reads only its **own** `.env` — a `FEISHU_GROUP_POLICY=open` in the default profile's `.env` does not apply to a secondary profile's bot. Put `FEISHU_GROUP_POLICY` / `FEISHU_ALLOWED_USERS` in `profiles/<name>/.env`, or use `group_rules` in that profile's `config.yaml`.
-
-Set `FEISHU_REQUIRE_MENTION=false` to let Hermes read all group traffic without requiring an @mention:
-
-```bash
-FEISHU_REQUIRE_MENTION=false
-```
-
-For per-chat control, set `require_mention` on a `group_rules` entry — see [Per-Group Access Control](#per-group-access-control) below.
-
-### Bot Identity
-
-Hermes auto-detects the bot's `open_id` and display name on startup. You only need to set these manually when auto-detection cannot reach the Feishu API, or when your app uses tenant-scoped user IDs:
-
-```bash
-FEISHU_BOT_OPEN_ID=ou_xxx     # only when auto-detection fails
-FEISHU_BOT_USER_ID=xxx        # required if your app uses sender_id_type=user_id
-FEISHU_BOT_NAME=MyBot         # only when auto-detection fails
-```
-
-## Bot-to-Bot Messaging
-
-By default Hermes ignores messages sent by other bots. Enable bot-to-bot messaging when you want Hermes to participate in A2A orchestration or receive notifications from other bots in the same group.
-
-```bash
-FEISHU_ALLOW_BOTS=mentions   # default: none
-```
-
-| Value | Behavior |
-|-------|----------|
-| `none` | Ignore all messages from other bots (default). |
-| `mentions` | Accept only when the peer bot @mentions Hermes. |
-| `all` | Accept every peer bot message. |
-
-Also configurable as `feishu.allow_bots` in `config.yaml` (env wins when both are set).
-
-Peer bots do not need to be added to `FEISHU_ALLOWED_USERS` — that allowlist applies to human senders only.
-
-Grant the `application:bot.basic_info:read` scope to display peer bot names; without it, peer bots still route correctly but appear as their `open_id`.
-
-## Interactive Card Actions
-
-When users click buttons or interact with interactive cards sent by the bot, the adapter routes these as synthetic `/card` command events:
-
-- Button clicks become: `/card button {"key": "value", ...}`
-- The action's `value` payload from the card definition is included as JSON.
-- Card actions are deduplicated with a 15-minute window to prevent double processing.
-
-Gateway-driven update prompts use a native Feishu `Yes` / `No` card instead of falling back to plain text replies. When `hermes update --gateway` needs confirmation, the adapter records the selected answer in Hermes's `.update_response` file and replaces the card inline with a resolved state.
-
-Card action events are dispatched with `MessageType.COMMAND`, so they flow through the normal command processing pipeline.
-
-**Clarify questions** use cards too: when the agent asks a multiple-choice question with the `clarify` tool, the card shows the options with one numbered button each plus "✏️ Other (type answer)". A tap answers at once and the card updates in place for everyone in the chat; "Other" switches to text capture, so your next message is the answer. Typing a number or the option text instead of tapping also works. Open-ended questions arrive as plain text. The same authorization as approval buttons applies: only an allowed user can answer.
-
-**Finite-choice slash commands** (`/reasoning`, `/fast`) send a card picker: one tap applies the setting, the card settles with the selection, and the command's confirmation follows in the chat.
-
-This is also how **command approval** works — when the agent needs to run a dangerous command, it sends an interactive card with Allow Once / Session / Always / Deny buttons. The user clicks a button, and the card action callback delivers the approval decision back to the agent.
-
-### Required Feishu App Configuration
-
-Interactive cards need the following configuration in the Feishu Developer Console. The usual symptom of a gap here is error **200340** when users click card buttons.
-
-1. **Subscribe to the card action callback (not an event):**
-   In **Development Configuration > Events and Callbacks**, open the **Callback Configuration** tab — it is separate from the **Event Configuration** tab where `im.message.receive_v1` lives — and add `card.action.trigger` under *Subscribed Callbacks*. Adding it as an event does not deliver button clicks.
-
-2. **Set the callback delivery mode:**
-   On the same tab choose **Long Connection** when Hermes runs in `websocket` mode (the Lark SDK receives the callback on the existing connection), or enter the request URL in webhook mode (the same endpoint as your event webhook, e.g. `https://your-server:8765/feishu/webhook`). Feishu must be able to reach and resolve that URL; otherwise clicks fail with 200342/200343.
-
-3. **Enable the Interactive Card capability:**
-   In **App Features > Bot**, ensure the **Interactive Card** toggle is enabled.
-
-4. **Publish a new app version:**
-   Callback changes only take effect after **Version Management > Create version** is published (and approved, for enterprise apps). Feishu's own description of 200340 is "the application has not configured the card callback address or the configured address is invalid … ensure that you have created and published the latest version of the app".
-
-:::warning
-Without a published card callback, Feishu will still successfully *send* interactive cards (sending only requires `im:message:send` permission), but clicking any button returns error 200340. The card appears to work — the error only surfaces when a user interacts with it, and the click never reaches Hermes (nothing is logged), because Feishu rejects it before delivering the callback.
-:::
-
-Error codes 200672 / 200673 indicate the callback *did* reach Hermes and Feishu rejected the response; if you see them, please file an issue with the matching `gateway.log` lines.
-
-## Document Comment Intelligent Reply
-
-Beyond chat, the adapter can also answer `@`-mentions left on **Feishu/Lark documents**. When a user comments on a document (local text selection or whole-doc comment) and @-mentions the bot, Hermes reads the document plus the surrounding comment thread and posts an LLM reply inline on the thread.
-
-Powered by the `drive.notice.comment_add_v1` event, the handler:
-
-- Fetches the document content and comment timeline in parallel (20 messages for whole-doc threads, 12 for local-selection threads).
-- Runs the agent with the `feishu_doc` + `feishu_drive` toolsets scoped to that single comment session.
-- Chunks replies at 4000 chars and posts them back as threaded replies.
-- Caches per-document sessions for 1 hour with a 50-message cap so follow-up comments on the same doc keep context.
-
-### 3-Tier Access Control
-
-Document-comment replies are **explicit-grant only** — there is no implicit allow-all mode. Permissions resolve in this order (first match wins, per field):
-
-1. **Exact doc** — rule scoped to a specific document token.
-2. **Wildcard** — rule that matches a pattern of docs.
-3. **Top-level** — default rule for the workspace.
-
-Two policies are available per rule:
-
-- **`allowlist`** — a static list of users / tenants.
-- **`pairing`** — static list ∪ runtime-approved store. Useful for rollouts where moderators can grant access live.
-
-Rules live in `~/.hermes/feishu_comment_rules.json` (pairing grants in `~/.hermes/feishu_comment_pairing.json`) with mtime-cached hot-reload — edits take effect on the next comment event without restarting the gateway.
-
-CLI:
-
-```bash
-# Inspect current rules and pairing state
-python -m gateway.platforms.feishu_comment_rules status
-
-# Simulate an access check for a specific doc + user
-python -m gateway.platforms.feishu_comment_rules check <fileType:fileToken> <user_open_id>
-
-# Manage pairing grants at runtime
-python -m gateway.platforms.feishu_comment_rules pairing list
-python -m gateway.platforms.feishu_comment_rules pairing add <user_open_id>
-python -m gateway.platforms.feishu_comment_rules pairing remove <user_open_id>
-```
-
-### Required Feishu App Configuration
-
-On top of the chat/card permissions already granted, add the drive comment event:
-
-- Subscribe to `drive.notice.comment_add_v1` in **Event Subscriptions**.
-- Grant the `docs:doc:readonly` and `drive:drive:readonly` scopes so the handler can read document content.
-
-## Meeting Invitation Events
-
-You can invite the Hermes Feishu/Lark bot into a video meeting the same way you invite a human participant. When the bot receives the meeting invitation event, Hermes can automatically start an agent turn that attempts to join the meeting.
-
-Powered by the `vc.bot.meeting_invited_v1` event, the flow is:
-
-- A user invites the bot to a Feishu/Lark video meeting.
-- Feishu/Lark sends Hermes the meeting invitation event.
-- Hermes extracts the inviter, meeting topic, and meeting number.
-- If the inviter is authorized by the normal gateway allowlist or pairing policy, the agent receives the meeting number and tries to join automatically.
-- If the invite is malformed, or the agent cannot join, Hermes drops the event or replies to the inviter with a concise explanation.
-
-Malformed invitations that do not include both an inviter and a `meeting_no` are ignored.
-
-### Required Feishu App Configuration
-
-On top of the chat/card permissions already granted, add the video-meeting invitation event:
-
-- Subscribe to `vc.bot.meeting_invited_v1` in **Event Subscriptions**.
-- Enable the Video Conferencing permission scope prompted by the Feishu/Lark developer console for that event.
-- Keep `im:message` and `im:message:send_as_bot` enabled so Hermes can reply to the inviter.
-- Ensure the gateway user allowlist or pairing policy authorizes the inviter. Meeting invitations do not bypass normal gateway access checks.
-
-## Media Support
-
-### Inbound (receiving)
-
-The adapter receives and caches the following media types from users:
-
-| Type | Extensions | How it's processed |
-|------|-----------|-------------------|
-| **Images** | .jpg, .jpeg, .png, .gif, .webp, .bmp | Downloaded via Feishu API and cached locally |
-| **Audio** | .ogg, .mp3, .wav, .m4a, .aac, .flac, .opus, .webm | Downloaded and cached; small text files are auto-extracted |
-| **Video** | .mp4, .mov, .avi, .mkv, .webm, .m4v, .3gp | Downloaded and cached as documents |
-| **Files** | .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx, and more | Downloaded and cached as documents |
-
-Media from rich-text (post) messages is also extracted and cached — both inline images/files inside the post body and attachments the composer sends in the top-level `files` list (a caption plus a file in one bubble). Every attachment is collected; folder entries are skipped, and each one leaves an `[Attachment: <name>]` marker in the text.
-
-For small text-based documents (.txt, .md), the file content is automatically appended after the message text so the agent can read it directly without needing tools — the caption you typed alongside the file stays in place.
-
-### Outbound (sending)
-
-| Method | What it sends |
-|--------|--------------|
-| `send` | Text or rich post messages (auto-detected based on markdown content) |
-| `send_image` / `send_image_file` | Uploads image to Feishu, then sends as native image bubble (with optional caption) |
-| `send_document` | Uploads file to Feishu API, then sends as file attachment |
-| `send_voice` | Uploads audio file as a Feishu file attachment |
-| `send_video` | Uploads video and sends as native media message |
-| `send_animation` | GIFs are downgraded to file attachments (Feishu has no native GIF bubble) |
-
-File upload routing is automatic based on extension:
-
-- `.ogg`, `.opus` → uploaded as `opus` audio
-- `.mp4`, `.mov`, `.avi`, `.m4v` → uploaded as `mp4` media
-- `.pdf`, `.doc(x)`, `.xls(x)`, `.ppt(x)` → uploaded with their document type
-- Everything else → uploaded as a generic stream file
-
-## Markdown Rendering and Post Fallback
-
-When outbound text contains markdown formatting (headings, bold, lists, code blocks, links, etc.), the adapter automatically sends it as a Feishu **post** message with an embedded `md` tag rather than as plain text. This enables rich rendering in the Feishu client.
-
-If the Feishu API rejects the post payload (e.g., due to unsupported markdown constructs), the adapter automatically falls back to sending as plain text with markdown stripped. This two-stage fallback ensures messages are always delivered.
-
-Plain text messages (no markdown detected) are sent as the simple `text` message type.
-
-## Processing Status Reactions
-
-While the agent is working, the bot shows a `Typing` reaction on your message. It's cleared when the reply arrives, or replaced with `CrossMark` if processing failed.
-
-Set `FEISHU_REACTIONS=false` to turn it off.
-
-## Burst Protection and Batching
-
-The adapter includes debouncing for rapid message bursts to avoid overwhelming the agent:
-
-### Text Batching
-
-When a user sends multiple text messages in quick succession, they are merged into a single event before being dispatched:
-
-| Setting | Env Var | Default |
-|---------|---------|---------|
-| Quiet period | `HERMES_FEISHU_TEXT_BATCH_DELAY_SECONDS` | 0.6s |
-| Max messages per batch | `HERMES_FEISHU_TEXT_BATCH_MAX_MESSAGES` | 8 |
-| Max characters per batch | `HERMES_FEISHU_TEXT_BATCH_MAX_CHARS` | 4000 |
-
-### Media Batching
-
-Multiple media attachments sent in quick succession (e.g., dragging several images) are merged into a single event:
-
-| Setting | Env Var | Default |
-|---------|---------|---------|
-| Quiet period | `HERMES_FEISHU_MEDIA_BATCH_DELAY_SECONDS` | 0.8s |
-
-### Per-Chat Serialization
-
-Messages within the same chat are processed serially (one at a time) to maintain conversation coherence. Each chat has its own lock, so messages in different chats are processed concurrently.
-
-## Rate Limiting (Webhook Mode)
-
-In webhook mode, the adapter enforces per-IP rate limiting to protect against abuse:
-
-- **Window:** 60-second sliding window
-- **Limit:** 120 requests per window per (app_id, path, IP) triple
-- **Tracking cap:** Up to 4096 unique keys tracked (prevents unbounded memory growth)
-
-Requests that exceed the limit receive HTTP 429 (Too Many Requests).
-
-Only requests that pass the verification-token and signature checks count toward the limit, so forged traffic can't use up the window for real Feishu callbacks. An unsigned `url_verification` challenge counts only when a verification token authenticated it.
-
-### Webhook Anomaly Tracking
-
-The adapter tracks consecutive error responses per IP address. After 25 consecutive errors from the same IP within a 6-hour window, a warning is logged. This helps detect misconfigured clients or probing attempts.
-
-Additional webhook protections:
-- **Body size limit:** 1 MB maximum
-- **Body read timeout:** 30 seconds
-- **Content-Type enforcement:** Only `application/json` is accepted
-
-## WebSocket Tuning
-
-When using `websocket` mode, you can customize reconnect and ping behavior:
-
-```yaml
-platforms:
-  feishu:
-    extra:
-      ws_reconnect_interval: 120   # Seconds between reconnect attempts (default: 120)
-      ws_ping_interval: 30         # Seconds between WebSocket pings (optional; SDK default if unset)
-```
-
-| Setting | Config key | Default | Description |
-|---------|-----------|---------|-------------|
-| Reconnect interval | `ws_reconnect_interval` | 120s | How long to wait between reconnection attempts |
-| Ping interval | `ws_ping_interval` | _(SDK default)_ | Frequency of WebSocket keepalive pings |
-
-## Per-Group Access Control
-
-Beyond the global `FEISHU_GROUP_POLICY`, you can set fine-grained rules per group chat using `group_rules` in config.yaml:
-
-```yaml
-platforms:
-  feishu:
-    extra:
-      default_group_policy: "open"     # Default for groups not in group_rules
-      admins:                          # Users who can manage bot settings
-        - "ou_admin_open_id"
-      group_rules:
-        "oc_group_chat_id_1":
-          policy: "allowlist"          # open | allowlist | blacklist | admin_only | disabled
-          allowlist:
-            - "ou_user_open_id_1"
-            - "ou_user_open_id_2"
-        "oc_group_chat_id_2":
-          policy: "admin_only"
-        "oc_group_chat_id_3":
-          policy: "blacklist"
-          blacklist:
-            - "ou_blocked_user"
-        "oc_free_chat":
-          policy: "open"
-          require_mention: false       # overrides FEISHU_REQUIRE_MENTION for this chat
-```
-
-| Policy | Description |
-|--------|-------------|
-| `open` | Anyone in the group can use the bot |
-| `allowlist` | Only users in the group's `allowlist` can use the bot |
-| `blacklist` | Everyone except users in the group's `blacklist` can use the bot |
-| `admin_only` | Only users in the global `admins` list can use the bot in this group |
-| `disabled` | Bot ignores all messages in this group |
-
-Set `require_mention: false` on a `group_rules` entry to skip the @-mention requirement for that specific chat. When omitted, the chat inherits the global `FEISHU_REQUIRE_MENTION` value.
-
-Groups not listed in `group_rules` fall back to `default_group_policy` (defaults to the value of `FEISHU_GROUP_POLICY`).
-
-## Deduplication
-
-Inbound messages are deduplicated using message IDs with a 24-hour TTL. The dedup state is persisted across restarts to `~/.hermes/feishu_seen_message_ids.json`.
-
-| Setting | Env Var | Default |
-|---------|---------|---------|
-| Cache size | `HERMES_FEISHU_DEDUP_CACHE_SIZE` | 2048 entries |
-
-## All Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `FEISHU_APP_ID` | ✅ | — | Feishu/Lark App ID |
-| `FEISHU_APP_SECRET` | ✅ | — | Feishu/Lark App Secret |
-| `FEISHU_DOMAIN` | — | `feishu` | `feishu` (China) or `lark` (international) |
-| `FEISHU_CONNECTION_MODE` | — | `websocket` | `websocket` or `webhook` |
-| `FEISHU_ALLOWED_USERS` | — | _(empty)_ | Comma-separated open_id list for user allowlist |
-| `FEISHU_ALLOW_BOTS` | — | `none` | Accept messages from other bots: `none`, `mentions`, or `all` |
-| `FEISHU_REQUIRE_MENTION` | — | `true` | Whether group messages must @mention the bot |
-| `FEISHU_HOME_CHANNEL` | — | — | Chat ID for cron/notification output |
-| `FEISHU_ENCRYPT_KEY` | — | _(empty)_ | Encrypt key for webhook signature verification |
-| `FEISHU_VERIFICATION_TOKEN` | — | _(empty)_ | Verification token for webhook payload auth |
-| `FEISHU_GROUP_POLICY` | — | `allowlist` | Group message policy: `open`, `allowlist`, `disabled` |
-| `FEISHU_BOT_OPEN_ID` | — | _(empty)_ | Bot's open_id (for @mention detection) |
-| `FEISHU_BOT_USER_ID` | — | _(empty)_ | Bot's user_id (for @mention detection) |
-| `FEISHU_BOT_NAME` | — | _(empty)_ | Bot's display name (for @mention detection) |
-| `FEISHU_WEBHOOK_HOST` | — | `127.0.0.1` | Webhook server bind address |
-| `FEISHU_WEBHOOK_PORT` | — | `8765` | Webhook server port |
-| `FEISHU_WEBHOOK_PATH` | — | `/feishu/webhook` | Webhook endpoint path |
-| `HERMES_FEISHU_DEDUP_CACHE_SIZE` | — | `2048` | Max deduplicated message IDs to track |
-| `HERMES_FEISHU_TEXT_BATCH_DELAY_SECONDS` | — | `0.6` | Text burst debounce quiet period |
-| `HERMES_FEISHU_TEXT_BATCH_MAX_MESSAGES` | — | `8` | Max messages merged per text batch |
-| `HERMES_FEISHU_TEXT_BATCH_MAX_CHARS` | — | `4000` | Max characters merged per text batch |
-| `HERMES_FEISHU_MEDIA_BATCH_DELAY_SECONDS` | — | `0.8` | Media burst debounce quiet period |
-
-WebSocket and per-group ACL settings are configured via `config.yaml` under `platforms.feishu.extra` (see [WebSocket Tuning](#websocket-tuning) and [Per-Group Access Control](#per-group-access-control) above).
-
-## Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| `lark-oapi not installed` | Install the SDK: `python -c "import pm; pm.sync_venv(['feishu'], explicit=True)"` |
-| `websockets not installed; websocket mode unavailable` | Install websockets: `hermes pm repair` |
-| `aiohttp not installed; webhook mode unavailable` | Install aiohttp: `python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"` |
-| `FEISHU_APP_ID or FEISHU_APP_SECRET not set` | Set both env vars or configure via `hermes gateway setup` |
-| `Another local Hermes gateway is already using this Feishu app_id` | Only one Hermes instance can use the same app_id at a time. Stop the other gateway first. |
-| Bot doesn't respond in groups | Ensure the bot is @mentioned, check `FEISHU_GROUP_POLICY`, and verify the sender is in `FEISHU_ALLOWED_USERS` if policy is `allowlist` |
-| `Webhook rejected: invalid verification token` | Ensure `FEISHU_VERIFICATION_TOKEN` matches the token in your Feishu app's Event Subscriptions config |
-| `Webhook rejected: invalid signature` | Ensure `FEISHU_ENCRYPT_KEY` matches the encrypt key in your Feishu app config, and that the gateway host's clock is in sync (a timestamp more than 5 minutes off is refused as a replay) |
-| Post messages show as plain text | The Feishu API rejected the post payload; this is normal fallback behavior. Check logs for details. |
-| Images/files not received by bot | Grant `im:message` and `im:resource` permission scopes to your Feishu app |
-| Bot identity not auto-detected | Usually a transient network issue reaching Feishu's bot info endpoint. Set `FEISHU_BOT_OPEN_ID` and `FEISHU_BOT_NAME` manually as a workaround. |
-| Peer bot messages still ignored after enabling `FEISHU_ALLOW_BOTS` | Hermes can't identify itself yet — set `FEISHU_BOT_OPEN_ID` (and `FEISHU_BOT_USER_ID` if your app uses `sender_id_type=user_id`). |
-| Peer bots show as `ou_xxxxxx` instead of by name | Grant the `application:bot.basic_info:read` scope. |
-| Error 200340 (also seen as 220340) when clicking approval buttons | Feishu has no valid card callback for the published app version: add `card.action.trigger` under the **Callback Configuration** tab (not Event Configuration), pick Long Connection / the request URL, enable **Interactive Card**, then publish a new version. See [Required Feishu App Configuration](#required-feishu-app-configuration). The click never reaches Hermes, so nothing appears in `gateway.log`. |
-| Error 200342 / 200343 when clicking approval buttons | Webhook mode: Feishu cannot connect to / resolve the callback request URL. Fix the URL or switch to Long Connection. |
-| `Webhook rate limit exceeded` | More than 120 authenticated requests/minute from the same IP. This is usually a misconfiguration or loop. |
-
-## Toolset
-
-Feishu / Lark uses the `hermes-feishu` platform preset, which includes the same core tools as Telegram and other gateway-based messaging platforms.
 
 ---
 
@@ -103025,7 +102718,7 @@ Cron jobs with `deliver: line` route to `LINE_HOME_CHANNEL`. The adapter ships a
 
 The `msgraph_webhook` gateway platform is an inbound event listener. It's how Hermes receives **change notifications** from Microsoft Graph — "a Teams meeting ended," "a new message landed in this chat," "this calendar event was updated." Different from the `teams` platform (which is a chat bot users type to) — this one is M365 telling Hermes something happened, not a person.
 
-Right now the primary consumer is the Teams meeting summary pipeline: Graph notifies when a meeting produces a transcript, the pipeline fetches it, and Hermes posts a summary back into Teams. Other Graph resources (`/chats/.../messages`, `/users/.../events`) use the same listener — the pipeline consumers land with their own PRs.
+Right now the primary consumer is the Teams meeting summary pipeline, shipped as the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (`hermes plugins install teams-pipeline --enable`): Graph notifies when a meeting produces a transcript, the pipeline fetches it, and Hermes posts a summary back into Teams. The listener itself stays in core; the plugin binds to it through the plugin platform-handler API (`ctx.register_platform_handler("msgraph_webhook", ...)`). Other Graph resources (`/chats/.../messages`, `/users/.../events`) use the same listener — the pipeline consumers land with their own PRs.
 
 ## Prerequisites
 
@@ -103147,7 +102840,7 @@ Status code table:
 |---------|---------------|
 | Graph subscription validation fails | Public URL is reachable, `/msgraph/webhook` path matches, GET with `validationToken` echoes the token verbatim as `text/plain` within 10 seconds. |
 | Notifications POST but nothing ingests | `client_state` matches what you registered the subscription with. Re-run `openssl rand -hex 32` and create a new subscription if the value drifted. Check `accepted_resources` includes the resource path Graph is sending. |
-| Every notification 403s | `clientState` mismatch (forged, or subscription registered with a different value). Re-create the subscription with `hermes teams-pipeline subscribe --client-state "$MSGRAPH_WEBHOOK_CLIENT_STATE" ...` (ships with the pipeline runtime PR). |
+| Every notification 403s | `clientState` mismatch (forged, or subscription registered with a different value). Re-create the subscription with `hermes teams-pipeline subscribe --client-state "$MSGRAPH_WEBHOOK_CLIENT_STATE" ...` (requires the `teams-pipeline` plugin). |
 | Listener refuses to start on `0.0.0.0` | Set `allowed_source_cidrs` to Microsoft's current webhook egress ranges, or bind Hermes to `127.0.0.1` / `::1` behind your tunnel or reverse proxy. |
 | Listener starts but `curl http://localhost:8646/health` hangs | Port binding collision. Check `ss -tlnp \| grep 8646` and change `port:` if needed. |
 | Real Graph requests from Microsoft get 403'd | Source IP allowlist is too narrow. Widen the list to include the current Microsoft egress ranges. If you're still validating the tunnel path, bind Hermes to loopback and let the tunnel handle public exposure. |
@@ -103881,132 +103574,23 @@ Common issues:
 
 # QQ Bot
 
-Python dependency commands on this page use a
-[PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Hermes.
+The [QQ Bot](https://q.qq.com) gateway platform (Official QQ Bot API v2: C2C, group @-mentions, guild and direct messages, voice transcription) is no longer part of Hermes core. It ships as the official `qqbot` plugin in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/qqbot), maintained by Nous Research, which carries the full setup guide.
 
-Connect Hermes to QQ via the **Official QQ Bot API (v2)** — supporting private (C2C), group @-mentions, guild, and direct messages with voice transcription.
+## Install
 
-## Overview
-
-The QQ Bot adapter uses the [Official QQ Bot API](https://bot.q.qq.com/wiki/develop/api-v2/) to:
-
-- Receive messages via a persistent **WebSocket** connection to the QQ Gateway
-- Send text and markdown replies via the **REST API**
-- Download and process images, voice messages, and file attachments
-- Transcribe voice messages using Tencent's built-in ASR or a configurable STT provider
-
-## Prerequisites
-
-1. **QQ Bot Application** — Register at [q.qq.com](https://q.qq.com):
-   - Create a new application and note your **App ID** and **App Secret**
-   - Enable the required intents: C2C messages, Group @-messages, Guild messages
-   - Configure your bot in sandbox mode for testing, or publish for production
-
-2. **Dependencies** — The adapter requires `aiohttp` and `httpx`:
-   ```bash
-   python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
-   ```
-
-## Configuration
-
-### Interactive setup
+Nothing to do: the `qqbot` plugin is installed automatically on every Hermes home, and it stays idle until `QQ_APP_ID` and `QQ_CLIENT_SECRET` are set. To reinstall it (for example after `hermes plugins remove qqbot`):
 
 ```bash
-hermes gateway setup
+hermes plugins install qqbot
 ```
 
-Select **QQ Bot** from the platform list and follow the prompts.
+Plugins are installed per profile; use `hermes -p <profile> plugins install qqbot` for another profile. Restart the gateway afterwards so it serves the platform.
 
-### Manual configuration
+Every name stays the same: the `QQ_*` / `QQBOT_*` environment variables (`QQ_APP_ID`, `QQ_CLIENT_SECRET`, `QQ_ALLOWED_USERS`, `QQBOT_HOME_CHANNEL`, ...), the `platforms.qqbot` block in `config.yaml`, the `qqbot` platform name and the `hermes-qqbot` toolset (it resolves again once the plugin registers the platform).
 
-Set the required environment variables in `~/.hermes/.env`:
-
-```bash
-QQ_APP_ID=your-app-id
-QQ_CLIENT_SECRET=your-app-secret
-```
-
-## Environment Variables
-
-| Variable | Description | Default |
-|---|---|---|
-| `QQ_APP_ID` | QQ Bot App ID (required) | — |
-| `QQ_CLIENT_SECRET` | QQ Bot App Secret (required) | — |
-| `QQBOT_HOME_CHANNEL` | OpenID for cron/notification delivery | — |
-| `QQBOT_HOME_CHANNEL_NAME` | Display name for home channel | `Home` |
-| `QQ_ALLOWED_USERS` | Comma-separated user OpenIDs for DM access | open (all users) |
-| `QQ_GROUP_ALLOWED_USERS` | Comma-separated group OpenIDs for group access | — |
-| `QQ_ALLOW_ALL_USERS` | Set to `true` to allow all DMs | `false` |
-| `QQ_PORTAL_HOST` | Override the QQ portal host (set to `sandbox.q.qq.com` for sandbox routing) | `q.qq.com` |
-| `QQ_STT_API_KEY` | API key for voice-to-text provider | — |
-| `QQ_STT_BASE_URL` | (Not read directly — set `platforms.qqbot.extra.stt.baseUrl` in `config.yaml` instead) | n/a |
-| `QQ_STT_MODEL` | STT model name | `glm-asr` |
-
-## Advanced Configuration
-
-For fine-grained control, add platform settings to `~/.hermes/config.yaml`:
-
-```yaml
-platforms:
-  qqbot:
-    enabled: true
-    extra:
-      app_id: "your-app-id"
-      client_secret: "your-secret"
-      markdown_support: true       # enable QQ markdown (msg_type 2). Config-only; no env-var equivalent.
-      dm_policy: "open"          # open | allowlist | disabled
-      allow_from:
-        - "user_openid_1"
-      group_policy: "open"       # open | allowlist | disabled
-      group_allow_from:
-        - "group_openid_1"
-      stt:
-        provider: "zai"          # zai (GLM-ASR), openai (Whisper), etc.
-        baseUrl: "https://open.bigmodel.cn/api/coding/paas/v4"
-        apiKey: "your-stt-key"
-        model: "glm-asr"
-        timeout: 60              # seconds per transcription request (default 60)
-```
-
-## Voice Messages (STT)
-
-Voice transcription works in two stages:
-
-1. **QQ built-in ASR** (free, always tried first) — QQ provides `asr_refer_text` in voice message attachments, which uses Tencent's own speech recognition
-2. **Configured STT provider** (fallback) — If QQ's ASR doesn't return text, the adapter calls an OpenAI-compatible STT API:
-
-   - **Zhipu/GLM (zai)**: Default provider, uses `glm-asr` model
-   - **OpenAI Whisper**: Set `QQ_STT_BASE_URL` and `QQ_STT_MODEL`
-   - Any OpenAI-compatible STT endpoint
-
-## Troubleshooting
-
-### Bot disconnects immediately (quick disconnect)
-
-This usually means:
-- **Invalid App ID / Secret** — Double-check your credentials at q.qq.com
-- **Missing permissions** — Ensure the bot has the required intents enabled
-- **Sandbox-only bot** — If the bot is in sandbox mode, it can only receive messages from QQ's sandbox test channel
-
-### Voice messages not transcribed
-
-1. Check if QQ's built-in `asr_refer_text` is present in the attachment data
-2. If using a custom STT provider, verify `QQ_STT_API_KEY` is set correctly
-3. Check gateway logs for STT error messages
-
-### Messages not delivered
-
-- Verify the bot's **intents** are enabled at q.qq.com
-- Check `QQ_ALLOWED_USERS` if DM access is restricted
-- For group messages, ensure the bot is **@mentioned** (group policy may require allowlisting)
-- Check `QQBOT_HOME_CHANNEL` for cron/notification delivery
-
-### Connection errors
-
-- Ensure `aiohttp` and `httpx` are installed: `python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"`
-- Check network connectivity to `api.sgroup.qq.com` and the WebSocket gateway
-- Review gateway logs for detailed error messages and reconnect behavior
+:::info Upgrading from a release that bundled QQ Bot
+Nothing to do. Every profile that was already using QQ Bot (`QQ_APP_ID` plus `QQ_CLIENT_SECRET` in its `.env`, `app_id` and `client_secret` in `platforms.qqbot.extra`, `platforms.qqbot` enabled in `config.yaml`, or the `hermes-qqbot` toolset listed for another platform) gets the plugin installed automatically from the catalog by `hermes update`, or the first time the profile starts (agent or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `hermes update` always retries. Either way it is installed once per profile: if you later remove the plugin (`hermes plugins remove qqbot`), it stays removed. That includes the idle copy Hermes installed by default before QQ Bot left core: if you removed it, QQ Bot is off after the update, and starts say so with the command to get it back (`hermes plugins install qqbot`).
+:::
 
 ---
 
@@ -104662,7 +104246,7 @@ Clicking a button resolves the approval inline and replaces the card with the de
 
 ### Meeting Summary Delivery (Teams Meeting Pipeline)
 
-When the [Teams meeting pipeline plugin](./msgraph-webhook.md) is enabled, this adapter also handles outbound delivery of meeting summaries — one Teams integration surface, not two. After a meeting's transcript is summarized, the writer posts the summary into your chosen Teams target.
+When the [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin is installed (`hermes plugins install teams-pipeline --enable`; see [Teams Meetings](./teams-meetings.md)), this adapter also handles outbound delivery of meeting summaries — one Teams integration surface, not two. After a meeting's transcript is summarized, the writer posts the summary into your chosen Teams target.
 
 Pipeline summary delivery is configured under the `teams` platform entry alongside the bot config:
 
@@ -104673,7 +104257,7 @@ platforms:
     extra:
       # existing bot config (client_id, client_secret, tenant_id, port) ...
 
-      # Meeting summary delivery (only used when the teams_pipeline plugin is enabled)
+      # Meeting summary delivery (only used when the teams-pipeline plugin is installed)
       delivery_mode: "graph"       # or "incoming_webhook"
       # For delivery_mode: graph — pick ONE of:
       chat_id: "19:meeting_..."    # post into a Teams chat
@@ -104689,7 +104273,7 @@ platforms:
 | `incoming_webhook` | Simple "post a summary into this channel" with a static Teams-generated URL. | No reply threading, no reactions, shows as the webhook's configured identity. |
 | `graph` | Threaded channel posts or 1:1/group chat posts under the bot's identity via Microsoft Graph. | Requires the [Graph app registration](../../guides/microsoft-graph-app-registration.md) with `ChannelMessage.Send` (channel) or `Chat.ReadWrite.All` (chat) application permissions. |
 
-If the `teams_pipeline` plugin is **not** enabled, these settings are inert — they only wire up when the pipeline runtime binds to the Graph webhook ingress.
+If the `teams-pipeline` plugin is **not** installed and enabled, these settings are inert — they only take effect once the plugin binds itself to the `msgraph_webhook` ingress.
 
 ---
 
@@ -104776,9 +104360,27 @@ The pipeline:
 2. resolves the meeting and prefers transcript artifacts first
 3. falls back to recording download plus STT when no usable transcript is available
 4. stores durable job state and sink records locally
-5. can write summaries to Notion, Linear, and Microsoft Teams
+5. sends the summary to Microsoft Teams
 
-Operator actions stay in the CLI (the `teams-pipeline` subcommand is registered by the `teams_pipeline` plugin — enable it via `hermes plugins enable teams_pipeline` or set `plugins.enabled: [teams_pipeline]` in `config.yaml`):
+The `notion` and `linear` settings below are read but not delivered yet: the
+plugin has Notion and Linear writers, but its gateway runtime builds the
+pipeline with the Teams sender only. `hermes teams-pipeline run <job-id>`
+re-fetches and re-summarizes a stored job without any sink. The plugin's tests
+run against stand-ins (stubbed Graph responses, a stand-in summarizer and
+sender); no real Microsoft 365 tenant has been exercised. The plugin's README
+lists what each test covers.
+
+The pipeline ships as the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (opt-in, not installed by default). Install it first; it registers the `teams-pipeline` CLI and binds itself to the core `msgraph_webhook` adapter:
+
+```bash
+hermes plugins install teams-pipeline --enable
+```
+
+Profiles that already had the formerly bundled `teams_pipeline` plugin enabled get the catalog plugin installed and enabled automatically by `hermes update` (or on the next agent or gateway start); `teams_pipeline` keeps working as an alias in `plugins.enabled` / `plugins.disabled`.
+
+The plugin binds to the webhook adapter in-process, so it needs `plugins.isolation: in_process` (the default). Under `plugins.isolation: host` it does not load: meeting notifications are acknowledged but not processed (a profile that enables the pipeline never turns them into agent turns), and `hermes teams-pipeline` is unavailable. The migration, every gateway start and the first dropped notification say so.
+
+Operator actions stay in the CLI:
 
 ```bash
 hermes teams-pipeline validate
@@ -104997,310 +104599,29 @@ hermes teams-pipeline subscriptions
 
 # WeCom (Enterprise WeChat)
 
-Python dependency commands on this page use a
-[PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Hermes.
-
-Connect Hermes to [WeCom](https://work.weixin.qq.com/) (企业微信), Tencent's enterprise messaging platform. The adapter uses WeCom's AI Bot WebSocket gateway for real-time bidirectional communication — no public endpoint or webhook needed.
-
-See also: [WeCom Callback](./wecom-callback.md) for inbound webhook setup.
-
-## Prerequisites
-
-- A WeCom organization account
-- An AI Bot created in the WeCom Admin Console
-- The Bot ID and Secret from the bot's credentials page
-- Python packages: `aiohttp` and `httpx`
-
-## Setup
-
-### Step 1: Create an AI Bot
-
-#### Recommended: Scan-to-Create (one command)
-
-```bash
-hermes gateway setup
-```
-
-Select **WeCom** and scan the QR code with your WeCom mobile app. Hermes will automatically create a bot application with the correct permissions and save the credentials.
-
-The setup wizard will:
-1. Display a QR code in your terminal
-2. Wait for you to scan it with the WeCom mobile app
-3. Automatically retrieve the Bot ID and Secret
-4. Guide you through access control configuration
-
-#### Alternative: Manual Setup
-
-If scan-to-create is not available, the wizard falls back to manual input:
-
-1. Log in to the [WeCom Admin Console](https://work.weixin.qq.com/wework_admin/frame)
-2. Navigate to **Applications** → **Create Application** → **AI Bot**
-3. Configure the bot name and description
-4. Copy the **Bot ID** and **Secret** from the credentials page
-5. Run `hermes gateway setup`, select **WeCom**, and enter the credentials when prompted
-
-:::warning
-Keep the Bot Secret private. Anyone with it can impersonate your bot.
+:::warning Hermes Labs plugin
+WeCom is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 :::
 
-### Step 2: Configure Hermes
+The [WeCom](https://work.weixin.qq.com/) (Enterprise WeChat) gateway platform is no longer part of Hermes core. It ships as the `wecom` Hermes Labs plugin in [NousResearch/hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom), which carries the full setup guide. The same plugin serves both WeCom modes: the AI Bot WebSocket gateway (this page) and the [self-built app callback](wecom-callback.md).
 
-#### Option A: Interactive Setup (Recommended)
-
-```bash
-hermes gateway setup
-```
-
-Select **WeCom** and follow the prompts. The wizard will guide you through:
-- Bot credentials (via QR scan or manual entry)
-- Access control settings (allowlist, pairing mode, or open access)
-- Home channel for notifications
-
-#### Option B: Manual Configuration
-
-Add the following to `~/.hermes/.env`:
+## Install
 
 ```bash
-WECOM_BOT_ID=your-bot-id
-WECOM_SECRET=your-secret
-
-# Optional: restrict access
-WECOM_ALLOWED_USERS=user_id_1,user_id_2
-
-# Optional: home channel for cron/notifications
-WECOM_HOME_CHANNEL=chat_id
+hermes plugins install wecom
 ```
 
-### Step 3: Start the gateway
+Answer yes when it asks to enable the plugin (or add `--enable`). Plugins are installed per profile; use `hermes -p <profile> plugins install wecom` for another profile. Restart the gateway afterwards so it serves the platform.
 
-```bash
-hermes gateway
-```
+Every name stays the same: the `WECOM_*` environment variables (`WECOM_BOT_ID`, `WECOM_SECRET`, `WECOM_WEBSOCKET_URL`, `WECOM_ALLOWED_USERS`, `WECOM_HOME_CHANNEL`, `WECOM_DM_POLICY`, `WECOM_GROUP_POLICY`, ...), the `platforms.wecom` block in `config.yaml` (`extra.bot_id`, `extra.secret`, `dm_policy`, `group_policy`, `allow_from`, `groups`, ...) and the `hermes-wecom` toolset name.
 
-## Features
+:::info Upgrading from a release that bundled WeCom
+Nothing to do for a profile whose `config.yaml` is from before the move. Every such profile that was already using WeCom (`WECOM_BOT_ID` plus `WECOM_SECRET` in its `.env`, or `platforms.wecom.extra.bot_id` in `config.yaml`) gets the plugin installed automatically from the catalog by `hermes update`, or the first time the profile starts (agent or gateway start; this honours `security.allow_lazy_installs`). A failed attempt is retried with a backoff; `hermes update` always retries. This happens once per profile: if you later remove the plugin (`hermes plugins remove wecom`), it stays removed.
 
-- **WebSocket transport** — persistent connection, no public endpoint needed
-- **DM and group messaging** — configurable access policies
-- **Per-group sender allowlists** — fine-grained control over who can interact in each group
-- **Media support** — images, files, voice, video upload and download
-- **AES-encrypted media** — automatic decryption for inbound attachments
-- **Quote context** — preserves reply threading
-- **Markdown rendering** — rich text responses
-- **Reply correlation** — responses are correlated to the inbound message context
-- **Auto-reconnect** — exponential backoff on connection drops
+A profile that sets WeCom up after upgrading (credentials, or only `enabled: true`) gets nothing installed: Hermes Labs code is installed only when you ask, so the agent and gateway print one line naming `hermes plugins install wecom`. Run it, and answer yes when it asks to enable the plugin (the default is no; `hermes plugins enable wecom` turns it on later). The dashboard and Desktop Channels pages do not offer Hermes Labs platforms in their list of platforms to add, but once the plugin is enabled and loaded WeCom appears there and is configured like any other channel.
 
-:::note Streaming and typing indicators
-The WeCom adapter streams responses natively over WeCom's `msgtype: "stream"`
-protocol: the client shows a thinking/typing bubble as soon as a turn starts,
-and the reply renders token-by-token in a single bubble as the model
-generates it. Tool-call progress is folded into the same bubble. Native
-streaming follows the global streaming switch, which is off by default: turn it
-on with `streaming.enabled: true` in `config.yaml`. WeCom's per-platform
-`display.platforms.wecom.streaming` (default `true`) only applies while the
-global switch is on; set it to `false` to keep single-shot delivery on WeCom.
+"From before the move" means the profile's `config.yaml` carries a schema stamp below 55 (`_config_version`), or recorded WeCom use when it reached 55. A profile with WeCom settings only in `.env` and no stamped `config.yaml` looks exactly like a new setup, so it is told the command instead: if you ran WeCom that way before upgrading, run `hermes plugins install wecom` once.
 :::
-
-## Configuration Options
-
-Set these in `config.yaml` under `platforms.wecom.extra`:
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `bot_id` | — | WeCom AI Bot ID (required) |
-| `secret` | — | WeCom AI Bot Secret (required) |
-| `websocket_url` | `wss://openws.work.weixin.qq.com` | WebSocket gateway URL |
-| `dm_policy` | `open` | DM access: `open`, `allowlist`, `disabled`, `pairing` |
-| `group_policy` | `open` | Group access: `open`, `allowlist`, `disabled` |
-| `allow_from` | `[]` | User IDs allowed for DMs (when dm_policy=allowlist) |
-| `group_allow_from` | `[]` | Group IDs allowed (when group_policy=allowlist) |
-| `groups` | `{}` | Per-group configuration (see below) |
-| `stream_keepalive_enabled` | `false` | Send periodic keepalive frames to refresh WeCom's ~6-minute reply-stream window on long turns |
-| `stream_keepalive_interval_seconds` | `120` | Keepalive frame cadence when enabled |
-| `stream_safe_duration_seconds` | `330` | Stream age after which finalize prefers the reliable proactive send |
-
-## Access Policies
-
-### DM Policy
-
-Controls who can send direct messages to the bot:
-
-| Value | Behavior |
-|-------|----------|
-| `open` | Anyone can DM the bot (default) |
-| `allowlist` | Only user IDs in `allow_from` can DM |
-| `disabled` | All DMs are ignored |
-| `pairing` | Pairing mode (for initial setup) |
-
-```bash
-WECOM_DM_POLICY=allowlist
-```
-
-### Group Policy
-
-Controls which groups the bot responds in:
-
-| Value | Behavior |
-|-------|----------|
-| `open` | Bot responds in all groups (default) |
-| `allowlist` | Bot only responds in group IDs listed in `group_allow_from` |
-| `disabled` | All group messages are ignored |
-
-```bash
-WECOM_GROUP_POLICY=allowlist
-```
-
-### Per-Group Sender Allowlists
-
-For fine-grained control, you can restrict which users are allowed to interact with the bot within specific groups. This is configured in `config.yaml`:
-
-```yaml
-platforms:
-  wecom:
-    enabled: true
-    extra:
-      bot_id: "your-bot-id"
-      secret: "your-secret"
-      group_policy: "allowlist"
-      group_allow_from:
-        - "group_id_1"
-        - "group_id_2"
-      groups:
-        group_id_1:
-          allow_from:
-            - "user_alice"
-            - "user_bob"
-        group_id_2:
-          allow_from:
-            - "user_charlie"
-        "*":
-          allow_from:
-            - "user_admin"
-```
-
-**How it works:**
-
-1. The `group_policy` and `group_allow_from` controls determine whether a group is allowed at all.
-2. If a group passes the top-level check, the `groups.<group_id>.allow_from` list (if present) further restricts which senders within that group can interact with the bot.
-3. A wildcard `"*"` group entry serves as a default for groups not explicitly listed.
-4. Allowlist entries support the `*` wildcard to allow all users, and entries are case-insensitive.
-5. Entries can optionally use the `wecom:user:` or `wecom:group:` prefix format — the prefix is stripped automatically.
-
-If no `allow_from` is configured for a group, all users in that group are allowed (assuming the group itself passes the top-level policy check).
-
-## Media Support
-
-### Inbound (receiving)
-
-The adapter receives media attachments from users and caches them locally for agent processing:
-
-| Type | How it's handled |
-|------|-----------------|
-| **Images** | Downloaded and cached locally. Supports both URL-based and base64-encoded images. |
-| **Files** | Downloaded and cached. Filename is preserved from the original message. |
-| **Voice** | Voice message text transcription is extracted if available. |
-| **Mixed messages** | WeCom mixed-type messages (text + images) are parsed and all components extracted. |
-
-**Quoted messages:** Media from quoted (replied-to) messages is also extracted, so the agent has context about what the user is replying to.
-
-### AES-Encrypted Media Decryption
-
-WeCom encrypts some inbound media attachments with AES-256-CBC. The adapter handles this automatically:
-
-- When an inbound media item includes an `aeskey` field, the adapter downloads the encrypted bytes and decrypts them using AES-256-CBC with PKCS#7 padding.
-- The AES key is the base64-decoded value of the `aeskey` field (must be exactly 32 bytes).
-- The IV is derived from the first 16 bytes of the key.
-- This requires the `cryptography` Python package (`hermes pm repair`).
-
-No configuration is needed — decryption happens transparently when encrypted media is received.
-
-### Outbound (sending)
-
-| Method | What it sends | Size limit |
-|--------|--------------|------------|
-| `send` | Markdown text messages | 4000 chars per message; longer text is split across messages |
-| `send_image` / `send_image_file` | Native image messages | 10 MB |
-| `send_document` | File attachments | 20 MB |
-| `send_voice` | Voice messages (AMR format only for native voice) | 2 MB |
-| `send_video` | Video messages | 10 MB |
-
-**Chunked upload:** Files are uploaded in 512 KB chunks through a three-step protocol (init → chunks → finish). The adapter handles this automatically.
-
-**Automatic downgrade:** When media exceeds the native type's size limit but is under the absolute 20 MB file limit, it is automatically sent as a generic file attachment instead:
-
-- Images > 10 MB → sent as file
-- Videos > 10 MB → sent as file
-- Voice > 2 MB → sent as file
-- Non-AMR audio → sent as file (WeCom only supports AMR for native voice)
-
-Files exceeding the absolute 20 MB limit are rejected with an informational message sent to the chat.
-
-## Reply-Mode Responses
-
-When the bot receives a message via the WeCom callback, the adapter remembers the inbound request ID. If a response is sent while the request context is still active, the adapter uses WeCom's reply-mode (`aibot_respond_msg`) to correlate the response directly to the inbound message. This provides a more natural conversation experience in the WeCom client.
-
-When a native reply stream is active, the response streams incrementally through reply-mode `msgtype: "stream"` frames. If the inbound request context has expired or is unavailable (or a stream frame fails), the adapter falls back to proactive message sending via `aibot_send_msg`.
-
-Reply-mode also works for media: uploaded media can be sent as a reply to the originating message.
-
-## Connection and Reconnection
-
-The adapter maintains a persistent WebSocket connection to WeCom's gateway at `wss://openws.work.weixin.qq.com`.
-
-### Connection Lifecycle
-
-1. **Connect:** Opens a WebSocket connection and sends an `aibot_subscribe` authentication frame with the bot_id and secret.
-2. **Heartbeat:** Sends application-level ping frames every 30 seconds to keep the connection alive.
-3. **Listen:** Continuously reads inbound frames and dispatches message callbacks.
-
-### Reconnection Behavior
-
-On connection loss, the adapter uses exponential backoff to reconnect:
-
-| Attempt | Delay |
-|---------|-------|
-| 1st retry | 2 seconds |
-| 2nd retry | 5 seconds |
-| 3rd retry | 10 seconds |
-| 4th retry | 30 seconds |
-| 5th+ retry | 60 seconds |
-
-After each successful reconnection, the backoff counter resets to zero. All pending request futures are failed on disconnect so callers don't hang indefinitely.
-
-### Deduplication
-
-Inbound messages are deduplicated using message IDs with a 5-minute window and a maximum cache of 1000 entries. This prevents double-processing of messages during reconnection or network hiccups.
-
-## All Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `WECOM_BOT_ID` | ✅ | — | WeCom AI Bot ID |
-| `WECOM_SECRET` | ✅ | — | WeCom AI Bot Secret |
-| `WECOM_ALLOWED_USERS` | — | _(empty)_ | Comma-separated user IDs for the gateway-level allowlist |
-| `WECOM_HOME_CHANNEL` | — | — | Chat ID for cron/notification output |
-| `WECOM_WEBSOCKET_URL` | — | `wss://openws.work.weixin.qq.com` | WebSocket gateway URL |
-| `WECOM_DM_POLICY` | — | `open` | DM access policy |
-| `WECOM_GROUP_POLICY` | — | `open` | Group access policy |
-
-## Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| `WECOM_BOT_ID and WECOM_SECRET are required` | Set both env vars or configure in setup wizard |
-| `WeCom startup failed: aiohttp not installed` | Install aiohttp: `python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"` |
-| `WeCom startup failed: httpx not installed` | Install httpx: `hermes pm repair` |
-| `invalid secret (errcode=40013)` | Verify the secret matches your bot's credentials |
-| `Timed out waiting for subscribe acknowledgement` | Check network connectivity to `openws.work.weixin.qq.com` |
-| Bot doesn't respond in groups | Check `group_policy` setting and ensure the group ID is in `group_allow_from` |
-| Bot ignores certain users in a group | Check per-group `allow_from` lists in the `groups` config section |
-| Media decryption fails | Install `cryptography`: `hermes pm repair` |
-| `cryptography is required for WeCom media decryption` | The inbound media is AES-encrypted. Install: `hermes pm repair` |
-| Voice messages sent as files | WeCom only supports AMR format for native voice. Other formats are auto-downgraded to file. |
-| `File too large` error | WeCom has a 20 MB absolute limit on all file uploads. Compress or split the file. |
-| Images sent as files | Images > 10 MB exceed the native image limit and are auto-downgraded to file attachments. |
-| `Timeout sending message to WeCom` | The WebSocket may have disconnected. Check logs for reconnection messages. |
-| `WeCom websocket closed during authentication` | Network issue or incorrect credentials. Verify bot_id and secret. |
 
 ---
 
@@ -105309,181 +104630,29 @@ Inbound messages are deduplicated using message IDs with a 5-minute window and a
 
 # WeCom Callback (Self-Built App)
 
-Connect Hermes to WeCom (Enterprise WeChat) as a self-built enterprise application using the callback/webhook model.
-
-:::info WeCom Bot vs WeCom Callback
-Hermes supports two WeCom integration modes:
-- **[WeCom Bot](wecom.md)** — bot-style, connects via WebSocket. Simpler setup, works in group chats.
-- **WeCom Callback** (this page) — self-built app, receives encrypted XML callbacks. Shows as a first-class app in users' WeCom sidebar. Supports multi-corp routing.
+:::warning Hermes Labs plugin
+WeCom is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome.
 :::
 
-See also: [WeCom Bot](./wecom.md) for the bot-style integration.
+The WeCom (Enterprise WeChat) self-built app callback platform (`wecom_callback`) is no longer part of Hermes core. It ships in the `wecom` Hermes Labs plugin in [NousResearch/hermes-labs-plugins](https://github.com/NousResearch/hermes-labs-plugins/tree/main/wecom), together with the [WeCom AI Bot](wecom.md) mode; the plugin carries the full setup guide.
 
-> Run `hermes gateway setup` and pick **WeCom Callback** for a guided walk-through.
-
-## How It Works
-
-1. You register a self-built application in the WeCom Admin Console
-2. WeCom pushes encrypted XML to your HTTP callback endpoint
-3. Hermes decrypts the message, queues it for the agent
-4. Immediately acknowledges (silent — nothing displayed to the user)
-5. The agent processes the request (typically 3–30 minutes)
-6. The reply is delivered proactively via the WeCom `message/send` API
-
-## Prerequisites
-
-- A WeCom enterprise account with admin access
-- `aiohttp` and `httpx` Python packages (included in the default install)
-- A publicly reachable server for the callback URL (or a tunnel like ngrok)
-
-## Setup
-
-### 1. Create a Self-Built App in WeCom
-
-1. Go to [WeCom Admin Console](https://work.weixin.qq.com/) → **Applications** → **Create App**
-2. Note your **Corp ID** (shown at the top of the admin console)
-3. In the app settings, create a **Corp Secret**
-4. Note the **Agent ID** from the app's overview page
-5. Under **Receive Messages**, configure the callback URL:
-   - URL: `http://YOUR_PUBLIC_IP:8645/wecom/callback`
-   - Token: Generate a random token (WeCom provides one)
-   - EncodingAESKey: Generate a key (WeCom provides one)
-
-### 2. Configure Environment Variables
-
-Add to your `.env` file:
+## Install
 
 ```bash
-WECOM_CALLBACK_CORP_ID=your-corp-id
-WECOM_CALLBACK_CORP_SECRET=your-corp-secret
-WECOM_CALLBACK_AGENT_ID=1000002
-WECOM_CALLBACK_TOKEN=your-callback-token
-WECOM_CALLBACK_ENCODING_AES_KEY=your-43-char-aes-key
-
-# Optional
-# WECOM_CALLBACK_HOST=  # optional pin; unset = dual-stack (all interfaces, IPv4+IPv6)
-WECOM_CALLBACK_PORT=8645
-WECOM_CALLBACK_ALLOWED_USERS=user1,user2
+hermes plugins install wecom
 ```
 
-### 3. Start the Gateway
+Answer yes when it asks to enable the plugin (or add `--enable`). Plugins are installed per profile; use `hermes -p <profile> plugins install wecom` for another profile. Restart the gateway afterwards so it serves the platform.
 
-```bash
-hermes gateway
-```
+Every name stays the same: the `WECOM_CALLBACK_*` environment variables (`WECOM_CALLBACK_CORP_ID`, `WECOM_CALLBACK_CORP_SECRET`, `WECOM_CALLBACK_AGENT_ID`, `WECOM_CALLBACK_TOKEN`, `WECOM_CALLBACK_ENCODING_AES_KEY`, `WECOM_CALLBACK_HOST`, `WECOM_CALLBACK_PORT`, `WECOM_CALLBACK_ALLOWED_USERS`, ...), the `platforms.wecom_callback` block in `config.yaml` (`extra.corp_id`, `extra.apps` for multi-corp routing, `extra.port`, ...) and the `hermes-wecom-callback` toolset name. The callback listener still defaults to port 8645.
 
-(Use `hermes gateway start` only after `hermes gateway install` has registered the systemd/launchd service.)
+:::info Upgrading from a release that bundled WeCom
+Nothing to do for a profile whose `config.yaml` is from before the move. Every such profile that was already using WeCom callback mode (`WECOM_CALLBACK_CORP_ID` plus `WECOM_CALLBACK_CORP_SECRET` in its `.env`, or `platforms.wecom_callback.extra.corp_id` / `extra.apps` in `config.yaml`) gets the plugin installed automatically from the catalog by `hermes update`, or the first time the profile starts (agent or gateway start; this honours `security.allow_lazy_installs`). A profile using both modes gets the one plugin once. A failed attempt is retried with a backoff; `hermes update` always retries. If you later remove the plugin (`hermes plugins remove wecom`), it stays removed.
 
-The callback adapter starts an HTTP server on the configured port. WeCom will verify the callback URL via a GET request, then begin sending messages via POST.
+A profile that sets WeCom up after upgrading (credentials, or only `enabled: true`) gets nothing installed: Hermes Labs code is installed only when you ask, so the agent and gateway print one line naming `hermes plugins install wecom`. Run it, and answer yes when it asks to enable the plugin (the default is no; `hermes plugins enable wecom` turns it on later). The dashboard and Desktop Channels pages do not offer Hermes Labs platforms in their list of platforms to add, but once the plugin is enabled and loaded WeCom appears there and is configured like any other channel.
 
-## Configuration Reference
-
-Set these in `config.yaml` under `platforms.wecom_callback.extra`, or use environment variables:
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `corp_id` | — | WeCom enterprise Corp ID (required) |
-| `corp_secret` | — | Corp secret for the self-built app (required) |
-| `agent_id` | — | Agent ID of the self-built app (required) |
-| `token` | — | Callback verification token (required) |
-| `encoding_aes_key` | — | 43-character AES key for callback encryption (required) |
-| `host` | unset (dual-stack: all interfaces, IPv4+IPv6) | Bind address for the HTTP callback server |
-| `port` | `8645` | Port for the HTTP callback server |
-| `path` | `/wecom/callback` | URL path for the callback endpoint |
-
-## Multi-App Routing
-
-For enterprises running multiple self-built apps (e.g., across different departments or subsidiaries), configure the `apps` list in `config.yaml`:
-
-```yaml
-platforms:
-  wecom_callback:
-    enabled: true
-    extra:
-      host: "0.0.0.0"
-      port: 8645
-      apps:
-        - name: "dept-a"
-          corp_id: "ww_corp_a"
-          corp_secret: "secret-a"
-          agent_id: "1000002"
-          token: "token-a"
-          encoding_aes_key: "key-a-43-chars..."
-        - name: "dept-b"
-          corp_id: "ww_corp_b"
-          corp_secret: "secret-b"
-          agent_id: "1000003"
-          token: "token-b"
-          encoding_aes_key: "key-b-43-chars..."
-```
-
-Users are scoped by `corp_id:user_id` to prevent cross-corp collisions. When a user sends a message, the adapter records which app (corp) they belong to and routes replies through the correct app's access token.
-
-## Access Control
-
-Restrict which users can interact with the app:
-
-```bash
-# Allowlist specific users
-WECOM_CALLBACK_ALLOWED_USERS=zhangsan,lisi,wangwu
-
-# Or allow all users
-WECOM_CALLBACK_ALLOW_ALL_USERS=true
-```
-
-## Endpoints
-
-The adapter exposes:
-
-| Method | Path | Purpose |
-|--------|------|---------|
-| GET | `/wecom/callback` | URL verification handshake (WeCom sends this during setup) |
-| POST | `/wecom/callback` | Encrypted message callback (WeCom sends user messages here) |
-| GET | `/health` | Health check — returns `{"status": "ok"}` |
-
-## Encryption
-
-All callback payloads are encrypted with AES-CBC using the EncodingAESKey. The adapter handles:
-
-- **Inbound**: Decrypt XML payload, verify SHA1 signature, and refuse a signed timestamp more than 5 minutes from the gateway's clock (replay protection)
-- **Outbound**: Replies sent via proactive API (not encrypted callback response)
-
-The crypto implementation is compatible with Tencent's official WXBizMsgCrypt SDK.
-
-## Limitations
-
-- **No streaming** — replies arrive as complete messages after the agent finishes
-- **No typing indicators** — the callback model doesn't support typing status
-- **Text only** — currently supports text messages for input; image/file/voice input not yet implemented. The agent is aware of outbound media capabilities via the WeCom platform hint (images, documents, video, voice).
-- **Response latency** — agent sessions take 3–30 minutes; users see the reply when processing completes
-- **2048-byte text messages** — WeCom keeps only the first 2048 bytes of a text message, so longer replies (and cron output) are split across several messages; CJK text fits roughly 680 characters per message
-
-## Troubleshooting
-
-**Signature verification failing.**
-WeCom signs every request with the **Token** you registered in the admin
-console. A mismatch between the token configured in Hermes and the token the
-admin console expects is the most common cause. Re-copy both the **Token** and
-**EncodingAESKey** from the admin console — they're easy to truncate. Whitespace
-in `~/.hermes/.env` values around `=` will also break signature checks, and so
-does a gateway host clock more than 5 minutes off (the signed timestamp is
-refused as a replay; keep NTP on). After fixing, restart `hermes gateway run`.
-
-**Callback URL not reachable / verification step fails.**
-WeCom hits the public URL you registered. Confirm:
-1. Your reverse proxy / tunnel forwards `/wecom/callback` to the gateway's port.
-2. The URL in the admin console is HTTPS (WeCom rejects plain HTTP).
-3. From outside your network, `curl -i https://<your-domain>/wecom/callback`
-   returns something other than a timeout (a 4xx without query params is fine —
-   it just means the listener is reachable).
-
-**Port not reachable / listener not bound.**
-Check `hermes gateway run` logs for the bound host/port. If the adapter bound to
-`127.0.0.1` you must front it with a reverse proxy or tunnel — WeCom's servers
-can't reach loopback. Leave `extra.host` unset so the default dual-stack
-bind (all interfaces, IPv4+IPv6) applies, or pin an interface in `config.yaml` (plus
-`allowed_source_cidrs` if exposing directly) or keep loopback and use a tunnel
-such as Cloudflare Tunnel / nginx.
+"From before the move" means the profile's `config.yaml` carries a schema stamp below 55 (`_config_version`), or recorded WeCom use when it reached 55. A profile with WeCom settings only in `.env` and no stamped `config.yaml` looks exactly like a new setup, so it is told the command instead: if you ran WeCom that way before upgrading, run `hermes plugins install wecom` once.
+:::
 
 ---
 
@@ -105492,335 +104661,29 @@ such as Cloudflare Tunnel / nginx.
 
 # Weixin (WeChat)
 
-Python dependency commands on this page use a
-[PM-prepared source checkout](../../reference/package-management.md#developer-workflow).
-After a dependency change, reactivate the checkout and restart Hermes.
+Hermes connects to [WeChat](https://weixin.qq.com/) (微信) personal accounts through Tencent's **iLink Bot API**. This is not WeCom (Enterprise WeChat); for that, see the [WeCom adapter](./wecom.md).
 
-Connect Hermes to [WeChat](https://weixin.qq.com/) (微信), Tencent's personal messaging platform. The adapter uses Tencent's **iLink Bot API** for personal WeChat accounts — this is distinct from WeCom (Enterprise WeChat). Messages are delivered via long-polling, so no public endpoint or webhook is required.
+The Weixin gateway platform is no longer part of Hermes core. It ships as the official `weixin` plugin in [NousResearch/hermes-official-plugins](https://github.com/NousResearch/hermes-official-plugins/tree/main/weixin), maintained by Nous Research. The plugin repository has the full guide: access policies, media, context tokens and troubleshooting.
 
-:::info
-This adapter is for **personal WeChat accounts** (微信). If you need enterprise/corporate WeChat, see the [WeCom adapter](./wecom.md) instead.
-:::
+## Install
 
-:::warning iLink bot identity — ordinary WeChat groups may not work
-QR login connects Hermes to an **iLink bot identity** (e.g. `a5ace6fd482e@im.bot`), **not** a fully scriptable ordinary personal WeChat account. Consequences:
-
-- The iLink bot identity generally **cannot be invited into ordinary WeChat groups** the way a normal contact can.
-- iLink typically **does not deliver ordinary WeChat group events** (including `@`-mentions of the personal account used for QR login) to the gateway for most bot-type accounts.
-- `@`-mentioning the personal WeChat account used to scan the QR code is **not** the same as `@`-mentioning the iLink bot — the bot is a separate identity.
-- The `WEIXIN_GROUP_POLICY` / `WEIXIN_GROUP_ALLOWED_USERS` settings below only take effect when iLink actually returns group events for your account type. If it doesn't, group messages will never reach Hermes regardless of policy.
-
-In practice, most deployments only get DMs to the iLink bot working reliably. If group delivery doesn't work after configuration, the limitation is on the iLink side, not in Hermes. The gateway logs a `WARNING` at startup whenever `WEIXIN_GROUP_POLICY` is set to anything other than `disabled`.
-:::
-
-## Prerequisites
-
-- A personal WeChat account
-- Python packages: `aiohttp` and `cryptography`
-- Terminal QR rendering is included when Hermes is installed with the `messaging` extra
-
-Install the required dependencies:
+Nothing to do: the `weixin` plugin is installed automatically on every Hermes home. To reinstall it (for example after `hermes plugins remove weixin`):
 
 ```bash
-# Includes aiohttp and terminal QR code support
-python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
+hermes plugins install weixin
 ```
+
+Plugins are installed per profile; use `hermes -p <profile> plugins install weixin` for another profile. Restart the gateway afterwards so it serves the platform.
 
 ## Setup
 
-### 1. Run the Setup Wizard
+Setup is unchanged. Run `hermes gateway setup`, pick **Weixin**, and scan the QR code with WeChat to log in. The wizard saves the iLink credentials to your `.env`.
 
-The easiest way to connect your WeChat account is through the interactive setup:
+Every name stays the same: the `WEIXIN_*` environment variables (`WEIXIN_ACCOUNT_ID`, `WEIXIN_TOKEN`, `WEIXIN_BASE_URL`, `WEIXIN_DM_POLICY`, `WEIXIN_HOME_CHANNEL`, ...), the `platforms.weixin` block in `config.yaml`, the saved accounts under `weixin/accounts/` in your Hermes home, and the `hermes-weixin` toolset.
 
-```bash
-hermes gateway setup
-```
-
-Select **Weixin** when prompted. The wizard will:
-
-1. Request a QR code from the iLink Bot API
-2. Display the QR code in your terminal (or provide a URL)
-3. Wait for you to scan the QR code with the WeChat mobile app
-4. Prompt you to confirm the login on your phone
-5. Save the account credentials automatically to `~/.hermes/weixin/accounts/`
-
-Once confirmed, you'll see a message like:
-
-```
-微信连接成功，account_id=your-account-id
-```
-
-The wizard stores the `account_id`, `token`, and `base_url` so you don't need to configure them manually.
-
-### 2. Configure Environment Variables
-
-After initial QR login, set at minimum the account ID in `~/.hermes/.env`:
-
-```bash
-WEIXIN_ACCOUNT_ID=your-account-id
-
-# Optional: override the token (normally auto-saved from QR login)
-# WEIXIN_TOKEN=your-bot-token
-
-# Optional: restrict access
-WEIXIN_DM_POLICY=open
-WEIXIN_ALLOWED_USERS=user_id_1,user_id_2
-
-# Optional: restore legacy multiline splitting behavior
-# WEIXIN_SPLIT_MULTILINE_MESSAGES=true
-
-# Optional: home channel for cron/notifications
-WEIXIN_HOME_CHANNEL=chat_id
-WEIXIN_HOME_CHANNEL_NAME=Home
-```
-
-### 3. Start the Gateway
-
-```bash
-hermes gateway
-```
-
-The adapter will restore saved credentials, connect to the iLink API, and begin long-polling for messages.
-
-## Features
-
-- **Long-poll transport** — no public endpoint, webhook, or WebSocket needed
-- **QR code login** — scan-to-connect setup via `hermes gateway setup`
-- **DM messaging** — configurable access policies; group messaging depends on iLink actually delivering group events for the connected identity (often not the case for iLink bot accounts — see the warning above)
-- **Media support** — images, video, files, and voice messages
-- **AES-128-ECB encrypted CDN** — automatic encryption/decryption for all media transfers
-- **Context token persistence** — disk-backed reply continuity across restarts
-- **Markdown formatting** — preserves Markdown, including headers, tables, and code blocks, so WeChat clients that support Markdown can render it natively
-- **Smart message chunking** — messages stay as a single bubble when under the limit; only oversized payloads split at logical boundaries
-- **Typing indicators** — shows "typing…" status in the WeChat client while the agent processes
-- **SSRF protection** — outbound media URLs are validated before download
-- **Message deduplication** — 5-minute sliding window prevents double-processing
-- **Automatic retry with backoff** — recovers from transient API errors
-
-## Configuration Options
-
-Set these in `config.yaml` under `platforms.weixin.extra`:
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `account_id` | — | iLink Bot account ID (required) |
-| `token` | — | iLink Bot token (required, auto-saved from QR login) |
-| `base_url` | `https://ilinkai.weixin.qq.com` | iLink API base URL |
-| `cdn_base_url` | `https://novac2c.cdn.weixin.qq.com/c2c` | CDN base URL for media transfer |
-| `dm_policy` | `open` | DM access: `open`, `allowlist`, `disabled`, `pairing` |
-| `group_policy` | `disabled` | Group access: `open`, `allowlist`, `disabled` |
-| `allow_from` | `[]` | User IDs allowed for DMs (when dm_policy=allowlist) |
-| `group_allow_from` | `[]` | Group IDs allowed (when group_policy=allowlist) |
-| `split_multiline_messages` | `false` | When `true`, split multi-line replies into multiple chat messages (legacy behavior). When `false`, keep multi-line replies as one message unless they exceed the length limit. |
-| `text_batch_delay_seconds` | `0.3` | Quiet period (seconds, max `2.0`) before a buffered burst of rapid text messages is flushed as one combined request. iLink delivers messages individually, so this debounce avoids one agent invocation per fragment. Set `0` to dispatch each message immediately. |
-| `text_batch_split_delay_seconds` | `1.0` | Extended flush delay (max `4.0`; never below `text_batch_delay_seconds`) used when the latest fragment is near the split threshold (long messages iLink may have chunked). |
-
-## Access Policies
-
-### DM Policy
-
-Controls who can send direct messages to the bot:
-
-| Value | Behavior |
-|-------|----------|
-| `open` | Anyone can DM the bot (default) |
-| `allowlist` | Only user IDs in `allow_from` can DM |
-| `disabled` | All DMs are ignored |
-| `pairing` | Pairing mode (for initial setup) |
-
-```bash
-WEIXIN_DM_POLICY=allowlist
-WEIXIN_ALLOWED_USERS=user_id_1,user_id_2
-```
-
-`WEIXIN_ALLOWED_USERS` is an **inbound filter**, not an invitation system. QR
-login connects one iLink bot identity to Hermes. Other people do not scan the
-Hermes QR code with their own accounts; they must message the connected iLink
-bot/contact through WeChat, and Hermes will process the DM only if the sender's
-Weixin user ID is present in `WEIXIN_ALLOWED_USERS`.
-
-A practical setup flow is:
-
-1. Pair Hermes once with `hermes gateway setup` and note the connected iLink bot
-   account.
-2. Have each allowed user send a direct message to that bot/contact.
-3. Read the sender/user ID from the gateway logs or the inbound event payload.
-4. Add those IDs to `WEIXIN_ALLOWED_USERS`, then restart the gateway.
-
-If only the account that scanned the QR code can talk to Hermes, verify that the
-other users are messaging the iLink bot identity itself, not the personal WeChat
-account that performed the QR login. The iLink bot is a separate identity, and
-ordinary WeChat contact/group routing can be limited by Tencent's iLink behavior.
-
-### Group Policy
-
-Controls which groups the bot responds in **when iLink delivers group events for the connected identity**. For QR-login iLink bot identities (e.g. `...@im.bot`), group events are typically not delivered at all, so this policy may have no effect — see the iLink bot limitation warning at the top of the page.
-
-| Value | Behavior |
-|-------|----------|
-| `open` | Bot responds in all groups (if events are delivered) |
-| `allowlist` | Bot only responds in group IDs listed in `group_allow_from` (if events are delivered) |
-| `disabled` | All group messages are ignored (default) |
-
-```bash
-WEIXIN_GROUP_POLICY=allowlist
-# NOTE: this is a comma-separated list of group chat IDs, NOT member user IDs,
-# despite the variable name containing "USERS". Keep this in mind when configuring.
-WEIXIN_GROUP_ALLOWED_USERS=group_id_1,group_id_2
-```
-
-:::note
-The default group policy is `disabled` for Weixin (unlike WeCom where it defaults to `open`). This is intentional — personal WeChat accounts may be in many groups, and iLink bot identities typically can't receive ordinary WeChat group messages at all. The gateway logs a `WARNING` at startup if you set `WEIXIN_GROUP_POLICY` to anything other than `disabled`.
+:::info Upgrading from a release that bundled Weixin
+Nothing to do. `hermes update`, or the first start of each profile, installs the plugin from the catalog. Existing credentials, access policies and home channels keep working.
 :::
-
-## Media Support
-
-### Inbound (receiving)
-
-The adapter receives media attachments from users, downloads them from the WeChat CDN, decrypts them, and caches them locally for agent processing:
-
-| Type | How it's handled |
-|------|-----------------| 
-| **Images** | Downloaded, AES-decrypted, and cached as JPEG. |
-| **Video** | Downloaded, AES-decrypted, and cached as MP4. |
-| **Files** | Downloaded, AES-decrypted, and cached. Original filename is preserved. |
-| **Voice** | If a text transcription is available, it's extracted as text. Otherwise the audio (SILK format) is downloaded and cached. |
-
-**Quoted messages:** Media from quoted (replied-to) messages is also extracted, so the agent has context about what the user is replying to.
-
-### AES-128-ECB Encrypted CDN
-
-WeChat media files are transferred through an encrypted CDN. The adapter handles this transparently:
-
-- **Inbound:** Encrypted media is downloaded from the CDN using `encrypted_query_param` URLs, then decrypted with AES-128-ECB using the per-file key provided in the message payload.
-- **Outbound:** Files are encrypted locally with a random AES-128-ECB key, uploaded to the CDN, and the encrypted reference is included in the outbound message.
-- The AES key is 16 bytes (128-bit). Keys may arrive as raw base64 or hex-encoded — the adapter handles both formats.
-- This requires the `cryptography` Python package.
-
-No configuration is needed — encryption and decryption happen automatically.
-
-### Outbound (sending)
-
-| Method | What it sends |
-|--------|--------------|
-| `send` | Text messages with Markdown formatting | 
-| `send_image` / `send_image_file` | Native image messages (via CDN upload) |
-| `send_document` | File attachments (via CDN upload) |
-| `send_video` | Video messages (via CDN upload) |
-
-All outbound media goes through the encrypted CDN upload flow:
-
-1. Generate a random AES-128 key
-2. Encrypt the file with AES-128-ECB + PKCS#7 padding
-3. Request an upload URL from the iLink API (`getuploadurl`)
-4. Upload the ciphertext to the CDN
-5. Send the message with the encrypted media reference
-
-## Context Token Persistence
-
-The iLink Bot API requires a `context_token` to be echoed back with each outbound message for a given peer. The adapter maintains a disk-backed context token store:
-
-- Tokens are saved per account+peer to `~/.hermes/weixin/accounts/<account_id>.context-tokens.json`
-- On startup, previously saved tokens are restored
-- Every inbound message updates the stored token for that sender
-- Outbound messages automatically include the latest context token
-
-This ensures reply continuity even after gateway restarts.
-
-## Markdown Formatting
-
-WeChat clients connected through the iLink Bot API can render Markdown directly, so the adapter preserves Markdown instead of rewriting it:
-
-- **Headers** stay as Markdown headings (`#`, `##`, ...)
-- **Tables** stay as Markdown tables
-- **Code fences** stay as fenced code blocks
-- **Excessive blank lines** are collapsed to double newlines outside fenced code blocks
-
-## Message Chunking
-
-Messages are delivered as a single chat message whenever they fit within the platform limit. Only oversized payloads are split for delivery:
-
-- Maximum message length: **4000 characters**
-- Messages under the limit stay intact even when they contain multiple paragraphs or line breaks
-- Oversized messages split at logical boundaries (paragraphs, blank lines, code fences)
-- Code fences are kept intact whenever possible (never split mid-block unless the fence itself exceeds the limit)
-- Oversized individual blocks fall back to the base adapter's truncation logic
-- A 0.3 s inter-chunk delay prevents WeChat rate-limit drops when multiple chunks are sent
-
-## Typing Indicators
-
-The adapter shows typing status in the WeChat client:
-
-1. When a message arrives, the adapter fetches a `typing_ticket` via the `getconfig` API
-2. Typing tickets are cached for 10 minutes per user
-3. `send_typing` sends a typing-start signal; `stop_typing` sends a typing-stop signal
-4. The gateway automatically triggers typing indicators while the agent processes a message
-
-## Long-Poll Connection
-
-The adapter uses HTTP long-polling (not WebSocket) to receive messages:
-
-### How It Works
-
-1. **Connect:** Validates credentials and starts the poll loop
-2. **Poll:** Calls `getupdates` with a 35-second timeout; the server holds the request until messages arrive or the timeout expires
-3. **Dispatch:** Inbound messages are dispatched concurrently via `asyncio.create_task`
-4. **Sync buffer:** A persistent sync cursor (`get_updates_buf`) is saved to disk so the adapter resumes from the correct position after restarts
-
-### Retry Behavior
-
-On API errors, the adapter uses a simple retry strategy:
-
-| Condition | Behavior |
-|-----------|----------|
-| Transient error (1st–2nd) | Retry after 2 seconds |
-| Repeated errors (3+) | Back off for 30 seconds, then reset counter |
-| Session expired (`errcode=-14`) | Pause for 10 minutes (re-login may be needed) |
-| Timeout | Immediately re-poll (normal long-poll behavior) |
-
-### Deduplication
-
-Inbound messages are deduplicated using message IDs with a 5-minute window. This prevents double-processing during network hiccups or overlapping poll responses.
-
-### Token Lock
-
-Only one Weixin gateway instance can use a given token at a time. The adapter acquires a scoped lock on startup and releases it on shutdown. If another gateway is already using the same token, startup fails with an informative error message.
-
-## All Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `WEIXIN_ACCOUNT_ID` | ✅ | — | iLink Bot account ID (from QR login) |
-| `WEIXIN_TOKEN` | ✅ | — | iLink Bot token (auto-saved from QR login) |
-| `WEIXIN_BASE_URL` | — | `https://ilinkai.weixin.qq.com` | iLink API base URL |
-| `WEIXIN_CDN_BASE_URL` | — | `https://novac2c.cdn.weixin.qq.com/c2c` | CDN base URL for media transfer |
-| `WEIXIN_DM_POLICY` | — | `open` | DM access policy: `open`, `allowlist`, `disabled`, `pairing` |
-| `WEIXIN_GROUP_POLICY` | — | `disabled` | Group access policy: `open`, `allowlist`, `disabled` |
-| `WEIXIN_ALLOWED_USERS` | — | _(empty)_ | Comma-separated user IDs for DM allowlist |
-| `WEIXIN_GROUP_ALLOWED_USERS` | — | _(empty)_ | Comma-separated **group chat IDs** (not member user IDs) for group allowlist. The variable name is legacy — it expects group IDs, not user IDs. |
-| `WEIXIN_HOME_CHANNEL` | — | — | Chat ID for cron/notification output |
-| `WEIXIN_HOME_CHANNEL_NAME` | — | `Home` | Display name for the home channel |
-| `WEIXIN_ALLOW_ALL_USERS` | — | — | Gateway-level flag to allow all users (used by setup wizard) |
-
-## Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| `Weixin startup failed: aiohttp and cryptography are required` | Install both: `python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"` |
-| `Weixin startup failed: WEIXIN_TOKEN is required` | Run `hermes gateway setup` to complete QR login, or set `WEIXIN_TOKEN` manually |
-| `Weixin startup failed: WEIXIN_ACCOUNT_ID is required` | Set `WEIXIN_ACCOUNT_ID` in your `.env` or run `hermes gateway setup` |
-| `Another local Hermes gateway is already using this Weixin token` | Stop the other gateway instance first — only one poller per token is allowed |
-| Session expired (`errcode=-14`) | Your login session has expired. Re-run `hermes gateway setup` to scan a new QR code |
-| Proactive send (cron / notification) fails with `ret=-2 errmsg=prepare failed` or `unknown error` | The peer's `context_token` went stale (no recent inbound message from them). The adapter treats this as a stale session — not a rate limit — and re-sends once without the token, so the message still arrives. If iLink still answers `prepare failed` (or there was no token to drop — a freshly paired bot), the send (text or media) fails with `iLink sendmessage session not ready … the user must send the bot a message first (or re-pair)`; the rate-limit cooldown never opens for it. Only other `-2` responses trigger the rate-limit backoff/cooldown, and that cooldown error carries the raw `ret`/`errcode`/`errmsg` |
-| QR code expired during setup | The QR auto-refreshes up to 3 times. If it keeps expiring, check your network connection |
-| Bot doesn't respond to DMs | Check `WEIXIN_DM_POLICY` — if set to `allowlist`, the sender must be in `WEIXIN_ALLOWED_USERS` |
-| Bot ignores group messages | Group policy defaults to `disabled`. Set `WEIXIN_GROUP_POLICY=open` or `allowlist` — but note that QR-login iLink bot identities (`...@im.bot`) typically cannot receive ordinary WeChat group messages at all. If the gateway logs show no raw inbound events for group messages, the limitation is on the iLink side, not in Hermes. |
-| Media download/upload fails | Ensure `cryptography` is installed. Check network access to `novac2c.cdn.weixin.qq.com` |
-| `Blocked unsafe URL (SSRF protection)` | The outbound media URL points to a private/internal address. Only public URLs are allowed |
-| Voice messages show as text | If WeChat provides a transcription, the adapter uses the text. This is expected behavior |
-| Messages appear duplicated | The adapter deduplicates by message ID. If you see duplicates, check if multiple gateway instances are running |
-| `iLink POST ... HTTP 4xx/5xx` | API error from the iLink service. Check your token validity and network connectivity |
-| Terminal QR code doesn't render | Reinstall with the messaging extra: `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"`. Alternatively, open the URL printed above the QR |
 
 ---
 
@@ -106086,7 +104949,7 @@ When the agent invokes any of these flows, Hermes uses WhatsApp's native interac
 
 - **`clarify` tool** — multi-choice questions render as quick-reply buttons (1–3 choices) or a tap-to-open list sheet (4+ choices). Picking "✏️ Other" lets the user type a free-form answer that the agent receives as the resolution.
 - **Dangerous-command approvals** — when the agent's terminal/code execution hits a gated command, the user sees `✅ Approve` / `❌ Deny` buttons instead of needing to type `/approve` or `/deny`.
-- **Slash-command confirmations** — privileged commands like `/reload-mcp` show `✅ Approve Once` / `🔒 Always` / `❌ Cancel` buttons.
+- **Slash-command confirmations** — privileged commands like `/reload mcp` show `✅ Approve Once` / `🔒 Always` / `❌ Cancel` buttons.
 
 All interactive prompts gracefully degrade to plain text if the buttons fail to render (e.g. on legacy WhatsApp clients).
 
@@ -107339,7 +106202,7 @@ default profile's. MCP servers are connected **per profile**: two profiles that
 both name a server `github` with their own token get two connections and each
 sees only its own tools; profiles whose `mcp_servers` entry is identical (same
 route *and* credentials, including mTLS `client_cert`/`client_key`) share one
-connection, and an owner's `/reload-mcp`
+connection, and an owner's `/reload mcp`
 re-registers the sharing profiles' tools without them reloading. `auth: oauth`
 servers are never shared across profiles: each profile holds its own token under
 its own `mcp-tokens/` and opens its own connection. Startup connects profiles one
@@ -107384,13 +106247,13 @@ clear error — it never falls back to the default profile's bot.
 Tool and memory-provider credentials follow the same rule. Hosted OCR
 (`FIRECRAWL_API_KEY`), Modal / Browser Use cloud gates, the mem0 OSS OpenAI
 key, xAI video, and every memory-provider identity (`MEM0_USER_ID`,
-`SUPERMEMORY_CONTAINER_TAG`, `RETAINDB_PROJECT`, `OPENVIKING_ACCOUNT/USER`,
+`SUPERMEMORY_CONTAINER_TAG`, `OPENVIKING_ACCOUNT/USER`,
 `HINDSIGHT_BANK_ID`, `HERMES_HONCHO_HOST`) are read from the routed profile's
 `.env`, so a secondary profile's memories land in **its** account/bank/project
 (or the provider's per-profile default), never the default profile's. Custom
 endpoints travel with their keys — `OPENAI_BASE_URL`, `XAI_BASE_URL`,
 `NOUS_INFERENCE_BASE_URL`, `GATEWAY_PROXY_URL`, Firecrawl / Browserbase /
-RetainDB / Supermemory / Honcho / Hindsight URLs — so a profile's key is never
+Supermemory / Honcho / Hindsight URLs — so a profile's key is never
 sent to another profile's proxy or self-hosted server. `WEIXIN_HOME_CHANNEL`,
 `HERMES_LANGUAGE` and `display.language`, and `hooks.outbound[].secret_env` are
 likewise per profile, and end-of-session memory extraction for an evicted

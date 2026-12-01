@@ -477,7 +477,7 @@ On a messaging platform, approve a skill from its gist + metadata, or open `/ski
 
 ## External Memory Providers<a href="#external-memory-providers" class="hash-link" aria-label="Direct link to External Memory Providers" translate="no" title="Direct link to External Memory Providers">​</a>
 
-For deeper, persistent memory that goes beyond MEMORY.md and USER.md, Hermes ships with 2 external memory provider plugins — RetainDB and ByteRover — and more, such as Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic, are available from the [plugin catalog](/docs/user-guide/features/plugins) via `hermes plugins install <name>`.
+For deeper, persistent memory that goes beyond MEMORY.md and USER.md, external memory provider plugins such as Honcho, Hindsight, Supermemory, Mem0, OpenViking and Holographic (plus the unsupported Hermes Labs ByteRover and RetainDB plugins) are available from the [plugin catalog](/docs/user-guide/features/plugins) via `hermes plugins install <name>`.
 
 External providers run **alongside** built-in memory (never replacing it) and add capabilities like knowledge graphs, semantic search, automatic fact extraction, and cross-session user modeling.
 

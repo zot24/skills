@@ -667,6 +667,11 @@ paths:
                   error:
                     type: string
                     example: Request timed out
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '500':
           description: Server error
           content:
@@ -683,6 +688,11 @@ paths:
                   error:
                     type: string
                     example: An unexpected error occurred on the server.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
       security:
         - bearerAuth: []
 components:
@@ -730,7 +740,8 @@ components:
             in milliseconds. If a cached version of the page is older than this
             value, the page will be scraped. If you do not need extremely fresh
             data, enabling this can speed up your scrapes by 500%. Defaults to 2
-            days.
+            days. Values above 7 days (604800000 ms) are silently capped at 7
+            days (soft maximum), except in lockdown mode.
           default: 172800000
         minAge:
           type: integer
@@ -1156,9 +1167,10 @@ components:
             request itself could leak sensitive information. On cache miss,
             returns a 404 with error code SCRAPE_LOCKDOWN_CACHE_MISS (the URL is
             never logged on miss). Lockdown requests are treated as zero data
-            retention. Default maxAge is extended to 2 years so existing cached
-            pages remain eligible. Billed at 5 credits on hit, 1 credit on cache
-            miss.
+            retention. Default maxAge is extended to 2 years and lockdown
+            requests are exempt from the 7-day maxAge soft cap so existing
+            cached pages remain eligible. Billed at 5 credits on hit, 1 credit
+            on cache miss.
           default: false
         checkPromptInjection:
           type: boolean

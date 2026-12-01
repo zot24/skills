@@ -13,7 +13,7 @@ Portfolio Dashboards
 A tour of the home dashboard. What every card means and how to read it.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 The home dashboard is the at-a-glance view of your portfolio. This page walks through each card so you know what you’re looking at, and where to dig in.

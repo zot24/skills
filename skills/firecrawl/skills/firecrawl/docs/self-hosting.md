@@ -88,7 +88,7 @@ curl \
   --silent \
   --show-error \
   --max-time 5 \
-  http://localhost:3002/v0/health/readiness
+  http://localhost:3002/health/readiness
 ```
 
 

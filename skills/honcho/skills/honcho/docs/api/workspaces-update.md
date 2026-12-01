@@ -29,7 +29,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.6.1
+  version: 3.7.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -121,6 +121,11 @@ components:
           type: string
           format: date-time
           title: Created At
+        auto:
+          type: boolean
+          title: Auto
+          description: Whether the workspace is an auto workspace
+          default: false
       type: object
       required:
         - id

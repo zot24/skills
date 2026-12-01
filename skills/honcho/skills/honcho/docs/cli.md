@@ -24,6 +24,7 @@ This only installs the `honcho` command. It does not start a server. Use `honcho
 
 ```bash theme={null}
 honcho init                 # Honcho API key or browser login + server URL (talk *to* Honcho)
+honcho install              # add Honcho to the AI agents on this machine (Claude Code, Codex, Hermes, OpenClaw, Pi, …)
 honcho start --setup basic  # local stack: LLM provider key + Docker (not set by init)
 honcho doctor               # verify your config + connectivity
 honcho                      # show banner + command list
@@ -361,6 +362,167 @@ Show help message.
 honcho help
 ```
 
+## honcho ingest
+
+Experimental: import source records into an auto workspace, review them, and derive. Off by default: set HONCHO\_EXPERIMENTAL=1.
+
+> [accordion] derive
+>
+> Experimental: Derive the records imported with `--derive later`.
+>
+> Releases every deferred record for derivation. Exclusions made before this
+> apply; changes made after it only affect records released later.
+>
+> ```bash
+> honcho ingest derive
+> ```
+>
+> **--watch** `boolean`
+>
+> Follow the queue until derivation finishes.
+
+> [accordion] from
+>
+> Experimental: import straight from an installed connector, such as `github`.
+>
+> The source's own options follow its name: `honcho ingest from github --help`
+> shows them. Records are sent the way `ingest import` sends a file: deriving
+> later, and holding back bot records no person interacted with, judged one
+> container at a time. `--derive`, `--bots`, `-w` and `--json` are this
+> command's own; everything else goes to the source.
+>
+> ```bash
+> honcho ingest from [<source>]
+> ```
+>
+> **source** `string`
+>
+> **--derive** `string` (default: later)
+>
+> later (default): store without deriving until `honcho ingest derive`; now: derive as records arrive.
+>
+> **--bots** `string` (default: interacted)
+>
+> Bot records to import. interacted (default): only those a person replied to or mentioned the bot about; all; none.
+
+> [accordion] import
+>
+> Experimental: Import source records, such as a connector's `records.jsonl`.
+>
+> Each record becomes a message; its container picks the session and its
+> author and participants the peers. Records already imported come back as
+> duplicates, so running the same import again is safe.
+>
+> Bot records no person interacted with are held back by default: nothing is
+> derived about a bot, but its text is read as context around the people, so
+> unanswered bot posts cost tokens. The file is read whole first, since a
+> reply can come after what it answers. `--bots all` imports them too.
+>
+> `--check` validates every line against the ingest record format without a
+> workspace or credentials, and sends nothing.
+>
+> ```bash
+> honcho ingest import <file>
+> ```
+>
+> **file** `string` *required*
+>
+> **--derive** `string` (default: later)
+>
+> later (default): store without deriving until `honcho ingest derive`; now: derive as records arrive.
+>
+> **--bots** `string` (default: interacted)
+>
+> Bot records to import. interacted (default): only those a person replied to or mentioned the bot about; all; none.
+>
+> **--check** `boolean`
+>
+> Validate every line and report what would be sent; send nothing.
+
+> [accordion] link
+>
+> Experimental: Treat several imported accounts as one person, from the next import on.
+>
+> Every account of the other people maps to the first. Nothing already
+> imported moves, so an import that already holds their records is reset
+> first: `honcho ingest link 1 24 --reset`, then `honcho ingest import` again.
+>
+> ```bash
+> honcho ingest link <refs>
+> ```
+>
+> **refs** `string` *required*
+>
+> **--keep** `string`
+>
+> Keep this peer ID, taken literally (any peer, including one no import created); every person in REFS is linked into it.
+>
+> **--reset** `boolean`
+>
+> Reset the import first (deletes the imported sessions and waits); the people are found before the reset, so their numbers stay right.
+>
+> **--yes** `boolean`
+>
+> Don't ask before --reset. Short alias: `-y`.
+
+> [accordion] reset
+>
+> Experimental: Delete the imported sessions, to import again after a link or a fix.
+>
+> Deletes every session holding imported records, with their messages.
+> People, their exclusions and links stay; session exclusions go with the
+> sessions. Use it before anything is derived: the import runs again for free.
+>
+> ```bash
+> honcho ingest reset
+> ```
+>
+> **--yes** `boolean`
+>
+> Don't ask for confirmation. Short alias: `-y`.
+>
+> **--wait** `boolean` (default: true)
+>
+> Wait until the deletion has finished. Negate with `--no-wait`.
+
+> [accordion] status
+>
+> Experimental: What the workspace's imports became: records, people and sessions.
+>
+> People and sessions are numbered, most records first; `honcho peer exclude
+>     N` and `honcho session exclude N` take those numbers.
+>
+> ```bash
+> honcho ingest status
+> ```
+>
+> **--limit** `number` (default: 50)
+>
+> People and sessions to list, most records first.
+
+> [accordion] unlink
+>
+> Experimental: Take a linked account back out of a person, from the next import on.
+>
+> As for a link, an import that already holds its records is reset first:
+> `honcho ingest unlink 1 alexdev --reset`, then import again.
+>
+> ```bash
+> honcho ingest unlink <person> <account>
+> ```
+>
+> **person** `string` *required*
+>
+> **account** `string` *required*
+>
+> **--reset** `boolean`
+>
+> Reset the import first (deletes the imported sessions and waits).
+>
+> **--yes** `boolean`
+>
+> Don't ask before --reset. Short alias: `-y`.
+
 ## honcho init
 
 Set API key and server URL in \~/.honcho/config.json.
@@ -531,6 +693,20 @@ List, create, chat with, search, and manage peers and their representations.
 >
 > JSON metadata to associate with the peer.
 
+> [accordion] exclude
+>
+> Experimental: Derive nothing about an imported person (`observe_me` off).
+>
+> Use it between `honcho ingest import` and `honcho ingest derive`, for a bot
+> the source didn't flag or someone who shouldn't be modeled. Their messages
+> are still stored and read as others' context.
+>
+> ```bash
+> honcho peer exclude <ref>
+> ```
+>
+> **ref** `string` *required*
+
 > [accordion] get-metadata
 >
 > Get metadata for a peer.
@@ -540,6 +716,16 @@ List, create, chat with, search, and manage peers and their representations.
 > ```
 >
 > **peer\_id** `string`
+
+> [accordion] include
+>
+> Experimental: Model an imported person again (`observe_me` on).
+>
+> ```bash
+> honcho peer include <ref>
+> ```
+>
+> **ref** `string` *required*
 
 > [accordion] inspect
 >
@@ -759,6 +945,19 @@ List, inspect, view, create, delete, and manage conversation sessions and their 
 >
 > Skip confirmation. Short alias: `-y`.
 
+> [accordion] exclude
+>
+> Experimental: Turn reasoning off for an imported session, such as a noisy channel.
+>
+> Use it between `honcho ingest import` and `honcho ingest derive`. Its
+> messages are still stored and summarized; nothing is derived from them.
+>
+> ```bash
+> honcho session exclude <ref>
+> ```
+>
+> **ref** `string` *required*
+
 > [accordion] get-metadata
 >
 > Get metadata for a session.
@@ -768,6 +967,16 @@ List, inspect, view, create, delete, and manage conversation sessions and their 
 > ```
 >
 > **session\_id** `string`
+
+> [accordion] include
+>
+> Experimental: Turn reasoning back on for an imported session.
+>
+> ```bash
+> honcho session include <ref>
+> ```
+>
+> **ref** `string` *required*
 
 > [accordion] inspect
 >
@@ -1036,6 +1245,10 @@ List, create, inspect, chat, delete, and search workspaces.
 > **--metadata** `string`
 >
 > JSON metadata to associate with the workspace.
+>
+> **--auto** `boolean`
+>
+> Experimental (needs HONCHO\_EXPERIMENTAL=1): create it as an auto workspace, which `honcho ingest import` writes to. Only a new workspace can be made auto.
 
 > [accordion] delete
 >

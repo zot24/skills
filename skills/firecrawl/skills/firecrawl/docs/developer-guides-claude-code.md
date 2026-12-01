@@ -8,7 +8,7 @@
 
 > Search the web and read pages from Claude or your Claude Code session.
 
-Give Claude the context API for AI agents: search the web and read pages from Claude or Claude Code. Choose the setup for the app you use. Both paths are optional; connect only the one you want.
+Give Claude the live web. Search the web and read pages from Claude or Claude Code. Choose the setup for the app you use. Both paths are optional; connect only the one you want.
 
 ## Optional: Add to Claude
 
@@ -71,7 +71,7 @@ Scrape https://firecrawl.dev and explain what it does.
 
 > [card] [Alexandria](https://docs.firecrawl.dev/features/alexandria.md)
 >
-> Discover structured data tools, inspect inputs and pricing, then run them through Firecrawl.
+> Data providers your agent can call. Discover a tool, check inputs and pricing, then run it through Firecrawl.
 
 ## Other connection modes
 

@@ -8,12 +8,12 @@ Get Started
 # Introduction
 
 
-The context API for AI agents. Search the web, scrape any page, and interact with it through one API.
+Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.
 
 
-## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_39crmhkd74t9_" class="cursor-pointer">Get started</span>
+## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_59crmhkd74t9_" class="cursor-pointer">Get started</span>
 
-### <a href="#build-directly-with-the-api" class="anchor-link" aria-label="Navigate to header: Build directly with the API"></a><span id="_R_99crmhkd74t9_" class="cursor-pointer">Build directly with the API</span>
+### <a href="#build-directly-with-the-api" class="anchor-link" aria-label="Navigate to header: Build directly with the API"></a><span id="_R_b9crmhkd74t9_" class="cursor-pointer">Build directly with the API</span>
 
 
 ``` shiki
@@ -27,9 +27,9 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#other-ways-to-get-started" class="anchor-link" aria-label="Navigate to header: Other ways to get started"></a><span id="_R_h9crmhkd74t9_" class="cursor-pointer">Other ways to get started</span>
+## <a href="#other-ways-to-get-started" class="anchor-link" aria-label="Navigate to header: Other ways to get started"></a><span id="_R_j9crmhkd74t9_" class="cursor-pointer">Other ways to get started</span>
 
-### <a href="#install-the-firecrawl-cli" class="anchor-link" aria-label="Navigate to header: Install the Firecrawl CLI"></a><span id="_R_j9crmhkd74t9_" class="cursor-pointer">Install the Firecrawl CLI</span>
+### <a href="#install-the-firecrawl-cli" class="anchor-link" aria-label="Navigate to header: Install the Firecrawl CLI"></a><span id="_R_l9crmhkd74t9_" class="cursor-pointer">Install the Firecrawl CLI</span>
 
 
 ``` shiki
@@ -37,10 +37,10 @@ npx -y firecrawl-cli@latest init --all --browser
 ```
 
 
-### <a href="#set-up-with-an-agent" class="anchor-link" aria-label="Navigate to header: Set up with an agent"></a><span id="_R_r9crmhkd74t9_" class="cursor-pointer">Set up with an agent</span>
+### <a href="#set-up-with-an-agent" class="anchor-link" aria-label="Navigate to header: Set up with an agent"></a><span id="_R_t9crmhkd74t9_" class="cursor-pointer">Set up with an agent</span>
 
 
-### <a href="#build-and-test-directly" class="anchor-link" aria-label="Navigate to header: Build and test directly"></a><span id="_R_139crmhkd74t9_" class="cursor-pointer">Build and test directly</span>
+### <a href="#build-and-test-directly" class="anchor-link" aria-label="Navigate to header: Build and test directly"></a><span id="_R_159crmhkd74t9_" class="cursor-pointer">Build and test directly</span>
 
 
 ## Get your API key
@@ -51,7 +51,7 @@ npx -y firecrawl-cli@latest init --all --browser
 
 ------------------------------------------------------------------------
 
-## <a href="#what-can-firecrawl-do" class="anchor-link" aria-label="Navigate to header: What can Firecrawl do?"></a><span id="_R_199crmhkd74t9_" class="cursor-pointer">What can Firecrawl do?</span>
+## <a href="#what-can-firecrawl-do" class="anchor-link" aria-label="Navigate to header: What can Firecrawl do?"></a><span id="_R_1b9crmhkd74t9_" class="cursor-pointer">What can Firecrawl do?</span>
 
 
 ## Search
@@ -63,13 +63,16 @@ npx -y firecrawl-cli@latest init --all --browser
 ## Interact
 
 
-### <a href="#why-firecrawl" class="anchor-link" aria-label="Navigate to header: Why Firecrawl?"></a><span id="_R_1d9crmhkd74t9_" class="cursor-pointer">Why Firecrawl?</span>
+## Alexandria
 
-- **LLM-ready output**: Clean markdown, structured JSON, screenshots, and more.
-- **Handles the hard stuff**: Proxies, anti-bot, JavaScript rendering, and dynamic content.
-- **Reliable**: Built for production with high uptime and consistent results.
-- **Fast**: Results in seconds, optimized for high throughput.
-- **MCP Server**: Connect Firecrawl to any AI tool via the <a href="/mcp-server" class="link">Model Context Protocol</a>.
+
+### <a href="#why-firecrawl" class="anchor-link" aria-label="Navigate to header: Why Firecrawl?"></a><span id="_R_1n9crmhkd74t9_" class="cursor-pointer">Why Firecrawl?</span>
+
+- **Clean output**: Markdown, structured JSON, screenshots and more.
+- **Handles the hard parts**: JavaScript rendering, retries and dynamic content, and it respects robots.txt.
+- **From the source**: When a data provider has the answer, Alexandria returns structured records with a link to where they came from.
+- **Works where your agent works**: The <a href="/mcp-server" class="link">MCP server</a>, <a href="/sdks/cli" class="link">CLI</a>, <a href="/sdks/overview" class="link">SDKs</a> and <a href="/api-reference/v2-introduction" class="link">API</a> all use the same key.
+- **Open source**: Read the code, run it locally or <a href="/contributing/open-source-or-cloud" class="link">self-host it</a>.
 
 
 <a href="https://www.firecrawl.dev/survey/uilpn?src=docs-alexandria" class="firecrawl-cta-btn-primary firecrawl-cta-btn-inline"><span data-as="p">Start the interview</span></a>
@@ -77,7 +80,7 @@ npx -y firecrawl-cli@latest init --all --browser
 
 ------------------------------------------------------------------------
 
-## <a href="#search" class="anchor-link" aria-label="Navigate to header: Search"></a><span id="_R_1l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Search</span>
+## <a href="#search" class="anchor-link" aria-label="Navigate to header: Search"></a><span id="_R_1v9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Search</span>
 
 
 Python
@@ -189,7 +192,7 @@ Response
 ```
 
 
-## <a href="#scrape" class="anchor-link" aria-label="Navigate to header: Scrape"></a><span id="_R_1t9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Scrape</span>
+## <a href="#scrape" class="anchor-link" aria-label="Navigate to header: Scrape"></a><span id="_R_279crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Scrape</span>
 
 
 Python
@@ -282,7 +285,7 @@ Response
 ```
 
 
-## <a href="#interact" class="anchor-link" aria-label="Navigate to header: Interact"></a><span id="_R_259crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Interact</span>
+## <a href="#interact" class="anchor-link" aria-label="Navigate to header: Interact"></a><span id="_R_2f9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Interact</span>
 
 
 Python
@@ -383,9 +386,9 @@ Response
 ``` shiki
 {
   "success": true,
-  "cdpUrl": "wss://browser.firecrawl.dev/...",
-  "liveViewUrl": "https://liveview.firecrawl.dev/...",
-  "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+  "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+  "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+  "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
   "output": "The iPhone 16 Pro Max (256GB) is priced at $1,199.00.",
   "exitCode": 0,
   "killed": false
@@ -393,9 +396,90 @@ Response
 ```
 
 
+## <a href="#alexandria" class="anchor-link" aria-label="Navigate to header: Alexandria"></a><span id="_R_2n9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Alexandria</span>
+
+
+Python
+
+
+Node
+
+
+CLI
+
+
+``` shiki
+from firecrawl import Firecrawl
+
+firecrawl = Firecrawl(api_key="fc-YOUR-API-KEY")
+
+# Discover data tools alongside web results.
+result = firecrawl.search(
+    "podcast conversations about AI agents",
+    sources=["web", "alexandria"],
+    limit=2,
+)
+
+# Run a tool with the inputs from its contract.
+episodes = firecrawl.scrape(
+    alexandria={
+        "provider": "particle",
+        "capability": "podcasts/episodes/search",
+        "options": {
+            "semantic_search": "AI agents",
+            "limit": 2,
+        },
+    },
+)
+print(episodes.alexandria[0].data)
+```
+
+
+``` shiki
+import { Firecrawl } from 'firecrawl';
+
+const firecrawl = new Firecrawl({ apiKey: "fc-YOUR-API-KEY" });
+
+// Discover data tools alongside web results.
+const result = await firecrawl.search(
+  "podcast conversations about AI agents",
+  {
+    sources: ["web", "alexandria"],
+    limit: 2,
+  },
+);
+
+// Run a tool with the inputs from its contract.
+const episodes = await firecrawl.scrape({
+  alexandria: {
+    provider: "particle",
+    capability: "podcasts/episodes/search",
+    options: {
+      semantic_search: "AI agents",
+      limit: 2,
+    },
+  },
+});
+
+console.log(episodes.alexandria[0].data);
+```
+
+
+``` shiki
+# Find tools alongside web results.
+firecrawl search "podcast conversations about AI agents" --sources web,alexandria --domain-tools --limit 2
+
+# Inspect inputs and pricing.
+firecrawl find-tools --options '{"providers":["particle"],"level":"tools","expand":["options","response"]}' --include-costs
+
+# Run the tool.
+firecrawl scrape particle/podcasts/episodes/search --options '{"keyword_search":"AI agents","limit":2}'
+```
+
+
 ------------------------------------------------------------------------
 
-## <a href="#more-capabilities" class="anchor-link" aria-label="Navigate to header: More capabilities"></a><span id="_R_2f9crmhkd74t9_" class="cursor-pointer">More capabilities</span>
+## <a href="#more-capabilities" class="anchor-link" aria-label="Navigate to header: More capabilities"></a><span id="_R_2v9crmhkd74t9_" class="cursor-pointer">More capabilities</span>
 
 
 ## Agent
@@ -421,7 +505,7 @@ Response
 
 ------------------------------------------------------------------------
 
-## <a href="#resources" class="anchor-link" aria-label="Navigate to header: Resources"></a><span id="_R_2l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Resources</span>
+## <a href="#resources" class="anchor-link" aria-label="Navigate to header: Resources"></a><span id="_R_359crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Resources</span>
 
 
 ## API Reference

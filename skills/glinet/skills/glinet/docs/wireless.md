@@ -22,7 +22,7 @@
 
 # Wireless<a href="#wireless" class="headerlink" title="Permanent link">¶</a>
 
-The content on this page is based on firmware version v4.9 and above. If your device is running a different firmware version, use the selector below to switch to the corresponding guide.
+The content on this page applies to firmware v4.9 and later. If your device is running a different firmware version, use the selector below to switch to the corresponding guide.
 
 
 - [Firmware v4.8 and earlier](../wireless_v4.8/)

@@ -10,7 +10,7 @@
 
 ## Introduction to Firecrawl and n8n
 
-Firecrawl is the context API for AI agents, and the Firecrawl node brings Search, Scrape, Crawl, Map, Interact, and Agent into your n8n workflows. Monitor prices, aggregate content, generate leads, or feed clean context to AI agents, without writing code.
+Firecrawl is the knowledge infrastructure to make your agents smarter. The Firecrawl node brings Search, Scrape, Crawl, Map, Interact, and Agent into your n8n workflows. Monitor prices, aggregate content, generate leads, or feed clean context to AI agents, without writing code.
 
 ![Firecrawl and n8n integration](https://mintcdn.com/firecrawl/ATrkZnTEGYY5UO9D/images/guides/n8n/firecrawl-n8n-integration-hero.png?fit=max\&auto=format\&n=ATrkZnTEGYY5UO9D\&q=85\&s=cb863000a893ef260cfe023e2455c88c)
 

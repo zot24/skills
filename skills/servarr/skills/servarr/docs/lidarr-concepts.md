@@ -12,9 +12,9 @@ Lidarr is a music library management system, data aggregator, and automation pla
 
 Unlike movies and TV shows, music has no consistent set of standards for tagging, naming, or storage. Distribution has shifted from physical media to electronic over decades, which has widened the variation rather than narrowed it. Opinions on how to handle music-library management are wide and varied, and Lidarr has to pick one.
 
-The choice Lidarr makes is to lean on third-party metadata to impose order. Every album and artist in Lidarr corresponds to a record in an external data source, and Lidarr uses that record to categorize, tag, and manage files. Everything else in this page follows from that decision.
+The choice Lidarr makes is to lean on MusicBrainz metadata to impose order. Every album and artist in Lidarr corresponds to a record in MusicBrainz, and Lidarr uses that record to categorize, tag, and manage files. Everything else in this page follows from that decision.
 
-> If the data doesn't exist in third-party services, Lidarr can't manage it.
+> If the data doesn't exist in MusicBrainz, Lidarr can't manage it.
 
 ## <a href="#the-release-model" class="toc-anchor">¶</a> The Release model
 
@@ -29,9 +29,9 @@ Examples of `Releases`:
 
 If something you want to manage doesn't exist as a `Release` in the metadata source, Lidarr can't handle it. Lidarr has no "add it locally only" escape hatch.
 
-Lidarr is audio-only. MusicBrainz marks some recordings as video (music videos, live video streams, etc.). Lidarr skips those entirely and won't search for, grab, or import a release where all tracks carry the video flag.
+Lidarr is audio-only. MusicBrainz marks some recordings as video (music videos, live video streams, etc.). Lidarr skips those entirely and won't search for, grab, or import a release where all tracks carry the video flag. A release group that holds only a music video can be added and removed again on every refresh. See <a href="/lidarr/metadata-troubleshooting#music-video-albums" class="is-internal-link is-valid-page">An album keeps appearing and disappearing</a>.
 
-> You can only manage `Releases` in Lidarr if they exist in third-party services.
+> You can only manage `Releases` in Lidarr if they exist in MusicBrainz.
 
 ## <a href="#release-groups-and-releases" class="toc-anchor">¶</a> Release groups and releases
 
@@ -64,11 +64,13 @@ Consider how many ways the same person can appear:
 
 Each `Release` belongs to exactly one `Artist`. To add a `Release` in Lidarr, find the canonical `Artist` as the metadata source defines it. This isn't necessarily the name on the album cover. It's the name in MusicBrainz. This is the source of most "why can't I add this artist?" problems. See the <a href="/lidarr/faq" class="is-internal-link is-valid-page">FAQ</a> for specific cases.
 
-> You can only manage `Release Artists` in Lidarr if they exist in third-party services.
+> You can only manage `Release Artists` in Lidarr if they exist in MusicBrainz.
 
 ## <a href="#dependence-on-musicbrainz" class="toc-anchor">¶</a> Dependence on MusicBrainz
 
 The metadata source Lidarr relies on is <a href="https://musicbrainz.org/" class="is-external-link">MusicBrainz</a>, a free, community-driven service that exists and survives on user contributions. Lidarr doesn't have its own metadata. It reads MusicBrainz's.
+
+MusicBrainz is the only metadata source Lidarr supports. Some community projects point Lidarr at a different metadata provider, but Lidarr doesn't support them, and the Lidarr team doesn't answer support requests about them.
 
 Two practical consequences follow.
 
@@ -97,7 +99,7 @@ Both are expected with the default Lidarr workflow, and both are answered by und
 
 ### <a href="#hardlinks" class="toc-anchor">¶</a> Hardlinks
 
-If the download folder and the library folder are on the **same filesystem** (same mount, same partition), Lidarr uses a **hardlink** instead of a copy. A hardlink is a second directory entry pointing at the same underlying file. The file appears in both folders but only occupies disk space once. Lidarr can import by hardlink before the torrent finishes seeding, and seeding continues to work on the original file because they are literally the same bytes on disk.
+If the download folder and the library folder are on the **same filesystem** (same mount, same partition), Lidarr uses a **hardlink** instead of a copy. A hardlink is a second directory entry pointing at the same underlying file. The file appears in both folders but only occupies disk space once. Lidarr can import by hardlink before the torrent finishes seeding, and seeding continues to work on the original file because they're literally the same bytes on disk.
 
 If the download folder and the library folder are on **different filesystems**, Lidarr can't hardlink across them and falls back to a copy. The copy doubles the disk space until the download client cleans up its side.
 
@@ -115,8 +117,8 @@ Lidarr is built around the `Release` model. If your library doesn't fit that mod
 
 - **A loose collection of files.** Files from multiple artists (not compilations) or multiple `Releases` sharing a single folder. Low-to-no-curation libraries won't work with Lidarr. Don't try.
 - **Classical music libraries.** Classical releases typically have extensive tagging requirements, and `Release` metadata on MusicBrainz is often missing or incorrect. You can use Lidarr, but expect substantial manual work.
-- **Singles-heavy libraries.** Many singles aren't actual `Releases` in MusicBrainz. Third-party data sources return no metadata for them, so they can't be automated.
-- **Mixes, beats, and samples.** Libraries made of DJ mixes, beat packs, or producer samples (Beatport-style content). These aren't `Releases` in the metadata sources and Lidarr can't manage them. This does *not* apply to albums in the Electronic genre, which are fine.
+- **Singles-heavy libraries.** Many singles aren't actual `Releases` in MusicBrainz. Lidarr gets no metadata for them, so they can't be automated.
+- **Mixes, beats, and samples.** Libraries made of DJ mixes, beat packs, or producer samples (Beatport-style content). These aren't `Releases` in MusicBrainz and Lidarr can't manage them. This *doesn't* apply to albums in the Electronic genre, which are fine.
 
 If most of your library falls into one of the above categories, Lidarr may not be the right tool. If only part of your library does, you can still use Lidarr for the rest. Just expect to manage the problematic portion by hand.
 

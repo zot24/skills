@@ -8,7 +8,7 @@
 
 > Use Firecrawl as a tool inside Microsoft AutoGen multi-agent conversations.
 
-Integrate Firecrawl, the context API for AI agents, with [Microsoft AutoGen](https://github.com/microsoft/autogen) to give multi-agent conversations live web search and scrape tools. Microsoft has archived AutoGen, so start new projects on [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen/).
+Integrate Firecrawl with [Microsoft AutoGen](https://github.com/microsoft/autogen) to give multi-agent conversations live web search and scrape tools. Microsoft has archived AutoGen, so start new projects on [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/migration-guide/from-autogen/).
 
 > [!NOTE]
 >

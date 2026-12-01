@@ -18,6 +18,7 @@ OAuth server URL (Streamable HTTP; the client starts browser sign-in): `https://
 * OpenCode (`opencode.json`): `{"mcp": {"firecrawl": {"type": "remote", "url": "https://mcp.firecrawl.dev/v2/mcp-oauth", "enabled": true}}}`
 * Droid: `droid mcp add firecrawl https://mcp.firecrawl.dev/v2/mcp-oauth --type http` then complete sign-in via `/mcp`
 * ChatGPT or Claude.ai: use the native Firecrawl connector — [ChatGPT](https://chatgpt.com/plugins?q=firecrawl) or [Claude](https://claude.ai/directory/connectors/firecrawl).
+* Grok Bot: add the Firecrawl plugin from its [listing](https://x.ai/bot/plugin/789) or **Connect apps**, then sign in when prompted.
 
 A human must complete the browser sign-in and approve a team. Do not open the server URL directly in a browser.
 
@@ -27,7 +28,7 @@ A human must complete the browser sign-in and approve a team. Do not open the se
 
 Each connection gets its own key, which your client never sees. You can review and revoke connections under [Connected apps in Settings](https://www.firecrawl.dev/app/settings?tab=mcp). To compare MCP sign-in with API keys and OAuth for your own app, see [Authentication](https://docs.firecrawl.dev/authentication.md).
 
-## ChatGPT and Claude
+## Official plugins
 
 > [card] [Add to ChatGPT](https://chatgpt.com/plugins?q=firecrawl)
 >
@@ -37,7 +38,11 @@ Each connection gets its own key, which your client never sees. You can review a
 >
 > Install the native Firecrawl connector in Claude.
 
-For Claude Desktop, Cowork, and the Code tab, see the [Claude Desktop guide](https://docs.firecrawl.dev/quickstarts/claude-desktop.md).
+> [card] [Add to Grok Bot](https://x.ai/bot/plugin/789)
+>
+> Install the Firecrawl plugin in Grok Bot.
+
+For Claude Desktop, Cowork, and the Code tab, see the [Claude Desktop guide](https://docs.firecrawl.dev/quickstarts/claude-desktop.md). For Grok Bot, see the [Grok Bot guide](https://docs.firecrawl.dev/quickstarts/grok-bot.md).
 
 ## Add an API key
 

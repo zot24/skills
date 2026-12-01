@@ -13,7 +13,7 @@ Health Center
 Find and fix portfolio data issues in Wealthfolio – orphan activities, negative balances, stale prices and FX rates, missing classifications – in one click.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 The Health Center is the place to start when something looks off – a number doesn’t add up, a holding shows a strange spike, an account has negative cash. It runs a series of checks against your portfolio across six categories and proposes fixes for whatever it finds.
 

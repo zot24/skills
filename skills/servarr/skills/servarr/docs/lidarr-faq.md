@@ -28,16 +28,16 @@ If Lidarr has been offline for a while, it pages back through each indexer to fi
 
 Lidarr runs on one of three release branches. Pick one under **Settings → General → Updates** (show advanced):
 
-- `master` — default, stable. Updates about monthly after testing in `develop` and `nightly`.
-- `develop` — beta. New features and fixes land here after `nightly`. Updates weekly or biweekly, tagged `pre-release` on GitHub. Plugin support is available on this branch and above (see <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a>).
-- `nightly` — alpha. Builds on every commit that passes CI. Expect occasional breakage and plan to recover a failed update yourself.
+- `master`: default, stable. Updates about monthly after testing in `develop` and `nightly`.
+- `develop`: beta. New features and fixes land here after `nightly`. Updates weekly or biweekly, tagged `pre-release` on GitHub.
+- `nightly`: alpha. Builds on every commit that passes CI. Expect occasional breakage and plan to recover a failed update yourself.
 
 > **Switching from `nightly` or `develop` back to `master` may not be possible without restoring an older database backup.** Database schema migrations are one-way. If a newer branch introduced columns `master` doesn't know about, the older version will refuse to start with errors like *Error parsing column N*. If you already switched and need to go back, restore from a pre-switch backup.
 
 **Installing the update:**
 
-- **Native installs** — System → Updates. Any available update has an Install button.
-- **Docker** — repull your image tag and recreate the container. Don't run the in-app updater inside a Docker container. That's a primary Docker anti-pattern and can put the image and the mounted data out of sync.
+- **Native installs:** System → Updates. Any available update has an Install button.
+- **Docker:** repull your image tag and recreate the container. Don't run the in-app updater inside a Docker container. That's a primary Docker anti-pattern and can put the image and the mounted data out of sync.
 
 Docker tag-to-branch mapping:
 
@@ -78,8 +78,8 @@ Lidarr filters what to track per artist through a **Metadata Profile** (Settings
 
 Adjust the profile rather than per-artist settings for a library-wide change:
 
-- **Album Types** — pick which MusicBrainz release-group types (Album, Single, EP, Live, Compilation, Remix, Soundtrack, Other) to include.
-- **Release Statuses** — Lidarr includes Official by default; Promotion, Bootleg, and Pseudo-Release are opt-in. If nothing shows up for an artist and you know they've released music, check whether the MB releases have an `unknown` status and fix that upstream.
+- **Album Types:** pick which MusicBrainz release-group types (Album, Single, EP, Live, Compilation, Remix, Soundtrack, Other) to include.
+- **Release Statuses:** Lidarr includes Official by default; Promotion, Bootleg, and Pseudo-Release are opt-in. If nothing shows up for an artist and you know they've released music, check whether the MB releases have an `unknown` status and fix that upstream.
 
 > **A single isn't a "short album."** Singles are their own release-group type in MusicBrainz. Enabling "Single" in your Metadata Profile adds single-type release groups (typically one track each) to your library. It doesn't show short albums.
 
@@ -100,7 +100,7 @@ Three common causes:
 
 - **Propagation lag.** Lidarr's copy of MusicBrainz refreshes hourly via the Servarr metadata server. If you edited MB in the last hour, wait a refresh cycle before troubleshooting further.
 - **Unknown release type.** If the MB release group has `Type: Unknown` or `Status: Unknown`, most metadata profiles filter it out. Fix the type at MusicBrainz.
-- **Video recordings.** MusicBrainz marks some recordings as video (music videos, live video streams, etc.). Lidarr is audio-only and skips releases where MusicBrainz flags tracks as video — they won't appear in searches and Lidarr won't grab them. If an expected release has 0 audio tracks because MusicBrainz marks all recordings as video, there's nothing Lidarr can do until an audio release exists.
+- **Video recordings.** MusicBrainz marks some recordings as video (music videos, live video streams, etc.). Lidarr is audio-only and skips releases where MusicBrainz flags tracks as video. They won't appear in searches and Lidarr won't grab them. If an expected release has 0 audio tracks because MusicBrainz marks all recordings as video, there's nothing Lidarr can do until an audio release exists. If a music video album keeps getting added and removed, see <a href="/lidarr/metadata-troubleshooting#music-video-albums" class="is-internal-link is-valid-page">An album keeps appearing and disappearing</a>.
 - **Metadata server cache needs busting.** This is rare but happens, especially after large MB edits. The full flow, including the `!refresh` bot command, is on <a href="/lidarr/metadata-troubleshooting" class="is-internal-link is-valid-page">Metadata Troubleshooting</a>.
 
 If none of those apply, the full troubleshooting flow is on <a href="/lidarr/metadata-troubleshooting" class="is-internal-link is-valid-page">Metadata Troubleshooting</a>.
@@ -122,11 +122,11 @@ Imports fail in one of a few ways:
 
 ### <a href="#i-copied-files-into-lidarrs-root-folder-but-lidarr-cant-see-them" class="toc-anchor">¶</a> I copied files into Lidarr's root folder but Lidarr can't see them
 
-Lidarr owns its root folder. It is the only thing that should be placing files there. Copying or moving files directly into the root folder -- or into an artist subfolder inside it -- bypasses the import pipeline, and Lidarr will not pick them up.
+Lidarr owns its root folder. It's the only thing that should be placing files there. Copying or moving files directly into the root folder, or into an artist subfolder inside it, bypasses the import pipeline, and Lidarr won't pick them up.
 
 To import files you obtained outside of Lidarr (a Bandcamp download, for example):
 
-1.  Place the files in a folder Lidarr has read access to that is not the root folder -- your download client's completed folder works well.
+1.  Place the files in a folder Lidarr has read access to that isn't the root folder. Your download client's completed folder works well.
 2.  In Lidarr, go to **Wanted -\> Manual Import**, point it at that folder, and work through the match dialog.
 
 Lidarr then moves the files into the root folder itself, registers them in its database, and tracks them normally from that point on.
@@ -152,7 +152,7 @@ For a bulk rename:
 
 If a rename appears to have happened in Lidarr but the folder name on disk hasn't changed, see [Why does Lidarr keep trying to rename the same folders?](#why-does-lidarr-keep-trying-to-rename-the-same-folders) below. That's almost always a case-only rename on Windows, which is a filesystem-level no-op.
 
-> **Renaming outside Lidarr breaks the link between Lidarr's database and the files on disk.** Lidarr tracks files by path. If you rename a folder at the OS level, Lidarr treats the files as missing and may re-download them. Always rename through the Lidarr UI when possible. See <a href="/lidarr/tips-and-tricks#renaming-moving-outside-lidarr" class="is-internal-link is-valid-page">Renaming or moving files outside Lidarr</a> for a full explanation and recovery steps.
+> **Renaming outside Lidarr breaks the link between Lidarr's database and the files on disk.** Lidarr tracks files by path. If you rename a folder at the OS level, Lidarr treats the files as missing and may re-download them. Always rename through the Lidarr UI when possible. See <a href="/lidarr/tips-and-tricks#renaming-or-moving-files-outside-lidarr" class="is-internal-link is-valid-page">Renaming or moving files outside Lidarr</a> for a full explanation and recovery steps.
 
 ### <a href="#why-does-lidarr-keep-trying-to-rename-the-same-folders" class="toc-anchor">¶</a> Why does Lidarr keep trying to rename the same folders
 
@@ -208,8 +208,8 @@ No, by design. Lidarr fetches the release audio files and tags/organises them. I
 
 For lyrics, use a tag-aware companion tool:
 
-- <a href="https://beets.io/" class="is-external-link">beets</a> — a music tagger and library manager. Its `lyrics` plugin fetches lyrics into tag fields during beets import.
-- <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a> — has community plugins for lyrics and extra tag sources.
+- <a href="https://beets.io/" class="is-external-link">beets</a>: a music tagger and library manager. Its `lyrics` plugin fetches lyrics into tag fields during beets import.
+- <a href="https://picard.musicbrainz.org/" class="is-external-link">MusicBrainz Picard</a>: has community plugins for lyrics and extra tag sources.
 
 These can run alongside Lidarr against the same library. Run them after Lidarr imports so they don't fight over file ownership.
 
@@ -217,8 +217,8 @@ These can run alongside Lidarr against the same library. Run them after Lidarr i
 
 Lidarr supports two distinct extension points:
 
-- **Custom Scripts** — hook scripts that fire on Lidarr events (on-grab, on-import, on-rename, etc.). Useful for external notifications, custom file copies, or integration with a local library manager. See <a href="/lidarr/custom-scripts" class="is-internal-link is-valid-page">Custom Scripts</a> for setup and the list of events.
-- **Custom Formats** — rules for scoring and filtering releases based on release-name patterns, indexer flags, source, language, etc. Used to prefer (or reject) specific sources, encoders, or quality profiles beyond what the base quality definitions allow. See <a href="/lidarr/settings#custom-formats-2" class="is-internal-link is-valid-page">Settings → Custom Formats</a>.
+- **Custom Scripts:** hook scripts that fire on Lidarr events (on-grab, on-import, on-rename, etc.). Useful for external notifications, custom file copies, or integration with a local library manager. See <a href="/lidarr/custom-scripts" class="is-internal-link is-valid-page">Custom Scripts</a> for setup and the list of events.
+- **Custom Formats:** rules for scoring and filtering releases based on release-name patterns, indexer flags, source, language, etc. Used to prefer (or reject) specific sources, encoders, or quality profiles beyond what the base quality definitions allow. See <a href="/lidarr/settings#custom-formats-2" class="is-internal-link is-valid-page">Settings → Custom Formats</a>.
 
 Custom Formats score releases. Custom Scripts respond to events. They don't overlap in scope.
 
@@ -228,11 +228,11 @@ Custom Formats score releases. Custom Scripts respond to events. They don't over
 
 Deemix and slskd are third-party tools. Deemix is a Deezer downloader. slskd is a Soulseek daemon. Historically there was no built-in way to integrate them with Lidarr, and users cobbled together import scripts.
 
-**This changed with the plugin architecture.** As of the `develop` branch, Lidarr supports third-party plugins that add indexers and download clients for streaming services, peer-to-peer networks, and other sources. This is the fully supported way to extend Lidarr's source coverage. See <a href="/lidarr/plugins-install" class="is-internal-link is-valid-page">Install and Manage Lidarr Plugins</a> for install instructions and <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a> for the list of available plugins.
+**This changed with the plugin architecture.** Starting with version 3.1.6.5079 on every branch, including `master`, Lidarr supports third-party plugins that add indexers and download clients for streaming services, peer-to-peer networks, and other sources. This is the fully supported way to extend Lidarr's source coverage. See <a href="/lidarr/plugins-install" class="is-internal-link is-valid-page">Install and Manage Lidarr Plugins</a> for install instructions and <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a> for the list of available plugins.
 
 Common community plugins cover exactly this ground: Soulseek, Deezer, Tidal, and similar. Plugin names and availability shift faster than this FAQ can track, so the Plugins page is the current reference.
 
-Running plugins requires `develop` or `nightly` (see [How do I update Lidarr?](#how-do-i-update-lidarr)). Database schema migrations mean switching back to `master` afterward requires restoring a pre-switch backup.
+Plugins don't require a specific branch. Update Lidarr to 3.1.6.5079 or later, then install plugins from **System → Plugins**.
 
 ### <a href="#which-download-clients-does-lidarr-support" class="toc-anchor">¶</a> Which download clients does Lidarr support
 
@@ -240,9 +240,9 @@ Usenet (NZB): SABnzbd, NZBGet, NZBVortex, Pneumatic, Download Station (Synology)
 
 Torrent: qBittorrent, Transmission, Deluge, rTorrent / ruTorrent, uTorrent, Vuze, Flood, Hadouken, Aria2, Download Station (Synology), Freebox Download, torrent blackhole.
 
-More clients are available via <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a> on the `develop` or `nightly` branch, primarily streaming-service and P2P-network clients not covered by the built-in list.
+More clients are available via <a href="/lidarr/plugins" class="is-internal-link is-valid-page">Plugins</a>, primarily streaming-service and P2P-network clients not covered by the built-in list.
 
-For setup recipes, the <a href="https://trash-guides.info/Downloaders/" class="is-external-link">TRaSH Guides — Downloaders</a> section covers the common clients in more depth than the Lidarr wiki does.
+For setup recipes, the <a href="https://trash-guides.info/Downloaders/" class="is-external-link">TRaSH Guides: Downloaders</a> section covers the common clients in more depth than the Lidarr wiki does.
 
 ### <a href="#does-lidarr-integrate-with-plex-emby-or-jellyfin" class="toc-anchor">¶</a> Does Lidarr integrate with Plex, Emby, or Jellyfin
 
@@ -269,8 +269,8 @@ As of Lidarr v2, **authentication is mandatory.** The config file must include `
 #### <a href="#authentication-method" class="toc-anchor">¶</a> Authentication Method
 
 - `Basic` - browser-native username/password pop-up. Removed in Lidarr v3.0.0; an existing `Basic` config is converted to `Forms` on load.
-- `Forms` — login page. Recommended for all UI-exposed installs.
-- `External` — disables app authentication entirely. Only use this for installs behind an external authentication layer (Authelia, Authentik, nginx auth). Configurable via the config file only. Don't use this unless the external auth is actually enforced on the request path.
+- `Forms`: login page. Recommended for all UI-exposed installs.
+- `External`: disables app authentication entirely. Only use this for installs behind an external authentication layer (Authelia, Authentik, nginx auth). Configurable via the config file only. Don't use this unless the external auth is actually enforced on the request path.
 
 #### <a href="#authentication-required" class="toc-anchor">¶</a> Authentication Required
 
@@ -290,13 +290,13 @@ The UI will open without a password and prompt you to set a new password and aut
 
 ### <a href="#i-am-getting-an-error-database-disk-image-is-malformed" class="toc-anchor">¶</a> I am getting an error: Database disk image is malformed
 
-- **Error says *Error creating log database*** — the corruption is in `logs.db`. Rename or delete that file. It only contains command history and log entries, none of which are load-bearing. Lidarr recreates it on next start.
-- **Error says *Error creating main database* or just *database disk image is malformed*** — the corruption is in `lidarr.db`, which is the real database. Do *not* delete it. Follow the recovery steps below.
+- **Error says *Error creating log database*:** the corruption is in `logs.db`. Rename or delete that file. It only contains command history and log entries, none of which are load-bearing. Lidarr recreates it on next start.
+- **Error says *Error creating main database* or just *database disk image is malformed*:** the corruption is in `lidarr.db`, which is the real database. *Don't* delete it. Follow the recovery steps below.
 
 Your options, in order of increasing effort:
 
-1.  **Restore from backup.** See <a href="/lidarr/tips-and-tricks#backup-restore" class="is-internal-link is-valid-page">Tips and Tricks → Backup/Restore</a>. This is always the best first move.
-2.  **Try the SQLite `.recover` command.** See <a href="/useful-tools#recovering-a-corrupt-db" class="is-internal-link is-valid-page">Useful Tools → Recovering a corrupt DB</a> for the CLI path, or <a href="/useful-tools#recovering-a-corrupt-db-ui" class="is-internal-link is-valid-page">Recovering a corrupt DB (GUI)</a> for the Windows / GUI path.
+1.  **Restore from backup.** See <a href="/lidarr/tips-and-tricks#backup-and-restore" class="is-internal-link is-valid-page">Tips and Tricks → Backup/Restore</a>. This is always the best first move.
+2.  **Try the SQLite `.recover` command.** See <a href="/useful-tools#recovering-a-corrupt-db" class="is-internal-link is-valid-page">Useful Tools → Recovering a corrupt DB</a> for the CLI path, or <a href="/useful-tools#recovering-a-corrupt-db-ui-windows" class="is-internal-link is-valid-page">Recovering a corrupt DB (GUI)</a> for the Windows / GUI path.
 3.  **Start fresh.** Delete `lidarr.db` (and the `.db-wal` / `.db-journal` siblings) and let Lidarr recreate from scratch. You'll lose your library metadata and have to re-add artists.
 
 Common causes:
@@ -307,7 +307,7 @@ Common causes:
 
 ### <a href="#i-use-lidarr-on-a-mac-and-it-stopped-working-what-happened" class="toc-anchor">¶</a> I use Lidarr on a Mac and it stopped working. What happened
 
-Most likely one of the databases is corrupt — a known macOS issue when the system sleeps or crashes during a database write. See [I am getting an error: Database disk image is malformed](#i-am-getting-an-error-database-disk-image-is-malformed) above for recovery.
+Most likely one of the databases is corrupt. This is a known macOS issue when the system sleeps or crashes during a database write. See [I am getting an error: Database disk image is malformed](#i-am-getting-an-error-database-disk-image-is-malformed) above for recovery.
 
 If the database isn't the cause and Lidarr still won't start, post in the <a href="https://reddit.com/r/lidarr" class="is-external-link">subreddit</a> or <a href="https://lidarr.audio/discord" class="is-external-link">Discord</a> with the logs.
 
@@ -317,10 +317,10 @@ For all operating systems, the user Lidarr runs as must have both read and write
 
 **Linux mount flags:**
 
-- NFS mounts — add `nolock` to the mount options.
-- SMB mounts — add `nobrl` to the mount options.
+- NFS mounts: add `nolock` to the mount options.
+- SMB mounts: add `nobrl` to the mount options.
 
-**Windows — the common cause is the service account:**
+**On Windows, the common cause is the service account:**
 
 Lidarr installed as a service runs under `LocalService` by default. `LocalService` doesn't have access to protected remote file shares, which is almost always why a networked path appears empty or permission-denied in the Lidarr UI.
 

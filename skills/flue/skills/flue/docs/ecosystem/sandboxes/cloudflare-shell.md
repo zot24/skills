@@ -26,8 +26,8 @@ The blueprint creates the adapter at `<source-root>/sandboxes/cloudflare-compute
 
 <figure class="astro-code-figure">
 <pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="jsonc"><code>{
- &quot;compatibility_flags&quot;: [&quot;nodejs_compat&quot;, &quot;experimental&quot;],
- &quot;worker_loaders&quot;: [{ &quot;binding&quot;: &quot;LOADER&quot; }]
+  &quot;compatibility_flags&quot;: [&quot;nodejs_compat&quot;, &quot;experimental&quot;],
+  &quot;worker_loaders&quot;: [{ &quot;binding&quot;: &quot;LOADER&quot; }],
 }</code></pre>
 <figcaption><span>wrangler.jsonc</span></figcaption>
 </figure>
@@ -44,27 +44,27 @@ import { extend, getDurableObjectIdentity } from &#39;@flue/runtime/cloudflare&#
 
 /** Re-export from each agent module: `export { workspaceHost as cloudflare } ...` */
 export const workspaceHost = extend({
- base: (Base) =&gt;
-     class extends Base {
-         /* ... captures the Durable Object state; exposes the workspace stub ... */
-     },
+  base: (Base) =&gt;
+    class extends Base {
+      /* ... captures the Durable Object state; exposes the workspace stub ... */
+    },
 });
 
 /** One durable Workspace per agent instance, shared with the sandbox. */
 export function getComputerWorkspace(options: GetComputerWorkspaceOptions): Workspace {
- /* ... memoized construction: DO storage + git client + WorkerShellBackend ... */
+  /* ... memoized construction: DO storage + git client + WorkerShellBackend ... */
 }
 
 export function getComputerSandbox(options: GetComputerWorkspaceOptions): SandboxFactory {
- return {
-     async createSandbox(): Promise&lt;ComputerSandboxEnv&gt; {
-         const workspace = getComputerWorkspace(options);
-         await workspace.fs.mkdir(&#39;/workspace&#39;, { recursive: true });
-         return { ...createWorkspaceSandbox(workspace, &#39;/workspace&#39;), workspace };
-     },
-     // No `tools` override: exec() works here, so the framework&#39;s standard
-     // set (bash/grep/glob/read/write/edit) applies as-is.
- };
+  return {
+    async createSandbox(): Promise&lt;ComputerSandboxEnv&gt; {
+      const workspace = getComputerWorkspace(options);
+      await workspace.fs.mkdir(&#39;/workspace&#39;, { recursive: true });
+      return { ...createWorkspaceSandbox(workspace, &#39;/workspace&#39;), workspace };
+    },
+    // No `tools` override: exec() works here, so the framework&#39;s standard
+    // set (bash/grep/glob/read/write/edit) applies as-is.
+  };
 }</code></pre>
 <figcaption><span>&lt;source-root&gt;/sandboxes/cloudflare-computer.ts (abridged)</span></figcaption>
 </figure>
@@ -80,9 +80,9 @@ import { getComputerSandbox } from '../sandboxes/cloudflare-computer';
 export { workspaceHost as cloudflare } from '../sandboxes/cloudflare-computer';
 
 export function Assistant() {
- useModel('cloudflare/@cf/moonshotai/kimi-k2.6');
- useSandbox(getComputerSandbox({ loader: env.LOADER }));
- return 'You explore and edit your durable workspace with the standard file and shell tools.';
+  useModel('cloudflare/@cf/moonshotai/kimi-k2.6');
+  useSandbox(getComputerSandbox({ loader: env.LOADER }));
+  return 'You explore and edit your durable workspace with the standard file and shell tools.';
 }
 ```
 

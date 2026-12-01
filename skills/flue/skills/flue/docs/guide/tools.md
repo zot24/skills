@@ -10,7 +10,7 @@ Last updated Jul 23, 2026<a href="/docs/guide/tools/index.md" class="inline-flex
 
 A **tool** is a function you write, described to the model, that the model may call while it works — look up an order, file a ticket, issue a refund. The model decides *when* to call; your code decides *what happens*. Where a [skill](/docs/guide/skills/) provides reusable instructions and the [sandbox](/docs/guide/sandboxes/) provides file and command access, a tool executes your application’s code.
 
-This guide covers defining custom tools and mounting them with `useTool`, the file and shell tools a sandbox brings, harness tools, durable tools, conditional tools, and protecting what a tool can access.
+This guide covers defining custom tools and mounting them with `useTool`, the file and shell tools a sandbox brings, harness tools, durable tools, conditional tools, approval gates, and protecting what a tool can access.
 
 ## Your first tool
 
@@ -173,6 +173,29 @@ Four rules:
 
 Step records are operational bookkeeping: the model sees only the tool’s final result, and step progress surfaces live as the call’s log events. A thrown error is not an interruption — like any tool, a durable tool that throws settles the call as a tool error the model sees, and nothing retries automatically. Steps are scoped to one call: when the model invokes the tool again, they run fresh. The flags compose — a `durable: true, harness: true` tool receives both `step` and `harness`; wrap `harness.prompt(...)` in a step so recovery doesn’t re-prompt. See [Durability](/docs/guide/durability/#durable-tools-and-stepdo) for how this fits the wider recovery model.
 
+## Bounded tools
+
+A tool whose internals hang — a transport that never observes its abort signal, an unbounded response-body read, a wedged SDK call — can silently consume an entire submission’s durability budget while every turn around it looks healthy. Declare `timeoutMs` to bound one call:
+
+<figure class="astro-code-figure">
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>import { defineTool } from &#39;@flue/runtime&#39;;
+import * as v from &#39;valibot&#39;;
+
+export const lookupCatalog = defineTool({
+  name: &#39;lookup_catalog&#39;,
+  description: &#39;Query the upstream catalog API.&#39;,
+  input: v.object({ sku: v.string() }),
+  timeoutMs: 15_000,
+  async run({ data, signal }) {
+    const response = await fetch(`https://catalog.example.com/${data.sku}`, { signal });
+    // …
+  },
+});</code></pre>
+<figcaption><span>src/tools/lookup-catalog.ts</span></figcaption>
+</figure>
+
+When the deadline expires, the harness aborts the tool’s `context.signal` (signal-aware code can clean up), settles the call with a `ToolTimeoutError` — surfaced to the model as the tool’s error result, distinct from a thrown tool error — and discards the abandoned run’s late settlement. The conversation continues: the model sees `Tool "<name>" timed out after <ms>ms` and can retry or change approach, while the submission’s [durability timeout](/docs/guide/durability/) remains the outer backstop. A host abort (a session abort, a deployment) still lands as an abort, not a timeout.
+
 ## Conditional tools
 
 The agent function re-renders before every model call, and each render declares its tool set from scratch. That makes a tool’s *presence* just another piece of program logic: wrap `useTool` in a condition, and the tool exists only in the renders where the condition holds. Gate it on [persistent state](/docs/guide/agent-hooks/#persisted-state) and the agent can unlock its own capabilities:
@@ -211,6 +234,217 @@ Until an operator approves, `publish_release` doesn’t exist — an unmounted t
 > **Note:** Changing the tool set rewrites the provider’s tools array, which invalidates its prompt cache, so gate tools on state that changes rarely. The exception is a tool unlocked by a completed tool call, the way `record_approval` unlocks `publish_release` here: current Anthropic models (except Haiku) load its definition at the point in the conversation where it appeared, and the cache survives.
 
 Tools built this way pair naturally with [custom hooks](/docs/guide/agent-hooks/#custom-hooks): a `useEscalation()` hook that bundles the gate, the tools, and the matching instructions can be shared across every agent that needs the same behavior.
+
+## Approval gates
+
+A conditional tool unlocks a whole *capability*. Sometimes you need a person to approve one specific call — this refund, this release, these arguments — before it runs. Flue has no built-in approval API; this section shows a pattern built from the hooks above that you can copy and adapt.
+
+Don’t make a tool’s `run` wait for a person. While a tool call is running, the agent’s response is still in progress, and a new message only joins it at a turn boundary, so the approval could never arrive. The wait would also count against the submission’s [durability timeout](/docs/guide/durability/#retry-budget-and-timeout), and an interrupted call is not re-run. Instead, record the request and end the response. The decision arrives later as its own message, and the agent runs the stored call then:
+
+1.  The model calls the tool. `run` saves the exact arguments in [persistent state](/docs/guide/agent-hooks/#persisted-state), keyed by the call’s `toolCallId`, and returns a `pending_approval` result with `terminate: true`. The response ends and the conversation goes idle — no process waits for anyone.
+2.  Your application shows the request to a person: a card in your UI, a button in a chat channel.
+3.  A trusted route delivers the decision into the conversation as a signal.
+4.  A [`useAgentStart`](/docs/reference/agent-hooks-api/#useagentstart) callback, which runs before the model reads that signal, executes the stored arguments on approval — not whatever the model might send next time — and appends the outcome for the model to read.
+
+The gate as a custom hook:
+
+<figure class="astro-code-figure">
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>import { useAgentStart, useDelivery, usePersistentState, useTool } from &#39;@flue/runtime&#39;;
+import * as v from &#39;valibot&#39;;
+
+type PendingCall = { args: unknown; requestedAt: string };
+
+export function useApprovalGate&lt;TInput extends v.GenericSchema&lt;Record&lt;string, unknown&gt;&gt;&gt;(gate: {
+  name: string;
+  description: string;
+  input: TInput;
+  /** Return false to run a call without asking. Omit to always ask. */
+  needsApproval?: (args: v.InferOutput&lt;TInput&gt;) =&gt; boolean;
+  /** The side effect. Returns a summary for the model; `approvalId` doubles as an idempotency key. */
+  execute: (args: v.InferOutput&lt;TInput&gt;, approvalId: string) =&gt; Promise&lt;string&gt;;
+}) {
+  const [pending, setPending] = usePersistentState&lt;Record&lt;string, PendingCall&gt;&gt;(
+    `approvals:${gate.name}`,
+    {},
+  );
+  const delivery = useDelivery();
+
+  useTool({
+    name: gate.name,
+    description: `${gate.description} Some calls need operator approval before they run.`,
+    input: gate.input,
+    async run({ data, toolCallId }) {
+      if (gate.needsApproval &amp;&amp; !gate.needsApproval(data)) {
+        return { output: { status: &#39;executed&#39;, result: await gate.execute(data, toolCallId) } };
+      }
+      setPending((previous) =&gt; ({
+        ...previous,
+        [toolCallId]: { args: data, requestedAt: new Date().toISOString() },
+      }));
+      return { output: { status: &#39;pending_approval&#39;, approvalId: toolCallId }, terminate: true };
+    },
+  });
+
+  useAgentStart(async ({ append }) =&gt; {
+    if (delivery.kind !== &#39;signal&#39; || delivery.type !== &#39;tool-approval&#39;) return;
+    const { approvalId = &#39;&#39;, decision, approver = &#39;An operator&#39; } = delivery.attributes ?? {};
+    const call = pending[approvalId];
+    if (!call) return; // not this gate&#39;s request, or already decided
+
+    setPending(({ [approvalId]: _decided, ...rest }) =&gt; rest);
+
+    if (decision !== &#39;approve&#39;) {
+      append({
+        kind: &#39;signal&#39;,
+        type: &#39;tool-approval-result&#39;,
+        body: `${approver} denied ${gate.name} (${approvalId}). Do not retry it; ask how to proceed.`,
+      });
+      return;
+    }
+    try {
+      const result = await gate.execute(call.args as v.InferOutput&lt;TInput&gt;, approvalId);
+      append({
+        kind: &#39;signal&#39;,
+        type: &#39;tool-approval-result&#39;,
+        body: `${approver} approved ${gate.name} (${approvalId}). Result: ${result}`,
+      });
+    } catch (error) {
+      append({
+        kind: &#39;signal&#39;,
+        type: &#39;tool-approval-result&#39;,
+        body: `${gate.name} (${approvalId}) was approved but failed: ${String(error)}`,
+      });
+    }
+  });
+}</code></pre>
+<figcaption><span>src/shared/use-approval-gate.ts</span></figcaption>
+</figure>
+
+An agent mounts it like any custom hook. Here prereleases publish immediately and stable releases wait for approval:
+
+<figure class="astro-code-figure">
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>&#39;use agent&#39;;
+import { useModel } from &#39;@flue/runtime&#39;;
+import * as v from &#39;valibot&#39;;
+import { releases } from &#39;../shared/releases.ts&#39;;
+import { useApprovalGate } from &#39;../shared/use-approval-gate.ts&#39;;
+
+export function ReleaseManager() {
+  useModel(&#39;anthropic/claude-sonnet-4-6&#39;);
+
+  useApprovalGate({
+    name: &#39;publish_release&#39;,
+    description: &#39;Publish a tagged release to npm.&#39;,
+    input: v.object({ pkg: v.string(), version: v.string() }),
+    needsApproval: ({ version }) =&gt; !version.includes(&#39;-next&#39;),
+    async execute({ pkg, version }, approvalId) {
+      const { url } = await releases.publish({ pkg, version, idempotencyKey: approvalId });
+      return `Published ${pkg}@${version}: ${url}`;
+    },
+  });
+
+  return &#39;Prepare releases. Stable releases need operator approval before they publish.&#39;;
+}</code></pre>
+<figcaption><span>src/agents/release-manager.ts</span></figcaption>
+</figure>
+
+The decision comes in through a route you control, not straight from the browser into the conversation: anyone who can post to the conversation could otherwise approve calls. The route authenticates the approver, then [`dispatch`es](/docs/guide/building-agents/#dispatch) the signal. Keying the dispatch on the approval id means the first decision wins — a second, different decision for the same request is rejected with a `409`:
+
+<figure class="astro-code-figure">
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>import { dispatch } from &#39;@flue/runtime&#39;;
+import { createAgentRouter } from &#39;@flue/runtime/routing&#39;;
+import { Hono } from &#39;hono&#39;;
+import { ReleaseManager } from &#39;./agents/release-manager.ts&#39;;
+import { requireOperator } from &#39;./shared/auth.ts&#39;;
+
+const app = new Hono();
+
+app.route(&#39;/api/agents/release-manager&#39;, createAgentRouter(ReleaseManager));
+
+app.post(&#39;/api/approvals/:conversationId&#39;, async (c) =&gt; {
+  const operator = await requireOperator(c.req.raw);
+  const { approvalId, decision } = await c.req.json&lt;{
+    approvalId: string;
+    decision: &#39;approve&#39; | &#39;deny&#39;;
+  }&gt;();
+
+  const receipt = await dispatch(ReleaseManager, {
+    id: c.req.param(&#39;conversationId&#39;),
+    message: {
+      kind: &#39;signal&#39;,
+      type: &#39;tool-approval&#39;,
+      body: `${operator.name} chose &quot;${decision}&quot; for ${approvalId}.`,
+      attributes: { approvalId, decision, approver: operator.name },
+    },
+    idempotencyKey: `approval:${approvalId}`,
+  });
+
+  return c.json(receipt, 202);
+});
+
+export default app;</code></pre>
+<figcaption><span>src/app.ts</span></figcaption>
+</figure>
+
+A [channel](/docs/guide/channels/) handles its provider’s button-click webhook the same way: verify it, then dispatch the same signal.
+
+On the client, a pending request is an ordinary `dynamic-tool` part whose `output.status` is `pending_approval`. The part’s `input` holds the arguments to show the approver. The decision signal carries `approvalId` in its attributes, so a request is decided once a message with that attribute appears:
+
+<figure class="astro-code-figure">
+<pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="tsx"><code>import { type FlueConversationMessage, useFlueAgent } from &#39;@flue/react&#39;;
+
+function pendingApprovals(messages: FlueConversationMessage[]) {
+  const decided = new Set(
+    messages.flatMap((message) =&gt; message.signal?.attributes?.approvalId ?? []),
+  );
+  return messages.flatMap((message) =&gt;
+    message.parts.flatMap((part) =&gt;
+      part.type === &#39;dynamic-tool&#39; &amp;&amp;
+      part.state === &#39;output-available&#39; &amp;&amp;
+      (part.output as { status?: string } | null)?.status === &#39;pending_approval&#39; &amp;&amp;
+      !decided.has(part.toolCallId)
+        ? [{ approvalId: part.toolCallId, toolName: part.toolName, input: part.input }]
+        : [],
+    ),
+  );
+}
+
+export function Approvals({ conversationId }: { conversationId: string }) {
+  const agent = useFlueAgent({ url: `/api/agents/release-manager/${conversationId}` });
+
+  async function decide(approvalId: string, decision: &#39;approve&#39; | &#39;deny&#39;) {
+    await fetch(`/api/approvals/${conversationId}`, {
+      method: &#39;POST&#39;,
+      headers: { &#39;Content-Type&#39;: &#39;application/json&#39; },
+      body: JSON.stringify({ approvalId, decision }),
+    });
+  }
+
+  return (
+    &lt;ul&gt;
+      {pendingApprovals(agent.messages).map(({ approvalId, toolName, input }) =&gt; (
+        &lt;li key={approvalId}&gt;
+          &lt;code&gt;{toolName}&lt;/code&gt;
+          &lt;pre&gt;{JSON.stringify(input, null, 2)}&lt;/pre&gt;
+          &lt;button onClick={() =&gt; decide(approvalId, &#39;approve&#39;)}&gt;Approve&lt;/button&gt;
+          &lt;button onClick={() =&gt; decide(approvalId, &#39;deny&#39;)}&gt;Deny&lt;/button&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+<figcaption><span>src/ui/Approvals.tsx</span></figcaption>
+</figure>
+
+Things to keep in mind when adapting the pattern:
+
+- **Make `execute` idempotent.** `useAgentStart` callbacks are at-least-once: a crash while one runs re-runs it on the next attempt. Pass `approvalId` to the external system as an idempotency key, as `releases.publish` does above.
+- **The request ends the response without a reply.** `terminate: true` stops the model before it writes any text, so the approval card is what the user sees. Leave `terminate` off if you’d rather the model say it is waiting; the call still won’t run until approved.
+- **Decide what happens with no person present.** A conversation started by a [schedule](/docs/guide/schedules/) or a webhook may have nobody watching. Use `needsApproval`, or a check on `useDelivery()`, to deny or skip those calls rather than leaving them pending.
+- **Requests don’t expire on their own.** They stay in persistent state until decided. To expire them, have a scheduled job dispatch a `deny` decision for requests older than your limit.
+- **The transcript records two steps.** The original tool call keeps its `pending_approval` result, and the real outcome arrives later as a `tool-approval-result` signal.
+
+[MCP tool annotations](/docs/guide/mcp/) such as `destructiveHint` can feed `needsApproval` for tools from a server you trust. They are hints supplied by the server, so use them to require approval, never to skip it.
 
 ## Protect access
 

@@ -57,7 +57,7 @@
 
 This guide applies to firmware v4.5 and earlier.
 
-Since v4.6, the Firewall page has been split: the Port Forwarding and DMZ features have been moved to the [Port Forwarding](../port_forwarding/), while the Open Ports feature has been moved to the [Security](../security/).
+Starting with firmware v4.6, the Firewall page has been split into two pages: Port Forwarding and DMZ are now on the [Port Forwarding](../port_forwarding/) page, and Open Ports is on the [Security](../security/) page.
 
 ------------------------------------------------------------------------
 

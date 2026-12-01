@@ -6,13 +6,13 @@
 
 # Integrations
 
-> Add Firecrawl web search, scraping, and interaction to the coding agents, app builders, frameworks, and automation platforms you already use
+> Add Firecrawl to the coding agents, app builders, frameworks and automation platforms you already use.
 
 Firecrawl plugs into the tools you already build with. Pick your platform below, or call the [API](https://docs.firecrawl.dev/api-reference/v2-introduction.md) directly.
 
 ## Coding agents and assistants
 
-Give your agent live web search, scraping, and browser interaction over MCP or the [Firecrawl CLI](https://docs.firecrawl.dev/sdks/cli.md).
+Give your agent the web, and Firecrawl Alexandria, our library of everything else, over MCP or the [Firecrawl CLI](https://docs.firecrawl.dev/sdks/cli.md).
 
 > [card] [Claude & Claude Code](https://docs.firecrawl.dev/quickstarts/claude-code.md)
 >

@@ -12,7 +12,7 @@
 >
 > **For AI agents:** Use [llms.txt](https://docs.firecrawl.dev/llms.txt) for a full index of all documentation.
 
-The Firecrawl API gives you programmatic access to web data. All endpoints share a common base URL, authentication scheme, and response format described on this page.
+The Firecrawl API gives you programmatic access to the web and to [Firecrawl Alexandria](https://docs.firecrawl.dev/features/alexandria.md). All endpoints share a common base URL, authentication scheme, and response format described on this page.
 
 ## Features
 

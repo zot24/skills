@@ -70,9 +70,9 @@ curl -X POST "https://api.firecrawl.dev/v2/scrape/550e8400-e29b-41d4-a716-446655
 ```json theme={null}
 {
   "success": true,
-  "cdpUrl": "wss://browser.firecrawl.dev/...",
-  "liveViewUrl": "https://liveview.firecrawl.dev/...",
-  "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+  "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+  "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+  "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
   "stdout": "",
   "result": "{\"title\":\"Example Domain\"}",
   "stderr": "",
@@ -98,9 +98,9 @@ curl -X POST "https://api.firecrawl.dev/v2/scrape/550e8400-e29b-41d4-a716-446655
 ```json theme={null}
 {
   "success": true,
-  "cdpUrl": "wss://browser.firecrawl.dev/...",
-  "liveViewUrl": "https://liveview.firecrawl.dev/...",
-  "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+  "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+  "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+  "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
   "output": "The Pro plan costs $49/month and includes unlimited scrapes, priority support, and custom integrations.",
   "stdout": "...",
   "result": "...",

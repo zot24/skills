@@ -66,7 +66,7 @@ Scrape https://firecrawl.dev and explain what it does.
 
 > [card] [Alexandria](https://docs.firecrawl.dev/features/alexandria.md)
 >
-> Discover structured data tools, inspect inputs and pricing, then run them through Firecrawl.
+> Data providers your agent can call. Discover a tool, check inputs and pricing, then run it through Firecrawl.
 
 ## Troubleshooting
 

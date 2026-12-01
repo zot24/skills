@@ -139,9 +139,9 @@ firecrawl interact stop
 ``` shiki
 {
   "success": true,
-  "cdpUrl": "wss://browser.firecrawl.dev/...",
-  "liveViewUrl": "https://liveview.firecrawl.dev/...",
-  "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+  "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+  "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+  "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
   "output": "The iPhone 16 Pro Max (256GB) is priced at $1,199.00.",
   "exitCode": 0,
   "killed": false
@@ -203,9 +203,9 @@ firecrawl interact "What are the customer reviews saying about battery life?"
 ``` shiki
 {
   "success": true,
-  "cdpUrl": "wss://browser.firecrawl.dev/...",
-  "liveViewUrl": "https://liveview.firecrawl.dev/...",
-  "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+  "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+  "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+  "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
   "output": "Customers are generally positive about battery life. Most reviewers report 8-10 hours of use on a single charge. A few noted it drains faster with heavy multitasking.",
   "stdout": "...",
   "result": "...",
@@ -506,9 +506,9 @@ firecrawl interact --bash -c 'agent-browser fill @e1 "firecrawl" && agent-browse
 ``` shiki
 {
   "success": true,
-  "cdpUrl": "wss://browser.firecrawl.dev/...",
-  "liveViewUrl": "https://liveview.firecrawl.dev/...",
-  "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+  "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+  "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+  "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
   "stdout": "",
   "result": "...",
   "exitCode": 0
@@ -525,7 +525,7 @@ firecrawl interact --bash -c 'agent-browser fill @e1 "firecrawl" && agent-browse
 
 
 ``` shiki
-<iframe src="INTERACTIVE_LIVE_VIEW_URL" width="100%" height="600" />
+<iframe src="INTERACTIVE_LIVE_VIEW_URL" width="100%" height="600" allow="clipboard-write" />
 ```
 
 

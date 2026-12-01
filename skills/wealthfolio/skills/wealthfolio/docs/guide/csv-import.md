@@ -13,7 +13,7 @@ CSV Import
 Map broker exports to Wealthfolio activities. File format, mapping, per-broker recipes, and troubleshooting.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 The CSV importer takes broker statements (or any spreadsheet) and turns each row into a Wealthfolio activity. Most brokers don’t follow the same column names, so the importer walks you through a **mapping step** that aligns their columns to ours. Mappings are saved per account, so subsequent imports for that broker are one click.
 

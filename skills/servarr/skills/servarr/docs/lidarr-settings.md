@@ -355,13 +355,43 @@ Click **Add (+)** and select a connection type. Most connections share these fie
 | **On Artist Added** | Trigger when you add an artist to Lidarr. |
 | **On Artist Deleted** | Trigger when you remove an artist. |
 | **On Album Delete** | Trigger when Lidarr deletes an album. |
-| **On Track Retag** | Trigger when audio tags are rewritten. |
+| **On Track Retag** | Trigger when Lidarr rewrites a file's audio tags. Fires once for each file. For Plex connections, see [When to turn off On Track Retag](#plex-on-track-retag). |
 | **On Health Issue** | Trigger when a health check fails. |
 | **On Health Restored** | Trigger when a health check recovers. |
 | **On Application Update** | Trigger when Lidarr updates to a new version. |
 | **Include Health Warnings** | Include `Warning`-level health issues in health notifications (not just `Error`). |
 
 For **Custom Script** connections, see the <a href="/lidarr/custom-scripts" class="is-internal-link is-valid-page">Custom Scripts</a> page for the full list of environment variables available per event.
+
+## <a href="#plex-media-server" class="toc-anchor">¶</a> Plex Media Server
+
+The Plex Media Server connection asks Plex to scan an artist's folder when that artist's files change. Lidarr sends nothing unless **Update Library** is on. With it on, Lidarr requests a scan for each of these events you turn on:
+
+- **On Release Import** and **On Upgrade**
+- **On Rename**
+- **On Track Retag**
+- **On Artist Added**
+- **On Artist Deleted** and **On Album Delete**, only when Lidarr also deleted files
+
+Lidarr groups the events by artist. No matter how many files change for one artist in a batch, Plex gets one request for that artist's folder (`library/sections/<id>/refresh?path=<artist folder>`), not a scan of the whole library.
+
+### <a href="#map-paths-from-and-map-paths-to" class="toc-anchor">¶</a> Map Paths From and Map Paths To
+
+Lidarr can only scan the right folder if it can match its root folder to a folder in a Plex Music library. It takes the Lidarr root folder, replaces the **Map Paths From** part with **Map Paths To**, and compares the result with each folder in your Plex Music libraries. Both fields only show when **Show Advanced** is on.
+
+- If a Plex folder matches, Lidarr asks Plex to scan the artist's folder in that library.
+- If nothing matches, Lidarr sends a scan request for the artist's folder to every folder of every Plex Music library, and logs `Unable to find matching section location, updating all Music sections` at debug level.
+
+Set the two fields when Plex sees your music at a different path than Lidarr does, for example when they run in separate containers. If Lidarr's root folder is `/music` and Plex's library folder is `/data/media/music`, set **Map Paths From** to `/music` and **Map Paths To** to `/data/media/music`. The mapped path must equal the Plex library folder exactly, not a parent or child of it.
+
+### <a href="#when-to-turn-off-on-track-retag" class="toc-anchor">¶</a> When to turn off On Track Retag
+
+Each retagged file is a separate track retag event. With **Tag Audio Files with Metadata** set to **All files, keep in sync with MusicBrainz** (see [Write Metadata to Audio Files](#write-metadata-to-audio-files)), Lidarr rewrites tags whenever MusicBrainz data changes. On a large library that can mean hundreds or thousands of files a day. On one library this produced about 6,000 Plex Music scans in 10 days and more than 2,000 in a single hour. During those bursts Plex logged `MyPlex: Invalid response when mapping state (code=429)`, which means <a href="http://plex.tv" class="is-external-link">plex.tv</a> was rate limiting the server.
+
+- **Turn off On Track Retag** on the Plex connection when your Plex Music library has **Prefer local metadata** off. Plex then ignores the tags in your files, so the scans change nothing Plex shows. Lidarr keeps writing tags either way. This setting only controls whether Lidarr tells Plex.
+- **Consider turning it off** when you use **All files, keep in sync with MusicBrainz** on a large library. Plex's periodic scan (**Scan my library periodically**) still picks up the changes later.
+- **Keep On Rename on.** A rename changes file paths, and Plex loses track of the files until it scans.
+- **Before a bulk retag or rename**, for example after you change the track naming format, turn off the Plex connection. When Lidarr finishes, run one scan of the Music library in Plex.
 
 # <a href="#metadata" class="toc-anchor">¶</a> Metadata
 
@@ -375,11 +405,11 @@ For **Custom Script** connections, see the <a href="/lidarr/custom-scripts" clas
 
 > Choosing **All files, keep in sync with MusicBrainz** or **All files, initial import only** alters existing files the first time they're imported or re-synced, not just new downloads.
 
-> **For new downloads only** is keyed to how a file enters the library, not whether it is actually new. Pointing Lidarr at an existing collection and letting the library scan match it leaves those files untagged. Bringing the same collection in through Manual Import does not: Manual Import always counts as a new download, so those files get tagged even though nothing was downloaded.
+> **For new downloads only** is keyed to how a file enters the library, not whether it's actually new. Pointing Lidarr at an existing collection and letting the library scan match it leaves those files untagged. Bringing the same collection in through Manual Import does not: Manual Import always counts as a new download, so those files get tagged even though nothing was downloaded.
 
 > **Writing tags has no hardlink protection.** Renaming a file that a torrent client is still seeding is safe with hardlinks (see the warning under [Track Naming](#track-naming) above), because renaming just relinks a path. Writing tags is different: it rewrites the file's actual content in place, which changes the data at every hardlink to that file, including the copy your torrent client is still seeding. If **Tag Audio Files with Metadata** is enabled and a download is still seeding, retagging it can corrupt the seeding copy the same way editing it directly would.
 
-See <a href="/lidarr/audio-tags-reference" class="is-internal-link is-invalid-page">Audio Tags Reference</a> for the complete list of fields Lidarr writes and where each one is stored per file format.
+See <a href="/lidarr/lidarr-tag-reference" class="is-internal-link is-valid-page">Audio Tags Reference</a> for the complete list of fields Lidarr writes and where each one is stored per file format.
 
 ## <a href="#metadata-consumers" class="toc-anchor">¶</a> Metadata Consumers
 

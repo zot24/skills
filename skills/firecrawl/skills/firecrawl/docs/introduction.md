@@ -6,9 +6,11 @@
 
 # Introduction
 
-> The context API for AI agents. Search the web, scrape any page, and interact with it through one API.
+> Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.
 
-Firecrawl is the context API for AI agents. Search, scrape, and interact with the live web to get clean Markdown or structured data.
+Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. On the web, your agent can search, read any page and act on it. In [Alexandria](https://docs.firecrawl.dev/features/alexandria.md), it calls data providers for company filings, court records, research papers and more, and gets the answer from the source. It's one account and one key, and it works in the tools you already use.
+
+Connect through the [MCP server](https://docs.firecrawl.dev/mcp-server.md), the [CLI](https://docs.firecrawl.dev/sdks/cli.md), the [SDKs](https://docs.firecrawl.dev/sdks/overview.md) or the [API](https://docs.firecrawl.dev/api-reference/v2-introduction.md), all with one key. In Alexandria, discover a data tool, check its inputs and price, then run it.
 
 ## Get started
 
@@ -75,26 +77,35 @@ Provide your agent with this Firecrawl setup prompt, or see [all MCP setup optio
 
 ## What can Firecrawl do?
 
+The web and Alexandria, with one API key.
+
+**The web.** Search, scrape and interact with any page.
+
 > [card] [Search](#search)
 >
-> Search the web and get full page content from results
+> Search the web and get full page content from results.
 
 > [card] [Scrape](#scrape)
 >
-> Extract content from any URL as markdown, HTML, or structured JSON
+> Any URL as Markdown, HTML or structured JSON.
 
 > [card] [Interact](#interact)
 >
-> Continue working with any scraped page: click, fill forms, extract dynamic
-> content
+> Keep working with a page. Click, fill forms, go deeper.
+
+**Alexandria.** Data providers your agent can call, from company filings to court records.
+
+> [card] [Alexandria](#alexandria)
+>
+> Discover a data tool, check its inputs and price, then run it.
 
 ### Why Firecrawl?
 
-* **LLM-ready output**: Clean markdown, structured JSON, screenshots, and more.
-* **Handles the hard stuff**: Proxies, anti-bot, JavaScript rendering, and dynamic content.
-* **Reliable**: Built for production with high uptime and consistent results.
-* **Fast**: Results in seconds, optimized for high throughput.
-* **MCP Server**: Connect Firecrawl to any AI tool via the [Model Context Protocol](https://docs.firecrawl.dev/mcp-server.md).
+* **Clean output**: Markdown, structured JSON, screenshots and more.
+* **Handles the hard parts**: JavaScript rendering, retries and dynamic content, and it respects robots.txt.
+* **From the source**: When a data provider has the answer, Alexandria returns structured records with a link to where they came from.
+* **Works where your agent works**: The [MCP server](https://docs.firecrawl.dev/mcp-server.md), [CLI](https://docs.firecrawl.dev/sdks/cli.md), [SDKs](https://docs.firecrawl.dev/sdks/overview.md) and [API](https://docs.firecrawl.dev/api-reference/v2-introduction.md) all use the same key.
+* **Open source**: Read the code, run it locally or [self-host it](https://docs.firecrawl.dev/contributing/open-source-or-cloud.md).
 
 Bounty: 5,000 credit reward
 &#x20;for solid feedback on Alexandria
@@ -367,14 +378,84 @@ firecrawl interact stop
 > ```json Response
 > {
 >   "success": true,
->   "cdpUrl": "wss://browser.firecrawl.dev/...",
->   "liveViewUrl": "https://liveview.firecrawl.dev/...",
->   "interactiveLiveViewUrl": "https://liveview.firecrawl.dev/...",
+>   "cdpUrl": "wss://hangar.firecrawl.dev/cdp?token=...",
+>   "liveViewUrl": "https://hangar.firecrawl.dev/live#...",
+>   "interactiveLiveViewUrl": "https://hangar.firecrawl.dev/live#...",
 >   "output": "The iPhone 16 Pro Max (256GB) is priced at $1,199.00.",
 >   "exitCode": 0,
 >   "killed": false
 > }
 > ```
+
+## Alexandria
+
+Discover a data tool, check its inputs and pricing, then run it. Same key as everything above. See the [Alexandria docs](https://docs.firecrawl.dev/features/alexandria.md) for finding tools, pricing and provider terms.
+
+```python Python theme={null}
+from firecrawl import Firecrawl
+
+firecrawl = Firecrawl(api_key="fc-YOUR-API-KEY")
+
+# Discover data tools alongside web results.
+result = firecrawl.search(
+    "podcast conversations about AI agents",
+    sources=["web", "alexandria"],
+    limit=2,
+)
+
+# Run a tool with the inputs from its contract.
+episodes = firecrawl.scrape(
+    alexandria={
+        "provider": "particle",
+        "capability": "podcasts/episodes/search",
+        "options": {
+            "semantic_search": "AI agents",
+            "limit": 2,
+        },
+    },
+)
+print(episodes.alexandria[0].data)
+```
+
+```js Node theme={null}
+import { Firecrawl } from 'firecrawl';
+
+const firecrawl = new Firecrawl({ apiKey: "fc-YOUR-API-KEY" });
+
+// Discover data tools alongside web results.
+const result = await firecrawl.search(
+  "podcast conversations about AI agents",
+  {
+    sources: ["web", "alexandria"],
+    limit: 2,
+  },
+);
+
+// Run a tool with the inputs from its contract.
+const episodes = await firecrawl.scrape({
+  alexandria: {
+    provider: "particle",
+    capability: "podcasts/episodes/search",
+    options: {
+      semantic_search: "AI agents",
+      limit: 2,
+    },
+  },
+});
+
+console.log(episodes.alexandria[0].data);
+```
+
+```bash CLI theme={null}
+# Find tools alongside web results.
+firecrawl search "podcast conversations about AI agents" --sources web,alexandria --domain-tools --limit 2
+
+# Inspect inputs and pricing.
+firecrawl find-tools --options '{"providers":["particle"],"level":"tools","expand":["options","response"]}' --include-costs
+
+# Run the tool.
+firecrawl scrape particle/podcasts/episodes/search --options '{"keyword_search":"AI agents","limit":2}'
+```
 
 ***
 

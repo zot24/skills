@@ -2,22 +2,25 @@
 
 # Firecrawl Docs: English v2 Documentation
 
+> Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else. Use Firecrawl for any question that needs current or sourced facts, like companies, people, laws, filings, papers, prices, or any page on the web. Connect through the MCP server, the CLI, the SDKs or the API, all with one key. In Alexandria, discover a data tool, check its inputs and price, then run it.
+
 ## Documentation
 
 ### Get Started
 
-- [Introduction](https://docs.firecrawl.dev/introduction.md): The context API for AI agents. Search the web, scrape any page, and interact with it through one API.
+- [Introduction](https://docs.firecrawl.dev/introduction.md): Firecrawl is the knowledge infrastructure to make your agents smarter. It connects your agents to the web, and to Alexandria, our library of everything else.
 - [Firecrawl in ChatGPT & Codex](https://docs.firecrawl.dev/integrations/chatgpt-codex.md): Search the web, read pages, and work with live web data from ChatGPT & Codex.
 - [Firecrawl in Claude & Claude Code](https://docs.firecrawl.dev/quickstarts/claude-code.md): Search the web and read pages from Claude or your Claude Code session.
 - [Firecrawl in Claude Desktop and Cowork](https://docs.firecrawl.dev/quickstarts/claude-desktop.md): Connect Firecrawl once and use it in Claude Desktop chat, Cowork, and the Code tab.
 - [MCP Web Search & Scrape in Cursor](https://docs.firecrawl.dev/quickstarts/cursor.md): Add web scraping and search to Cursor in 2 minutes
+- [Firecrawl in Grok Bot](https://docs.firecrawl.dev/quickstarts/grok-bot.md): Add the Firecrawl plugin to Grok Bot to search the web, read pages, and work with live web data.
 - [MCP Web Search & Scrape in Factory Droid](https://docs.firecrawl.dev/quickstarts/factory-droid.md): Add Firecrawl web search and scraping to Factory Droid
 - [CLI](https://docs.firecrawl.dev/sdks/cli.md): Firecrawl skills are an easy way for AI agents such as Codex, Claude Code, Cursor, and OpenCode to use Firecrawl through the CLI.
+- [Firecrawl Local](https://docs.firecrawl.dev/quickstarts/firecrawl-local.md): Scrape, crawl and map websites from your own machine with one binary. Firecrawl Local serves the Firecrawl v2 API on localhost and plugs into AI agents as an MCP server.
 - [Advanced Scraping Guide](https://docs.firecrawl.dev/advanced-scraping-guide.md): Configure scrape options, browser actions, crawl, map, and the agent endpoint with Firecrawl's full API surface.
 
 #### MCP
 
-- [Get Started](https://docs.firecrawl.dev/mcp-server.md): Set up Firecrawl MCP with keyless access, account sign-in, or an API key.
 - [Get Started](https://docs.firecrawl.dev/mcp-server.md): Set up Firecrawl MCP with keyless access, account sign-in, or an API key.
 - [For Agents](https://docs.firecrawl.dev/mcp-server/keyless.md): Agents can start instantly, no API key required. Add an API key to unlock more usage.
 - [For Humans](https://docs.firecrawl.dev/mcp-server/oauth.md): Sign in via your browser.
@@ -40,6 +43,8 @@
 
 ### Core Endpoints
 
+- [Alexandria](https://docs.firecrawl.dev/features/alexandria.md): Firecrawl Alexandria is a library of data providers for your agents. Filings, court records, research papers and more, from the source, not a page about it.
+
 #### Search
 
 - [Search](https://docs.firecrawl.dev/features/search.md): Search the web and get full content from results
@@ -61,6 +66,13 @@
 - [Proxies](https://docs.firecrawl.dev/features/proxies.md): Learn about proxy types, locations, and how Firecrawl selects proxies for your requests.
 - [Document Parsing](https://docs.firecrawl.dev/features/document-parsing.md): Learn about document parsing capabilities.
 
+### More
+
+- [Parse](https://docs.firecrawl.dev/features/parse.md): Turn documents — PDFs, Word, Excel, PowerPoint, and more — into clean markdown, per-page content, layout blocks, and structured JSON
+- [Map](https://docs.firecrawl.dev/features/map.md): Input a website and get all the urls on the website - extremely fast
+- [Crawl](https://docs.firecrawl.dev/features/crawl.md): Recursively crawl a website and get content from every page
+- [Agent](https://docs.firecrawl.dev/features/agent.md): Gather data wherever it lives on the web.
+
 #### Monitor
 
 - [Monitoring](https://docs.firecrawl.dev/features/monitoring.md): Schedule recurring checks, detect changes, and get notified by webhook or email
@@ -72,14 +84,6 @@
 
 - [Interact after scraping](https://docs.firecrawl.dev/features/interact.md): Interact with a page you fetched by prompting or running code.
 - [Browser Sandbox](https://docs.firecrawl.dev/features/browser.md): A secure browser sandbox where agents can interact with the web.
-
-### More
-
-- [Alexandria](https://docs.firecrawl.dev/features/alexandria.md): The knowledge library for superintelligence
-- [Parse](https://docs.firecrawl.dev/features/parse.md): Turn documents — PDFs, Word, Excel, PowerPoint, and more — into clean markdown, per-page content, layout blocks, and structured JSON
-- [Map](https://docs.firecrawl.dev/features/map.md): Input a website and get all the urls on the website - extremely fast
-- [Crawl](https://docs.firecrawl.dev/features/crawl.md): Recursively crawl a website and get content from every page
-- [Agent](https://docs.firecrawl.dev/features/agent.md): Gather data wherever it lives on the web.
 
 ### Quickstarts
 

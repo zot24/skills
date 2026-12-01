@@ -5,7 +5,7 @@
 # Deploy to Cloudflare
 
 
-Last updated Jul 21, 2026<a href="/docs/ecosystem/deploy/cloudflare/index.md" class="inline-flex items-center gap-2 text-gray-500 transition-colors hover:text-gray-800">View as Markdown</a>
+Last updated Sep 14, 2026<a href="/docs/ecosystem/deploy/cloudflare/index.md" class="inline-flex items-center gap-2 text-gray-500 transition-colors hover:text-gray-800">View as Markdown</a>
 
 
 Build and deploy Flue agents on Cloudflare Workers. This guide walks you through the different kinds of agents you can build — from simple prompt-and-response endpoints to full coding agents backed by persistent storage and remote sandboxes.
@@ -31,21 +31,22 @@ Flue builds on `agents`, Cloudflare’s Agents SDK — it uses the SDK’s Durab
 
 <figure class="astro-code-figure">
 <pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="ts"><code>import { cloudflare } from &#39;@cloudflare/vite-plugin&#39;;
-import { flue } from &#39;@flue/vite&#39;;
+import { flue, flueWorkerConfig } from &#39;@flue/vite&#39;;
 import { defineConfig } from &#39;vite&#39;;
 
 // flue() must come before cloudflare(): it prepares the generated Worker
 // entry and the merged wrangler config that the Cloudflare plugin consumes.
-// The cloudflare target is auto-detected from the presence of cloudflare()
-// in the plugin array.
+// Pass flueWorkerConfig() to cloudflare() so the plugin picks up that
+// generated Worker entry and per-agent Durable Object bindings.
 export default defineConfig({
-  plugins: [flue(), cloudflare()],
+  plugins: [flue(), cloudflare({ config: flueWorkerConfig() })],
 });</code></pre>
 <figcaption><span>vite.config.ts</span></figcaption>
 </figure>
 
 <figure class="astro-code-figure">
 <pre class="astro-code github-light" style="background-color:#fff;color:#24292e; overflow-x: auto;" tabindex="0" data-language="jsonc"><code>{
+  &quot;type&quot;: &quot;module&quot;,
   &quot;scripts&quot;: {
     &quot;dev&quot;: &quot;vite dev&quot;,
     &quot;build&quot;: &quot;vite build&quot;,
@@ -54,6 +55,8 @@ export default defineConfig({
 }</code></pre>
 <figcaption><span>package.json</span></figcaption>
 </figure>
+
+`"type": "module"` is required: `@cloudflare/vite-plugin` is ESM-only, and without it Vite loads `vite.config.ts` with `require()` and fails to resolve the plugin.
 
 ### 2. Create your first agent
 
@@ -348,6 +351,8 @@ Cloudflare has native container support via [`@cloudflare/sandbox`](https://deve
 If you’d rather connect to an external provider — e.g. Daytona — instead of running the sandbox on Cloudflare, see [Connect a Daytona Sandbox](/docs/ecosystem/sandboxes/daytona/).
 
 ### Setup
+
+Containers are a [Workers Paid](https://developers.cloudflare.com/sandbox/platform/pricing/) feature, and local development with `vite dev` needs the Docker daemon running to build and start the container image.
 
 You own the container config. That means four things:
 

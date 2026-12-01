@@ -13,7 +13,7 @@ Market Data & FX
 How Wealthfolio resolves symbols, fetches prices, and converts between currencies, and where to expect gain/loss to move when the FX rate moves.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 ### How symbols work
 

@@ -173,6 +173,11 @@ paths:
                     type: string
                   chargeId:
                     type: string
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '402':
           description: >-
             Payment required. Also returned as `insufficient_credits` when the
@@ -194,6 +199,11 @@ paths:
                     example: insufficient_credits
                   chargeId:
                     type: string
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '403':
           description: >-
             Forbidden. Returned when `alexandria` execution or `domainTools` is
@@ -248,6 +258,11 @@ paths:
                       - url
                   chargeId:
                     type: string
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '404':
           description: >-
             Not found. Returned as `unknown_provider` when an `alexandria` call
@@ -268,6 +283,32 @@ paths:
                     example: unknown_provider
                   chargeId:
                     type: string
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
+        '408':
+          description: Request timeout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: false
+                  code:
+                    type: string
+                    example: SCRAPE_TIMEOUT
+                  error:
+                    type: string
+                    example: Request timed out
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '409':
           description: >-
             Conflict. Returned as `duplicate_request` or `request_in_flight`
@@ -290,6 +331,11 @@ paths:
                   chargeId:
                     type: string
                     description: The charge ID of the in-flight or original request.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '429':
           description: Too many requests
           content:
@@ -318,6 +364,11 @@ paths:
                   error:
                     type: string
                     example: An unexpected error occurred on the server.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
         '503':
           description: >-
             Service unavailable. Returned as `request_unresolved` when the
@@ -343,6 +394,11 @@ paths:
                     description: >-
                       The charge ID of the unresolved request. Reuse the same
                       `x-request-id` to retry; do not create a new request.
+                  jobId:
+                    type: string
+                    description: >-
+                      The job ID created by the failed request, present when the
+                      failure occurred after the job started.
       security:
         - bearerAuth: []
 components:
@@ -390,7 +446,8 @@ components:
             in milliseconds. If a cached version of the page is older than this
             value, the page will be scraped. If you do not need extremely fresh
             data, enabling this can speed up your scrapes by 500%. Defaults to 2
-            days.
+            days. Values above 7 days (604800000 ms) are silently capped at 7
+            days (soft maximum), except in lockdown mode.
           default: 172800000
         minAge:
           type: integer
@@ -816,9 +873,10 @@ components:
             request itself could leak sensitive information. On cache miss,
             returns a 404 with error code SCRAPE_LOCKDOWN_CACHE_MISS (the URL is
             never logged on miss). Lockdown requests are treated as zero data
-            retention. Default maxAge is extended to 2 years so existing cached
-            pages remain eligible. Billed at 5 credits on hit, 1 credit on cache
-            miss.
+            retention. Default maxAge is extended to 2 years and lockdown
+            requests are exempt from the 7-day maxAge soft cap so existing
+            cached pages remain eligible. Billed at 5 credits on hit, 1 credit
+            on cache miss.
           default: false
         checkPromptInjection:
           type: boolean
@@ -1565,6 +1623,26 @@ components:
                       sku:
                         type: string
                         description: The variant SKU.
+                      gtin:
+                        type: string
+                        description: >-
+                          The variant's Global Trade Item Number (GTIN-8, 12, 13
+                          or 14). Omitted when the page does not publish one.
+                      mpn:
+                        type: string
+                        description: >-
+                          The manufacturer part number. Omitted when the page
+                          does not publish one.
+                      condition:
+                        type: string
+                        enum:
+                          - new
+                          - used
+                          - refurbished
+                          - damaged
+                        description: >-
+                          The item condition. Omitted when the page does not
+                          state it.
                       title:
                         type: string
                         description: The variant title.
@@ -1621,7 +1699,14 @@ components:
                         properties:
                           inStock:
                             type: boolean
-                            description: Whether the variant is in stock.
+                            nullable: true
+                            description: >-
+                              true when the page says the variant is in stock,
+                              false when it says it is out of stock, and null
+                              when the page does not state stock. SDK versions
+                              released before null was introduced keep receiving
+                              a boolean, the same value they received before,
+                              and never null.
                           text:
                             type: string
                             description: >-

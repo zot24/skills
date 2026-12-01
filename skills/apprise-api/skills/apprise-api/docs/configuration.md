@@ -393,6 +393,8 @@ Asset keys have a few rules:
 - Keys that start with `_` or end with `_` are ignored
 - Only asset keys that already exist and are string or boolean values can be set
 - Values must be strings or booleans, with strings converted to booleans when the underlying default is boolean
+- `image_path_mask` and `secure_logging` are ignored. A configuration can come from another server, so it can not point Apprise at files on your computer or turn off password masking in the logs
+- `theme` must be a plain folder name and `default_extension` can not contain `/` or `\`. Other values are ignored with a warning
 
 A practical subset of commonly used keys is shown below; simply not over-riding an entry uses its default value.
 
@@ -422,9 +424,6 @@ asset:
   # (default = false)
   interpret_escapes: false
 
-  # credentials are protected when written to logging (default = true)
-  secure_logging: true
-
   # Encoding used when reading configuration from disk
   encoding: utf-8
 
@@ -440,9 +439,10 @@ asset:
   #   http://github.com/caronc/apprise/tree/master/apprise/assets/themes/default
   image_url_mask: https://example.local/assets/themes/{THEME}/apprise-{TYPE}-{XY}{EXTENSION}
   image_url_logo: https://example.local/assets/themes/{THEME}/apprise-logo.png
-  image_path_mask: /apprise/installation/assets/themes/{THEME}/apprise-{TYPE}-{XY}{EXTENSION}
 
   # Let Apprise know in advance what you will be feeding it;
+  # Only used when no format was already chosen (for example with the
+  # CLI's --input-format option).
   # Values are:
   #   - null: (default) pass content along as is
   #   - "text": content being passed in is in a "text" format (default for CLI tool)
@@ -513,7 +513,7 @@ Only names declared under `template:` are replaced. Templates cannot set
 examples.
 
 
-## Targeting Tags when Sending
+## Targeting Tags When Sending
 
 Tag filtering is consistent across tools. For example, with the CLI you can target a group by tag:
 

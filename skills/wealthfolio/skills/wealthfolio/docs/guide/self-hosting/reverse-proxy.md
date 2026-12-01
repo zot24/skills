@@ -13,7 +13,7 @@ Reverse Proxy Setup
 Front Wealthfolio with Nginx, Caddy, Traefik, or Nginx Proxy Manager for HTTPS, custom domains, and integration with your existing edge.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 For anything beyond LAN access, put Wealthfolio behind a reverse proxy. The container speaks plain HTTP on port `8088`. Your proxy terminates TLS and adds the niceties (HSTS, gzip, access logs).

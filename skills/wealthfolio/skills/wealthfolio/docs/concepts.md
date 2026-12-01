@@ -13,7 +13,7 @@ Core Concepts
 Objects Wealthfolio uses under the hood.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 ## Account

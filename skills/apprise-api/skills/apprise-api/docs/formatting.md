@@ -53,13 +53,13 @@ For example:
 
 This makes destinations more compatible _without_ requiring you to manually tailor content per service.
 
-### What Happens if you do not Specify a Format?
+### What Happens If You Do Not Specify a Format?
 
 If you do **not** specify a format, Apprise assumes slightly different states depending on which component you're using:
 
 | Interface                    | Default input format                                                                                                               |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| [CLI](../../cli/)            | `text`                                                                                                                             |
+| [CLI](../../cli/)            | `text` - unless a YAML configuration sets `body_format` under `asset:`                                                             |
 | [Python API](../../library/) | `none` - no automatic format conversion unless `body_format` is provided in `notify()` or preset in `AppriseAsset()`               |
 | [Apprise-API](../../api/)    | `none` - no automatic format conversion unless the request supplies `format`, or the server operator sets `APPRISE_DEFAULT_FORMAT` |
 

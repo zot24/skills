@@ -16,6 +16,10 @@
 
 For OpenClaw's own documentation on Honcho, see the [Honcho Memory guide](https://docs.openclaw.ai/concepts/memory-honcho).
 
+> [!TIP]
+>
+> Setting up more than one agent? `uvx honcho-cli install` finds the agents on this machine and adds Honcho to the ones you pick, this plugin included. The steps below do the same for OpenClaw by hand.
+
 ## Install the Plugin
 
 ```bash theme={null}

@@ -29,7 +29,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.6.1
+  version: 3.7.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -97,7 +97,7 @@ components:
         peers:
           anyOf:
             - additionalProperties:
-                $ref: '#/components/schemas/SessionPeerConfig'
+                $ref: '#/components/schemas/SessionPeerConfigInput'
               type: object
             - type: 'null'
           title: Peers
@@ -178,7 +178,7 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
-    SessionPeerConfig:
+    SessionPeerConfigInput:
       properties:
         observe_me:
           anyOf:
@@ -196,8 +196,33 @@ components:
           description: >-
             Whether this peer should form a session-level theory-of-mind
             representation of other peers in the session
+        joined_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Joined At
+          description: >-
+            When this peer joined the session; defaults to now for a new
+            membership. Write-only. Set it when importing historical messages:
+            peer_perspective search only returns messages created at or after
+            the peer's join time. If the peer is already in the session, its
+            join time is changed to this value. A timestamp without a timezone
+            is read as UTC. A time more than five minutes in the future is
+            rejected.
       type: object
-      title: SessionPeerConfig
+      title: SessionPeerConfigInput
+      description: >-
+        A session-peer configuration as a request sends it.
+
+
+        Adds ``joined_at``, which is write-only: it is a property of the
+        membership
+
+        row, not of the configuration, so ``SessionPeerConfig`` (what is stored
+        and
+
+        returned) does not have it.
     SessionConfiguration:
       properties:
         custom_instructions:

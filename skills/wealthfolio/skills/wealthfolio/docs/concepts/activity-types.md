@@ -13,7 +13,7 @@ Activity Types
 How Wealthfolio models trades, cash flows, income, transfers, subtypes, and position intent.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 Every trade, cash movement, fee, or stock split is recorded as an **activity**. Choosing the right type helps Wealthfolio calculate your balances and returns.
 

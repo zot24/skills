@@ -12,6 +12,8 @@ Most hosted providers support one or both of these authentication methods:
 
 Use `/login [provider]` to see the methods supported by a provider. Amazon Bedrock and Google Vertex AI can also use ambient cloud credentials.
 
+To use a plan you already pay for, see <a href="/latest/subscriptions" class="link-module_root__svb26">Subscriptions</a>.
+
 
 ## Authenticate interactively
 

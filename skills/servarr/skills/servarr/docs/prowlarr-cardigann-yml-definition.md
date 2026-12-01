@@ -25,6 +25,17 @@
   - [Download](#download)
     - [Download Block Infohash Example](#download-block-infohash-example)
     - [Download Block "before" Pathselector Example](#download-block-before-pathselector-example)
+  - [Key Reference](#key-reference)
+    - [Top Level Keys](#top-level-keys)
+    - [Caps Keys](#caps-keys)
+    - [Settings Keys](#settings-keys)
+    - [Login Keys](#login-keys)
+    - [Search Keys](#search-keys)
+    - [Search Paths Keys](#search-paths-keys)
+    - [Search Rows Keys](#search-rows-keys)
+    - [Selector Keys](#selector-keys)
+    - [Search Fields Keys](#search-fields-keys)
+    - [Download Keys](#download-keys)
 - [Template Engine](#template-engine)
   - [re_replace](#re_replace)
   - [if ... else ... end](#if-else-end)
@@ -45,6 +56,8 @@
   - [append](#append)
   - [tolower](#tolower)
   - [toupper](#toupper)
+  - [base64decode](#base64decode)
+  - [base64encode](#base64encode)
   - [replace](#replace)
   - [split](#split)
   - [trim](#trim)
@@ -230,6 +243,7 @@ id: thepiratebay
 # [OPTIONAL] This is an administrative function which should not be used by the end user.
 # It is used to maintain backward compatibility when renaming the id of an indexer
 # (the id is used in the torznab/download/search urls and in the indexer configuration file)
+# Prowlarr note: the v11 schema allows this key, but Prowlarr does not read it.
 replaces:
   - tpb-original
 
@@ -248,24 +262,31 @@ language: en-US
 # public (no registration required)
 # semi-private (registration required, but always open)
 # private (registration required. Invite/application needed)
+# Prowlarr treats any value other than public or private as semi-private.
 type: public
 
 # [REQUIRED] Website encoding used by the tracker
 # usually you get this from the sites html <meta charset=utf-8"> tag.
+# Prowlarr uses UTF-8 if this is omitted, but the v11 schema requires it.
 encoding: UTF-8
 
 # [OPTIONAL] Can be true or false (default is false)
-# Enable/Disable automatic update of the URL in case of a redirect to a different domain
+# In Prowlarr this only lets the login page request of the "form" login method follow redirects.
+# To follow redirects on search requests use followredirect in the search paths block.
 followredirect: false
 
 # [OPTIONAL] Can be true or false (default is true)
 # Enable/Disable the pre-testing of the .torrent files when attempting a download (indexers
 # that support fallback downloading need true). Some web sites do not allow performing two
 # GET requests for the same .torrent in sequence so setting this to false will avoid an error.
+# Prowlarr note: Prowlarr reads this key as testLinkTorrent (case-sensitive). The lowercase
+# spelling that the v11 schema allows is ignored, so the test stays enabled.
+# See the Top Level Keys table in the Key Reference.
 testlinktorrent: false
 
 # [OPTIONAL] The number of seconds in between requests to a site
 # Mainly used for sites that limit the number of requests per period with a temporary block.
+# Prowlarr already waits 2 seconds between requests, so only values above 2 have an effect.
 requestDelay: 2.5
 
 # [REQUIRED] List of known domains
@@ -283,6 +304,7 @@ legacylinks:
 # [OPTIONAL] If the tracker uses untrusted HTTPS certificates (self-signed, expired, etc)
 # you can specify a list of SHA-1 Fingerprint (thumbprint) hashes which should be accepted
 #  as valid anyway. This shouldn't be needed in most cases.
+# Prowlarr note: Prowlarr parses this list but does not use it.
 certificates:
   - D40789207A75EA36B02E255BF7162C8DF9637751 # Expired 24 June 2020
 ```
@@ -315,14 +337,15 @@ caps:
     - {id: 902, cat: XXX, desc: "Porn HD", default: false}
 
   # Specify one or more torznab search modes and attributes that are supported by the indexer.
-  # Implementation note: Jackett doesn't care very much about this, but you should still
-  # specify the correct modes, as most apps calling Jackett via the Torznab API depend on them.
+  # Prowlarr validates this block when it loads the definition:
+  # - the search mode is mandatory and must be exactly [q]
+  # - an unknown mode, an unknown parameter, or a duplicate parameter is an error
   # The q attribute is the absolute minimum default, and you should only add the others if the
-  # tracker supports searching with them, especially imdbid, tvdbid, tmdbid, rid (TVRage),
-  # tvmaze, traktid, doubanid, album, artist, label, track, author, title, publisher, year & genre.
+  # tracker supports searching with them, especially imdbid, tvdbid, tmdbid, tvmazeid,
+  # traktid, doubanid, album, artist, label, track, author, title, publisher, year & genre.
   modes:
     search: [q]
-    tv-search: [q, season, ep, imdbid, tvdbid, rid, tvmaze, traktid, doubanid, year, genre]
+    tv-search: [q, season, ep, imdbid, tvdbid, tmdbid, tvmazeid, traktid, doubanid, year, genre]
     movie-search: [q, imdbid, tmdbid, traktid, doubanid, year, genre]
     music-search: [q, album, artist, label, track, year, genre]
     book-search: [q, author, title, publisher, year, genre]
@@ -486,18 +509,20 @@ settings:
 
 If it's a public tracker and no config settings are needed then set `settings: []` to disable all options.
 
+Supported setting types in Prowlarr are `text`, `password`, `checkbox`, `select`, `info`, `info_cookie`, `info_flaresolverr`, `info_useragent` and `info_category_8000`. Any other type fails with a "not supported" error when Prowlarr uses the indexer. If the login block has a `captcha` section, Prowlarr adds a CAPTCHA input to the indexer settings by itself. See [Settings Keys](#settings-keys) for how each type maps to a `.Config` variable.
+
 ## <a href="#login" class="toc-anchor">¶</a> Login
 
 If the tracker requires a login, you've to include a login block. First, you've to pick one of the following login methods:
 
 - post: The input values are transmitted as a HTTP POST request. This will work for many trackers which require only static login information (username, password, ...).
-- get: Same as post but HTTP GET is used
-- form: The input values are transmitted as a HTTP POST request. But instead of sending them directly, the specified path is retrieved first and the corresponding HTML form is extracted. This allows login to most trackers which require dynamic login information (e.g. CAPTCHAS or CSRF tokens). For google ReCaptchas no special configuration is required, they're detected automatically. In case the the tracker is using "simplecaptcha" (Messages like "click on the Bug" and "Click on the "X") it's automatically solved.
-- cookie: the cookies provided via the `cookie` setting will be used.
+- get: Same as post, but Prowlarr uses HTTP GET and sends the inputs as the query string of `path`.
+- form: Prowlarr sends the input values as an HTTP POST request. Before that, it fetches the specified path and reads the matching HTML form. This lets it log in to most trackers that need dynamic login information (for example CAPTCHAs or CSRF tokens). If the tracker uses "simplecaptcha" (messages like "click on the Bug" and "Click on the "X""), Prowlarr solves it automatically. Prowlarr has no automatic handling for Google reCAPTCHA. Prowlarr uses this method when the definition leaves out `method`.
+- cookie: Prowlarr uses the cookies from the `cookie` setting. Prowlarr reads the setting named `cookie` directly, so the setting must use that name. This method ignores the `inputs` of the login block.
 
-After sending the actual login request the resulting HTML document is checked for error messages (`error` section). If one of the specified selectors matches the login is considered as failed and the matching text is returned as error message.
+After sending the login request, Prowlarr checks the resulting HTML document for error messages (`error` section). If one of the specified selectors matches, Prowlarr treats the login as failed and returns the matching text as the error message. For all methods except `cookie`, Prowlarr always treats an HTTP 401 response as a failed login.
 
-After checking for error messages, a login test is performed (`test` section). The specified path will be requested. If a redirect is returned the login is considered as failed. Optionally it's possible to specify a selector which must match for a successful login. Typically, the `path` is set to the same path as the torrent search path. Most trackers will redirect users to the login page if a login is required. If a tracker will just show the login form (no redirect) you'll have to specify a selector too.
+Prowlarr doesn't request the `test` path. Instead it checks every search response and logs in again in these cases: a redirect, an HTTP error, or an HTML response where the `test` selector doesn't match. Most trackers redirect users to the login page when they need to log in. If a tracker shows the login form without a redirect, you'll have to specify a selector too.
 
 ### <a href="#simple-post-login" class="toc-anchor">¶</a> Simple POST Login
 
@@ -538,7 +563,7 @@ login:
   # Selector for the HTML form element (default: form)
   form: form[action="takelogin.php"]
   captcha:
-    # image based captcha (can be image or text)
+    # image based captcha. The schema also allows "text", but Prowlarr only implements "image".
     type: image
     # selector for the captcha HTML element
     selector: img[alt="Security code"]
@@ -558,6 +583,7 @@ login:
   # [OPTIONAL] Only needed in very limited cases.
   # Can be used to include values based on a result of a selector.
   # e.g. if a CSRF token is hidden in JavaScript).
+  # Each entry is a full selector block, so optional: true skips the input when nothing matches.
   selectorinputs:
     # name of the required key-name,  for example: securitytoken
     securitytoken:
@@ -617,6 +643,7 @@ settings:
 
 login:
   method: cookie
+  # the cookie method ignores inputs and reads the "cookie" setting directly
   inputs:
     cookie: "{{ .Config.cookie }}"
   test:
@@ -656,6 +683,7 @@ search:
       # If specified the path will be only used if at least one category from the list is included in
       # the search categories list. A "!" as first entry negates the matching logic (include the path
       # in any other than the specified categories is in the search categories list)
+      # When the path is used, .Categories only holds the categories that matched this path.
       categories: ["!", 901, 902]
       # [OPTIONAL] list of (extra) arguments which should be added for this path
       inputs:
@@ -673,7 +701,8 @@ search:
       # only use it if we're searching for porn
       categories: [901, 902]
   # [OPTIONAL] If a key resolves to a value that is empty then Cardigann will not use that key/value pair in its query to the site.
-    In the event that the site requires a key without a value then use this override. The default is false.
+  # In the event that the site requires a key without a value then use this override. The default is false.
+  # This does not apply to $raw, which always keeps empty values.
   allowEmptyInputs: true
   # list of HTTP arguments which are used by all paths
   inputs:
@@ -687,6 +716,8 @@ search:
     searchin: title
     incldead: 1
   # [OPTIONAL] extra headers which should be included in search requests
+  # Only the first value of each list is sent.
+  # Login and download requests also use these headers if login or download has no headers block.
   headers:
     x-requested-with: ["XMLHttpRequest"]
   # [OPTIONAL] list of filters which will be applied to the search string.
@@ -698,9 +729,11 @@ search:
       args: ["[^a-zA-Z0-9]+", "*"]
   # [OPTIONAL] list of selectors to check for errors on the search result page
   # (same syntax as in the login block)
+  # Prowlarr note: Prowlarr parses this list but does not check it on search responses.
   error:
     - selector: div.error
   # [OPTIONAL] list of filters to apply to the search result before doing further HTML parsing
+  # Applied to HTML and XML responses only, not to JSON responses.
   preprocessingfilters:
     - name: jsonjoinarray
       args: ["$.result", ""]
@@ -713,17 +746,19 @@ search:
     selector: table#sortabletable > tbody > tr:has(a[href*="/details.php?id="])
     # [OPTIONAL] list of row filters
     filters:
-      # The andmatch filter will make sure that only torrents which contain all words from the search string are
-      # returned. This is helpful if the tracker returns a lot of unrelated search results.
+      # The andmatch filter drops releases that do not match the search string.
+      # This is helpful if the tracker returns a lot of unrelated search results.
+      # Prowlarr splits the search term into words, ignoring words of one character and "and", "the", "an", "of".
+      # With one word the release must contain it; with two or more words the release must contain at least two.
+      # The title and description are checked, case-insensitive. ID and RSS searches are not filtered.
+      # Prowlarr ignores any args given to andmatch.
       - name: andmatch
-        # [OPTIONAL] argument, the maximum length of the search string which should be compared. Specify this if the
-        # trackers cuts of the torrent name after a certain amount of characters.
-        args: 66
       # [OPTIONAL] dump the HTML of each row to the log (for debugging purposes)
       - name: strdump
     # [OPTIONAL] selector for rows containing dates.
     # Use this if the torrent result rows don't contain a publish date but a previous row contains the date.
     # The indexer will go back and parse the first sibling element matching the selector as date for that torrent.
+    # If no header matches, the row fails unless dateheaders has optional: true.
     dateheaders:
       selector: ":has(td.colhead[title]:contains(\"Torrents from\") > b)"
       filters:
@@ -827,6 +862,7 @@ search:
       attribute: href
     # [REQUIRED] publish date (if the site does not provide a date for all results, then a default of "now" should be used)
     # if the site can only provide a rows: dateheaders: selector then you can omit the date field.
+    # The value is parsed with the same logic as the fuzzytime filter.
     # The relevant time zone abbreviation (e.g. CST, CET, GMT, MSK, etc.) should also be added as a comment,
     # or the comment "auto adjusted by site account profile" used if appropriate
     date:
@@ -837,7 +873,7 @@ search:
         - name: append
           args: " +08:00" # CST
         - name: dateparse
-          args: "yyyy-MM-ss HH:mm:ss zzz"
+          args: "yyyy-MM-dd HH:mm:ss zzz"
     # [REQUIRED] size of the torrent (units are handled automatically). if the site does not provide a size for all
     # results, then provide a default of "512 MB". If the site occasionally has a missing size then "0 B" is usual.
     # Side note: For Sites using European numbering schemes (1,024.4MB or 1.024,4MB etc.) there is no need to remove
@@ -911,6 +947,16 @@ If a fixed text value is not specified then the presence of the selector keyword
 After that the selector specified in the `remove` keyword is applied. With this, it's possible to remove unwanted elements (See the `description` example above). Any removed elements will be removed for good, they won't be available to following fields. Due to that you should put fields using the remove keyword at the end of the list.  
 Now it's possible to set the value based on the existence of elements using the `case` keyword. If the corresponding selector matches the field value is set to the specified case value. Processing ends after the first case selector matches. This is commonly used for `downloadvolumefactor` and `uploadvolumefactor`.  
 Finally, the resulting value will be processed by the template engine and filter engine (see below).
+
+Prowlarr specifics:
+
+- Prowlarr stores the parsed value of each field as `.Result.<fieldname>` for the fields that follow. For typed fields this holds the converted value, for example `.Result.size` holds the size in bytes.
+- A field name can carry a modifier after a `|`. `title|append` and `description|append` add to the previous value instead of replacing it. `|optional` makes any field optional. Prowlarr deprecates `category|noappend`, see below.
+- These fields are always optional: `imdb`, `imdbid`, `tmdbid`, `rageid`, `tvdbid`, `tvmazeid`, `traktid`, `doubanid`, `poster`, `banner`, `description`, `genre`.
+- `default` is only used for optional fields, when the selector returns nothing. The v11 schema requires `optional: true` next to `default`.
+- If a non-optional field fails in an HTML or XML response, Prowlarr skips that field and continues with the next one. In a JSON response the same failure stops parsing of the whole response.
+- A release whose `description` starts with `Internal` gets the Internal indexer flag.
+- See [Search Fields Keys](#search-fields-keys) for every field name Prowlarr reads.
 
 ### <a href="#providing-the-category-field-with-a-default-value" class="toc-anchor">¶</a> Providing the category field with a default value
 
@@ -995,13 +1041,15 @@ search:
     # [REQUIRED] If the API has different paths for some queries, you can use conditionals to define them
     - path: "{{ if .Keywords }}api/v2/torrent/search{{ else }}api/torrent/latest{{ end }}"
       # [OPTIONAL] The default is to send the query as a http get, the other choice is http post
-      #            You can use conditionals to select the method for different path requirements
-      method: "{{ if .Keywords }}post{{ else }}get{{ end }}"
+      #            Prowlarr does not apply templates to method, so a conditional here is always
+      #            sent as get.
+      method: post
       # [REQUIRED] The response block is necessary to define parsing of a JSON response
       response:
         # [REQUIRED] "json" indicates that a JSON response is expected
         type: json
-        # [OPTIONAL] In the event that a server does not return an empty JSON object or a Count set to 0
+        # [OPTIONAL] Only checked for json responses.
+        # In the event that a server does not return an empty JSON object or a Count set to 0
         # in response to a query-no-found state, you can code the exception here.
         # If the string you provide is contained in the response, or the server returns an empty response
         # and you coded an empty string here, then this will return the traditional "Found 0 releases" instead
@@ -1019,6 +1067,7 @@ search:
     # You can use the $ symbol to refer to the root object.
     selector: data.movies
     # [OPTIONAL] If the torrents are in separate subset
+    # attribute, multiple, count and missingAttributeEqualsNoResults are only used for json responses.
     attribute: torrents
     # [OPTIONAL] When the attribute is missing, this option allows you to suppress the error and return a no-results-found
     missingAttributeEqualsNoResults: true
@@ -1079,14 +1128,14 @@ search:
     # If not available from the response then its usual to use the .Config.sitelink as a default.
     details:
       text: "{{ .Config.sitelink }}browse/{{ .Result._id }}"
-    apikey:
+    _apikey:
       text: "{{ .Config.apikey }}"
       filters:
         - name: urlencode
     # [REQUIRED] download link for the torrent file.
     # if a download link is not available you should provide a magnet URI, or if neither is available an infohash.
     download:
-      text: "{{ .Config.sitelink }}api/v1/torrents/{{ .Result._id }}/torrent?key={{ .Result.apikey }}"
+      text: "{{ .Config.sitelink }}api/v1/torrents/{{ .Result._id }}/torrent?key={{ .Result._apikey }}"
     # [ALTERNATIVE] magnet link
     magnet:
       selector: magnet_uri
@@ -1227,6 +1276,8 @@ This is similar to the JSON method except you code type xml:
         type: xml
 ```
 
+Prowlarr parses an XML response with an XML parser and then applies the rows and fields selectors as CSS selectors, the same way as for HTML. This means `preprocessingfilters`, `after` and `dateheaders` work, and Prowlarr ignores the JSON-only keys (`attribute`, `multiple`, `count`, `missingAttributeEqualsNoResults`, `noResultsMessage`).
+
 ## <a href="#download" class="toc-anchor">¶</a> Download
 
 The download block is needed in the following cases:
@@ -1243,6 +1294,10 @@ Example of the download block explaining all options:
 download:
   # [OPTIONAL] use HTTP POST instead of GET to download the torrent file (default is get)
   method: post
+  # [OPTIONAL] headers for the download requests. If omitted, the search headers are used.
+  # Only the first value of each list is sent.
+  headers:
+    referer: ["{{ .Config.sitelink }}"]
   # [OPTIONAL] HTTP request which needs to be done before downloading the file
   before:
     # request target
@@ -1250,6 +1305,8 @@ download:
     # send via HTTP POST
     method: post
     # [OPTIONAL] if the before link requires a query separator other than the default "&" then use this
+    # Only used for GET requests. The schema also allows queryseparator in search paths, but Prowlarr
+    # ignores it there.
     queryseparator: ";"
     # list of HTTP arguments which will be included
     inputs:
@@ -1259,6 +1316,8 @@ download:
   selectors:
     # [OPTIONAL] If a list of selectors is defined, the search result download URL will be retrieved and parsed as HTML.
     # The first selector is then applied to get the actual download URL.
+    # If it does not match, or the link fails the torrent test (see testLinkTorrent), the next selector is tried.
+    # If no selector works the download fails.
     - selector: a[href^="download.php?id="]
       attribute: href
       # [OPTIONAL] Can be true of false (default is false)
@@ -1290,6 +1349,7 @@ download:
       id: "{{ .DownloadUri.Query.id }}"
   # [OPTIONAL] If you only have a magnet hash then this method will allow you to automatically generate a magnet URI
   # For use with Public or Semi-Private Indexers.
+  # If infohash is set, Prowlarr uses it and ignores the selectors list.
   # Note that this option is not suitable for Private sites which may require ONLY the use of their own tracker and
   # have DHT DISABLED and no other PUBLIC trackers on the magnet.
   infohash:
@@ -1332,9 +1392,196 @@ download:
       attribute: href
 ```
 
+## <a href="#key-reference" class="toc-anchor">¶</a> Key Reference
+
+These tables list every key that Prowlarr reads from a definition, with its type, default, and effect. They reflect the Prowlarr source (`src/NzbDrone.Core/Indexers/Definitions/Cardigann/`) and the v11 `schema.json` in the <a href="https://github.com/Prowlarr/Indexers" class="is-external-link">Prowlarr/Indexers repository</a>. Keys are case-sensitive. Prowlarr ignores keys it doesn't know, but the schema rejects them, so a definition must pass both.
+
+### <a href="#top-level-keys" class="toc-anchor">¶</a> Top Level Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `id` | string | none | Unique internal name of the indexer. Required by the schema. |
+| `replaces` | list of strings | none | Old ids of this indexer. Allowed by the schema, not read by Prowlarr. |
+| `name` | string | none | Display name. Required by the schema. |
+| `description` | string | none | Description shown in the indexer list. Required by the schema. |
+| `language` | string | none | Language code of the site, shown as the indexer language. Required by the schema, which limits it to a fixed list of codes. |
+| `type` | string | none | `public`, `semi-private` or `private`. Prowlarr treats any other value as semi-private. For `private`, Prowlarr doesn't build a magnet link from an `infohash`. Required by the schema. |
+| `encoding` | string | `UTF-8` | Encoding used for requests and by the `urlencode` and `urldecode` filters. Required by the schema. |
+| `requestDelay` | number | none | Seconds to wait between requests. Prowlarr only uses it when it's more than its own 2 second default. |
+| `links` | list of URLs | none | Known site URLs. The first one is the default base URL. Required by the schema. |
+| `legacylinks` | list of URLs | empty | Old URLs. If the configured base URL is in this list, Prowlarr uses the first entry of `links` instead. |
+| `followredirect` | boolean | `false` | Lets the login page request of the `form` login method follow redirects. No other request uses it. |
+| `testLinkTorrent` | boolean | `true` | Before Prowlarr uses a download selector result, it requests it and checks that the response starts with `d` (a bencoded torrent). If not, it tries the next selector. Prowlarr doesn't test magnet links. See the note below. |
+| `certificates` | list of strings | none | Parsed, not used by Prowlarr. |
+| `caps` | block | none | Categories and search modes. Required by the schema. |
+| `settings` | list | `username` (text) and `password` (password) | Settings shown in the indexer configuration. `settings: []` gives no settings. |
+| `login` | block | none | How to log in. If you leave it out, Prowlarr doesn't log in. |
+| `search` | block | none | How to search and parse results. Required by the schema. |
+| `download` | block | none | Special handling for downloads. |
+
+Note on `testLinkTorrent`: Prowlarr reads YAML keys in camelCase and matches them case-sensitively, so it reads the property `TestLinkTorrent` from `testLinkTorrent`. The v11 schema only allows the lowercase `testlinktorrent`, which Prowlarr ignores. As a result, `testlinktorrent: false` in a v11 definition has no effect and the link test stays on.
+
+### <a href="#caps-keys" class="toc-anchor">¶</a> Caps Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `categorymappings` | list | none | Maps site categories to Newznab categories. Each entry has `id` (site category, required), `cat` (Newznab category name, required), `desc` (site category name, used by the `categorydesc` field) and `default` (boolean, default `false`). Prowlarr searches categories with `default: true` when the search has no category that maps to this site. Prowlarr logs an unknown `cat` as an error and skips it. |
+| `categories` | map | none | Short form: site category id to Newznab category name, without `desc` or `default`. |
+| `modes` | map | none | Supported search modes: `search`, `tv-search`, `movie-search`, `music-search`, `book-search`. Every definition needs `search`, and it must be exactly `[q]`. Required by the schema. |
+| `allowrawsearch` | boolean | `false` | Adds `searchEngine="raw"` to the search modes in the Torznab caps of the indexer. |
+| `allowtvsearchimdb` | boolean | none | Allowed by the schema, not read by Prowlarr. |
+
+Search mode parameters that Prowlarr accepts:
+
+| Mode | Parameters |
+|----|----|
+| `tv-search` | `q`, `season`, `ep`, `imdbid`, `tvdbid`, `rid`, `tvmazeid`, `traktid`, `tmdbid`, `doubanid`, `genre`, `year` |
+| `movie-search` | `q`, `imdbid`, `tmdbid`, `imdbtitle`, `imdbyear`, `traktid`, `genre`, `doubanid`, `year` |
+| `music-search` | `q`, `album`, `artist`, `label`, `year`, `genre`, `track` |
+| `book-search` | `q`, `title`, `author`, `publisher`, `genre`, `year` |
+
+The v11 schema doesn't allow `rid` for `tv-search` or `imdbtitle` and `imdbyear` for `movie-search`.
+
+### <a href="#settings-keys" class="toc-anchor">¶</a> Settings Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `name` | string | none | Variable name. The value is available as `.Config.<name>`. Required by the schema. |
+| `type` | string | none | Input type, see the next table. Required by the schema. |
+| `label` | string | none | Label shown in the UI. |
+| `default` | string, number or boolean | none | Default value. For `select` it must be one of the option keys. For `info` it's the text Prowlarr shows. |
+| `options` | map | none | For `select`: option key to display text. Prowlarr shows the options sorted by key. |
+| `defaults` | list of strings | none | Only for `multi-select`, which Prowlarr doesn't support. |
+
+| Setting type | `.Config.<name>` value |
+|----|----|
+| `text`, `password` | The entered text. |
+| `checkbox` | Non-empty when checked, null when not checked. Use it with `if`. |
+| `select` | The key of the selected option. |
+| `info` | No variable. Shows `label` and the `default` text. |
+| `info_cookie`, `info_flaresolverr`, `info_useragent`, `info_category_8000` | No variable. Prowlarr supplies the label and text, so it ignores `label` and `default`. |
+
+`.Config.sitelink` is always set to the configured base URL.
+
+### <a href="#login-keys" class="toc-anchor">¶</a> Login Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `method` | string | `form` | `form`, `post`, `get` or `cookie`. See [Login](#login). |
+| `path` | string | none | Login page (`form`) or login target (`post`, `get`). Supports templates. |
+| `submitpath` | string | form `action` | `form` only. Target of the POST, if different from the form action. |
+| `form` | string | `form` | `form` only. CSS selector of the login form. |
+| `inputs` | map | none | Values to send. Supports templates. For `form`, they override the values found in the form. `cookie` ignores them. |
+| `selectors` | boolean | `false` | `form` only. If true, the keys of `inputs` and the captcha `input` are CSS selectors, and Prowlarr uses the `name` attribute of the matched element as the input name. |
+| `selectorinputs` | map of selector blocks | none | `form` only. Values read from the login page and sent in the POST body. |
+| `getselectorinputs` | map of selector blocks | none | `form` only. Values read from the login page and added to the query string of the submit URL. |
+| `cookies` | list of strings | none | Cookies sent with the `post` login request and with the `form` login page request. |
+| `headers` | map of lists | `search.headers` | Headers for login requests. Prowlarr only sends the first value of each list. |
+| `captcha` | block | none | `form` only. `type` (Prowlarr only implements `image`), `selector` (the captcha `img`), `input` (name of the form input for the answer). Setting this adds a CAPTCHA field to the indexer settings. A captcha found during an automatic re-login stops the login. |
+| `error` | list | none | Error checks on the login response. Each entry has `selector` (required) and optional `message` (a selector block for the error text). The schema allows `path`, but Prowlarr ignores it. |
+| `test` | block | none | Prowlarr checks `selector` on HTML search responses to detect an expired login. The schema requires `path`, but Prowlarr ignores it. |
+
+### <a href="#search-keys" class="toc-anchor">¶</a> Search Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `path` | string | none | Single search path. Prowlarr adds it to `paths` with `inheritinputs: true`. |
+| `paths` | list | none | Search paths, see the next table. Each path is a separate request. GET requests with the same URL are only sent once. |
+| `inputs` | map | none | Inputs for all paths. Supports templates. Prowlarr adds `$raw` as a pre-built query string. |
+| `allowEmptyInputs` | boolean | `false` | Send inputs whose value is empty. |
+| `headers` | map of lists | none | Headers for search requests. Prowlarr only sends the first value of each list. |
+| `keywordsfilters` | list of filters | none | Applied to `.Query.Keywords`. The result is `.Keywords`. |
+| `preprocessingfilters` | list of filters | none | Applied to the whole HTML or XML response before parsing. |
+| `error` | list | none | Parsed, not checked by Prowlarr. |
+| `rows` | block | none | How to find result rows. See below. Required by the schema. |
+| `fields` | map | none | How to read each release field. Required by the schema. |
+
+### <a href="#search-paths-keys" class="toc-anchor">¶</a> Search Paths Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `path` | string | none | Request path. Supports templates, and Prowlarr URL-encodes variable values that the template inserts. Required by the schema. |
+| `method` | string | `get` | `get` or `post` (case-insensitive). With `post`, Prowlarr sends inputs as form data. This key doesn't support templates. |
+| `inputs` | map | none | Extra inputs for this path. |
+| `inheritinputs` | boolean | `true` | Include the search level `inputs`. |
+| `categories` | list | none | Site categories that select this path. A leading `"!"` inverts the match. |
+| `followredirect` | boolean | `false` | Follow redirects for this search request. |
+| `response` | block | HTML | `type`: `json` or `xml` (required if you set `response`). `noResultsMessage`: for `json`, return no results if the response contains this text, or if it's empty and the response is empty. |
+| `queryseparator` | string | `&` | Allowed by the schema, not used for search paths. |
+
+### <a href="#search-rows-keys" class="toc-anchor">¶</a> Search Rows Keys
+
+| Key | Type | Default | Applies to | Description |
+|----|----|----|----|----|
+| `selector` | string | none | all | CSS selector (HTML, XML) or JSONPath with optional `:has()`, `:not()`, `:contains()` (JSON). Supports templates. |
+| `after` | integer | `0` | HTML, XML | Merge this many following rows into each row. |
+| `dateheaders` | selector block | none | HTML, XML | Date from a previous row when the row has no date. |
+| `filters` | list | none | all | Row filters: `andmatch` and `strdump` only. |
+| `attribute` | string | none | JSON | Path inside each row that holds the release object or list. |
+| `multiple` | boolean | `false` | JSON | The `attribute` holds a list of releases. |
+| `count` | selector block | none | JSON | If this value is below 1, return no results. |
+| `missingAttributeEqualsNoResults` | boolean | `false` | JSON | If the rows selector matches nothing, return no results instead of an error. Prowlarr skips rows without the `attribute`. |
+
+The schema also allows `optional`, `case`, `remove` and `text` in `rows`, but Prowlarr doesn't use them there.
+
+### <a href="#selector-keys" class="toc-anchor">¶</a> Selector Keys
+
+Each field uses a selector block, and so do `dateheaders`, `count`, `selectorinputs`, `getselectorinputs` and the login error `message`.
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `selector` | string | the row | CSS selector (HTML, XML) or JSON path (JSON). Supports templates. In HTML, a selector that starts with `:root` searches from the document root. In JSON, a leading `..` reads from the row instead of the `attribute` object. |
+| `attribute` | string | text content | HTML attribute to read. |
+| `text` | string or number | none | Fixed value. Supports templates. If set, Prowlarr ignores `selector`. |
+| `remove` | string | none | HTML only. CSS selector of child elements to remove before reading the text. |
+| `case` | map | none | HTML: the key is a CSS selector, the first match gives the value. JSON: Prowlarr compares the key with the value, `"*"` matches anything. |
+| `filters` | list of filters | none | Filters applied to the value. |
+| `optional` | boolean | `false` | Don't fail if nothing matches. |
+| `default` | string or number | none | Value to use when an optional selector returns nothing. Supports templates. |
+
+### <a href="#search-fields-keys" class="toc-anchor">¶</a> Search Fields Keys
+
+| Field | Effect in Prowlarr |
+|----|----|
+| `title` | Release title. Required by the schema. |
+| `download` | Download URL. Prowlarr uses a value that starts with `magnet:` as the magnet link. Also the release GUID. |
+| `magnet` | Magnet link. |
+| `infohash` | Info hash. For non-private indexers, Prowlarr builds a magnet link from it if there is no magnet. |
+| `details` | Details page URL. |
+| `comments` | Comments page URL. |
+| `category` | Site category id, mapped through `caps`. Prowlarr combines values from more than one `category` field. A value can hold more than one comma-separated id, and Prowlarr maps each one. |
+| `categorydesc` | Site category name, mapped through the `desc` of `categorymappings`. A value can hold more than one comma-separated name, and Prowlarr maps each one. |
+| `size` | Size. Prowlarr parses the units. Required by the schema. |
+| `seeders`, `leechers` | Peer counts. Prowlarr sets values of 5000000 or more to 0. The schema requires `seeders`. |
+| `date` | Publish date, parsed like `fuzzytime`. |
+| `files`, `grabs` | Integers. |
+| `downloadvolumefactor`, `uploadvolumefactor` | Numbers. |
+| `minimumratio` | Number. |
+| `minimumseedtime` | Seconds. |
+| `imdb`, `imdbid`, `tmdbid`, `rageid`, `tvdbid`, `tvmazeid`, `traktid`, `doubanid` | The first number in the value. |
+| `poster` | Poster URL. |
+| `genre` | Split into genres on spaces and on these characters: `,` `/` `(` `)` `.` `;` `[` `]` `"` `\|` `:`. An `_` in a genre becomes a space. |
+| `year` | Integer. |
+| `author`, `booktitle`, `publisher`, `artist`, `album`, `label`, `track` | Text. |
+| `description` | Release description. |
+
+Any other field name only sets `.Result.<name>`. The schema requires exactly one of `category` and `categorydesc`, and at least one of `download`, `magnet` and `infohash`.
+
+### <a href="#download-keys" class="toc-anchor">¶</a> Download Keys
+
+| Key | Type | Default | Description |
+|----|----|----|----|
+| `method` | string | `get` | `post` (lowercase) sends the final download request as POST. |
+| `headers` | map of lists | `search.headers` | Headers for download requests. Prowlarr only sends the first value of each list. |
+| `before` | block | none | A request sent before the download. Keys: `path`, `method`, `inputs`, `queryseparator` (default `&`), `pathselector` (a download selector that reads `path` from the download page). The `.DownloadUri` variables are available. |
+| `selectors` | list | none | Download selectors, tried in order. Keys: `selector`, `attribute`, `filters`, `usebeforeresponse` (default `false`, read from the `before` response instead of the download page). |
+| `infohash` | block | none | Build a magnet link from the page. Keys: `hash` and `title` (download selectors), `usebeforeresponse` (default `false`). |
+
 # <a href="#template-engine" class="toc-anchor">¶</a> Template Engine
 
 The template engine is very basic, and supports the following statements.
+
+Prowlarr evaluates them in this order: `re_replace`, `join`, the logic functions (`and`, `or`, `eq`, `ne`), `if`/`else`/`end`, `range`, and then plain variables. Referencing a variable that doesn't exist is an error, it doesn't give an empty value.
 
 ## <a href="#re_replace" class="toc-anchor">¶</a> re_replace
 
@@ -1355,6 +1602,8 @@ A basic if/else condition. Only boolean true (non-empty)/false (empty) operation
 
 Syntax: `{{ if .Variable }}on true result{{ else }}on false result{{ end }}`
 
+Every `if` needs an `{{ else }}` part. Use `{{ else }}{{ end }}` for an empty result. The condition must be a single variable (or the result of a logic function). A string is true if it's not empty or white space, and a list is true if it has at least one item.
+
 Example:
 
 ``` prismjs
@@ -1371,6 +1620,10 @@ search:
 The implementation is based on: <a href="https://golang.org/pkg/text/template/#hdr-Functions" class="is-external-link">go hdr functions</a>  
 These are not true logical OR and AND operators in that they operate on variables that contain a value or are empty.  
 Note that the use of round brackets is entirely optional.
+
+- `or` returns the first variable that's not empty, or else the last variable.
+- `and` returns the first variable that's empty, or else the last variable.
+- Both take two or more variables. `and` and `or` ignore quoted string literals.
 
 Example of: if or ... else ... end
 
@@ -1403,7 +1656,7 @@ Example of: if and ... else ... end
 
 The implementation is based on: <a href="https://golang.org/pkg/text/template/#hdr-Functions" class="is-external-link">go hdr functions</a>  
 This is a string comparison only.  
-Supports the use of both variables and strings.
+Supports the use of both variables and strings. Strings must be in double quotes. Only the first two values count. The result is `.True` or `.False`.
 
 Example of: if eq ... else ... end
 
@@ -1482,7 +1735,7 @@ Syntax: `{{ .Variable }}`
 
 ## <a href="#variables" class="toc-anchor">¶</a> Variables
 
-TODO: more explanation
+Variables start with a `.`, and Prowlarr replaces them with their value. The sections below list the variables Prowlarr sets. Some exist only in some contexts: `.Query` and `.Keywords` only during a search, `.Result` only while Prowlarr parses fields, and `.DownloadUri` only during a download.
 
 ## <a href="#config-variables" class="toc-anchor">¶</a> Config Variables
 
@@ -1501,6 +1754,7 @@ Note that these are always available.
 .True contains "True" (which represents a non-empty variable)
 .False contains null (which represents an empty variable)
 .Today.Year contains "2024" (or whatever the current year is)
+.Config.sitelink contains the base URL configured for the indexer
 ```
 
 ## <a href="#search-query-variables" class="toc-anchor">¶</a> Search Query Variables
@@ -1517,9 +1771,9 @@ Note that these are only available during search queries.
 .Query.Year        # from t=tvsearch or t=movie or t=music or t=book
 .Query.Limit
 .Query.Offset
-.Query.Extended
-.Query.Categories
-.Query.APIKey
+.Query.Extended    # always null in Prowlarr
+.Query.Categories  # the requested Torznab category ids
+.Query.APIKey      # always null in Prowlarr
 .Query.TVDBID      # from t=tvsearch
 .Query.TVRageID    # from t=tvsearch
 .Query.IMDBID      # e.g. tt12345678 from t=tvsearch or t=movie
@@ -1542,10 +1796,14 @@ Note that these are only available during search queries.
 .Keywords          # keywords after applying the keywordsfilters
 ```
 
-The following boolean-like variables are documented in the upstream Jackett Cardigann specification. **These variables are NOT implemented as template variables in Prowlarr's Cardigann engine** — they exist as internal C# properties on the search criteria objects but are never populated into the template variable dictionary. Referencing them in a YAML definition will always yield null.
+Prowlarr builds `.Query.Keywords` from `.Query.Q`, `.Query.Series`, `.Query.Movie`, `.Query.Year` and `.Query.Episode`, joined with spaces, skipping empty values. For example, a TV search for season 1 episode 2 adds `S01E02` to the keywords.
+
+`.Categories` holds the site category ids that the requested Torznab categories map to. If none map, it holds the categories marked `default: true` in `categorymappings`. Inside a search path with `categories`, it only holds the categories that matched that path.
+
+The upstream Jackett Cardigann specification documents the following boolean-like variables. **Prowlarr's Cardigann engine doesn't support these variables as template variables.** They exist as internal C# properties on the search criteria objects, but Prowlarr never adds them to the template variables. Referencing them in a YAML definition is an error, because the variable doesn't exist.
 
 ``` prismjs
-.Query.IsBookSearch   # t=book (Jackett only — not available in Prowlarr templates)
+.Query.IsBookSearch   # t=book (Jackett only, not available in Prowlarr templates)
 .Query.IsDoubanQuery  # from t=tvsearch or t=movie (Jackett only)
 .Query.IsGenreQuery   # from t=tvsearch or t=movie or t=music or t=book (Jackett only)
 .Query.IsIdSearch     # (Jackett only)
@@ -1562,7 +1820,7 @@ The following boolean-like variables are documented in the upstream Jackett Card
 .Query.IsTvmazeQuery  # from t=tvsearch (Jackett only)
 ```
 
-Note: There are several variables that are not supported and are provided by Cardigann for compatibility with the Torznab specifications. These variables will always return null.
+Note: Cardigann provides some variables only for compatibility with the Torznab specifications, and Prowlarr doesn't support them (`.Query.Series`, `.Query.Movie`, `.Query.Extended`, `.Query.APIKey`). These variables always return null.
 
 All field results are available to the following fields via the `.Result.$FieldName` variables too.  
 For example:
@@ -1581,7 +1839,7 @@ For example:
       text: "{{ .Result._subcat }} {{ .Result.year }} {{ .Result._quality }}"
 ```
 
-Temporary variables used to help build release results should contain an underscore in their variable names, such as `title_phase1` or `_quality`.
+Temporary variables used to help build release results should contain an underscore in their variable names, such as `title_phase1` or `_quality`. The v11 schema enforces this: a field name must either start with `_`, or be a known field name optionally followed by `_` and a suffix.
 
 ## <a href="#download-variables" class="toc-anchor">¶</a> Download Variables
 
@@ -1594,7 +1852,7 @@ Based on the download search field result the following variables are available:
 .DownloadUri.Host               example: domain.to
 .DownloadUri.Port               example: 443
 .DownloadUri.PathAndQuery       example: /torrent/1234567/A-Torrent-Name-1080p/
-.DownloadUri.Query              example: see below
+.DownloadUri.Query              example: ?id=1234567 (the raw query string)
 ```
 
 For each query string argument of the URI a corresponding `.DownloadUri.Query.$Key` variable is generated.  
@@ -1604,6 +1862,8 @@ would generate the following two variables:
 `.DownloadUri.Query.hit` with the value `yes`.
 
 # <a href="#filters" class="toc-anchor">¶</a> Filters
+
+Prowlarr applies filters in the order listed. Prowlarr supports the filters below. It logs an unknown filter name as an error and skips it. The only row filters (`rows: filters:`) are `andmatch` and `strdump`.
 
 ## <a href="#querystring" class="toc-anchor">¶</a> querystring
 
@@ -1625,7 +1885,7 @@ filters:
 ## <a href="#prepend" class="toc-anchor">¶</a> prepend
 
 Inserts a *string* by appending additional characters to the beginning of its current value.  
-The single parameter in the argument is the *string* to be prefixed.
+The single parameter in the argument is the *string* to add at the start. The argument supports templates.
 
 Example:
 
@@ -1643,7 +1903,7 @@ filters:
 ## <a href="#append" class="toc-anchor">¶</a> append
 
 Extends a *string* by appending additional characters to the end.  
-The single parameter in the argument is the *string* to be appended.
+The single parameter in the argument is the *string* to add at the end. The argument supports templates.
 
 Example:
 
@@ -1690,10 +1950,38 @@ filters:
   # result: MY MOVIE TITLE 1080P
 ```
 
+## <a href="#base64decode" class="toc-anchor">¶</a> base64decode
+
+Decodes a URL-safe Base64 *string* (`-` and `_` in place of `+` and `/`, no `=` padding) to UTF-8 text.
+
+Example:
+
+``` prismjs
+selector: a.download
+attribute: data-token
+filters:
+  # input: aHR0cHM6Ly9leGFtcGxlLmNvbS8
+  - name: base64decode
+  # result: https://example.com/
+```
+
+## <a href="#base64encode" class="toc-anchor">¶</a> base64encode
+
+Encodes a *string* as URL-safe Base64 (`-` and `_` in place of `+` and `/`, no `=` padding).
+
+Example:
+
+``` prismjs
+filters:
+  # input: https://example.com/
+  - name: base64encode
+  # result: aHR0cHM6Ly9leGFtcGxlLmNvbS8
+```
+
 ## <a href="#replace" class="toc-anchor">¶</a> replace
 
 If the *pattern string* is matched, then the *pattern* is replaced by a *replacement string*.  
-The first parameter in the argument is the *pattern string*, and the second is the *replacement string*.
+The first parameter in the argument is the *pattern string*, and the second is the *replacement string*. The filter replaces every match. The replacement string supports templates.
 
 Example:
 
@@ -1710,7 +1998,7 @@ filters:
 ## <a href="#split" class="toc-anchor">¶</a> split
 
 Divides a *string* into an array of *substrings*, and return the selected *substring*.  
-The first parameter in the argument is the single character *pattern* used to split the *string*, and the second parameter is the array element *number* of the wanted *substring*, counting from zero for the first element.
+The first parameter in the argument is the single character *pattern* that splits the *string*. The second parameter is the array element *number* of the wanted *substring*, counting from zero for the first element. A negative number counts from the end, so `-1` is the last element. Prowlarr only uses the first character of the pattern.
 
 Example:
 
@@ -1727,9 +2015,9 @@ filters:
 
 ## <a href="#trim" class="toc-anchor">¶</a> trim
 
-Removes all leading and trailing occurrences of a set of specified *characters*.  
+Removes all leading and trailing occurrences of a specified *character*.  
 Used without an argument removes all leading and trailing *white-space characters*.  
-If a set of *characters* are supplied in an argument, then those will be removed from all leading and trailing occurrences.
+If you supply an argument, Prowlarr only uses its first character, and removes all leading and trailing occurrences of that character.
 
 Example:
 
@@ -1758,6 +2046,8 @@ filters:
 
 Perform pattern-matching and "search-and-replace" functions on a *string* using a <a href="https://docs.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference" class="is-external-link">Regular Expression</a>.
 
+The result is the first capture group of the first match. If there is no match, or the pattern has no capture group, the result is an empty string.
+
 Example:
 
 ``` prismjs
@@ -1772,7 +2062,7 @@ filters:
 
 ## <a href="#re_replace-1" class="toc-anchor">¶</a> re_replace
 
-Similar to [replace](#replace), but the parameters in the argument are <a href="https://docs.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference" class="is-external-link">Regular Expressions</a>.
+Like [replace](#replace), but the parameters in the argument are <a href="https://docs.microsoft.com/en-us/dotnet/standard/base-types/regular-expression-language-quick-reference" class="is-external-link">Regular Expressions</a>. The replacement supports templates, and `$1`, `$2`, and the rest insert capture groups.
 
 Example:
 
@@ -1811,8 +2101,13 @@ filters:
 ## <a href="#dateparse" class="toc-anchor">¶</a> dateparse
 
 Converts a date/time *string* into a DateTime object ("ddd, dd MMM yyyy HH:mm:ss z").  
-Requires two parameters in its argument, the first is the *string* to be processed into the DateTime, and the second is the *format* to use for the conversion.  
+Takes one argument, the *format* to use for the conversion. The *string* to convert is the current value.  
 For a full breakdown of the format specifiers see <a href="https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings" class="is-external-link">https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings</a>
+
+Prowlarr specifics:
+
+- Prowlarr tries the format as a .NET format if it contains `y`, `h` or `d` (any case). Otherwise, or if that fails, it reads it as a Go reference layout (for example `2006-01-02 15:04:05`). The v11 schema rejects `dateparse` arguments that contain digits, so use .NET formats in definitions.
+- If Prowlarr can't parse the date, it leaves the value unchanged and logs a debug message.
 
 Here are the more common format specifiers used by Jackett
 
@@ -1852,7 +2147,7 @@ selector: td.torrent_table_dateAdded
 filters:
   # input: 2017-09-18 19:17:24 +00:00
   - name: dateparse
-    args: "yyyy-MMM-dd HH:mm:ss zzz"
+    args: "yyyy-MM-dd HH:mm:ss zzz"
   # result: Mon, 18 Sep 2017 19:17:24 GMT
 ```
 
@@ -1894,7 +2189,7 @@ Alias for [timeago](#timeago)
 ## <a href="#fuzzytime" class="toc-anchor">¶</a> fuzzytime
 
 Converts a fuzzy-time *string* into a DateTime object ("ddd, dd MMM yyyy HH:mm:ss z").  
-By default fuzzytime renders a USA_Date. Note: the "UK" argument for UK date format is not implemented in Prowlarr's Cardigann engine — filter args are ignored and USA date format is always used.  
+By default fuzzytime renders a USA_Date. Note: Prowlarr's Cardigann engine doesn't support the "UK" argument for UK date format. Prowlarr ignores filter args and always uses USA date format.  
 Fuzzytime can handle a fuzzy-time *string* such as:
 
 ``` prismjs
@@ -1988,7 +2283,8 @@ magfile:
 
 ## <a href="#validfilename" class="toc-anchor">¶</a> validfilename
 
-Ensures that a *string* comprises only characters that are valid for use in filenames.
+Ensures that a *string* comprises only characters that are valid for use in filenames.  
+Prowlarr replaces each invalid character with `_`. The set of invalid characters comes from .NET and depends on the operating system. On Linux it's only `/` and the null character.
 
 Example:
 
@@ -1996,14 +2292,15 @@ Example:
 # get the filename
 text: "{{ .Result.title }}"
 filters:
-  # input: a file?Name>With<Invalid*Symbols
+  # input: a file/Name
   - name: validfilename
-  # result: aFileNameWithInvalidSymbols
+  # result: a file_Name
 ```
 
 ## <a href="#diacritics" class="toc-anchor">¶</a> diacritics
 
-Replace diacritics characters with their base character.
+Replace diacritics characters with their base character.  
+The only supported argument is `replace`. Any other argument is an error.
 
 Example:
 
@@ -2033,8 +2330,8 @@ Example:
 
 ## <a href="#hexdump" class="toc-anchor">¶</a> hexdump
 
-Dump the HTML of each row to the log in HEX format (for debugging purposes).  
-You will need to have *Enhanced Logging* enabled to view the results.
+Dump the current value to the log with the HEX code of each character (for debugging purposes).  
+You will need to have *Enhanced Logging* enabled to view the results. The log line has the label `strdump`.
 
 Example:
 

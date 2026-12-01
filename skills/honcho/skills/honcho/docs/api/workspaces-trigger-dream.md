@@ -32,7 +32,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.6.1
+  version: 3.7.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -112,9 +112,10 @@ components:
           type: boolean
           title: Rebuild
           description: >-
-            card_refresh dreams only: rebuild the peer card solely from
-            observations currently in the collection, without injecting the
-            existing card (use after removals)
+            card_refresh dreams only: rebuild the peer card from the current
+            conclusions, without injecting the existing card (use after
+            removals). Session summaries only point at candidates; an entry is
+            kept only when a current conclusion supports it.
           default: false
       type: object
       required:

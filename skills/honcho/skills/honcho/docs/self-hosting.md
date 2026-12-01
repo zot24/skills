@@ -4,9 +4,9 @@
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
-# Local Environment Setup
+# Self-host Honcho: local setup with Docker
 
-> Set up a local environment to run Honcho for development, testing, or self-hosting
+> Run the Honcho memory server yourself, for development or self-hosting, and point your agents at it.
 
 This guide helps you set up a local environment to run Honcho for development, testing, or self-hosting.
 

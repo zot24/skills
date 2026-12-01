@@ -13,7 +13,7 @@ Allocation Targets & Rebalancing
 Define a target portfolio, see how far each holding has drifted, and work out adjustments in the rebalancing worksheet.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 
 Allocation Targets, introduced in **3.5**, lets you define the portfolio you *want*, see how far your actual holdings have **drifted** from it, and work out the **adjustments** that would bring it back to target in the **rebalancing worksheet**.

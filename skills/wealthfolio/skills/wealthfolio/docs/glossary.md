@@ -13,7 +13,7 @@ Investment Terms Glossary
 Plain-English definitions of the investment and portfolio-accounting terms used in Wealthfolio – TWR, MWR, FIFO, ACB, cost basis, drawdown, and more.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 A short reference for the terms used across Wealthfolio’s app and docs. Use it when a metric or concept is unfamiliar – every entry links out to the deeper concept doc where applicable.
 

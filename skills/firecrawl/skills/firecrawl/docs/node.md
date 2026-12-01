@@ -347,7 +347,7 @@ const firecrawl = new Firecrawl({ apiKey: "fc-YOUR-API-KEY" });
 const session = await firecrawl.browser({ ttl: 600 });
 console.log(session.id);          // session ID
 console.log(session.cdpUrl);      // wss://cdp-proxy.firecrawl.dev/cdp/...
-console.log(session.liveViewUrl); // https://liveview.firecrawl.dev/...
+console.log(session.liveViewUrl); // https://hangar.firecrawl.dev/live#...
 ```
 
 ### Execute Code
@@ -450,7 +450,22 @@ await firecrawl.stopInteraction(scrapeJobId);
 
 ## Error Handling
 
-The SDK throws descriptive exceptions for any errors returned by the Firecrawl API. Wrap calls in `try/catch` blocks as shown in the examples above.
+The SDK throws `SdkError` for errors returned by the Firecrawl API. Wrap calls in `try/catch` blocks and inspect `status`, `code`, `details`, and `jobId` (present when a failed v2 request created a job before failing, available in `@mendable/firecrawl-js` 4.56.0 and later):
+
+```js Node theme={null}
+import { Firecrawl, SdkError } from 'firecrawl';
+
+const firecrawl = new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY });
+
+try {
+  await firecrawl.scrape('https://example.com');
+} catch (err) {
+  if (err instanceof SdkError) {
+    console.error(err.status, err.code, err.message, err.jobId);
+  }
+  throw err;
+}
+```
 
 > Are you an AI agent that needs a Firecrawl API key? See [firecrawl.dev/agent-onboarding/SKILL.md](https://www.firecrawl.dev/agent-onboarding/SKILL.md) for automated onboarding instructions.
 

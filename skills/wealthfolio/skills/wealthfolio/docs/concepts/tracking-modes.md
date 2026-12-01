@@ -13,7 +13,7 @@ Tracking Modes
 Understand the two ways to track your investment accounts in Wealthfolio.
 
 
-Last updated November 12, 2026
+Last updated December 1, 2026
 
 Wealthfolio offers two ways to track your investment accounts. The choice comes down to how much detail you want to maintain and what metrics matter to you.
 
