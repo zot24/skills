@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/zot24/skills/compare/flue-v1.1.4...flue-v1.1.5) (2026-12-01)
+
+
+### Bug Fixes
+
+* **docs:** sync documentation from upstream ([#359](https://github.com/zot24/skills/issues/359)) ([267d4f1](https://github.com/zot24/skills/commit/267d4f1e64c439c1be1b89a72e9c1d883da37bdf))
+
 ## [1.1.4](https://github.com/zot24/skills/compare/flue-v1.1.3...flue-v1.1.4) (2026-11-15)
 
 
