@@ -1079,7 +1079,7 @@ On Linux and macOS, `hermes update` stops every gateway running from this instal
 - The update prints one line naming what it paused (`⏸ Paused for the update: hermes-gateway.service`) and one when it is back (`▶ Restarted paused gateway(s): …`).
 - systemd units and launchd agents are stopped and started through systemd/launchd, so the service manager cannot restart them on old code mid-update. A gateway you started by hand (`hermes gateway run`) is drained and then started again in the background from the same command line and Hermes home; its output goes to `logs/gateway-update-resume.log` in that home instead of your terminal.
 - `/update` from chat survives the pause: when the update runs inside the gateway's own systemd unit, it first moves itself into a scope of its own. A prompt asked while the gateways are paused takes its default immediately, because no gateway can relay it.
-- The paused set is recorded in the Hermes home before the first stop. If the update is killed, the next `hermes` command (or `hermes update`) starts exactly those gateways again. A failed update that never changed the checkout restarts them on the old code. If the dependency sync fails after the checkout moved, they restart once a launch has synced the dependencies.
+- The paused set is recorded in the Hermes home before the first stop. If the update is killed, the next `hermes` command (or `hermes update`) starts exactly those gateways again. A failed update that never changed the checkout restarts them on the old code. If the dependency sync fails after the checkout moved, they restart on the new code with the previous dependencies (the ones a `hermes` command runs on while its sync keeps failing), and the update says so before restarting them. They stay on those dependencies until they restart, even after a later `hermes update` finishes the sync: run `hermes update` again, then `hermes gateway restart`.
 - A gateway the updater cannot stop through its supervisor (an s6 or custom systemd unit, `--external-supervisor`, a launchd job that started this update) is left running and refreshed after the update, as before.
 - `--no-gateway-restart` stops nothing; you manage the gateways.
 - `hermes update --force` (Linux and macOS) skips the wait for in-flight work. Each gateway is stopped at once and prints one `⏹ <gateway>: stopped by --force, interrupting N unit(s): …` line naming the chat turns, cron jobs and background delegations it was running. Those are interrupted (background delegations as resumable) and its tool and background processes are stopped; a gateway still alive about 12 seconds later is killed, and the background processes it recorded are stopped for it (`⏹ <gateway>: also stopped N background process(es) it left behind`). The update then runs and the gateways start again on the new code as usual. If a stop still has not finished after the kill (a systemd stop job still running, or a process that survives SIGKILL), the update stops before changing the checkout and names the unit or PID to check; nothing is started behind that stop, and the next `hermes` command restarts the stopped gateways once it has finished.
@@ -7353,7 +7353,7 @@ The delegation provider uses the same credential resolution as CLI/gateway start
 
 **One-shot runs:** a finite `hermes chat -q` / `--oneshot` session has no later turn to consume delegated results and no later session to learn for, so it runs a smaller footprint: the skills prompt asks for domain skills only rather than process skills (`skill_manage` stays available, so the run can still author skills), and `oneshot_max_children` caps the total subagents the run may spawn (default `2`, `0` = unlimited). Past the cap `delegate_task` returns a tool error telling the agent to finish inline. Nobody can answer or steer a one-shot either, so it also runs without the `clarify` tool, without the system prompt's mid-turn steering note, and with a `delegate_task` schema that omits the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`): its children are joined inside the call, so there is never a running child to control.
 
-**Width and depth:** `max_concurrent_children` caps how many subagents run in parallel per batch (default `10`, floor of 1, no ceiling). The `DELEGATION_MAX_CONCURRENT_CHILDREN` env var is read only when no config value is loaded (`--ignore-user-config`, `--safe-mode`, or the key set to `null`). When the model submits a `tasks` array longer than the cap, `delegate_task` returns a tool error explaining the limit rather than silently truncating. `max_spawn_depth` controls the delegation tree depth (floor of 1, no ceiling). At the default `1`, delegation is flat: children cannot spawn grandchildren. Raise to `2` so children can spawn leaf grandchildren; `3` for three-level trees. The runtime decides from depth which children may delegate (`delegate_task` has no `role` parameter); `orchestrator_enabled: false` makes every child a leaf regardless. Cost scales multiplicatively — at `max_spawn_depth: 3` with `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. See [Subagent Delegation → Depth Limit and Nested Orchestration](features/delegation.md#depth-limit-and-nested-orchestration) for usage patterns.
+**Width and depth:** `max_concurrent_children` caps how many subagents run in parallel per batch (default `10`, floor of 1, no ceiling). When the model submits a `tasks` array longer than the cap, `delegate_task` returns a tool error explaining the limit rather than silently truncating. `max_spawn_depth` controls the delegation tree depth (floor of 1, no ceiling). At the default `1`, delegation is flat: children cannot spawn grandchildren. Raise to `2` so children can spawn leaf grandchildren; `3` for three-level trees. The runtime decides from depth which children may delegate (`delegate_task` has no `role` parameter); `orchestrator_enabled: false` makes every child a leaf regardless. Cost scales multiplicatively — at `max_spawn_depth: 3` with `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. See [Subagent Delegation → Depth Limit and Nested Orchestration](features/delegation.md#depth-limit-and-nested-orchestration) for usage patterns.
 
 **Child process notifications:** background processes started by subagents route their completion/watch notifications to the parent conversation, but those are **suppressed** there by default — the child's consolidated result is the deliverable. Set `delegation.surface_child_process_notifications: true` to deliver them (with subagent attribution). Delegation results themselves are never suppressed. See [Subagent Delegation → Child background-process notifications](features/delegation.md#child-background-process-notifications).
 
@@ -9145,6 +9145,11 @@ If CLI sessions genuinely don't appear in `hermes sessions list`, the cause is
 `⚠ Session store unavailable` warning at CLI startup, which means SQLite
 persistence failed for that run.
 :::
+
+Routing entries idle longer than `gateway.session_store_max_age_days`
+(default `90`, `0` disables) are dropped once an hour; the transcripts stay in
+`state.db`. Headless cron and local runs each add one, so a busy install can
+lower it (for example `3`) to keep the index small.
 
 :::note Legacy JSONL transcripts
 Sessions created before state.db became canonical may have leftover
@@ -11327,7 +11332,7 @@ Some commands are so catastrophic — irreversible filesystem wipes, fork bombs,
 - Cron jobs running in headless `approve` mode
 - User explicitly clicking "allow always"
 
-The blocklist is the floor below `--yolo`. It trips **before** the approval layer even sees the command, and there's no override flag. Patterns currently covered (not exhaustive; kept in sync with `tools/approval_detection.py::HARDLINE_PATTERNS`):
+The blocklist is the floor below `--yolo`. It trips **before** the approval layer even sees the command, and there's no override flag. Patterns currently covered (not exhaustive; kept in sync with `approval/detection/patterns.py::HARDLINE_PATTERNS`):
 
 | Pattern | Why it's hardline |
 |---|---|
@@ -11388,7 +11393,7 @@ approvals:
 
 ### What Triggers Approval
 
-The following patterns trigger approval prompts (defined in `tools/approval.py`):
+The following patterns trigger approval prompts (defined in `approval/gate.py`):
 
 | Pattern | Description |
 |---------|-------------|
@@ -11791,7 +11796,7 @@ When using the `docker` terminal backend, Hermes applies strict security hardeni
 
 ### Docker Security Flags
 
-Every container runs with these flags (defined in `tools/environments/docker.py`):
+Every container runs with these flags (defined in `terminal_backends/docker.py`):
 
 ```python
 _BASE_SECURITY_ARGS = [
@@ -11920,7 +11925,7 @@ terminal:
     - my_custom_oauth_token.json
 ```
 
-Paths are relative to `~/.hermes/`. Files are mounted to `/root/.hermes/` inside the container. This list is read by `tools/credential_files.py` (`terminal.credential_files`) — it lives under the `terminal:` block but is loaded by the credential-files module, not the core terminal backend, so it isn't part of the bundled `DEFAULT_CONFIG` snapshot.
+Paths are relative to `~/.hermes/`. Files are mounted to `/root/.hermes/` inside the container. This list is read by `terminal_backends/credential_files.py` (`terminal.credential_files`) — it lives under the `terminal:` block but is loaded by the credential-files module, not the core terminal backend, so it isn't part of the bundled `DEFAULT_CONFIG` snapshot.
 
 The [managed scope](./managed-scope.md) can set this list too. From either source, Hermes's own credential stores (`.env`, `auth.json`, `mcp-tokens/` and the other files the agent is denied from reading) are never mounted: an entry that names one is skipped with a warning, as it is when a skill asks for it. The Google Workspace token files above are the exception a skill has as well.
 
@@ -16665,7 +16670,7 @@ Hermes has a plugin system for adding custom tools, hooks, and integrations with
 If you want to create a custom tool for yourself, your team, or one project,
 this is usually the right path. The developer guide's
 [Adding Tools](../../developer-guide/adding-tools.md) page is for built-in Hermes
-core tools that live in `tools/` and `toolsets.py`.
+core tools that live in `tools/` and `tools/toolsets.py`.
 
 **→ [Build a Hermes Plugin](../../developer-guide/plugins/index.md)** — step-by-step guide with a complete working example.
 
@@ -18880,6 +18885,8 @@ The lasting fix is a user session for the gateway user: `sudo loginctl enable-li
 
 The worker is the gateway's own interpreter running `python -m cron.scheduler`, with the gateway's checkout pinned on its `PYTHONPATH` (plus any entries the gateway itself was started with), so it imports the same Hermes tree the gateway runs — regardless of the venv's editable-install mapping, the unit's `WorkingDirectory`, or `PYTHONSAFEPATH` on the host. A worker that dies before acknowledging the handoff records its own stderr tail in the job's last error and in the execution ledger, so the failing import (or whatever killed it) is named instead of a bare exit code.
 
+A worker (or a gateway) that spans an in-place `hermes update` keeps the code it booted on: the whole bookkeeping path that runs after a job finishes (status, next run, execution ledger, incidents, failure notice) is loaded when the cron package is imported, never on first use minutes later against a tree that has since moved on. Delivery targets are resolved once before the job body too (agent jobs in preflight, script-only jobs right before their script), so `deliver: telegram:<chat>` and other platform targets do not first import plugin or send code after the run. The finished run is therefore always recorded, and its delivery handed off, on the generation that started it; from the restart-safe worker the platform send itself is made by the gateway through the delivery queue.
+
 ### Execution history
 
 Hermes records each claimed cron attempt in the profile-local
@@ -18941,12 +18948,29 @@ back to the normal schedule. Because zero API calls were made, the re-run is
 spend-neutral and cannot duplicate any side effect. Re-runs also do not count
 toward a job's `repeat` limit: the occurrence they repeat already counted once.
 
+The same protection covers a narrower storage outage: if a turn fails closed
+because the session store stayed locked **before any tool ran in that turn**,
+it re-runs after **1 and 5 minutes**. A locked-store failure after a tool may
+have run is never re-run automatically, because repeating it could duplicate
+that tool's effects.
+
+Jobs with a pre-run `script` are never re-run this way: the script already ran
+before the failure and may have consumed its trigger (for example deleted a
+readiness file), so a re-run could see `wakeAgent: false` and report a silent
+success that did none of the work. The same goes for monitor jobs
+(`monitor_script` / `monitor_url`), which record the changed output before the
+agent runs, so a re-run would see "no change" and stay silent, and for manual
+run-nows (`cronjob run`, dashboard Run), whose one-off prompt is used up by the
+failed run and whose pending scheduled slot must stay in place. Their failure
+alerts as usual.
+
 While a re-run is pending, the interim failure notice is suppressed — you get
 the real result when a re-run succeeds, or a normal failure alert once the
-ladder is exhausted. Any run that reaches the model (success or failure)
-resets the ladder. One-shot jobs are excluded: their dispatch accounting is
-at-most-times and a consumed dispatch is never resurrected. Retries never
-fire past the schedule's own next occurrence when that comes sooner.
+ladder is exhausted. Any run that gets past the transient gate (success or
+failure) resets the ladder. One-shot jobs are excluded: their dispatch
+accounting is at-most-times and a consumed dispatch is never resurrected.
+Retries never fire past the schedule's own next occurrence when that comes
+sooner.
 
 ```yaml
 cron:
@@ -19399,6 +19423,8 @@ A run in which every tool call was refused before it ran (by a plugin `pre_tool_
 guardrail or scope, or a terminal command the approval policy or a terminal guard refused) is recorded
 as failed automatically. A run where at least one tool ran, or a text-only run, is unchanged; so is a
 call that execution middleware answered without running the tool, since that may be a real result.
+A call whose arguments were not valid JSON is not a refusal either. The failed run's line in
+`cron/usage_audit.jsonl` still records the tokens the model used.
 
 ## Script timeout
 
@@ -21748,7 +21774,7 @@ To disable without removing: add `dashboard.plugins.kanban.enabled: false` to `c
 
 ### Scope boundary
 
-The GUI is deliberately thin. Everything the plugin does is reachable from the CLI; the plugin just makes it comfortable for humans. Auto-assignment, budgets, governance gates, and org-chart views remain user-space — a router profile, another plugin, or a reuse of `tools/approval.py` — exactly as listed in the out-of-scope section of the design spec.
+The GUI is deliberately thin. Everything the plugin does is reachable from the CLI; the plugin just makes it comfortable for humans. Auto-assignment, budgets, governance gates, and org-chart views remain user-space — a router profile, another plugin, or a reuse of `approval/gate.py` — exactly as listed in the out-of-scope section of the design spec.
 
 ## CLI command reference
 
@@ -21844,6 +21870,9 @@ The concurrency caps — `kanban.max_in_progress`, `kanban.max_in_progress_per_p
 `kanban.dispatch_interval_seconds` **without restarting the gateway** (a restart interrupts every
 in-flight worker). A changed cap logs one line naming the old and new value. Lowering a cap never
 stops a running worker: the dispatcher stops spawning until the running count is back under it.
+A read the dispatcher cannot trust keeps the current caps and logs one warning: a `config.yaml`
+that is empty or unreadable (as when an editor is mid-save), a `kanban` section that is not a
+mapping, or a cap that is not a whole number. So a `max_spawn: 0` pause holds through a save.
 The interval, failure limit, stale timeout, orphan reconcile and default assignee settings are
 read once at gateway start.
 
@@ -29182,7 +29211,7 @@ mattermost:
   bot_users: ["peer_bot_user_id"]
 ```
 
-A bot sender is admitted only through that platform's `*_ALLOW_BOTS` setting. Hermes never sends it runtime notices (busy and interrupt acknowledgements, progress, the "not processed" and retry hints, model-fallback and inactivity warnings, failed-delegation notices), only the model's reply, and a bot it is addressed by may still be answered with silence. `gateway.bot_loop_guard` ends the exchange: `max_hops` (default 4) bot messages after your last message, a repeated message counted once, and no answer to a bot answering a reply Hermes delivered to it unless `bot_replies_expect_reply: true`; `enabled: false` turns the rules off.
+A bot sender is admitted only through that platform's `*_ALLOW_BOTS` setting. Hermes never sends it runtime notices (busy and interrupt acknowledgements, progress, the "not processed" and retry hints, model-fallback and inactivity warnings, failed-delegation notices), only the model's reply, and a bot it is addressed by may still be answered with silence. `gateway.bot_loop_guard` ends the exchange: `max_hops` (default 4) bot messages after your last message, a repeated message counted once, and no answer to a bot answering a reply Hermes delivered to it unless `bot_replies_expect_reply: true`. After a turn fails on billing or authentication (an HTTP 402, an expired or revoked key), no bot message starts a turn in that chat until a human writes (or a turn there succeeds), however long it waits, because each one would fail the same way; a usage limit that says when it resets (a Nous plan window) holds only until that time; `enabled: false` turns the rules off.
 
 ### Admins vs Regular Users
 
@@ -29435,7 +29464,7 @@ Prefer `hermes gateway restart` when in-flight agent turns matter: it asks the g
 The installed unit also maps `systemctl reload hermes-gateway` to `SIGUSR1`. For Hermes, `reload` therefore means a graceful drain, process exit, and supervisor relaunch; it is **not** an in-process configuration reload. Use `hermes gateway restart` when you want the CLI to wait for and verify the replacement process.
 
 :::tip Headless VMs: user service + linger avoids root prompts
-A system service needs root for every restart — including the automatic gateway restart at the end of `hermes update`. When `hermes update` runs as a non-root user, it tries passwordless `sudo systemctl`; if that's unavailable, it skips the restart and prints the manual `sudo systemctl restart hermes-gateway` command (it never blocks on an interactive password prompt).
+A system service needs root for every restart — including the automatic gateway restart at the end of `hermes update`. When `hermes update` runs as a non-root user, it tries passwordless `sudo systemctl`; if that's unavailable, it skips the restart and prints the manual `sudo systemctl restart hermes-gateway` command (it never blocks on an interactive password prompt). The exception is this home's own system unit when its installed `ExecStart` no longer matches what this install generates: restarting it could start the previous Python against the new dependencies, so the update leaves it running and prints the root command that rewrites the unit first (`sudo env HERMES_HOME=<home> hermes gateway restart --system`). With passwordless `sudo` the update's pre-update pause stops and restarts the unit itself, and that restart does not make this check.
 
 For a headless VM you never log into, a **user** service with lingering enabled gives you the same start-at-boot behavior with zero root involvement:
 
@@ -35181,12 +35210,14 @@ Hermes supports Matrix end-to-end encryption, so you can chat with your bot in e
 
 ### Requirements
 
-E2EE requires the `mautrix` library with encryption extras and the `libolm` C library:
+E2EE requires the `mautrix` library with encryption extras (the `[matrix-e2ee]` extra) and the `libolm` C library:
 
 ```bash
-# Request the declared Matrix dependencies
-python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+# Request the E2EE closure (mautrix[encryption] → python-olm; Linux only)
+hermes pm install --extra matrix-e2ee
 ```
+
+With E2EE set to `optional` or `required` (`MATRIX_E2EE_MODE`, or the profile's `platforms.matrix.e2ee_mode` in `config.yaml`), the gateway also installs it when the adapter connects, and `hermes update` adds it, both judged by the same E2EE mode the adapter connects with. The `[matrix]` extra on its own is the plain client: it never resolves `python-olm`, so an E2EE-off deployment installs no crypto dependency and needs no C++ toolchain. `python-olm` ships wheels only for Linux on Python 3.11/3.12; elsewhere it compiles the bundled libolm, which needs `cmake` and a C++ compiler.
 
 You also need `libolm` installed on your system:
 
@@ -35311,7 +35342,7 @@ Other Matrix clients (Element, matrix-commander) may cache the old device keys. 
 :::
 
 :::info
-If `mautrix[encryption]` is not installed or `libolm` is missing, the bot falls back to a plain (unencrypted) client automatically. You'll see a warning in the logs.
+If `mautrix[encryption]` (the `[matrix-e2ee]` extra) cannot be installed or `libolm` is missing, `optional` mode falls back to a plain (unencrypted) client with a warning in the logs, and `required` mode refuses to start the Matrix adapter with an error. With `MATRIX_E2EE_MODE=off` (the default) nothing is installed and no warning is logged.
 :::
 
 ## Home Room
@@ -42250,7 +42281,7 @@ fallback_providers:
 ```yaml
 fallback_providers:
   - provider: openai-codex
-    model: gpt-5.4
+    model: gpt-6-sol
 ```
 
 ### Where Fallback Works
@@ -42661,7 +42692,9 @@ providers retain their existing source-specific refresh support.
 ## Rotation Strategies
 
 Priority positions are zero-based and clamp to the pool's ends; displayed targets
-are one-based indices, entry IDs, or unambiguous exact labels. `auth add --priority`
+are one-based indices, entry IDs, or unambiguous exact labels. An all-digit
+target is always the numbered position, so a credential labelled "2" must be
+addressed by its entry id. `auth add --priority`
 also places an existing entry updated by reauthentication. Anthropic keeps manual
 credentials ahead of seeded credentials, so the command reports the effective
 position when that rule changes it. Other strategies may override priority, and
@@ -47245,7 +47278,7 @@ Hermes has terminal access. Security matters.
 | Layer                           | Implementation                                                              |
 | ------------------------------- | --------------------------------------------------------------------------- |
 | **Sudo password piping**        | Uses `shlex.quote()` to prevent shell injection                             |
-| **Dangerous command detection** | Regex patterns in `tools/approval.py` with user approval flow               |
+| **Dangerous command detection** | Regex patterns in `approval/gate.py` with user approval flow               |
 | **Cron prompt injection**       | Scanner blocks instruction-override patterns                                |
 | **Write deny list**             | Protected paths resolved via `os.path.realpath()` to prevent symlink bypass |
 | **Skills guard**                | Security scanner for hub-installed skills                                   |
@@ -47412,7 +47445,6 @@ hermes-agent/
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
 ├── cli.py                    # HermesCLI facade — mixins in hermes_cli/cli_*_mixin.py
 ├── model_tools.py            # Tool discovery, schema collection, dispatch
-├── toolsets.py               # Tool groupings and platform presets
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend
 ├── persistence_assembly.py   # open_persistence(): the one entry point to a profile's store
 ├── hermes_constants.py       # HERMES_HOME, profile-aware paths
@@ -47785,7 +47817,7 @@ When the model returns tool calls:
 for each tool_call in response.tool_calls:
     1. Resolve handler from tools/registry.py
     2. Fire pre_tool_call plugin hook
-    3. Check if dangerous command (tools/approval.py)
+    3. Check if dangerous command (approval/gate.py)
        - If dangerous: invoke approval_callback, wait for user
     4. Execute handler with args + task_id
     5. Fire post_tool_call plugin hook
@@ -50129,7 +50161,7 @@ With `gateway.multiplex_profiles: true` one process serves the default profile p
 | Shutdown | `gateway/run_shutdown.py::_finalize_session` |
 | Post-turn media delivery | `gateway/platforms/base.py::_media_delivery_scope` |
 | Cron tick | `cron/scheduler_provider.py::_profile_cron_scope(home)` (one ticker, profiles in sequence) |
-| Child processes (`hermes -p X` workers, relay turns, browser drivers) | `tools/environments/local.py::served_profile_child_env` |
+| Child processes (`hermes -p X` workers, relay turns, browser drivers) | `terminal_backends/local.py::served_profile_child_env` |
 | Background threads | `agent/memory_provider.py::spawn_context_thread` |
 
 Secret reads fail closed (`agent.secret_scope.get_secret` raises `UnscopedSecretError`) only after `set_multiplex_active(True)`, which the gateway, cron, `gateway migrate` and the Desktop/dashboard `serve` backend set. Adapter YAML never reaches `os.environ` under multiplex: `gateway/platforms/_shared.py::apply_yaml_bridge` seeds `PlatformConfig.extra` and skips the environ write under a secondary's scope; gates read through `platform_gate_env`. Shared-ingress platforms (WhatsApp bridge, Relay) run on the default profile only; a secondary that enables one is logged once and stamped into runtime status (`run_adapters.py::_note_unserved_secondary_platform`). Per-profile isolation as the user sees it: [Multi-profile gateways § What is isolated per profile](../user-guide/multi-profile-gateways.md#what-is-isolated-per-profile).
@@ -50528,7 +50560,9 @@ The `schema_version` table stores a single integer. Simple column additions are 
 
 Versions not listed above were declarative column additions handled by `_reconcile_columns()` (version bump only, no data migration).
 
-Declarative column adds use `ALTER TABLE ADD COLUMN` wrapped in try/except to handle the column-already-exists case (idempotent). The version number is bumped after each successful migration block.
+The data-migration chain stamps `schema_version` once, at its end, and not at all while FTS5 is unavailable; once stamped, the version-gated backfills (v16/v18/v20/v25/v33) never run again. v16, v20 and v33 skip on a non-lock `OperationalError` and v18 on any non-lock exception, as before. A SQLite lock error from a sibling process holding the write lock propagates instead, so the open's lock-patience loop retries the whole open, up to its deadline, before the stamp. The v25 prompt dedupe still stops on any `OperationalError`, a lock included; rows it did not reach keep the inline `system_prompt` as a read fallback.
+
+Declarative column adds use `ALTER TABLE ADD COLUMN` wrapped in try/except to handle the column-already-exists case (idempotent).
 
 
 ## Write Contention Handling
@@ -51059,7 +51093,7 @@ modifying Hermes core, use the plugin route instead:
 - [Build a Hermes Plugin](./plugins/index.md)
 
 Default to plugins for most custom tool creation. Only follow this page when
-you explicitly want to ship a new built-in tool in `tools/` and `toolsets.py`.
+you explicitly want to ship a new built-in tool in `tools/` and `tools/toolsets.py`.
 :::
 
 Make it a **Skill** when the capability can be expressed as instructions + shell commands + existing tools (arXiv search, git workflows, Docker management, PDF processing).
@@ -51072,7 +51106,7 @@ Adding a tool touches **3 files**:
 
 1. **`tools/your_tool.py`** — handler, schema, check function, `registry.register()` call
 2. **`tools/registry.py`** — add the module name to `_TOOL_MODULES`, the list of tool modules imported at startup
-3. **`toolsets.py`** — add tool name to `_HERMES_CORE_TOOLS` (or a specific toolset)
+3. **`tools/toolsets.py`** — add tool name to `_HERMES_CORE_TOOLS` (or a specific toolset)
 
 `just check` fails when a file under `tools/` calls `registry.register()` at its top level and is not in `_TOOL_MODULES`.
 
@@ -51163,7 +51197,7 @@ registry.register(
 
 ## Step 2: Add the Built-in Tool to a Toolset
 
-In `toolsets.py`, add the tool name:
+In `tools/toolsets.py`, add the tool name:
 
 ```python
 # If it should be available on all platforms (CLI + messaging):
@@ -51255,7 +51289,7 @@ OPTIONAL_ENV_VARS = {
 ## Checklist
 
 - [ ] Tool file created with handler, schema, check function, and registration
-- [ ] Added to appropriate toolset in `toolsets.py`
+- [ ] Added to appropriate toolset in `tools/toolsets.py`
 - [ ] Confirmed this really should be a built-in/core tool and not a plugin
 - [ ] Handler returns JSON strings, errors returned as `{"error": "..."}`
 - [ ] Optional: API key added to `OPTIONAL_ENV_VARS` in `hermes_cli/config.py`
@@ -51519,7 +51553,7 @@ Two files matter here:
 
 ### `agent/auxiliary_client.py`
 
-Add a cheap / fast default aux model to `_API_KEY_PROVIDER_AUX_MODELS` if this is a direct API-key provider.
+Set `default_aux_model` on the provider's `ProviderProfile` to a cheap / fast model if this is a direct API-key provider (see the [Model Provider Plugin guide](./model-provider-plugin.md)). Don't add new providers to the legacy `_API_KEY_PROVIDER_AUX_MODELS_FALLBACK` table.
 
 Auxiliary tasks include things like:
 
@@ -51717,7 +51751,7 @@ If you are hunting for all the places a provider touches, search these symbols:
 - `_model_flow_`
 - `select_provider_and_model`
 - `api_mode`
-- `_API_KEY_PROVIDER_AUX_MODELS`
+- `default_aux_model`
 - `self.client.`
 
 ## Related docs
@@ -52595,8 +52629,8 @@ Six touchpoints:
 
 ### 8. Toolsets
 
-1. **`toolsets.py`** — Add `"hermes-newplat"` toolset definition with `_HERMES_CORE_TOOLS`
-2. **`toolsets.py`** — Add `"hermes-newplat"` to the `"hermes-gateway"` includes list
+1. **`tools/toolsets.py`** — Add `"hermes-newplat"` toolset definition with `_HERMES_CORE_TOOLS`
+2. **`tools/toolsets.py`** — Add `"hermes-newplat"` to the `"hermes-gateway"` includes list
 
 ### 9. Optional: Platform Hints
 
@@ -57423,7 +57457,6 @@ Advanced per-platform knobs for throttling the outbound message batcher. Most us
 | `HERMES_OAUTH_TRACE` | Set to `1` to log OAuth token exchange and refresh attempts. Includes redacted timing info. |
 | `HERMES_AGENT_HELP_GUIDANCE` | Append additional guidance text to the system prompt for custom deployments. |
 | `HERMES_AGENT_LOGO` | Override the ASCII banner logo at CLI startup. |
-| `DELEGATION_MAX_CONCURRENT_CHILDREN` | Max parallel subagents per `delegate_task` batch (default: `10`, floor of 1, no ceiling). Read only when no `delegation.max_concurrent_children` value is loaded: under `--ignore-user-config` or `--safe-mode`, or with the key set to `null` in `config.yaml`. Any config value, including the shipped default, takes priority. |
 
 ### HERMES_WRITE_SAFE_ROOT {#hermes_write_safe_root}
 
@@ -60157,7 +60190,7 @@ ACP temporarily installs an approval callback on the terminal tool during prompt
 ## Related files
 
 - `tests/acp_adapter/` — ACP test suite
-- `toolsets.py` — `hermes-acp` toolset definition
+- `tools/toolsets.py` — `hermes-acp` toolset definition
 - `hermes_cli/main.py` — `hermes acp` CLI subcommand
 - `pyproject.toml` — `[acp]` optional dependency + `hermes-acp` script
 
@@ -60725,7 +60758,7 @@ expiry, while the supervisor's long-lived connection keeps a valid session.
 - `tools/browser_dialog_tool.py` — `browser_dialog` tool handler
 - `browser/session_cdp.py` — `ensure_cdp_supervisor` / `stop_cdp_supervisor`, `/browser connect` reattach, dialog-policy config
 - `browser/session_lifecycle.py` — per-session teardown (supervisor stopped first)
-- `toolsets.py` — registers `browser_dialog` in `browser`, `hermes-acp`, `hermes-api-server`, and core toolsets (gated on CDP reachability)
+- `tools/toolsets.py` — registers `browser_dialog` in `browser`, `hermes-acp`, `hermes-api-server`, and core toolsets (gated on CDP reachability)
 - `hermes_cli/config.py` — `browser.dialog_policy` and `browser.dialog_timeout_s` defaults
 
 ## Non-goals
@@ -61037,17 +61070,21 @@ deployments:
    HTTP surface (the Fly proxy exposes exactly one port, the dashboard's). It
    is in `PUBLIC_API_PATHS` so the dashboard cookie gate lets the bearer-JWT
    callback through to the verifier. The dashboard verifies the JWT, resolves
-   the job's profile, then **forwards** the fire to hop 2 on loopback with the
-   NAS bearer preserved — it does NOT execute the job itself.
-2. **Gateway `APIServerAdapter`** (`gateway/platforms/api_server.py`, loopback
-   bind, default port 8642) — re-verifies the JWT (defense in depth) and runs
-   the job with the gateway's **live platform adapters**, which is what makes
-   delivery work for relay-fronted logical platforms and E2EE rooms (the
-   standalone send path can serve neither). Self-host API-server deployments
-   that expose the api_server directly hit hop 2 without hop 1.
+   the job's profile, then **hands** the fire to hop 2 with the NAS bearer
+   preserved — it does NOT execute the job itself.
+2. **Gateway `cron-fire` control-socket verb** (`gateway/cron_fire.py`) — the
+   gateway's owner-only local control socket, which every running gateway
+   binds, so the hop does not depend on the API server channel (it may be off
+   or have no key). The active cron provider re-verifies the JWT
+   (`CronScheduler.verify_fire`, defense in depth) and the job runs with the
+   gateway's **live platform adapters**, which is what makes delivery work for
+   relay-fronted logical platforms and E2EE rooms (the standalone send path can
+   serve neither). Self-host API-server deployments that point the callback at
+   the api_server directly reach its `POST /api/cron/fire` route instead
+   (`gateway/platforms/api_server.py`), with the same admission rules.
 
 Gateway unreachable from hop 1 (scale-to-zero wake still booting, restart
-window, api_server disabled) → the dashboard returns **503** and NAS retries
+window, gateway stopped) → the dashboard returns **503** and NAS retries
 (non-2xx = retryable, below); the store CAS de-dupes the eventual double fire.
 There is deliberately no in-dashboard execution fallback. The verifier is
 `plugins/cron/chronos/verify.py`.
@@ -61060,7 +61097,8 @@ There is deliberately no in-dashboard execution fallback. The verifier is
   - `exp` / `nbf` (30s leeway),
   - `purpose == "cron_fire"` — a general agent JWT (no/other purpose) is
     rejected so it can't be replayed against this endpoint.
-- **Body:** `{"job_id": "ab12cd34", "fire_at": "..."}` (only `job_id` is used).
+- **Body:** `{"job_id": "ab12cd34", "fire_at": "..."}`. `fire_at` names the
+  slot the fire was armed for; the dashboard forwards it to the gateway.
 - **Behavior:**
   - invalid/missing/forged/expired/wrong-aud/wrong-purpose token → **401**, no
     execution.
@@ -61075,7 +61113,12 @@ There is deliberately no in-dashboard execution fallback. The verifier is
 - **At-most-once:** the agent claims the job with a store-level compare-and-set
   (`claim_job_for_fire`) before running. A relay/scheduler retry that arrives
   while the first fire is in flight (or after it completed) loses the claim and
-  does not double-run.
+  does not double-run: after completion the claim is gone, so the retry's
+  `fire_at` is what identifies it. A slot whose run is still in flight or
+  completed answers **200 `{"status": "duplicate"}`**. That covers a hand-off
+  the dashboard timed out on (503) while the gateway was still waiting on a
+  busy ledger and then ran the fire anyway. A fire without `fire_at` keeps the
+  claim-only check.
 
 ---
 
@@ -62220,6 +62263,16 @@ create/update a cron job
     multi-replica deployments fire at-most-once), runs it, and re-arms the next
     one-shot
 ```
+
+On hosted instances that callback lands on the dashboard, which hands it to the
+gateway over the gateway's local control socket (`cron-fire` verb,
+`gateway/cron_fire.py`), so scheduled jobs keep firing with the API server
+channel switched off. The verb admits fires only for the scheduler the gateway
+actually started (on a multi-profile host that is the built-in ticker, which
+takes no external fire), delivers a secondary profile's fire through that
+profile's own bot, and counts each fire as running work from admission to the
+end of its run, so a shutdown drain waits for a fire that is still being
+claimed.
 
 Config (all non-secret; on hosted agents Nous sets these at provision time):
 
@@ -65238,7 +65291,7 @@ hermes_cli/config.py: proxy schema    The `proxy:` block in DEFAULT_CONFIG.
                                        proxy_cli.cmd_setup, and document it
                                        in the user-guide page.
 
-tools/environments/docker.py
+terminal_backends/docker.py
   _egress_proxy_args_for_docker()     Builds the volume_args / env_overrides /
                                        host_args triple that the Docker backend
                                        injects when `proxy.enabled: true`.
@@ -66477,6 +66530,10 @@ stamps `GATEWAY_STATUS_REPORT_URL` into the gateway's launch environment. The
 gateway then POSTs a small report to that URL about every two minutes (`beat`).
 When it suspends its own machine under scale-to-zero, it starts one more
 (`goodbye`) just before it asks for the suspend, and does not wait for it.
+No beat follows a goodbye for up to a minute, so a late beat cannot contradict
+it while the machine goes down. A gateway whose suspend was not accepted, or
+that sees its wall clock jump as it does when its machine resumes, sends its
+next beat without waiting out the minute.
 
 - **Only the deployment can turn it on.** There is no default URL and no
   `config.yaml` key. The variable is launch-only: a value in a profile `.env` or
@@ -66509,13 +66566,21 @@ When it suspends its own machine under scale-to-zero, it starts one more
   seconds later. A goodbye is never retried, but a wait asked for in its reply
   holds the next beat. The reply body is never read: a receiver can set the
   interval and ask for a wait, and cannot steer the gateway in any other way.
+- **Stop.** A gateway that begins to stop, for a restart or for good, tries one
+  last beat that says it is not running, with the state `draining`. One attempt
+  with a three-second limit, never retried, and skipped while a wait or a
+  back-off is running or within the silence after a goodbye. The stop does not
+  wait for it; the process's exit does, so a stopped gateway can exit about
+  three seconds later when the sender lock, the status read or the receiver is
+  slow to answer. A gateway that ends
+  without stopping (`SIGKILL`, a crash) sends none.
 
 What a report carries, and nothing else:
 
 | Field | Content |
 | --- | --- |
 | `v`, `kind`, `seq`, `boot_id` | Contract version `1`, `beat` or `goodbye`, a counter per process, a random id per gateway start |
-| `status.gateway_running` | `true` |
+| `status.gateway_running` | `true`; `false` in the last beat of a gateway that is stopping |
 | `status.gateway_state` | Lifecycle state code |
 | `status.gateway_exit_reason` | Bounded code or `null`, never free text |
 | `status.gateway_platforms` | Per platform key: `state` and, when one is set, `error_code` |
@@ -67183,7 +67248,7 @@ conversation boundaries and shutdown.
 |---|---|---|---|
 | `group_sessions_per_user` | `bool` | `true` | Isolate group/channel sessions per user |
 | `thread_sessions_per_user` | `bool` | `false` | Isolate thread sessions per user |
-| `session_store_max_age_days` | `int` | `0` | Prune sessions older than N days (0=disabled) |
+| `session_store_max_age_days` | `int` | `90` | Hourly, drop routing entries idle longer than N days (0=disabled); `config.yaml` top level or `gateway.session_store_max_age_days` |
 | `agent.gateway_auto_continue_freshness` | `int` | `3600` | Seconds for resume freshness window |
 | `agent.gateway_timeout` | `int` | `1800` | Agent turn timeout (30 min default) |
 | `agent.agent_cache.max_size` | `int` | `128` | LRU entry cap on cached AIAgents |
@@ -70634,7 +70699,7 @@ where the agent blocks for a person: sudo password prompts (`kind="sudo"`),
 `kind`, `request_id` (shared by the pair), `session_id`, `session_key`,
 `platform`, and a force-redacted `prompt`; the resolved hook adds `outcome`.
 The typed password or answer is never included. Smart (aux-LLM) approvals do
-not fire it. Source: `tools/human_input_hooks.py`.
+not fire it. Source: `approval/human_input_hooks.py`.
 
 ### Session Prompt Lifecycle
 
@@ -72298,13 +72363,30 @@ Some internal modules moved to the package that owns their work. Pinned catalog 
 
 | Old module | Module now |
 |---|---|
+| `tools.ansi_strip` | `utils.text` |
+| `tools.approval_detection` | `approval.detection.patterns` |
+| `tools.approval_floors` | `approval.floors` |
+| `tools.approval_prompt` | `approval.prompt` |
+| `tools.approval_smart` | `approval.smart` |
 | `tools.async_delegation` | `agent.subagents.background` |
+| `tools.bot_desktop` and its submodules | `bots.desktop` |
+| `tools.bot_live_delivery` | `bots.live_delivery` |
 | `tools.browser_session_cdp` | `browser.session_cdp` |
 | `tools.browser_session_lifecycle` | `browser.session_lifecycle` |
 | `tools.delegate_tool` | `agent.subagents.spawn` |
 | `tools.delegate_tool_config` | `agent.subagents.config` |
 | `tools.delegate_tool_registry` | `agent.subagents.registry` |
 | `tools.delegation_live_log` | `agent.subagents.live_log` |
+| `tools.credential_files` | `terminal_backends.credential_files` |
+| `tools.env_passthrough` | `terminal_backends.env_passthrough` |
+| `tools.environments.base_output` | `terminal_backends.environment_output` |
+| `tools.environments.file_sync` | `terminal_backends.file_sync` |
+| `tools.environments.local` | `terminal_backends.local` |
+| `tools.environments.local_env_policy` | `terminal_backends.local_env_policy` |
+| `tools.environments.path_utils` | `terminal_backends.path_utils` |
+| `tools.environments.remote_common` | `terminal_backends.remote_common` |
+| `tools.file_tools_paths` | `terminal_backends.workspace_paths` |
+| `tools.hook_output_spill` | `agent.hook_output_spill` |
 | `tools.interrupt` | `tools.context` |
 | `tools.mcp_oauth_manager` | `tools.mcp.oauth_manager` |
 | `tools.mcp_tool` | `tools.mcp.client` |
@@ -72313,10 +72395,15 @@ Some internal modules moved to the package that owns their work. Pinned catalog 
 | `tools.mcp_tool_handlers` | `tools.mcp.handlers` |
 | `tools.mcp_tool_schema` | `tools.mcp.schema` |
 | `tools.mcp_tool_scope` | `tools.mcp.scope` |
+| `tools.path_security` | `utils.path_safety` |
+| `tools.process_registry` | `terminal_backends.process_registry` |
 | `tools.process_registry_awaiting` | `agent.completion_notices.awaiting` |
 | `tools.send_message_targets` | `gateway.outbound.targets` |
 | `tools.send_message_tool` | `gateway.outbound.send` |
+| `tools.terminal_scope` | `terminal_backends.terminal_scope` |
+| `tools.terminal_tool_lifecycle` | `terminal_backends.lifecycle` |
 | `tools.thread_context` | `tools.context` |
+| `tools.threat_patterns` | `approval.threat_patterns` |
 | `tools.transcription_cloud` | `speech.transcription.cloud` |
 | `tools.transcription_tools` | `speech.transcription.transcriber` |
 | `tools.tts_text_normalize` | `speech.synthesis.text_normalize` |
@@ -72324,8 +72411,15 @@ Some internal modules moved to the package that owns their work. Pinned catalog 
 | `tools.voice_live` | `speech.voice.live` |
 | `tools.voice_mode` | `speech.voice.mode` |
 | `tools.voice_mode_transcript` | `speech.voice_mode_transcript` |
+| `toolsets` | `tools.toolsets` |
 
-These modules are internal under both names: neither is on the published plugin API, and a name inside one can change in any release. The old module names follow the same window: supported through v0.26 and removed no earlier than v0.27.0. No other moved name is carried.
+Some names moved out of a module that stays. Pinned catalog plugins import them from the old module, so it still gives them:
+
+| Name | Old module | Module now |
+|---|---|---|
+| `_platform_default_toolset` | `hermes_cli.tools_config` | `tools.toolsets` |
+
+These modules are internal under both names: neither is on the published plugin API, and a name inside one can change in any release. The old module and name spellings follow the same window: supported through v0.26 and removed no earlier than v0.27.0. No other moved name is carried.
 
 #### Core PRs that break a pinned catalog plugin
 
@@ -73818,8 +73912,8 @@ Every name in `hermes_cli.plugins.VALID_HOOKS` has at least one core fire site. 
 | `pre_gateway_dispatch` | `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_pre_gateway_dispatch_hook`; webhook and relay ingress: `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `post_gateway_admission` | `gateway/run_inbound_consumer.py` `run_post_admission_hook`; `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `agent_loop_stopped` | `gateway/run_agent_cache.py` `GatewayAgentCacheMixin._interrupt_and_clear_session`; `tui_gateway/session_lifecycle.py` `_interrupt_session_turn` |
-| `pre_approval_request` / `post_approval_response` | `tools/approval_context.py` `_fire_approval_hook`, called from `tools/approval.py`, `tools/approval_prompt.py`, `tools/approval_gateway_wait.py`, `tools/approval_smart.py` and `tools/file_tools_write_guards.py` |
-| `on_human_input_request` / `on_human_input_resolved` | `tools/human_input_hooks.py` `human_input_request` |
+| `pre_approval_request` / `post_approval_response` | `approval/context.py` `_fire_approval_hook`, called from `approval/gate.py`, `approval/prompt.py`, `approval/gateway_wait.py`, `approval/smart.py` and `tools/file_tools_write_guards.py` |
+| `on_human_input_request` / `on_human_input_resolved` | `approval/human_input_hooks.py` `human_input_request` |
 | `on_session_prompt` / `on_session_prompt_settled` | `gateway/session_prompt_hooks.py`, called from `gateway/session_authority.py` `SessionAuthority.register_approval` / `register_clarify`, `gateway/session_pending_controls.py` (a prompt leaving `PendingControls.pending`) and `gateway/session_server_requests.py` `_ask` |
 | `on_room_member_activity` | `tui_gateway/hosted_room_member_activity.py` `emit_room_member_activity` |
 | `pre_transcription` | `tools/transcription_command.py` `_apply_pre_transcription_hook` |
@@ -77474,7 +77568,7 @@ custom and unrecognized toolsets collapse to `other` rather than exporting
 tool or plugin names. The same terminal event also feeds
 `hermes.tool.usage.count` with `tool_name`, `outcome` and `error_class`.
 `tool_name` is exported only for tools declared in the repository's static
-`toolsets.TOOLSETS` (`toolsets.BUILTIN_TOOL_NAMES`, captured before any runtime
+`tools.toolsets.TOOLSETS` (`tools.toolsets.BUILTIN_TOOL_NAMES`, captured before any runtime
 custom toolset is created) and for the Tool Search bridge tools (`tool_search`,
 `tool_describe`, `tool_call`); MCP tools report `mcp`, hosted connector tools
 (`connectors__*`) report `connector` with tool category `connector`, and every
@@ -78915,9 +79009,20 @@ it. Receipts and the `update.log` tee resolve to the root home
 The completion bootstrap's dependency preparation (`ensure_tools_for_sync`, `pm.sync_venv`) also
 runs after the tree moved: its failure is a `dependencies` follow-up ("dependencies not installed
 yet — the next launch retries"), exit 0, with the tail obligation armed; a prepared child that
-dies without a result is a `completion` follow-up. A Ctrl-C after the commit point closes the run
-as `interrupted` (exit 130, never `failed`) and says the new code is in place with its remaining
-steps owed.
+dies without a result is a `completion` follow-up. The failure is also recorded against the
+tree's dependency inputs, as a launch's failed sync is (`venv_sync.record_failed_sync`): a failed
+sync commits nothing, so the previous dependency generation stays selected, and the gateways the
+update paused restart on it instead of waiting for a later launch whose retry may fail the same
+way (`update_pause_record._deps_hold_resume`); the resume says they run on the previous
+dependencies, and to run `hermes update` again and then `hermes gateway restart`. A gateway the
+update resumes this way boots on that generation without syncing again under the update's claim
+(`venv_sync.prepare_launch`). The record also counts toward the launch retry budget
+(`completion_retry_state`): the next launch still retries at once, and one more failed sync or tail
+starts the backoff. Nothing restarts
+them when a later sync succeeds: the fleet restart's skip compares code commits only
+(`update_cmd_fleet._fleet_restart_skip_reason`), and a launch that finishes the sync restarts no
+gateway. A Ctrl-C after the commit point closes the run as `interrupted` (exit 130, never
+`failed`) and says the new code is in place with its remaining steps owed.
 
 Two more post-commit channels follow the same rule. The gateway `/update` marker
 (`.update_exit_code`) keeps the committed result when a gateway restart fails (systemd unit,
@@ -80071,7 +80176,7 @@ its route. To change how `delegate_task` routes the model's subagents, write a
 
 Hermes runs shell commands through a pluggable set of **terminal backends**.
 The built-in backends (local, Docker, Modal, Daytona, Vercel Sandbox, SSH)
-live in the core repo under `tools/environments/`. The official
+live in the core repo under `terminal_backends/`. The official
 [Singularity/Apptainer plugin](https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity)
 is a complete worked example of this page. Third-party
 sandbox vendors integrate as **plugins** instead — a standalone plugin repo
@@ -80357,7 +80462,7 @@ built-ins included, so nothing a hosted agent runs ever runs on the Hermes host.
 
 **Identity.** The sandbox is the agent's, not the task's or the session's:
 `SandboxIdentity(scope.tenant, scope.agent)` from
-`tools/environments/sandbox_scope.py`, never a tool argument, task id or
+`terminal_backends/hosted_scope.py`, never a tool argument, task id or
 profile path. All of an agent's sessions share one sandbox; two agents never
 do, even with the same agent name in different tenants. `create_environment`
 additionally receives `scope=` (the bound scope) and `sandbox=` (the
@@ -80415,7 +80520,7 @@ back wraps yours: every pipe operation and `poll()` checks the bound scope, so
 a stream acquired by one agent is refused to any other holder. A later call in the same
 session attaches with the `ProcessRef` from the first stream; a reference that
 names another agent's sandbox is refused before your method runs. The built-in
-backends implement these too (`tools/environments/base_processes.py`: the
+backends implement these too (`terminal_backends/environment_processes.py`: the
 local backend on this host, docker/ssh and `supports_streams` plugins through
 their exec prefix). Suspending a sandbox once its processes are idle-stopped,
 and network isolation between sandboxes, are yours.
@@ -80423,7 +80528,7 @@ and network isolation between sandboxes, are yours.
 **Credentials** never reach a hosted sandbox as values from the secret store.
 No credential broker exists yet, so Hermes passes none.
 
-**Conformance.** `tools/environments/sandbox_conformance.py` holds the
+**Conformance.** `terminal_backends/conformance.py` holds the
 isolation checks Hermes runs against its recording stub backend
 (`tests/tools/test_sandbox_scope_conformance.py`): A's tools only address A's
 sandbox; a handle naming another agent is refused; no file tool or media read
@@ -80447,9 +80552,9 @@ Primary files:
 
 - `tools/registry.py`
 - `model_tools.py`
-- `toolsets.py`
+- `tools/toolsets.py`
 - `tools/terminal_tool.py`
-- `tools/environments/*`
+- `terminal_backends/*`
 
 ## Tool registration model
 
@@ -80616,7 +80721,7 @@ When a tool handler is async, `run_async()` bridges it to the sync dispatch path
 
 ## The DANGEROUS_PATTERNS approval flow
 
-The terminal tool integrates a dangerous-command approval system defined in `tools/approval.py`:
+The terminal tool integrates a dangerous-command approval system defined in `approval/gate.py`:
 
 1. **Pattern detection** — `DANGEROUS_PATTERNS` is a list of `(regex, description)` tuples covering destructive operations:
    - Recursive deletes (`rm -rf`)
@@ -80657,8 +80762,8 @@ It also supports:
 - PTY mode
 - approval callbacks for dangerous commands
 
-`tools/process_registry_checkpoint.py` owns running-process checkpoints and
-PID-safe adoption. Completed output is separate: `tools/process_registry_results.py`
+`terminal_backends/process_registry_checkpoint.py` owns running-process checkpoints and
+PID-safe adoption. Completed output is separate: `terminal_backends/process_registry_results.py`
 writes one atomic, redacted receipt per process under the profile's
 `logs/process-results/`. Producers cannot overwrite another parent's results by
 rewriting the shared PID checkpoint. The registry persists the receipt before
@@ -81747,22 +81852,23 @@ If you are using an unsupported distribution method, please read the [the instal
 # Hermes on Android with Termux
 
 :::danger Termux is currently broken
-The Termux package does not work right now. A fix is in progress and will
-ship soon. Until then, the steps below may fail or install a package that
-does not run.
+The Termux package does not work reliably right now. A fix is in progress and
+will ship soon. Until then, the steps below may fail or install a package that
+does not run. No stable Termux release has been published yet, so the steps
+use the `canary` channel; the `stable` URLs return 404.
 :::
 
 The Termux package runs Hermes on **aarch64 (arm64-v8a)** Android devices.
-Two APT channels are published under
-`https://hermes-assets.nousresearch.com/releases/termux/<channel>`:
+APT packages are published under
+`https://hermes-assets.nousresearch.com/releases/termux/<channel>`.
+Only the `canary` channel is published right now:
 
 | Channel | APT suite | Contents |
 | --- | --- | --- |
-| `stable` | `hermes-stable` | Tagged `vMAJOR.MINOR.PATCH` releases that passed the stable release gate |
 | `canary` | `hermes-canary` | Prerelease builds from canary tags; versions carry `~canary.<timestamp>` |
 
-The steps below use `stable`. To follow prereleases, replace `stable` with
-`canary` and `hermes-stable` with `hermes-canary` in steps 2 and 4. Both
+The steps below use `canary`. The `stable` channel (`hermes-stable` suite
+with tagged `vMAJOR.MINOR.PATCH` releases) is not published yet. Both
 channels are signed with the same key.
 
 The package includes Python, Node.js, npm, uv, ripgrep, ffmpeg, and their runtime libraries.
@@ -81792,7 +81898,7 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
    ```bash
    mkdir -p "$PREFIX/etc/apt/keyrings"
    curl -fsSL \
-     https://hermes-assets.nousresearch.com/releases/termux/stable/key.asc \
+     https://hermes-assets.nousresearch.com/releases/termux/canary/key.asc \
      -o "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
    ```
 
@@ -81814,7 +81920,7 @@ Do not use the desktop/server `install.sh` or a glibc Linux archive on this targ
 
    ```bash
    printf '%s\n' \
-     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/stable hermes-stable main" \
+     "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/canary hermes-canary main" \
      > "$PREFIX/etc/apt/sources.list.d/hermes-agent.list"
    ```
 
@@ -81854,7 +81960,7 @@ pkg upgrade hermes-agent
 It prints the package-manager command instead.
 Canary versions contain `~canary.<timestamp>` and sort before the corresponding
 stable version. Each suite only lists its own channel's packages; to move
-between channels, edit the channel path and suite in `hermes-agent.list`, then
+between channels (once stable is published), edit the channel path and suite in `hermes-agent.list`, then
 `pkg update && pkg upgrade hermes-agent`.
 
 ## Gateway
@@ -88300,6 +88406,8 @@ nous:
 ```
 
 If the Portal invalidates the refresh token (password change, manual revoke, session expiry), the invalid refresh token is **quarantined locally** so Hermes stops replaying it and you don't see a stream of identical 401s. The next call surfaces a clear "re-authentication required" message. Run `hermes auth add nous` to log in again; the quarantine clears on the next successful login.
+
+A device-code sign-in (`hermes auth add nous --type oauth`, `/login` from chat, the Desktop sign-in) lasts 30 days from the moment you approved it, however often the token refreshes in between. Hermes records that approval time, so during the last three days `hermes auth status nous` prints the deadline, and a running gateway posts a warning once a day to each home channel of the profile that is about to lose its sign-in. Send `/login` to the bot in a direct message, or run `hermes auth add nous --type oauth` on the host, to start a new 30 days. A sign-in made before Hermes recorded the approval time shows no deadline until you sign in once more.
 
 ## Troubleshooting
 
@@ -96004,7 +96112,7 @@ moa:
     default:
       reference_models:
         - provider: openai-codex
-          model: gpt-5.5
+          model: gpt-6.1-sol
         - provider: openrouter
           model: deepseek/deepseek-v4-pro
       aggregator:
@@ -96021,9 +96129,13 @@ moa:
 
 Default preset:
 
-- reference: `openai-codex:gpt-5.5`
+- reference: `openai-codex:gpt-6.1-sol` (`gpt-6-luna` on ChatGPT Free/Go plans)
 - reference: `openrouter:deepseek/deepseek-v4-pro`
 - aggregator / acting model: `openrouter:anthropic/claude-opus-4.8`
+
+The Codex advisor was `gpt-5.5` until Codex with ChatGPT sign-in retired it. A saved preset still
+naming `openai-codex:gpt-5.5` moves to `gpt-6.1-sol` on the next config migration (`hermes update`
+or `hermes config migrate`); other slots are left as they are.
 
 ### Advisor output
 
