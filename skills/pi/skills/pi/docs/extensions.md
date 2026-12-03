@@ -1860,6 +1860,25 @@ pi.on("session_start", async (_event, ctx) => {
 ```
 
 
+### pi.appendUsage(record)
+
+
+Record model usage that the session's own messages do not carry, such as a subagent that runs in its own session. Usage entries do not participate in LLM context and are not shown in the transcript, but the footer's cost, session stats and the per-model breakdown in `/session` count them. `kind` names the source and `note` optionally qualifies it.
+
+``` code-snippet-module_root__tK5do
+// After a subagent run, with `message` the child session's final assistant message
+pi.appendUsage({
+  kind: "subagent",
+  provider: message.provider,
+  model: message.model,
+  usage: message.usage,
+  note: "explorer",
+});
+```
+
+See <a href="/latest/session-format#usageentry" class="link-module_root__svb26">UsageEntry</a> for the stored format.
+
+
 ### pi.setSessionName(name)
 
 

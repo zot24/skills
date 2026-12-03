@@ -80,14 +80,14 @@ Project skills can instruct the model to run scripts or modify files. Review unf
 The Agent Skills specification defines these fields:
 
 
-| Field                      | Purpose                                       |
-|----------------------------|-----------------------------------------------|
-| `name`                     | Command and display name                      |
-| `description`              | Routing description shown to the model        |
-| `license`                  | License name or bundled license file          |
-| `compatibility`            | Environment requirements                      |
-| `metadata`                 | Additional key-value metadata                 |
-| `allowed-tools`            | Experimental pre-approved tool list           |
+| Field | Purpose |
+|----|----|
+| `name` | Command and display name |
+| `description` | Routing description shown to the model |
+| `license` | License name or bundled license file |
+| `compatibility` | Environment requirements |
+| `metadata` | Additional key-value metadata |
+| `allowed-tools` | Experimental pre-approved tool list (parsed but ignored by Pi) |
 | `disable-model-invocation` | Hide the skill from automatic model selection |
 
 
