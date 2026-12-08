@@ -59,7 +59,6 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 hermes-agent/
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
 ├── cli.py                    # HermesCLI facade — mixins in hermes_cli/cli_*_mixin.py
-├── model_tools.py            # Tool discovery, schema collection, dispatch
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend
 ├── persistence_assembly.py   # open_persistence(): the one entry point to a profile's store
 ├── hermes_constants.py       # HERMES_HOME, profile-aware paths
@@ -160,7 +159,7 @@ User input → HermesCLI.process_input()
     → prompt_builder.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
     → API call (chat_completions / codex_responses / anthropic_messages)
-    → tool_calls? → model_tools.handle_function_call() → loop
+    → tool_calls? → tools.calls.handle_function_call() → loop
     → final response → display → save to the session store
 ```
 
@@ -282,7 +281,7 @@ Generates ShareGPT-format trajectories from agent sessions for training data gen
 | **Interruptible** | API calls and tool execution can be cancelled mid-flight by user input or signals. |
 | **Platform-agnostic core** | One AIAgent class serves CLI, gateway, ACP, batch, and API server. Platform differences live in the entry point, not the agent. |
 | **Loose coupling** | Optional subsystems (MCP, plugins, memory providers, RL environments) use registry patterns and check_fn gating, not hard dependencies. |
-| **Profile isolation** | Each profile (`hermes -p <name>`) gets its own HERMES_HOME, config, memory, sessions, and gateway PID. Multiple profiles run concurrently. |
+| **Agent isolation** | Each agent (`hermes -p <name>`) gets its own HERMES_HOME, config, memory, sessions, and gateway PID. Multiple agents run concurrently. |
 
 ## File Dependency Chain<a href="#file-dependency-chain" class="hash-link" aria-label="Direct link to File Dependency Chain" translate="no" title="Direct link to File Dependency Chain">​</a>
 
@@ -292,7 +291,7 @@ tools/registry.py  (no deps — imported by all tool files)
        ↑
 tools/*.py  (each calls registry.register() at import time)
        ↑
-model_tools.py  (imports tools/registry + triggers tool discovery)
+tools/schemas.py  (imports tools/registry + triggers tool discovery)
        ↑
 run_agent.py, cli.py, batch_runner.py, environments/
 ```

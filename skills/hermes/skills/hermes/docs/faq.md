@@ -223,7 +223,7 @@ source ~/.bashrc
 # If you previously installed with sudo, clean up:
 sudo rm /usr/local/bin/hermes
 # Then re-run the standard installer
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 
@@ -723,29 +723,29 @@ If an MCP server crashes mid-request, Hermes will report a timeout. Check the se
 
 ------------------------------------------------------------------------
 
-## Profiles<a href="#profiles" class="hash-link" aria-label="Direct link to Profiles" translate="no" title="Direct link to Profiles">​</a>
+## Agents<a href="#profiles" class="hash-link" aria-label="Direct link to Agents" translate="no" title="Direct link to Agents">​</a>
 
-### How do profiles differ from just setting HERMES_HOME?<a href="#how-do-profiles-differ-from-just-setting-hermes_home" class="hash-link" aria-label="Direct link to How do profiles differ from just setting HERMES_HOME?" translate="no" title="Direct link to How do profiles differ from just setting HERMES_HOME?">​</a>
+### How do agents differ from just setting HERMES_HOME?<a href="#how-do-profiles-differ-from-just-setting-hermes_home" class="hash-link" aria-label="Direct link to How do agents differ from just setting HERMES_HOME?" translate="no" title="Direct link to How do agents differ from just setting HERMES_HOME?">​</a>
 
-Profiles are a managed layer on top of `HERMES_HOME`. You *could* manually set `HERMES_HOME=/some/path` before every command, but profiles handle all the plumbing for you: creating the directory structure, generating shell aliases (`hermes-work`), tracking the active profile in `~/.hermes/active_profile`, and syncing skill updates across all profiles automatically. They also integrate with tab completion so you don't have to remember paths.
+Agents are a managed layer on top of `HERMES_HOME`. You *could* manually set `HERMES_HOME=/some/path` before every command, but agents handle all the plumbing for you: creating the directory structure, generating shell aliases (`hermes-work`), tracking the active agent in `~/.hermes/active_profile`, and syncing skill updates across all agents automatically. They also integrate with tab completion so you don't have to remember paths.
 
-### Can two profiles share the same bot token?<a href="#can-two-profiles-share-the-same-bot-token" class="hash-link" aria-label="Direct link to Can two profiles share the same bot token?" translate="no" title="Direct link to Can two profiles share the same bot token?">​</a>
+### Can two agents share the same bot token?<a href="#can-two-profiles-share-the-same-bot-token" class="hash-link" aria-label="Direct link to Can two agents share the same bot token?" translate="no" title="Direct link to Can two agents share the same bot token?">​</a>
 
-No. Each messaging platform (Telegram, Discord, etc.) requires exclusive access to a bot token. If two profiles try to use the same token simultaneously, the second gateway will fail to connect. Create a separate bot per profile — for Telegram, talk to <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> to make additional bots.
+No. Each messaging platform (Telegram, Discord, etc.) requires exclusive access to a bot token. If two agents try to use the same token simultaneously, the second gateway will fail to connect. Create a separate bot per agent — for Telegram, talk to <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">@BotFather</a> to make additional bots.
 
-### Do profiles share memory or sessions?<a href="#do-profiles-share-memory-or-sessions" class="hash-link" aria-label="Direct link to Do profiles share memory or sessions?" translate="no" title="Direct link to Do profiles share memory or sessions?">​</a>
+### Do agents share memory or sessions?<a href="#do-profiles-share-memory-or-sessions" class="hash-link" aria-label="Direct link to Do agents share memory or sessions?" translate="no" title="Direct link to Do agents share memory or sessions?">​</a>
 
-No. Each profile has its own memory store, session database, and skills directory. They are completely isolated. If you want to start a new profile with existing memories and sessions, use `hermes profile create newname --clone-all` to copy everything from the current profile, or add `--clone-from <profile>` to copy from a specific source profile.
+No. Each agent has its own memory store, session database, and skills directory. They are completely isolated. If you want to start a new agent with existing memories and sessions, use `hermes profile create newname --clone-all` to copy everything from the current agent, or add `--clone-from <profile>` to copy from a specific source agent.
 
-This isolation is also the reason to never run two agents against the *same* profile or Hermes home: both write memory automatically and each loads the other's writes at session start, so their stored state degrades with every session. One agent per profile; for genuinely shared memory across agents, use an [external memory provider](/docs/user-guide/features/memory-providers).
+This isolation is also the reason to never run two agent processes against the *same* agent or Hermes home: both write memory automatically and each loads the other's writes at session start, so their stored state degrades with every session. One running process per agent; for genuinely shared memory across agents, use an [external memory provider](/docs/user-guide/features/memory-providers).
 
 ### What happens when I run `hermes update`?<a href="#what-happens-when-i-run-hermes-update" class="hash-link" aria-label="Direct link to what-happens-when-i-run-hermes-update" translate="no" title="Direct link to what-happens-when-i-run-hermes-update">​</a>
 
-`hermes update` pulls the latest code and reinstalls dependencies **once** (not per-profile). It then syncs updated skills to all profiles automatically. You only need to run `hermes update` once — it covers every profile on the machine.
+`hermes update` pulls the latest code and reinstalls dependencies **once** (not per-agent). It then syncs updated skills to all agents automatically. You only need to run `hermes update` once — it covers every agent on the machine.
 
-### How many profiles can I run?<a href="#how-many-profiles-can-i-run" class="hash-link" aria-label="Direct link to How many profiles can I run?" translate="no" title="Direct link to How many profiles can I run?">​</a>
+### How many agents can I run?<a href="#how-many-profiles-can-i-run" class="hash-link" aria-label="Direct link to How many agents can I run?" translate="no" title="Direct link to How many agents can I run?">​</a>
 
-There is no hard limit. Each profile is a directory under `~/.hermes/profiles/` that carries at least one identity file (`config.yaml`, `.env`, `SOUL.md`, `profile.yaml`, `auth.json` or `state.db`); a bare directory without one (a leftover from a log rotation or cron tick) is not a profile — it is not listed or served, `-p <name>` reports it as missing, and `hermes profile create <name>` refuses to overwrite it until you move or remove it. The practical limit depends on your disk space and how many concurrent gateways your system can handle (each gateway is a lightweight Python process). Running dozens of profiles is fine; each idle profile uses no resources.
+There is no hard limit. Each agent is a directory under `~/.hermes/profiles/` that carries at least one identity file (`config.yaml`, `.env`, `SOUL.md`, `profile.yaml`, `auth.json` or `state.db`); a bare directory without one (a leftover from a log rotation or cron tick) is not an agent — it is not listed or served, `-p <name>` reports it as missing, and `hermes profile create <name>` refuses to overwrite it until you move or remove it. The practical limit depends on your disk space and how many concurrent gateways your system can handle (each gateway is a lightweight Python process). Running dozens of agents is fine; each idle agent uses no resources.
 
 ------------------------------------------------------------------------
 
@@ -788,19 +788,19 @@ See [Subagent Delegation](/docs/user-guide/features/delegation) for more on how 
 
 **Scenario:** In OpenClaw, you had multiple independent agents bound to specific WhatsApp chats — one for a family shopping list group, another for your private chat. Can Hermes do this?
 
-**Current limitation:** Hermes profiles each require their own WhatsApp number/session. You cannot bind multiple profiles to different chats on the same WhatsApp number — the WhatsApp bridge (Baileys) uses one authenticated session per number.
+**Current limitation:** Hermes agents each require their own WhatsApp number/session. You cannot bind multiple agents to different chats on the same WhatsApp number — the WhatsApp bridge (Baileys) uses one authenticated session per number.
 
 **Workarounds:**
 
-1.  **Use a single profile with personality switching.** Create different `AGENTS.md` context files or use the `/personality` command to change behavior per chat. The agent sees which chat it's in and can adapt.
+1.  **Use a single agent with personality switching.** Create different `AGENTS.md` context files or use the `/personality` command to change behavior per chat. The agent sees which chat it's in and can adapt.
 
 2.  **Use cron jobs for specialized tasks.** For a shopping list tracker, set up a cron job that monitors a specific chat and manages the list — no separate agent needed.
 
-3.  **Use separate numbers.** If you need truly independent agents, pair each profile with its own WhatsApp number. Virtual numbers from services like Google Voice work for this.
+3.  **Use separate numbers.** If you need truly independent agents, pair each agent with its own WhatsApp number. Virtual numbers from services like Google Voice work for this.
 
-4.  **Use Telegram or Discord instead.** These platforms support per-chat binding more naturally — each Telegram group or Discord channel gets its own session, and you can run multiple bot tokens (one per profile) on the same account.
+4.  **Use Telegram or Discord instead.** These platforms support per-chat binding more naturally — each Telegram group or Discord channel gets its own session, and you can run multiple bot tokens (one per agent) on the same account.
 
-See [Profiles](/docs/user-guide/profiles) and [WhatsApp setup](/docs/user-guide/messaging/whatsapp) for more details.
+See [Agents](/docs/user-guide/profiles) and [WhatsApp setup](/docs/user-guide/messaging/whatsapp) for more details.
 
 ### Controlling what shows up in Telegram (hiding logs and reasoning)<a href="#controlling-what-shows-up-in-telegram-hiding-logs-and-reasoning" class="hash-link" aria-label="Direct link to Controlling what shows up in Telegram (hiding logs and reasoning)" translate="no" title="Direct link to Controlling what shows up in Telegram (hiding logs and reasoning)">​</a>
 
@@ -879,7 +879,7 @@ Skills with very long descriptions are truncated to 40 characters in the Telegra
     <div class="codeBlockContent_QJqH">
 
     ``` prism-code
-    curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+    curl -fsSL https://hermesagent.com/install.sh | bash
     ```
 
     </div>
@@ -900,7 +900,7 @@ Skills with very long descriptions are truncated to 40 characters in the Telegra
 
     </div>
 
-    This saves a zip archive at `~/hermes-backup-<timestamp>.zip`. The full backup covers configuration, credentials, memories, skills, sessions, and profiles under the Hermes data root. It is not an application or runtime image.
+    This saves a zip archive at `~/hermes-backup-<timestamp>.zip`. The full backup covers configuration, credentials, memories, skills, sessions, and agents under the Hermes data root. It is not an application or runtime image.
 
 3.  Copy the zip to the new machine and import it:
 
@@ -922,9 +922,9 @@ Skills with very long descriptions are truncated to 40 characters in the Telegra
 
 4.  On the new machine, run `hermes setup` to verify API keys and provider config are working.
 
-### Moving a single profile to another machine<a href="#moving-a-single-profile-to-another-machine" class="hash-link" aria-label="Direct link to Moving a single profile to another machine" translate="no" title="Direct link to Moving a single profile to another machine">​</a>
+### Moving a single agent to another machine<a href="#moving-a-single-profile-to-another-machine" class="hash-link" aria-label="Direct link to Moving a single agent to another machine" translate="no" title="Direct link to Moving a single agent to another machine">​</a>
 
-**Scenario:** You want to move or share one specific profile — not your full installation.
+**Scenario:** You want to move or share one specific agent — not your full installation.
 
 
 ``` prism-code
@@ -936,15 +936,15 @@ hermes profile import ./work-backup.tar.gz work
 ```
 
 
-The imported profile will have all config, memories, sessions, and skills from the export. You may need to update paths or re-authenticate with providers if the new machine has a different setup.
+The imported agent will have all config, memories, sessions, and skills from the export. You may need to update paths or re-authenticate with providers if the new machine has a different setup.
 
 ### `hermes backup` vs `hermes profile export`<a href="#hermes-backup-vs-hermes-profile-export" class="hash-link" aria-label="Direct link to hermes-backup-vs-hermes-profile-export" translate="no" title="Direct link to hermes-backup-vs-hermes-profile-export">​</a>
 
 | Feature | `hermes backup` | `hermes profile export` |
 |:---|:---|:---|
-| **Use Case** | **Full machine migration** | **Porting/sharing a specific profile** |
-| **Scope** | Hermes data root, with the exclusions listed below | Single profile directory |
-| **Includes** | All profiles, global config, API keys, sessions | Single profile: SOUL.md, memories, sessions, skills |
+| **Use Case** | **Full machine migration** | **Porting/sharing a specific agent** |
+| **Scope** | Hermes data root, with the exclusions listed below | Single agent directory |
+| **Includes** | All agents, global config, API keys, sessions | Single agent: SOUL.md, memories, sessions, skills |
 | **Credentials** | **Included** (`.env` and `auth.json`) | **Excluded** (stripped for safe sharing) |
 | **Format** | `.zip` | `.tar.gz` |
 
@@ -1052,12 +1052,12 @@ If your issue isn't covered here:
   - <a href="#messaging-issues" class="table-of-contents__link toc-highlight">Messaging Issues</a>
   - <a href="#performance-issues" class="table-of-contents__link toc-highlight">Performance Issues</a>
   - <a href="#mcp-issues" class="table-of-contents__link toc-highlight">MCP Issues</a>
-- <a href="#profiles" class="table-of-contents__link toc-highlight">Profiles</a>
-  - <a href="#how-do-profiles-differ-from-just-setting-hermes_home" class="table-of-contents__link toc-highlight">How do profiles differ from just setting HERMES_HOME?</a>
-  - <a href="#can-two-profiles-share-the-same-bot-token" class="table-of-contents__link toc-highlight">Can two profiles share the same bot token?</a>
-  - <a href="#do-profiles-share-memory-or-sessions" class="table-of-contents__link toc-highlight">Do profiles share memory or sessions?</a>
+- <a href="#profiles" class="table-of-contents__link toc-highlight">Agents</a>
+  - <a href="#how-do-profiles-differ-from-just-setting-hermes_home" class="table-of-contents__link toc-highlight">How do agents differ from just setting HERMES_HOME?</a>
+  - <a href="#can-two-profiles-share-the-same-bot-token" class="table-of-contents__link toc-highlight">Can two agents share the same bot token?</a>
+  - <a href="#do-profiles-share-memory-or-sessions" class="table-of-contents__link toc-highlight">Do agents share memory or sessions?</a>
   - <a href="#what-happens-when-i-run-hermes-update" class="table-of-contents__link toc-highlight">What happens when I run <code>hermes update</code>?</a>
-  - <a href="#how-many-profiles-can-i-run" class="table-of-contents__link toc-highlight">How many profiles can I run?</a>
+  - <a href="#how-many-profiles-can-i-run" class="table-of-contents__link toc-highlight">How many agents can I run?</a>
 - <a href="#workflows--patterns" class="table-of-contents__link toc-highlight">Workflows &amp; Patterns</a>
   - <a href="#using-different-models-for-different-tasks-multi-model-workflows" class="table-of-contents__link toc-highlight">Using different models for different tasks (multi-model workflows)</a>
   - <a href="#running-multiple-agents-on-one-whatsapp-number-per-chat-binding" class="table-of-contents__link toc-highlight">Running multiple agents on one WhatsApp number (per-chat binding)</a>
@@ -1065,7 +1065,7 @@ If your issue isn't covered here:
   - <a href="#managing-skills-on-telegram-slash-command-limit" class="table-of-contents__link toc-highlight">Managing skills on Telegram (slash command limit)</a>
   - <a href="#shared-thread-sessions-multiple-users-one-conversation" class="table-of-contents__link toc-highlight">Shared thread sessions (multiple users, one conversation)</a>
   - <a href="#exporting-hermes-to-another-machine" class="table-of-contents__link toc-highlight">Exporting Hermes to another machine</a>
-  - <a href="#moving-a-single-profile-to-another-machine" class="table-of-contents__link toc-highlight">Moving a single profile to another machine</a>
+  - <a href="#moving-a-single-profile-to-another-machine" class="table-of-contents__link toc-highlight">Moving a single agent to another machine</a>
   - <a href="#hermes-backup-vs-hermes-profile-export" class="table-of-contents__link toc-highlight"><code>hermes backup</code> vs <code>hermes profile export</code></a>
   - <a href="#permission-denied-when-reloading-shell-after-install" class="table-of-contents__link toc-highlight">Permission denied when reloading shell after install</a>
   - <a href="#error-400-on-first-agent-run" class="table-of-contents__link toc-highlight">Error 400 on first agent run</a>

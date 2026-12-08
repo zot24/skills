@@ -115,7 +115,7 @@ You should see Hermes call `web_search` (through the gateway) and respond with a
 ``` prism-code
 /model anthropic/claude-sonnet-4.6     # best general-purpose agentic
 /model openai/gpt-5.4                  # strong reasoning + tool calling
-/model google/gemini-2.5-pro           # huge context window
+/model google/gemini-3.8-flash         # huge context window
 /model deepseek/deepseek-v3.2          # cost-effective coder
 /model anthropic/claude-opus-4.6       # heavyweight for hard problems
 ```
@@ -198,9 +198,9 @@ hermes cron create "0 9 * * *" \
 
 The cron job runs unattended, calls the model + web search + summarization all through your Portal subscription.
 
-## Profiles and multi-user setups<a href="#profiles-and-multi-user-setups" class="hash-link" aria-label="Direct link to Profiles and multi-user setups" translate="no" title="Direct link to Profiles and multi-user setups">​</a>
+## Agents and multi-user setups<a href="#profiles-and-multi-user-setups" class="hash-link" aria-label="Direct link to Agents and multi-user setups" translate="no" title="Direct link to Agents and multi-user setups">​</a>
 
-If you use [Hermes profiles](/docs/user-guide/profiles) (e.g. a separate config per project), each profile is an independent credential island: a profile that has never signed in to the Portal fails closed instead of adopting another profile's session. Sign in once per profile with `hermes -p <name> portal` — when a shared Portal session already exists on the machine it offers to import it without a browser round-trip, and from then on the shared token store keeps that profile's token current. See [Profile setup](/docs/integrations/nous-portal#profile-setup).
+If you use [Hermes agents](/docs/user-guide/profiles) (e.g. a separate config per project), each agent is an independent credential island: an agent that has never signed in to the Portal fails closed instead of adopting another agent's session. Sign in once per agent with `hermes -p <name> portal` — when a shared Portal session already exists on the machine it offers to import it without a browser round-trip, and from then on the shared token store keeps that agent's token current. See [Agent setup](/docs/integrations/nous-portal#profile-setup).
 
 For team setups where multiple humans share a machine, each human has their own Portal account → each home directory holds its own `~/.hermes/auth.json` → no token sharing across users. This is the right boundary.
 
@@ -283,7 +283,7 @@ If a model is genuinely unavailable, <a href="https://github.com/NousResearch/he
 
 - `model.provider` set to `openrouter`/`anthropic`/etc. instead of `nous`
 - An OAuth refresh failure that fell back to a different configured provider
-- Multiple Hermes profiles where you're using the wrong one (check `hermes profile list`)
+- Multiple Hermes agents where you're using the wrong one (check `hermes profile list`)
 
 ### Want to revoke and start clean<a href="#want-to-revoke-and-start-clean" class="hash-link" aria-label="Direct link to Want to revoke and start clean" translate="no" title="Direct link to Want to revoke and start clean">​</a>
 
@@ -315,7 +315,7 @@ That's the deal. If you're using more than two of those backends anyway, the sub
 - **[Subscription proxy](/docs/user-guide/features/subscription-proxy)** — Use your Portal subscription from non-Hermes tools
 - **[Voice mode](/docs/user-guide/features/voice-mode)** — Set up voice conversations on the Portal subscription
 - **[OAuth over SSH](/docs/guides/oauth-over-ssh)** — Remote / headless login patterns
-- **[Profiles](/docs/user-guide/profiles)** — Share one Portal login across multiple Hermes configurations
+- **[Agents](/docs/user-guide/profiles)** — Share one Portal login across multiple Hermes configurations
 
 
 - <a href="#prerequisites" class="table-of-contents__link toc-highlight">Prerequisites</a>
@@ -329,7 +329,7 @@ That's the deal. If you're using more than two of those backends anyway, the sub
 - <a href="#6-optional-customize-tool-gateway-routing" class="table-of-contents__link toc-highlight">6. (Optional) Customize Tool Gateway routing</a>
 - <a href="#7-optional-enable-voice-mode" class="table-of-contents__link toc-highlight">7. (Optional) Enable voice mode</a>
 - <a href="#8-optional-cron--always-on-workflows" class="table-of-contents__link toc-highlight">8. (Optional) Cron + always-on workflows</a>
-- <a href="#profiles-and-multi-user-setups" class="table-of-contents__link toc-highlight">Profiles and multi-user setups</a>
+- <a href="#profiles-and-multi-user-setups" class="table-of-contents__link toc-highlight">Agents and multi-user setups</a>
 - <a href="#troubleshooting" class="table-of-contents__link toc-highlight">Troubleshooting</a>
   - <a href="#hermes-portal-info-shows-not-logged-in-after-hermes-setup---portal" class="table-of-contents__link toc-highlight"><code>hermes portal info</code> shows "not logged in" after <code>hermes setup --portal</code></a>
   - <a href="#model-currently-openrouter-or-some-other-provider-instead-of-using-nous-as-inference-provider" class="table-of-contents__link toc-highlight">"Model: currently openrouter" (or some other provider) instead of "using Nous as inference provider"</a>

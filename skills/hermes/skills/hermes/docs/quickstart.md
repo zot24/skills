@@ -50,7 +50,7 @@ Pick the row that matches your goal:
 
 ### With the Hermes Desktop installer on macOS or Windows (recommended)<a href="#with-the-hermes-desktop-installer-on-macos-or-windows-recommended" class="hash-link" aria-label="Direct link to With the Hermes Desktop installer on macOS or Windows (recommended)" translate="no" title="Direct link to With the Hermes Desktop installer on macOS or Windows (recommended)">​</a>
 
-To easily install the command-line and desktop applications, <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener noreferrer">download the Hermes Desktop installer</a> from our website and run it.
+To easily install the command-line and desktop applications, <a href="https://hermesagent.com/" target="_blank" rel="noopener noreferrer">download the Hermes Desktop installer</a> from our website and run it.
 
 ### Without Hermes Desktop:<a href="#without-hermes-desktop" class="hash-link" aria-label="Direct link to Without Hermes Desktop:" translate="no" title="Direct link to Without Hermes Desktop:">​</a>
 
@@ -62,7 +62,7 @@ For aarch64 Android devices, use the separate [Termux APT guide](/docs/getting-s
 
 
 ``` prism-code
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 
@@ -72,7 +72,7 @@ Run in powershell:
 
 
 ``` prism-code
-iex (irm https://hermes-agent.nousresearch.com/install.ps1) 
+iex (irm https://hermesagent.com/install.ps1) 
 ```
 
 
@@ -144,7 +144,7 @@ Good defaults:
 | **Hugging Face** | 20+ open models via unified router (Qwen, DeepSeek, Kimi, etc.) | Set `HF_TOKEN` |
 | **AWS Bedrock** | Claude, Nova, Llama, DeepSeek via native Converse API | IAM role or `aws configure` ([guide](/docs/guides/aws-bedrock)) |
 | **Azure Foundry** | Azure AI Foundry-hosted models | Set `AZURE_FOUNDRY_API_KEY` + `AZURE_FOUNDRY_BASE_URL` |
-| **Google AI Studio** | Gemini models via direct API | Set `GOOGLE_API_KEY` / `GEMINI_API_KEY` |
+| **Google (Google AI Ultra plan or Gemini API key)** | Gemini models from Google via your Google AI Ultra plan or a Gemini API key | `hermes model` → `Sign in with Google (AI Ultra)`, or set `GOOGLE_API_KEY` / `GEMINI_API_KEY` ([guide](/docs/guides/google-gemini)) |
 | **xAI** | Grok models via direct API | Set `XAI_API_KEY` |
 | **xAI Grok OAuth** | SuperGrok / Premium+ subscription, no API key needed | `hermes model` → xAI Grok OAuth |
 | **NovitaAI** | Multi-model API gateway | Set `NOVITA_API_KEY` |
@@ -243,7 +243,7 @@ hermes -c            # Short form
 ```
 
 
-That should bring you back to the session you just had. If it doesn't, check whether you're in the same profile and whether the session actually saved. This matters later when you're juggling multiple setups or machines.
+That should bring you back to the session you just had. If it doesn't, check whether you're in the same agent and whether the session actually saved. This matters later when you're juggling multiple setups or machines.
 
 ## 5. Try Key Features<a href="#5-try-key-features" class="hash-link" aria-label="Direct link to 5. Try Key Features" translate="no" title="Direct link to 5. Try Key Features">​</a>
 
@@ -384,7 +384,7 @@ These are the problems that waste the most time:
 | Hermes opens but gives empty or broken replies | Provider auth or model selection is wrong | Run `hermes model` again and confirm provider, model, and auth |
 | Custom endpoint "works" but returns garbage | Wrong base URL, model name, or not actually OpenAI-compatible | Verify the endpoint in a separate client first |
 | Gateway starts but nobody can message it | Bot token, allowlist, or platform setup is incomplete | Re-run `hermes gateway setup` and check `hermes gateway status` |
-| `hermes --continue` can't find old session | Switched profiles or session never saved | Check `hermes sessions list` and confirm you're in the right profile |
+| `hermes --continue` can't find old session | Switched agents or session never saved | Check `hermes sessions list` and confirm you're in the right agent |
 | Model unavailable or odd fallback behavior | Provider routing or fallback settings are too aggressive | Keep routing off until the base provider is stable |
 | `hermes doctor` flags config problems | Config values are missing or stale | Fix the config, retest a plain chat before adding features |
 
@@ -426,7 +426,7 @@ That sequence gets you from "broken vibes" back to a known state fast.
 - **[AI Providers](/docs/integrations/providers)** — Full provider list and setup details
 - **[Skills System](/docs/user-guide/features/skills)** — Reusable workflows and knowledge
 - **[Tips & Best Practices](/docs/guides/tips)** — Power user tips
-- **[Moving to another machine](/docs/reference/faq#exporting-hermes-to-another-machine)** — `hermes backup` migrates your whole setup (or [a single profile](/docs/reference/faq#moving-a-single-profile-to-another-machine)); no need to rebuild from scratch
+- **[Moving to another machine](/docs/reference/faq#exporting-hermes-to-another-machine)** — `hermes backup` migrates your whole setup (or [a single agent](/docs/reference/faq#moving-a-single-profile-to-another-machine)); no need to rebuild from scratch
 
 
 - <a href="#prefer-to-watch" class="table-of-contents__link toc-highlight">Prefer to watch?</a>

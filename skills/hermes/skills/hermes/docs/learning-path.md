@@ -82,13 +82,13 @@ Schedule recurring tasks, run batch jobs, or chain agent actions together.
 Cron jobs let Hermes Agent run tasks on a schedule — daily summaries, periodic checks, automated reports — without you being present.
 
 
-### "I want a team of specialist Bots"<a href="#i-want-a-team-of-specialist-bots" class="hash-link" aria-label="Direct link to &quot;I want a team of specialist Bots&quot;" translate="no" title="Direct link to &quot;I want a team of specialist Bots&quot;">​</a>
+### "I want a team of specialist agents"<a href="#i-want-a-team-of-specialist-bots" class="hash-link" aria-label="Direct link to &quot;I want a team of specialist agents&quot;" translate="no" title="Direct link to &quot;I want a team of specialist agents&quot;">​</a>
 
-Create named Bots with their own model, memory, skills, routines, and chats, then bring them together in group chats or through `@mentions`.
+Create named agents with their own model, memory, skills, routines, and chats, then bring them together in group chats or through `@mentions`.
 
 1.  [Desktop](/docs/user-guide/desktop)
-2.  [Profiles](/docs/user-guide/profiles)
-3.  [Bot Mode](/docs/user-guide/bot-mode)
+2.  [Agents](/docs/user-guide/profiles)
+3.  [Agents view](/docs/user-guide/bot-mode)
 4.  [Cron Scheduling](/docs/user-guide/features/cron)
 5.  [Multi-connection Desktop](/docs/user-guide/multi-connection-desktop)
 
@@ -143,7 +143,7 @@ Not sure what's available? Here's a quick directory of major features:
 | **Tools** | Built-in tools the agent can call (file I/O, search, shell, etc.) | [Tools](/docs/user-guide/features/tools) |
 | **Skills** | Installable plugin packages that add new capabilities | [Skills](/docs/user-guide/features/skills) |
 | **Memory** | Persistent memory across sessions | [Memory](/docs/user-guide/features/memory) |
-| **Bot Mode** | Named specialist Bots with persistent chats, routines, group chats, and `@mentions` | [Bot Mode](/docs/user-guide/bot-mode) |
+| **Agents** | Named specialist agents with persistent chats, routines, group chats, and `@mentions` | [Agents view](/docs/user-guide/bot-mode) |
 | **Context Files** | Feed files and directories into conversations | [Context Files](/docs/user-guide/features/context-files) |
 | **MCP** | Connect to external tool servers via Model Context Protocol | [MCP](/docs/user-guide/features/mcp) |
 | **Cron** | Schedule recurring agent tasks | [Cron](/docs/user-guide/features/cron) |
@@ -175,7 +175,7 @@ You don't need to read everything. Pick the path that matches your goal, follow 
   - <a href="#i-want-a-cli-coding-assistant" class="table-of-contents__link toc-highlight">"I want a CLI coding assistant"</a>
   - <a href="#i-want-a-telegramdiscord-bot" class="table-of-contents__link toc-highlight">"I want a Telegram/Discord bot"</a>
   - <a href="#i-want-to-automate-tasks" class="table-of-contents__link toc-highlight">"I want to automate tasks"</a>
-  - <a href="#i-want-a-team-of-specialist-bots" class="table-of-contents__link toc-highlight">"I want a team of specialist Bots"</a>
+  - <a href="#i-want-a-team-of-specialist-bots" class="table-of-contents__link toc-highlight">"I want a team of specialist agents"</a>
   - <a href="#i-want-to-build-custom-toolsskills" class="table-of-contents__link toc-highlight">"I want to build custom tools/skills"</a>
   - <a href="#i-want-to-train-models" class="table-of-contents__link toc-highlight">"I want to train models"</a>
   - <a href="#i-want-to-use-it-as-a-python-library" class="table-of-contents__link toc-highlight">"I want to use it as a Python library"</a>

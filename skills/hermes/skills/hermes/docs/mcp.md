@@ -61,65 +61,31 @@ List the files in /home/user/projects and summarize the repo structure.
 
 Hermes will discover the MCP server's tools and use them like any other tool.
 
-## Catalog: one-click install for Nous-approved MCPs<a href="#catalog-one-click-install-for-nous-approved-mcps" class="hash-link" aria-label="Direct link to Catalog: one-click install for Nous-approved MCPs" translate="no" title="Direct link to Catalog: one-click install for Nous-approved MCPs">​</a>
+## Adding a server from the command line<a href="#adding-a-server-from-the-command-line" class="hash-link" aria-label="Direct link to Adding a server from the command line" translate="no" title="Direct link to Adding a server from the command line">​</a>
 
-Hermes ships a curated catalog of MCP servers that Nous staff has reviewed and merged. They're disabled by default — install only what you actually want.
-
-You can also ask in chat: "add the Linear MCP". The agent calls `manage_connections` with an `mcp: true` target and a setup card appears. The card works the same way in the desktop app (a dialog), the terminal UI (`hermes --tui`, a callout above the composer) and the classic CLI (a panel):
-
-1.  **Fields.** If the entry declares setup values, the card shows all of them at once. A plain value is prefilled with its default. A secret is masked. Nothing is saved while you type.
-2.  **Connect or Cancel.** Cancel skips that one server; other servers in the same request continue.
-3.  **Authorization.** For an OAuth entry the card shows the authorization link. Hermes never opens the browser by itself: click **Open in browser** on the desktop, or press Enter in the terminal. Over SSH the card tells you how to reach the callback port or paste the redirected URL.
-4.  **Save.** Hermes saves the server configuration, the tokens and your setup values together, once the server has accepted the new token and the first connection has returned. If the server rejects the token, or you cancel before that point, nothing from the attempt is kept, your earlier configuration and tokens stay as they were, and a failed form reopens with what you typed. A server that is already authorized connects with its saved tokens; Hermes asks you to authorize again only when they no longer work.
-5.  **Tools.** Hermes then lists the server's tools and registers them. The agent can call them in the same turn. If authorization worked and the tool list failed, the card says "Authorized. Tools unavailable." and the agent can run discovery again later without asking you to authorize again.
-
-In messaging apps there is no card; the agent relays the commands below.
+`hermes mcp add` connects to a server, lists its tools, lets you pick which ones the agent sees, and saves the result to `config.yaml`:
 
 
 ``` prism-code
-hermes mcp                   # interactive picker (default)
-hermes mcp catalog           # plain-text list, scriptable
-hermes mcp install deepwiki  # install a catalog entry by name
+hermes mcp add deepwiki --url https://mcp.deepwiki.com/mcp             # remote, no auth
+hermes mcp add linear --url https://mcp.linear.app/mcp --auth oauth    # remote, browser OAuth
+hermes mcp add filesystem --command npx --args -y @modelcontextprotocol/server-filesystem /home/user/projects
 ```
 
 
-The picker shows each entry with its current status:
+With `--auth oauth`, Hermes runs the OAuth sign-in before it lists the tools (see [OAuth-authenticated HTTP servers](#oauth-authenticated-http-servers)). Otherwise an HTTP server asks whether it needs authentication; yes prompts for a bearer token, stored in `~/.hermes/.env` as `MCP_<NAME>_API_KEY` with only a `${VAR}` reference in `config.yaml`. `--env KEY=VALUE` passes environment variables to a stdio server, and `--args` must come last.
+
+If the server cannot be reached, Hermes offers to save it disabled so you can fix the problem and run `hermes mcp test <name>` later. Start a new session, or run `/reload mcp`, to load a newly added server into a running session.
+
+Once a server is configured you can also ask in chat to enable it or to authorize it again. The agent calls `manage_connections` with an `mcp: true` target. For an OAuth server a setup card appears in the desktop app (a dialog), the terminal UI (`hermes --tui`, a callout above the composer) and the classic CLI (a panel). The card shows the authorization link; Hermes never opens the browser by itself: click **Open in browser** on the desktop, or press Enter in the terminal. Over SSH the card tells you how to reach the callback port or paste the redirected URL. In messaging apps there is no card; the agent relays the link.
 
 
-``` prism-code
-deepwiki     available              Ask questions about public GitHub repositories
-linear       enabled                Linear issue/project management (remote OAuth)
-github       installed (disabled)   GitHub repo + PR tools
-```
+Earlier releases shipped a catalog of reviewed MCP servers, installed with `hermes mcp install <name>`. Servers you installed that way are ordinary `mcp_servers` entries in `config.yaml` and keep working unchanged. `hermes mcp install`, `hermes mcp catalog` and `hermes mcp picker` now only print the `hermes mcp add` command to use instead.
 
 
-Hit `Enter` on a row to install (and walk through any required credentials), enable, disable, or uninstall. Catalog entries are stored under `optional-mcps/` in the hermes-agent repo — presence in that directory means Nous approval. There is no community submission tier; entries are added by merging a PR.
+### Tool selection<a href="#tool-selection" class="hash-link" aria-label="Direct link to Tool selection" translate="no" title="Direct link to Tool selection">​</a>
 
-The third-party n8n bridge is no longer available for catalog installation. Existing installations keep their `mcp_servers` configuration, credentials, installed files, and selected tools. They continue to load as configured MCP servers and appear as custom entries in the picker, where you can still configure tools or enable and disable them. Catalog reinstall is no longer available. This change does not migrate existing connections to <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/" target="_blank" rel="noopener noreferrer">n8n's official MCP server</a>.
-
-Catalog entries can require:
-
-- **API key** — Hermes prompts at install time and writes the value to `~/.hermes/.env`. Non-secret values (base URLs) go to the same file.
-- **OAuth** (remote MCP) — written as `auth: oauth` in your config; the MCP client opens a browser on first connection.
-- **OAuth** (third-party provider like Google/GitHub) — Hermes points you at `hermes auth <provider>` if you haven't authenticated already.
-
-### n8n's official MCP server<a href="#n8ns-official-mcp-server" class="hash-link" aria-label="Direct link to n8n&#39;s official MCP server" translate="no" title="Direct link to n8n&#39;s official MCP server">​</a>
-
-The `n8n-official` catalog entry connects directly to your n8n Cloud or self-hosted instance over HTTP with browser OAuth. No local bridge or n8n API key is required.
-
-1.  Ask an owner or admin to enable **Settings \> Instance-level MCP** in n8n.
-2.  Open **Connect** and copy the full **Server URL** ending in `/mcp-server/http`, not the editor URL. Older versions show the endpoint directly on the MCP settings page.
-3.  Run `hermes mcp install n8n-official` and enter that URL when prompted.
-4.  Complete browser OAuth. If needed, run `hermes mcp login n8n-official` or use **Authorize** on the configured server in Desktop or the dashboard.
-5.  Review tools with `hermes mcp configure n8n-official`, then start a new session or use `/reload mcp`.
-
-The Hermes backend must be able to reach the URL. n8n controls permissions and workflow exposure; some tools modify or run workflows. See <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/" target="_blank" rel="noopener noreferrer">n8n's connection guide</a>.
-
-This entry uses the existing catalog setup and storage behavior. It is separate from the retired `n8n` bridge, so existing connections, credentials, installed files, and tool selections are not replaced.
-
-### Tool selection at install time<a href="#tool-selection-at-install-time" class="hash-link" aria-label="Direct link to Tool selection at install time" translate="no" title="Direct link to Tool selection at install time">​</a>
-
-After credentials are configured, Hermes probes the MCP server to list every tool it exposes and presents a checklist:
+After the connection succeeds, Hermes lists every tool the server exposes and asks `Enable all N tools? [Y/n/select]`. `select` opens a checklist:
 
 
 ``` prism-code
@@ -132,41 +98,59 @@ Select tools for 'linear' (SPACE toggle, ENTER confirm)
 ```
 
 
-The pre-checked rows come from:
+Submit the checklist with ENTER. The checked tools are saved in `mcp_servers.<name>.tools.include`, even if every box is checked. Answer `Y` at the initial prompt instead to leave the filter unset. For servers with very large surfaces, edit `mcp_servers.<name>.tools.exclude` in `config.yaml` instead: a block-list of names and glob patterns keeps tools the server adds later enabled.
 
-1.  **Your prior selection** if you've installed this entry before (reinstalls preserve what you had — the manifest's defaults don't override it)
-2.  **The manifest's `tools.default_enabled`** if the entry declares one (some catalog entries pre-prune mutating or rarely-useful tools)
-3.  **Everything** if neither applies
+### Updating tool selection later<a href="#updating-tool-selection-later" class="hash-link" aria-label="Direct link to Updating tool selection later" translate="no" title="Direct link to Updating tool selection later">​</a>
 
-Some entries with very large auto-generated surfaces (e.g. `cloudflare`, ~3,300 OpenAPI endpoint tools) instead declare `tools.default_excluded` — a curated block-list of names and glob patterns. Installing one of these skips the checklist entirely and writes `tools.exclude`; everything not matched stays enabled, including tools the server adds later. Edit `mcp_servers.<name>.tools.exclude` in config.yaml to re-enable a family.
 
-Submit the checklist with ENTER. Only the checked tools end up in `mcp_servers.<name>.tools.include`. If you select everything, no filter is written (cleanest config shape, identical behavior).
+``` prism-code
+hermes mcp configure linear
+```
 
-**If the probe fails** (server unreachable, OAuth not yet completed, backing service not running), the install still succeeds: the manifest's `tools.default_enabled` is applied directly (if declared), or no filter is written (if not). Re-run `hermes mcp configure <name>` once the server is reachable to refine.
 
-### Trust model<a href="#trust-model" class="hash-link" aria-label="Direct link to Trust model" translate="no" title="Direct link to Trust model">​</a>
-
-Installing a catalog entry runs whatever the manifest specifies — `git clone`, the entry's `bootstrap` commands (`pip install`, `npm install`, etc.), and ultimately the MCP server's own code. Manifests are gated by PR review into the hermes-agent repo, so Nous has reviewed each entry before it shipped — **but you should still read the manifest before installing**, especially the `source:` field's repository, the `install.bootstrap:` commands, and any `transport.command:` invocation.
-
-Manifests live at <a href="https://github.com/NousResearch/hermes-agent/tree/main/optional-mcps" target="_blank" rel="noopener noreferrer"><code>optional-mcps/&lt;name&gt;/manifest.yaml</code></a> on GitHub. The picker also prints the manifest's `source:` URL at install time so you can quickly verify the upstream repo. The web dashboard's MCP page surfaces the same detail per catalog entry — transport, auth type, the endpoint URL (HTTP) or command + args (stdio), the git install source/ref and bootstrap commands, and setup notes — with the `source:` rendered as a clickable link, so you can inspect exactly what an entry connects to or runs before clicking Install.
-
-### Manifest version compatibility<a href="#manifest-version-compatibility" class="hash-link" aria-label="Direct link to Manifest version compatibility" translate="no" title="Direct link to Manifest version compatibility">​</a>
-
-Manifests pin a `manifest_version`. The catalog is forward-compatible: if a PR adds an entry with a newer `manifest_version` than your installed Hermes understands, the picker will surface a warning (`⚠ '<name>' requires a newer Hermes`) for that entry instead of silently hiding it. Run `hermes update` to install the latest Hermes when you see that.
+Reopens the same checklist with your current selection pre-checked. Use this when you want more tools enabled, or when the server has added new tools that you want to opt into.
 
 ### Runtime `${ENV_VAR}` substitution<a href="#runtime-env_var-substitution" class="hash-link" aria-label="Direct link to runtime-env_var-substitution" translate="no" title="Direct link to runtime-env_var-substitution">​</a>
 
-Inside an entry's `transport.command`, `transport.args`, `transport.url`, and `headers`, `${VAR}` placeholders are resolved at server-connect time from environment variables (which include everything in `~/.hermes/.env`). This is useful when a catalog entry wants to reference a value the user configured elsewhere — e.g. `${HOME}/foo` or `${MY_PROVIDER_TOKEN}`.
+Inside a server's `command`, `args`, `url` and `headers`, `${VAR}` placeholders are resolved at server-connect time from environment variables (which include everything in `~/.hermes/.env`). Use this to keep a secret out of `config.yaml`, or to reference a value configured elsewhere, e.g. `${HOME}/foo` or `${MY_PROVIDER_TOKEN}`.
 
 Cursor-style context variables are also substituted (case-sensitive): `${userHome}` (home directory), `${workspaceFolder}` (session workspace root), `${workspaceFolderBasename}`, and `${pathSeparator}` / `${/}` (the OS path separator). See the [MCP config reference](/docs/reference/mcp-config-reference) for details.
 
-Note this is distinct from `${INSTALL_DIR}` in catalog manifests, which is substituted at install-time with the path the catalog cloned the entry's repo into.
+### n8n's official MCP server<a href="#n8ns-official-mcp-server" class="hash-link" aria-label="Direct link to n8n&#39;s official MCP server" translate="no" title="Direct link to n8n&#39;s official MCP server">​</a>
 
-### Entries that need your own OAuth app (no DCR)<a href="#entries-that-need-your-own-oauth-app-no-dcr" class="hash-link" aria-label="Direct link to Entries that need your own OAuth app (no DCR)" translate="no" title="Direct link to Entries that need your own OAuth app (no DCR)">​</a>
+n8n's official MCP server connects directly to your n8n Cloud or self-hosted instance over HTTP with browser OAuth. No local bridge or n8n API key is required.
 
-Some vendors run their remote MCP behind OAuth but do **not** offer Dynamic Client Registration — every client must be an app the user pre-registers in the vendor's developer console. Asana's V2 server (`https://mcp.asana.com/v2/mcp`) is the shipped example: the retired V1 `https://mcp.asana.com/sse` server accepted any client; V2 does not.
+1.  Ask an owner or admin to enable **Settings \> Instance-level MCP** in n8n.
 
-Such a manifest declares the credentials under `auth.env` and pins the client under `auth.oauth`, so installing it (CLI picker, web dashboard or Desktop) prompts for the Client ID / Client secret, stores them in the profile's `.env`, and writes only `${VAR}` references to `config.yaml`:
+2.  Open **Connect** and copy the full **Server URL** ending in `/mcp-server/http`, not the editor URL. Older versions show the endpoint directly on the MCP settings page.
+
+3.  Add it with that URL:
+
+    <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
+
+    <div class="codeBlockContent_QJqH">
+
+    ``` prism-code
+    hermes mcp add n8n-official --url https://your-instance.app.n8n.cloud/mcp-server/http --auth oauth
+    ```
+
+    </div>
+
+    </div>
+
+4.  Complete browser OAuth. If needed, run `hermes mcp login n8n-official` or use **Authorize** on the configured server in Desktop or the dashboard.
+
+5.  Review tools with `hermes mcp configure n8n-official`, then start a new session or use `/reload mcp`.
+
+The Hermes backend must be able to reach the URL. n8n controls permissions and workflow exposure; some tools modify or run workflows. See <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/" target="_blank" rel="noopener noreferrer">n8n's connection guide</a>.
+
+Existing installations of the retired third-party `n8n` bridge keep their `mcp_servers` configuration, credentials, installed files and selected tools, and continue to load as configured MCP servers. Nothing migrates them to n8n's official server.
+
+### Servers that need your own OAuth app (no DCR)<a href="#servers-that-need-your-own-oauth-app-no-dcr" class="hash-link" aria-label="Direct link to Servers that need your own OAuth app (no DCR)" translate="no" title="Direct link to Servers that need your own OAuth app (no DCR)">​</a>
+
+Some vendors run their remote MCP behind OAuth but do **not** offer Dynamic Client Registration — every client must be an app the user pre-registers in the vendor's developer console. Asana's V2 server (`https://mcp.asana.com/v2/mcp`) is one example: the retired V1 `https://mcp.asana.com/sse` server accepted any client; V2 does not.
+
+Register an app in the vendor's console, put its Client ID and Client secret in the agent's `~/.hermes/.env` (for example `ASANA_CLIENT_ID` and `ASANA_CLIENT_SECRET`), and reference them from `config.yaml`:
 
 
 ``` prism-code
@@ -182,29 +166,11 @@ mcp_servers:
 ```
 
 
-Read the entry's `post_install` notes for the exact app type and redirect URL to register, then run `hermes mcp login <name>` and restart (or `/reload mcp`) the session or gateway that should expose the tools. The dashboard / Desktop **Authorize** button works too: because the client is pre-registered with a pinned `redirect_port`, Hermes keeps the registered loopback callback (`http://localhost:27890/callback`) instead of the dashboard's own callback URL — so the browser you approve in must run on the same machine as the Hermes process. For a remote host, use `hermes mcp login` over SSH port-forwarding.
+Then run `hermes mcp login <name>` and restart (or `/reload mcp`) the session or gateway that should expose the tools. The dashboard / Desktop **Authorize** button works too: because the client is pre-registered with a pinned `redirect_port`, Hermes keeps the registered loopback callback (`http://localhost:27890/callback`) instead of the dashboard's own callback URL — so the browser you approve in must run on the same machine as the Hermes process. For a remote host, use `hermes mcp login` over SSH port-forwarding.
 
-### Updating tool selection later<a href="#updating-tool-selection-later" class="hash-link" aria-label="Direct link to Updating tool selection later" translate="no" title="Direct link to Updating tool selection later">​</a>
+### GitHub<a href="#github" class="hash-link" aria-label="Direct link to GitHub" translate="no" title="Direct link to GitHub">​</a>
 
-
-``` prism-code
-hermes mcp configure linear
-```
-
-
-Reopens the same checklist with your current selection pre-checked. Use this when you want more tools enabled, or when the server has added new tools that you want to opt into.
-
-### Updating the catalog manifest<a href="#updating-the-catalog-manifest" class="hash-link" aria-label="Direct link to Updating the catalog manifest" translate="no" title="Direct link to Updating the catalog manifest">​</a>
-
-MCPs are never auto-updated. Re-run `hermes mcp install <name>` to refresh after a Hermes update if a manifest version changed.
-
-To add an MCP to the catalog, open a PR against <a href="https://github.com/NousResearch/hermes-agent/tree/main/optional-mcps" target="_blank" rel="noopener noreferrer"><code>optional-mcps/</code></a>.
-
-### Suggestion metadata (`suggest:`)<a href="#suggestion-metadata-suggest" class="hash-link" aria-label="Direct link to suggestion-metadata-suggest" translate="no" title="Direct link to suggestion-metadata-suggest">​</a>
-
-A manifest may declare an optional `suggest:` block with `keywords:` and/or `hosts:` lists. UI surfaces (currently the Desktop app's composer) use it to offer a one-click "Add \<server\>" pill when your draft mentions one of the keywords as a completed word, or contains a pasted link whose hostname ends with one of the host suffixes. It is purely advisory — installs still flow through the same validated catalog/config paths — and most hosted remote entries (Atlassian, Sentry, Notion, Stripe, Vercel, Supabase, and friends) declare it. Optional `applications:` (up to 16 app names), `requires_app: true` (the MCP needs that local app; such entries are never offered as a one-click pill) and `examples:` (up to six one-line outcomes) describe entries that drive a desktop application.
-
-GitHub is deliberately **not** in the catalog: its hosted MCP requires each client to bring its own OAuth app (generic dynamic client registration is rejected), and Hermes's bundled `github/*` skills driving the `gh` CLI are a more capable integration. On Desktop, GitHub mentions instead offer the `github-auth` skill when `gh` isn't signed in yet.
+Hermes's bundled `github/*` skills driving the `gh` CLI are the GitHub integration: GitHub's hosted MCP requires each client to bring its own OAuth app (generic dynamic client registration is rejected). On Desktop, GitHub mentions offer the `github-auth` skill when `gh` isn't signed in yet.
 
 ## Two kinds of MCP servers<a href="#two-kinds-of-mcp-servers" class="hash-link" aria-label="Direct link to Two kinds of MCP servers" translate="no" title="Direct link to Two kinds of MCP servers">​</a>
 
@@ -249,7 +215,7 @@ Use HTTP servers when:
 - your organization exposes internal MCP endpoints
 - you do not want Hermes spawning a local subprocess for that integration
 
-HTTP and SSE servers honor the standard proxy settings: `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` (a `socks://` alias is normalized to `socks5://`), then the OS proxy (Windows registry, macOS system settings), with `NO_PROXY` hosts — including CIDR ranges and `*.example.com` patterns — connecting directly.
+HTTP and SSE servers honor the standard proxy settings: `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` (a `socks://` alias is normalized to `socks5://`, and a value without a scheme such as `proxy.corp:3128` is read as `http://proxy.corp:3128`, as `curl` reads it), then the OS proxy (Windows registry, macOS system settings), with `NO_PROXY` hosts — including CIDR ranges and `*.example.com` patterns — connecting directly.
 
 ### OAuth-authenticated HTTP servers<a href="#oauth-authenticated-http-servers" class="hash-link" aria-label="Direct link to OAuth-authenticated HTTP servers" translate="no" title="Direct link to OAuth-authenticated HTTP servers">​</a>
 
@@ -269,7 +235,7 @@ mcp_servers:
 ```
 
 
-Or: `hermes mcp install figma`, then `hermes mcp login figma`.
+Or: `hermes mcp add figma --url https://mcp.figma.com/mcp --auth oauth`.
 
 
 ``` prism-code
@@ -292,7 +258,7 @@ The authorization server's metadata document must name the server the resource a
 
 **Remote / headless hosts.** When Hermes runs on a different machine than your browser, the loopback callback can't reach your laptop. Ways to complete the flow:
 
-- **Hermes Desktop (automatic):** when you run the OAuth sign-in from the Desktop app's MCP setup UI against a remote backend, Desktop hosts the callback listener on *your* machine and relays the authorization back to the gateway automatically — no tunnel, paste, or proxy needed. Requires both the Desktop app and the backend to be up to date.
+- **Hermes Desktop (automatic):** when you run the OAuth sign-in from the Desktop app's MCP setup UI against a remote backend, Desktop hosts the callback listener on *your* machine and relays the authorization back to that machine automatically — no tunnel, paste, or proxy needed. Requires both the Desktop app and the backend to be up to date.
 - **Paste-back (no setup):** on an interactive terminal Hermes prints "Or paste the redirect URL here…" alongside the authorize URL. Open the URL in your browser, approve, copy the full URL the browser ends up on (the redirect will show a connection error — that's expected), paste it at the prompt. Bare `?code=…&state=…` query strings work too.
 - **Device-code login (no callback at all):** if the server's authorization server advertises a device authorization endpoint, run `hermes mcp login <server> --flow device` on the machine running Hermes. It prints a verification URL and a short code; open the URL on any device, enter the code, and Hermes polls for approval. No browser is launched on the host and no callback listener is needed. Set `oauth.flow: device` on the server to make `login` and `reauth` use it by default. Details: [Device-code login](/docs/reference/mcp-config-reference#device-code-login-rfc-8628).
 - **SSH port forward:** `ssh -N -L <port>:127.0.0.1:<port> user@host` in a separate terminal, then let the redirect flow normally.
@@ -331,6 +297,8 @@ mcp_servers:
 
 
 Then run `hermes mcp login googledrive` — with the pre-registered client, Hermes skips registration and runs the normal browser authorization flow.
+
+**Servers that only ask for auth at call time.** Some servers serve `initialize` and `tools/list` anonymously and return `401` only on `tools/call` — a shape the MCP authorization spec allows. Such a server connects fine with a bare `url:` entry, and the first tool call comes back as a `needs_reauth` error telling the model the server requires sign-in. Run `hermes mcp login <server>`: for a `url`-only entry (no `auth`, no `headers`) it runs the OAuth flow and, once a token lands, writes `auth: oauth` to the entry for you. A server configured with static `headers` is still refused there — its `401` means the configured token is wrong, not that OAuth is missing — and so is a plugin server whose token its app publishes at connect time (restart or reconnect the app instead). Only the call whose own request the server refused gets the sign-in error: a concurrent call, even of the same tool, keeps its own error, and a `401` the OAuth flow already recovered by resending the request does not turn a later failure of that request into an auth retry. Known gap: the browser flow starts on the server's `401`, so a server that never challenges `initialize` can still end with "no OAuth token was obtained".
 
 **Pitfall — config auto-reload race.** When you edit `~/.hermes/config.yaml` from inside a running Hermes session, the CLI auto-reloads MCP connections with a 30s timeout. That's not enough for an interactive OAuth flow. Add the entry, then run `hermes mcp login <server>` from a fresh terminal — it waits the full 5 minutes for you to complete auth.
 
@@ -394,7 +362,7 @@ mcp_servers:
 
 
 - `value_from: static` sends the literal `value` from config.yaml.
-- `value_from: profile` sends the active Hermes profile name, resolved once at connect time — useful when multiple profiles on one machine talk to the same server and it needs to tell them apart.
+- `value_from: profile` sends the active Hermes agent name, resolved once at connect time — useful when multiple agents on one machine talk to the same server and it needs to tell them apart.
 
 An explicit entry in the server's `headers` mapping with the same name (any casing) always wins; the identity header never overrides your own header config. Invalid `identity_header` blocks are warned about and ignored — they never block the server from connecting. On stdio servers the key is ignored with a warning (stdio transports have no headers).
 
@@ -687,14 +655,20 @@ That keeps the tool list clean.
 
 Hermes discovers MCP servers at startup and registers their tools into the normal tool registry.
 
-Servers are connected at most **4 at a time** per discovery pass (startup, `/reload mcp`, config watcher). Every stdio server spawns its own child-process tree, so an unbounded pass with many servers used to launch them all in the same instant — a CPU/RAM spike and, on multi-profile fleets, a burst of simultaneous provider calls. Tune it in `config.yaml`:
+Servers are connected at most **4 at a time** per discovery pass (startup, `/reload mcp`, config watcher). Every stdio server spawns its own child-process tree, so an unbounded pass with many servers used to launch them all in the same instant — a CPU/RAM spike and, on multi-agent fleets, a burst of simultaneous provider calls. Tune it in `config.yaml`:
 
 
 ``` prism-code
 mcp:
   discovery_concurrency: 4   # max simultaneous server connects; 0 = unlimited
+plugins:
+  mcp_tools:                 # per-server include/exclude overrides for plugin MCP servers
+    meshy:
+      exclude: [delete_model]
 ```
 
+
+`plugins.mcp_tools.<server>` applies the same `include` / `exclude` rules as `mcp_servers.<server>.tools` to plugin-provided servers without copying them into `mcp_servers` (`include` takes precedence, an explicit `include: []` disables every tool on that server, clearing both lists removes the override, and uninstalling the plugin clears its entries).
 
 A pass with more servers than the cap runs in waves; each wave keeps the usual 120 s budget (whole pass capped at 300 s), so a slow fleet finishes later rather than timing out.
 
@@ -727,6 +701,8 @@ A running messaging gateway (`hermes gateway run`) also watches `config.yaml` on
 **Parked servers.** A server that keeps failing (its initial connect attempts or its reconnect budget are used up) is parked: its tools are removed and Hermes tries one reconnect on its own after 5 minutes, then waits twice as long after each failed try, up to one hour. Each try starts the server once, so a broken `npx`/`uvx` command is not re-run in a tight loop. A healthy session resets the wait to 5 minutes, and `/reload mcp` retries at once.
 
 **Expired OAuth tokens in the background.** The gateway, `/reload mcp`, and the periodic self-probe of a parked server never open a browser — nobody is there to complete the flow. When a refresh token dies, the server parks with a warning in `gateway.log` and you re-authorize once with `hermes mcp login <server>` (or the Desktop/dashboard *Authorize* button); the parked server picks the new token up on its next probe. Until the token files change, starting new sessions does not retry the rejected token: only the timed self-probe does, so a dead grant cannot hammer the provider's token endpoint.
+
+**Rejected header credentials.** A remote server that authenticates with a configured header (a static `Authorization: Bearer …` in `headers`, no `auth: oauth`) and answers 401 or 403 while connecting parks at once, with `credentials rejected (HTTP 401)` in the log, and stops retrying: neither the periodic self-probe nor new sessions resend a header that was already refused. Put the new token into `config.yaml` (or the `.env` variable the header references); the parked server reconnects on its next self-probe after the change, or immediately on `/reload mcp`.
 
 ### Toolsets<a href="#toolsets" class="hash-link" aria-label="Direct link to Toolsets" translate="no" title="Direct link to Toolsets">​</a>
 
@@ -909,7 +885,7 @@ mcp_servers:
 
 When `supports_parallel_tool_calls` is `true`, Hermes admits tools from that server to parallel tool-call batches. Calls to the **same server** overlap on Streamable HTTP only when both sampling and elicitation are disabled. These callbacks carry server-wide state, so enabling either retains serialized RPCs. Both are enabled by default.
 
-Stdio, explicit legacy SSE (`transport: sse`), and automatic SSE fallback retain serialized RPCs even with the opt-in. Discovery, resource and prompt utilities keep their existing locking. The opt-in belongs to the calling profile, including when profiles share a connection. With the setting absent or `false`, calls remain serial. Tool approval and replay-safety rules are unchanged.
+Stdio, explicit legacy SSE (`transport: sse`), and automatic SSE fallback retain serialized RPCs even with the opt-in. Discovery, resource and prompt utilities keep their existing locking. The opt-in belongs to the calling agent, including when agents share a connection. With the setting absent or `false`, calls remain serial. Tool approval and replay-safety rules are unchanged.
 
 
 Only enable parallel calls for MCP servers whose tools are safe to run at the same time. If tools read and write shared state, files, databases, or external resources, review the read/write race conditions before enabling this setting.
@@ -975,8 +951,8 @@ mcp_servers:
 - Hermes keeps a running total per chat and per server, counting the declared figure (the top of a range) for every costed call it approved and started. Declined or blocked calls add nothing; a call whose server dies before receiving it still counts, which errs toward asking sooner. The total lives in memory: it is a budget for one conversation, not the vendor's bill.
 - The total follows the conversation when context compression or `/branch` continues it under a new session id. Starting a new chat (`/new` in the CLI, a new Desktop chat) starts a new total; on messaging platforms the total belongs to the chat, so it survives `/new` there. Each cron run has its own total. Restarting Hermes resets every total.
 - With `spend_limit`, a costed call that would take the chat past the limit asks first, even on a `trust: full` server that otherwise never prompts, and every further costed call in that chat asks again: that prompt offers only Allow Once and Deny, and an earlier Session or Always answer for the tool does not silence it. Where nobody can answer (cron jobs, `hermes chat -q`, a gateway with no approver), the call is refused without running and the model is told not to retry.
-- Below the limit, a `trust: full` server still runs costed tools without asking; on a `trust: untrusted` server every write-capable call already asks and the prompt now carries the cost. Tools annotated `readOnlyHint: true` stay unprompted unless the budget requires it.
-- [YOLO](/docs/user-guide/security#yolo-mode) (`/yolo`, `--yolo`) and `approvals.mode: off` skip the `trust: untrusted` prompt (`/yolo` for that chat, `--yolo` for that process, `approvals.mode: off` for that profile), but not the spend limit: below the limit a costed call runs without asking, and a call that would cross it still asks (or is refused where nobody can answer, such as a cron job with `approvals.mode: off`).
+- Below the limit, a `trust: full` server still runs costed tools without asking; on a `trust: untrusted` server every tool call asks (including tools annotated `readOnlyHint: true`, because untrusted annotations are not trusted) and the prompt now carries the cost.
+- [YOLO](/docs/user-guide/security#yolo-mode) (`/yolo`, `--yolo`) and `approvals.mode: off` skip the `trust: untrusted` prompt (`/yolo` for that chat, `--yolo` for that process, `approvals.mode: off` for that agent), but not the spend limit: below the limit a costed call runs without asking, and a call that would cross it still asks (or is refused where nobody can answer, such as a cron job with `approvals.mode: off`).
 - A malformed `tool_costs`, `spend_limit` or `cost_unit` skips the server with an error naming the key, so a budget you declared is never silently dropped. A `tool_costs` key the server does not offer (a typo, or Hermes' `mcp_<server>_` display prefix copied in) is named in a warning at connect time: use the server's own tool names.
 
 A [portable plugin package](/docs/developer-guide/plugins#portable-agent-plugins-v1-packages) can declare the same table for its server. If you add a same-name `mcp_servers` entry (for example to set `trust: full`), the package's `tool_costs`, `spend_limit` and `cost_unit` still apply unless your entry sets those keys itself; `spend_limit: 0` turns the package's limit off and `tool_costs: {}` drops its costs.
@@ -1029,7 +1005,7 @@ The server then gets three more utility tools:
 
 Each subscription is stored as a dynamic webhook route (`hermes webhook list` shows it) with its own `whsec_` signing secret; the grant and the replay cursor are kept beside it in `mcp_event_subscriptions.json`, so the route itself only changes when you resubscribe with different instructions or a different destination. Hermes answers the server's signed verification challenge, deduplicates events by `eventId`, and refreshes the subscription before the lifetime the server granted runs out while the MCP connection is up (and again whenever it reconnects). With `lazy: true` or `idle_timeout_seconds` the connection is not always up, so a subscription can lapse until the next connection resubscribes it. A refresh the server refuses for good (access revoked, event type removed, arguments no longer valid) removes the route; other failures are retried with back-off. Turning the route off in the webhook dashboard lets the subscription lapse, and turning it back on resubscribes it. If the server ends a subscription, Hermes removes the route and tells the `deliver` target. Events only arrive while `hermes gateway run` is running. The event payload reaches the run whole, up to 32,000 characters of JSON, with a note when it is cut. Event payloads are external data: event runs use the same constrained webhook toolset as other webhook routes. The listener's per-route rate limit (`platforms.webhook.extra.rate_limit`, 30 a minute by default) applies to event deliveries too; raise it for a busy event type, since a server may not retry a rejected delivery.
 
-Not supported yet: the `poll` and `push` delivery modes, and subscriptions made from a secondary profile under `gateway.multiplex_profiles`.
+Not supported yet: the `poll` and `push` delivery modes, and subscriptions made from a secondary agent under `gateway.multiplex_profiles`.
 
 ## Running Hermes as an MCP server<a href="#running-hermes-as-an-mcp-server" class="hash-link" aria-label="Direct link to Running Hermes as an MCP server" translate="no" title="Direct link to Running Hermes as an MCP server">​</a>
 
@@ -1065,16 +1041,13 @@ It used to be built in as `hermes mcp serve`. An MCP client configured with `"ar
 
 - <a href="#what-mcp-gives-you" class="table-of-contents__link toc-highlight">What MCP gives you</a>
 - <a href="#quick-start" class="table-of-contents__link toc-highlight">Quick start</a>
-- <a href="#catalog-one-click-install-for-nous-approved-mcps" class="table-of-contents__link toc-highlight">Catalog: one-click install for Nous-approved MCPs</a>
-  - <a href="#n8ns-official-mcp-server" class="table-of-contents__link toc-highlight">n8n's official MCP server</a>
-  - <a href="#tool-selection-at-install-time" class="table-of-contents__link toc-highlight">Tool selection at install time</a>
-  - <a href="#trust-model" class="table-of-contents__link toc-highlight">Trust model</a>
-  - <a href="#manifest-version-compatibility" class="table-of-contents__link toc-highlight">Manifest version compatibility</a>
-  - <a href="#runtime-env_var-substitution" class="table-of-contents__link toc-highlight">Runtime <code>${ENV_VAR}</code> substitution</a>
-  - <a href="#entries-that-need-your-own-oauth-app-no-dcr" class="table-of-contents__link toc-highlight">Entries that need your own OAuth app (no DCR)</a>
+- <a href="#adding-a-server-from-the-command-line" class="table-of-contents__link toc-highlight">Adding a server from the command line</a>
+  - <a href="#tool-selection" class="table-of-contents__link toc-highlight">Tool selection</a>
   - <a href="#updating-tool-selection-later" class="table-of-contents__link toc-highlight">Updating tool selection later</a>
-  - <a href="#updating-the-catalog-manifest" class="table-of-contents__link toc-highlight">Updating the catalog manifest</a>
-  - <a href="#suggestion-metadata-suggest" class="table-of-contents__link toc-highlight">Suggestion metadata (<code>suggest:</code>)</a>
+  - <a href="#runtime-env_var-substitution" class="table-of-contents__link toc-highlight">Runtime <code>${ENV_VAR}</code> substitution</a>
+  - <a href="#n8ns-official-mcp-server" class="table-of-contents__link toc-highlight">n8n's official MCP server</a>
+  - <a href="#servers-that-need-your-own-oauth-app-no-dcr" class="table-of-contents__link toc-highlight">Servers that need your own OAuth app (no DCR)</a>
+  - <a href="#github" class="table-of-contents__link toc-highlight">GitHub</a>
 - <a href="#two-kinds-of-mcp-servers" class="table-of-contents__link toc-highlight">Two kinds of MCP servers</a>
   - <a href="#stdio-servers" class="table-of-contents__link toc-highlight">Stdio servers</a>
   - <a href="#http-servers" class="table-of-contents__link toc-highlight">HTTP servers</a>

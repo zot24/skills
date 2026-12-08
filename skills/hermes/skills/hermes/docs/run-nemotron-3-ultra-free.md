@@ -22,7 +22,7 @@ The simplest path: a one-click installer with a guided, point-and-click setup. N
 
 ### 1. Download and install<a href="#1-download-and-install" class="hash-link" aria-label="Direct link to 1. Download and install" translate="no" title="Direct link to 1. Download and install">​</a>
 
-<a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener noreferrer">Download the Hermes Desktop installer</a> for macOS or Windows, then open it. On first launch it finishes setting itself up (usually under a minute).
+<a href="https://hermesagent.com/" target="_blank" rel="noopener noreferrer">Download the Hermes Desktop installer</a> for macOS or Windows, then open it. On first launch it finishes setting itself up (usually under a minute).
 
 ### 2. Connect Nous Portal<a href="#2-connect-nous-portal" class="hash-link" aria-label="Direct link to 2. Connect Nous Portal" translate="no" title="Direct link to 2. Connect Nous Portal">​</a>
 
@@ -54,7 +54,7 @@ On macOS/Linux/WSL2/Android, run
 
 
 ``` prism-code
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 
@@ -62,11 +62,11 @@ On Windows, run
 
 
 ``` prism-code
-iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+iex (irm https://hermesagent.com/install.ps1)
 ```
 
 
-Prefer to review first? Download <a href="https://hermes-agent.nousresearch.com/install.sh" target="_blank" rel="noopener noreferrer"><code>install.sh</code></a>, inspect it, then run it.
+Prefer to review first? Download <a href="https://hermesagent.com/install.sh" target="_blank" rel="noopener noreferrer"><code>install.sh</code></a>, inspect it, then run it.
 
 After it finishes, reload your shell:
 
