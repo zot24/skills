@@ -31,10 +31,10 @@ The project's intent layer, summarised in the root `AGENTS.md`; this is the long
 - **Fix real bugs, well.** Reproduce the symptom on current `main`, point to the exact line where it manifests, and fix the whole bug class — sibling call paths included.
 - **Expand reach at the edges.** New adapters, channels, providers, models, desktop/TUI/ dashboard features land routinely, including large ones — as long as they integrate with the existing setup/config UX (`hermes tools`, `hermes setup`, auto-install) rather than bolting on a raw env var.
 - **Refactor god-files into clean modules.** Huge mechanical `+N/-N` extraction PRs are wanted work. "Every line traces to the request" applies to *feature* PRs; a declared refactor's request IS the extraction.
-- **Keep the core narrow.** Prefer, in order: extend existing code → CLI command + skill → service-gated tool (`check_fn`) → plugin → MCP server in the catalog → new core tool (last resort). See the Footprint Ladder below.
+- **Keep the core narrow.** Prefer, in order: extend existing code → CLI command + skill → service-gated tool (`check_fn`) → plugin → new core tool (last resort). See the Footprint Ladder below.
 - **Extend, don't duplicate.** Check whether existing infrastructure covers the use case before adding a module/manager/hook. When 3+ open PRs integrate the same *category* (memory backends, providers, notifiers), design an ABC + orchestrator, wrap the existing built-in as the first provider, and turn the competing PRs into plugins against it.
 - **Behavior contracts over snapshots.** Tests assert how two pieces of data relate, never freeze a current value (see `tests/AGENTS.md`).
-- **E2E validation, not just green unit mocks.** Anything touching resolution chains, config propagation, security boundaries, remote backends, or file/network I/O must exercise the real path with real imports against a temp `HERMES_HOME` — two of them (A→B→A) when the change touches profile scope. Mocks hide integration bugs.
+- **E2E validation, not just green unit mocks.** Anything touching resolution chains, config propagation, security boundaries, remote backends, or file/network I/O must exercise the real path with real imports against a temp `HERMES_HOME` — two of them (A→B→A) when the change touches agent scope. Mocks hide integration bugs.
 - **Cache-, alternation-, and invariant-safe.** Preserve prompt caching, strict role alternation (never two same-role messages in a row; never a synthetic user message injected mid-loop), and a system prompt byte-stable for the life of a conversation.
 - **Contributor credit preserved.** Salvage external work by cherry-picking (rebase-merge) so authorship survives; build on top rather than reimplementing.
 
@@ -53,7 +53,7 @@ The project's intent layer, summarised in the root `AGENTS.md`; this is the long
 
 The most common reason a well-written PR is closed is a **wrong premise** or treating an **intentional design as a gap**. These patterns tell a reviewer what to scrutinize and tell the sweeper when a PR is NOT safe to close (when in doubt, leave it open for a human):
 
-- **"Intentional design, not a gap."** Ask whether the isolation IS the design. Profiles are independent islands on purpose: a PR adding live config inheritance from the default profile was closed because coupling profiles is exactly what the design prevents (`--clone` already covers "start from my default"). Read `git log -p -S "<symbol>"` before assuming something is unfinished.
+- **"Intentional design, not a gap."** Ask whether the isolation IS the design. Agents are independent islands on purpose: a PR adding live config inheritance from the default agent was closed because coupling agents is exactly what the design prevents (`--clone` already covers "start from my default"). Read `git log -p -S "<symbol>"` before assuming something is unfinished.
 - **"The premise doesn't hold against how X actually works."** Trace the real runtime before accepting a rationale. Real closes: a rate-limit "re-probe during cooldown" PR (the breaker trips only on a *confirmed-empty* bucket, so re-probing hammers a bucket proven empty); a usage fix whose new branch **never executes** because an earlier guard already popped the state. If you can't point to the exact line where the bug manifests AND show the fix changes that line's behavior, the premise is unverified.
 - **"The absence was deliberate."** Restoring "missing" `__init__.py` files made a test tree importable as a dotted package that shadowed the real plugin and deleted its `register()` at import time. The omission was load-bearing.
 - **"Overreached / resurrected an approach we moved past."** Scope creep beyond the agreed base, or reviving a direction maintainers closed, is rejected even when it works. Offer the rest as a focused follow-up.
@@ -68,8 +68,7 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
 2.  **CLI command + skill** — config/state/infra expressible as shell commands; the agent runs `hermes <subcommand>` guided by a skill. Default for subscriptions, scheduled tasks, service setup (`hermes webhook`, `hermes cron`, `hermes tools`).
 3.  **Service-gated tool (`check_fn`)** — needs structured params/returns AND only appears when a prerequisite is configured (Home Assistant tools, memory-provider tools). This rung gates reachability/opt-in process-wide; a capability that varies per SESSION (who is watching) is a named toolset folded in by the toolset resolver, not a `check_fn` — see `tools/AGENTS.md` § "Surface capability is a property of the SESSION".
 4.  **Plugin** — third-party/niche/user-specific; lives in `~/.hermes/plugins/` or a pip package, discovered at runtime.
-5.  **MCP server (in the catalog)** — genuinely a tool but not core-fundamental. Zero permanent core-schema footprint, reusable by any MCP host, reached via the built-in MCP client.
-6.  **New core tool** — only when fundamental, broadly useful to nearly every user, and unreachable via terminal + file or an MCP server (terminal, read_file, web_search, browser_exec).
+5.  **New core tool** — only when fundamental, broadly useful to nearly every user, and unreachable via terminal + file or an MCP server (terminal, read_file, web_search, browser_exec).
 
 ## Common contribution paths<a href="#common-contribution-paths" class="hash-link" aria-label="Direct link to Common contribution paths" translate="no" title="Direct link to Common contribution paths">​</a>
 
@@ -137,6 +136,8 @@ Run `hermes` for this checkout. Activation defines it as a function for this wor
 
 Recipes that run Python go through `scripts/run-in-hermes-env`, so they work in a shell that was never activated. A new developer command is a script under `scripts/` plus a recipe that calls it; the recipe holds no logic.
 
+`vitest run` on a workstation takes worker slots from one pool per machine and user: one slot per hardware thread, one worker per slot, locked with `flock` in `/run/user/<uid>/hermes-worker-slots` (or a per-host directory under `~/.cache`, `~/Library/Caches` on macOS). The package `vitest.config.ts` files call `scripts/worker_slots.py` through `scripts/vitest-worker-slots.mjs`. A run with the pool to itself takes vitest's usual size (one worker fewer than the machine has threads); a run that starts while others hold slots takes what is free, up to half the pool; a run waits while every slot is taken, and names the runs holding them. A run keeps its slots until it exits, so slots freed mid-run do not grow it. The pool is skipped in CI (`CI` set), for watch mode, and when `VITEST_MAX_WORKERS` or `--maxWorkers` chooses the size.
+
 ### Manual development and test environment<a href="#manual-development-and-test-environment" class="hash-link" aria-label="Direct link to Manual development and test environment" translate="no" title="Direct link to Manual development and test environment">​</a>
 
 Use the [PM developer workflow](/docs/reference/package-management#developer-workflow) to prepare Python 3.14 first. Run these commands from that checkout with its prepared Python. Keep the same development `HERMES_HOME`. PM must be able to start before it can build another environment. On Windows, initialize the native C++ build environment for your architecture before building source dependencies.
@@ -196,6 +197,15 @@ Both recipes call `scripts/run_tests.sh`; `just test` refuses to start without a
 
 On Windows, run the script through Bash. When no local `.venv` or `venv` contains pytest, the runner accepts the explicit `HERMES_PYTHON` above. It clears credentials, isolates `HERMES_HOME`, and runs each test file in a separate subprocess through `scripts/run_tests_parallel.py`. It does not use xdist. When `tests/conftest.py` redirects a production `HERMES_HOME` to a temporary session home, it sets the internal `HERMES_TEST_SANDBOX_HOME` marker. This lets re-imported test fixtures recognize their own sandbox instead of flagging it as real-home I/O. Do not set this marker yourself; set `HERMES_HOME` for a disposable development home and let the test runner isolate it.
 
+CI splits the suite into slices (`--slice I/N`). Every slice job computes the same partition from the checkout alone: longest-first over the committed `scripts/run_tests_slice_weights.json`, which lists each file that takes 8 s or more on CI, rounded to a power of two (every other file counts as 2 s). Stale weights never drop or repeat a file; they only unbalance the slices, and the runner notes entries for deleted files. To regenerate them, save the logs of all slice jobs of three recent green `main` runs and pass them in together. A file's median across the three runs keeps one slow runner, or a flaky file whose progress line adds up both attempts, from moving it to another bucket:
+
+
+``` prism-code
+gh run view <run-id> --job <job-id> --log > run<run-id>-<job-id>.log   # each slice job of each run
+python scripts/run_tests_parallel.py --write-slice-weights run*.log
+```
+
+
 Run the relevant JS workspace checks for JS changes. Native install/update E2E runs on disposable CI hosts, never against the developer's live app. See [Package management](/docs/reference/package-management) for PM commands and runtime ownership.
 
 ## Code Style<a href="#code-style" class="hash-link" aria-label="Direct link to Code Style" translate="no" title="Direct link to Code Style">​</a>
@@ -204,7 +214,7 @@ Run the relevant JS workspace checks for JS changes. Native install/update E2E r
 - **Comments**: Only when explaining non-obvious intent, trade-offs, or API quirks
 - **Error handling**: Catch specific exceptions. Use `logger.warning()`/`logger.error()` with `exc_info=True` for unexpected errors
 - **Cross-platform**: Never assume Unix (see below)
-- **Profile-safe paths**: Never hardcode `~/.hermes` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See <a href="https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support" target="_blank" rel="noopener noreferrer">AGENTS.md</a> for full rules.
+- **Agent-safe paths**: Never hardcode `~/.hermes` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See <a href="https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support" target="_blank" rel="noopener noreferrer">AGENTS.md</a> for full rules.
 
 ## Cross-Platform Compatibility<a href="#cross-platform-compatibility" class="hash-link" aria-label="Direct link to Cross-Platform Compatibility" translate="no" title="Direct link to Cross-Platform Compatibility">​</a>
 

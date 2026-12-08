@@ -18,7 +18,7 @@ For the full platform support matrix (which OSes, distribution methods, and plat
 
 ### Desktop packages on macOS, Windows, and Linux<a href="#desktop-packages-on-macos-windows-and-linux" class="hash-link" aria-label="Direct link to Desktop packages on macOS, Windows, and Linux" translate="no" title="Direct link to Desktop packages on macOS, Windows, and Linux">​</a>
 
-Download the macOS or Windows package from the <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener noreferrer">Hermes website</a>. Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. Until one does, install Hermes on Linux with [`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with `scripts/build-bundle.sh` (see the <a href="https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md" target="_blank" rel="noopener noreferrer">desktop build guide</a>). A local build is a one-off commit build: its CLI command is `hermes-<short-sha>`, and it does not update itself.
+Download the macOS or Windows package from the <a href="https://hermesagent.com/" target="_blank" rel="noopener noreferrer">Hermes website</a>. Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. Until one does, install Hermes on Linux with [`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with `scripts/build-bundle.sh` (see the <a href="https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md" target="_blank" rel="noopener noreferrer">desktop build guide</a>). A local build is a one-off commit build: its CLI command is `hermes-<short-sha>`, and it does not update itself.
 
 - **Windows (Windows 11 22H2 / `10.0.22621.0` or later, x64 or ARM64):** install from the Microsoft Store, or download the `.appinstaller` file and open it with Windows App Installer to install the signed MSIX bundle and register its update source. Microsoft Store packages have separate Store ownership.
 - **macOS (macOS 13 Ventura or later, Apple Silicon `arm64`):** open the DMG, then copy `Hermes Agent.app` to Applications. The ZIP artifact carries the signed app used by the in-app updater.
@@ -28,7 +28,7 @@ Bundled packages contain the agent, Python, supported dependencies, and prebuilt
 
 A `Hermes-Setup` bootstrap installer is different: it downloads a source installation and builds the desktop app. See [Hermes Desktop](/docs/user-guide/desktop).
 
-There is no separate remote-only Desktop download. To use Desktop with a Hermes backend on another machine, install one of the packages above and connect it from **Settings → Gateways**; see [Connecting to a remote backend](/docs/user-guide/desktop#connecting-to-a-remote-backend).
+There is no separate remote-only Desktop download. To use Desktop with a Hermes backend on another machine, install one of the packages above and connect it from **Settings → Machines**; see [Connecting to a remote backend](/docs/user-guide/desktop#connecting-to-a-remote-backend).
 
 
 - **macOS Desktop Bundle:** requires **macOS 13 Ventura or later on Apple Silicon (`arm64`)**. Intel (x86_64) Macs and macOS 12 Monterey or earlier are not supported by the desktop bundle — use the [CLI / source installer (`install.sh`)](#linux--macos--wsl2) below.
@@ -44,7 +44,7 @@ For a command-line only install without Hermes Desktop, run:
 
 
 ``` prism-code
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 
@@ -54,7 +54,7 @@ Run in powershell:
 
 
 ``` prism-code
-iex (irm https://hermes-agent.nousresearch.com/install.ps1) 
+iex (irm https://hermesagent.com/install.ps1) 
 ```
 
 
@@ -132,7 +132,7 @@ hermes setup --portal
 That logs you in, sets Nous as your provider, and turns on the Tool Gateway in one command.
 
 
-You don't need to rebuild your setup from scratch. Restore a full backup with `hermes import` (see [Exporting Hermes to another machine](/docs/reference/faq#exporting-hermes-to-another-machine)), or bring over a single agent with `hermes profile import` (see [Moving a single profile to another machine](/docs/reference/faq#moving-a-single-profile-to-another-machine)). Note that a profile export excludes credentials by design, so an export alone is not a full backup — [`hermes backup` vs `hermes profile export`](/docs/reference/faq#hermes-backup-vs-hermes-profile-export) explains which to use.
+You don't need to rebuild your setup from scratch. Restore a full backup with `hermes import` (see [Exporting Hermes to another machine](/docs/reference/faq#exporting-hermes-to-another-machine)), or bring over a single agent with `hermes profile import` (see [Moving a single agent to another machine](/docs/reference/faq#moving-a-single-profile-to-another-machine)). Note that an agent export excludes credentials by design, so an export alone is not a full backup — [`hermes backup` vs `hermes profile export`](/docs/reference/faq#hermes-backup-vs-hermes-profile-export) explains which to use.
 
 
 ------------------------------------------------------------------------
@@ -172,7 +172,7 @@ Run the source installer as the intended service user. Its home, tool store, con
     <div class="codeBlockContent_QJqH">
 
     ``` prism-code
-    curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+    curl -fsSL https://hermesagent.com/install.sh | bash
     ```
 
     </div>

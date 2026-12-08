@@ -23,7 +23,7 @@
 
 
 ``` prism-code
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
 
@@ -31,7 +31,7 @@ curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
 
 
 ``` prism-code
-iex (irm https://hermes-agent.nousresearch.com/install.ps1)
+iex (irm https://hermesagent.com/install.ps1)
 ```
 
 

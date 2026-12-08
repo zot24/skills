@@ -132,9 +132,9 @@ Your existing providers stay configured. You can switch between them with `/mode
 
 OAuth needs a browser, but the loopback callback runs on the machine where Hermes is running. For remote hosts, see [OAuth over SSH / Remote Hosts](/docs/guides/oauth-over-ssh) — the same patterns work for the Portal as for any other OAuth-based provider (`ssh -L` port forwarding).
 
-### Profile setup<a href="#profile-setup" class="hash-link" aria-label="Direct link to Profile setup" translate="no" title="Direct link to Profile setup">​</a>
+### Agent setup<a href="#profile-setup" class="hash-link" aria-label="Direct link to Agent setup" translate="no" title="Direct link to Agent setup">​</a>
 
-If you use [Hermes profiles](/docs/user-guide/profiles), the Portal refresh token is automatically shared across all profiles via a shared token store. Sign in once on any profile, and the rest pick it up automatically — no need to repeat the OAuth flow per profile.
+If you use [Hermes agents](/docs/user-guide/profiles), the Portal refresh token is automatically shared across all agents via a shared token store. Sign in once on any agent, and the rest pick it up automatically — no need to repeat the OAuth flow per agent.
 
 ## Using the Portal day-to-day<a href="#using-the-portal-day-to-day" class="hash-link" aria-label="Direct link to Using the Portal day-to-day" translate="no" title="Direct link to Using the Portal day-to-day">​</a>
 
@@ -274,7 +274,7 @@ nous:
 
 If the Portal invalidates the refresh token (password change, manual revoke, session expiry), the invalid refresh token is **quarantined locally** so Hermes stops replaying it and you don't see a stream of identical 401s. The next call surfaces a clear "re-authentication required" message. Run `hermes auth add nous` to log in again; the quarantine clears on the next successful login.
 
-A device-code sign-in (`hermes auth add nous --type oauth`, `/login` from chat, the Desktop sign-in) lasts 30 days from the moment you approved it, however often the token refreshes in between. Hermes records that approval time, so during the last three days `hermes auth status nous` prints the deadline, and a running gateway posts a warning once a day to each home channel of the profile that is about to lose its sign-in. Send `/login` to the bot in a direct message, or run `hermes auth add nous --type oauth` on the host, to start a new 30 days. A sign-in made before Hermes recorded the approval time shows no deadline until you sign in once more.
+A device-code sign-in (`hermes auth add nous --type oauth`, `/login` from chat, the Desktop sign-in) expires after 30 days without a token refresh. When the Portal reports that deadline with each token (`refresh_token_expires_in`), every refresh moves it forward, so a gateway that keeps running stays signed in. Against a Portal that does not report it, Hermes assumes the older rule: 30 days from the moment you approved the sign-in, however often the token refreshes. Either way, during the last three days `hermes auth status nous` prints the deadline, and a running gateway posts a warning once a day to each home channel of the agent that is about to lose its sign-in. Send `/login` to the bot in a direct message, or run `hermes auth add nous --type oauth` on the host, to start a new 30 days. A sign-in that has neither a reported deadline nor a recorded approval time shows no deadline until its next refresh or sign-in.
 
 ## Troubleshooting<a href="#troubleshooting" class="hash-link" aria-label="Direct link to Troubleshooting" translate="no" title="Direct link to Troubleshooting">​</a>
 
@@ -317,7 +317,7 @@ Check `hermes portal info` first — if it shows you're using a different provid
 - **[Voice mode](/docs/user-guide/features/voice-mode)** — Voice conversations using the Portal's OpenAI TTS
 - **[AI Providers](/docs/integrations/providers)** — Full provider catalog if you want to compare alternatives
 - **[OAuth over SSH](/docs/guides/oauth-over-ssh)** — Login from remote hosts or browser-only environments
-- **[Profiles](/docs/user-guide/profiles)** — Multiple Hermes configurations sharing one Portal login
+- **[Agents](/docs/user-guide/profiles)** — Multiple Hermes agents sharing one Portal login
 
 
 - <a href="#whats-in-the-subscription" class="table-of-contents__link toc-highlight">What's in the subscription</a>
@@ -330,7 +330,7 @@ Check `hermes portal info` first — if it shows you're using a different provid
   - <a href="#fresh-install--one-command" class="table-of-contents__link toc-highlight">Fresh install — one command</a>
   - <a href="#existing-install--add-portal-alongside-other-providers" class="table-of-contents__link toc-highlight">Existing install — add Portal alongside other providers</a>
   - <a href="#headless--ssh--remote-setup" class="table-of-contents__link toc-highlight">Headless / SSH / remote setup</a>
-  - <a href="#profile-setup" class="table-of-contents__link toc-highlight">Profile setup</a>
+  - <a href="#profile-setup" class="table-of-contents__link toc-highlight">Agent setup</a>
 - <a href="#using-the-portal-day-to-day" class="table-of-contents__link toc-highlight">Using the Portal day-to-day</a>
   - <a href="#inspecting-whats-wired-up" class="table-of-contents__link toc-highlight">Inspecting what's wired up</a>
   - <a href="#switching-models" class="table-of-contents__link toc-highlight">Switching models</a>
