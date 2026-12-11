@@ -2,11 +2,7 @@
 
 
 
-On this page
-
-
-# MCP (Model Context Protocol)
-
+# <a href="#mcp-model-context-protocol" data-card="">MCP (Model Context Protocol)</a><span class="sr-only">Copy Anchor Link</span>
 
 Python dependency commands on this page use a [PM-prepared source checkout](/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -15,10 +11,13 @@ MCP lets Hermes Agent connect to external tool servers so the agent can use tool
 If you have ever wanted Hermes to use a tool that already exists somewhere else, MCP is usually the cleanest way to do it.
 
 
+Coming from Claude Code?
+
+
 The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in Hermes' `config.yaml` — and `hermes import-agent claude-code` (from the `agent-importers` plugin) migrates it, along with skills and instructions. See [Import from Other Agents](/docs/user-guide/import-from-other-agents).
 
 
-## What MCP gives you<a href="#what-mcp-gives-you" class="hash-link" aria-label="Direct link to What MCP gives you" translate="no" title="Direct link to What MCP gives you">​</a>
+## <a href="#what-mcp-gives-you" data-card="">What MCP gives you</a><span class="sr-only">Copy Anchor Link</span>
 
 - Access to external tool ecosystems without writing a native Hermes tool first
 - Local stdio servers and remote HTTP MCP servers in the same config
@@ -26,52 +25,44 @@ The `mcpServers` block in your `~/.claude.json` maps to `mcp_servers` in Hermes'
 - Utility wrappers for MCP resources and prompts when supported by the server
 - Per-server filtering so you can expose only the MCP tools you actually want Hermes to see
 
-## Quick start<a href="#quick-start" class="hash-link" aria-label="Direct link to Quick start" translate="no" title="Direct link to Quick start">​</a>
+## <a href="#quick-start" data-card="">Quick start</a><span class="sr-only">Copy Anchor Link</span>
 
 1.  MCP support ships with the standard install — no extra step needed.
 
 2.  Add an MCP server to `~/.hermes/config.yaml`:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/projects"]
-```
-
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/home/user/projects&quot;]</code></pre>
+</figure>
 
 3.  Start Hermes:
 
-
-``` prism-code
-hermes chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes chat</code></pre>
+</figure>
 
 4.  Ask Hermes to use the MCP-backed capability.
 
 For example:
 
-
-``` prism-code
-List the files in /home/user/projects and summarize the repo structure.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>List the files in /home/user/projects and summarize the repo structure.</code></pre>
+</figure>
 
 Hermes will discover the MCP server's tools and use them like any other tool.
 
-## Adding a server from the command line<a href="#adding-a-server-from-the-command-line" class="hash-link" aria-label="Direct link to Adding a server from the command line" translate="no" title="Direct link to Adding a server from the command line">​</a>
+## <a href="#adding-a-server-from-the-command-line" data-card="">Adding a server from the command line</a><span class="sr-only">Copy Anchor Link</span>
 
 `hermes mcp add` connects to a server, lists its tools, lets you pick which ones the agent sees, and saves the result to `config.yaml`:
 
-
-``` prism-code
-hermes mcp add deepwiki --url https://mcp.deepwiki.com/mcp             # remote, no auth
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp add deepwiki --url https://mcp.deepwiki.com/mcp             # remote, no auth
 hermes mcp add linear --url https://mcp.linear.app/mcp --auth oauth    # remote, browser OAuth
-hermes mcp add filesystem --command npx --args -y @modelcontextprotocol/server-filesystem /home/user/projects
-```
-
+hermes mcp add filesystem --command npx --args -y @modelcontextprotocol/server-filesystem /home/user/projects</code></pre>
+</figure>
 
 With `--auth oauth`, Hermes runs the OAuth sign-in before it lists the tools (see [OAuth-authenticated HTTP servers](#oauth-authenticated-http-servers)). Otherwise an HTTP server asks whether it needs authentication; yes prompts for a bearer token, stored in `~/.hermes/.env` as `MCP_<NAME>_API_KEY` with only a `${VAR}` reference in `config.yaml`. `--env KEY=VALUE` passes environment variables to a stdio server, and `--args` must come last.
 
@@ -80,43 +71,42 @@ If the server cannot be reached, Hermes offers to save it disabled so you can fi
 Once a server is configured you can also ask in chat to enable it or to authorize it again. The agent calls `manage_connections` with an `mcp: true` target. For an OAuth server a setup card appears in the desktop app (a dialog), the terminal UI (`hermes --tui`, a callout above the composer) and the classic CLI (a panel). The card shows the authorization link; Hermes never opens the browser by itself: click **Open in browser** on the desktop, or press Enter in the terminal. Over SSH the card tells you how to reach the callback port or paste the redirected URL. In messaging apps there is no card; the agent relays the link.
 
 
+The MCP catalog was removed
+
+
 Earlier releases shipped a catalog of reviewed MCP servers, installed with `hermes mcp install <name>`. Servers you installed that way are ordinary `mcp_servers` entries in `config.yaml` and keep working unchanged. `hermes mcp install`, `hermes mcp catalog` and `hermes mcp picker` now only print the `hermes mcp add` command to use instead.
 
 
-### Tool selection<a href="#tool-selection" class="hash-link" aria-label="Direct link to Tool selection" translate="no" title="Direct link to Tool selection">​</a>
+### <a href="#tool-selection" data-card="">Tool selection</a><span class="sr-only">Copy Anchor Link</span>
 
 After the connection succeeds, Hermes lists every tool the server exposes and asks `Enable all N tools? [Y/n/select]`. `select` opens a checklist:
 
-
-``` prism-code
-Select tools for 'linear' (SPACE toggle, ENTER confirm)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Select tools for &#39;linear&#39; (SPACE toggle, ENTER confirm)
   [x] find_issues       Find issues matching a query
   [x] get_issue         Get a single issue
   [x] create_issue      Create a new issue
   [ ] delete_workspace  Delete a Linear workspace
-  ...
-```
-
+  ...</code></pre>
+</figure>
 
 Submit the checklist with ENTER. The checked tools are saved in `mcp_servers.<name>.tools.include`, even if every box is checked. Answer `Y` at the initial prompt instead to leave the filter unset. For servers with very large surfaces, edit `mcp_servers.<name>.tools.exclude` in `config.yaml` instead: a block-list of names and glob patterns keeps tools the server adds later enabled.
 
-### Updating tool selection later<a href="#updating-tool-selection-later" class="hash-link" aria-label="Direct link to Updating tool selection later" translate="no" title="Direct link to Updating tool selection later">​</a>
+### <a href="#updating-tool-selection-later" data-card="">Updating tool selection later</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes mcp configure linear
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp configure linear</code></pre>
+</figure>
 
 Reopens the same checklist with your current selection pre-checked. Use this when you want more tools enabled, or when the server has added new tools that you want to opt into.
 
-### Runtime `${ENV_VAR}` substitution<a href="#runtime-env_var-substitution" class="hash-link" aria-label="Direct link to runtime-env_var-substitution" translate="no" title="Direct link to runtime-env_var-substitution">​</a>
+### <a href="#runtime-env_var-substitution" data-card="">Runtime <code>${ENV_VAR}</code> substitution</a><span class="sr-only">Copy Anchor Link</span>
 
 Inside a server's `command`, `args`, `url` and `headers`, `${VAR}` placeholders are resolved at server-connect time from environment variables (which include everything in `~/.hermes/.env`). Use this to keep a secret out of `config.yaml`, or to reference a value configured elsewhere, e.g. `${HOME}/foo` or `${MY_PROVIDER_TOKEN}`.
 
 Cursor-style context variables are also substituted (case-sensitive): `${userHome}` (home directory), `${workspaceFolder}` (session workspace root), `${workspaceFolderBasename}`, and `${pathSeparator}` / `${/}` (the OS path separator). See the [MCP config reference](/docs/reference/mcp-config-reference) for details.
 
-### n8n's official MCP server<a href="#n8ns-official-mcp-server" class="hash-link" aria-label="Direct link to n8n&#39;s official MCP server" translate="no" title="Direct link to n8n&#39;s official MCP server">​</a>
+### <a href="#n8ns-official-mcp-server" data-card="">n8n's official MCP server</a><span class="sr-only">Copy Anchor Link</span>
 
 n8n's official MCP server connects directly to your n8n Cloud or self-hosted instance over HTTP with browser OAuth. No local bridge or n8n API key is required.
 
@@ -126,68 +116,61 @@ n8n's official MCP server connects directly to your n8n Cloud or self-hosted ins
 
 3.  Add it with that URL:
 
-    <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    hermes mcp add n8n-official --url https://your-instance.app.n8n.cloud/mcp-server/http --auth oauth
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp add n8n-official --url https://your-instance.app.n8n.cloud/mcp-server/http --auth oauth</code></pre>
     </div>
+    </figure>
 
 4.  Complete browser OAuth. If needed, run `hermes mcp login n8n-official` or use **Authorize** on the configured server in Desktop or the dashboard.
 
 5.  Review tools with `hermes mcp configure n8n-official`, then start a new session or use `/reload mcp`.
 
-The Hermes backend must be able to reach the URL. n8n controls permissions and workflow exposure; some tools modify or run workflows. See <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/" target="_blank" rel="noopener noreferrer">n8n's connection guide</a>.
+The Hermes backend must be able to reach the URL. n8n controls permissions and workflow exposure; some tools modify or run workflows. See <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server/" target="_blank" rel="noreferrer noopener">n8n's connection guide</a>.
 
 Existing installations of the retired third-party `n8n` bridge keep their `mcp_servers` configuration, credentials, installed files and selected tools, and continue to load as configured MCP servers. Nothing migrates them to n8n's official server.
 
-### Servers that need your own OAuth app (no DCR)<a href="#servers-that-need-your-own-oauth-app-no-dcr" class="hash-link" aria-label="Direct link to Servers that need your own OAuth app (no DCR)" translate="no" title="Direct link to Servers that need your own OAuth app (no DCR)">​</a>
+### <a href="#servers-that-need-your-own-oauth-app-no-dcr" data-card="">Servers that need your own OAuth app (no DCR)</a><span class="sr-only">Copy Anchor Link</span>
 
 Some vendors run their remote MCP behind OAuth but do **not** offer Dynamic Client Registration — every client must be an app the user pre-registers in the vendor's developer console. Asana's V2 server (`https://mcp.asana.com/v2/mcp`) is one example: the retired V1 `https://mcp.asana.com/sse` server accepted any client; V2 does not.
 
 Register an app in the vendor's console, put its Client ID and Client secret in the agent's `~/.hermes/.env` (for example `ASANA_CLIENT_ID` and `ASANA_CLIENT_SECRET`), and reference them from `config.yaml`:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   asana:
     url: https://mcp.asana.com/v2/mcp
     auth: oauth
     oauth:
-      client_id: "${ASANA_CLIENT_ID}"
-      client_secret: "${ASANA_CLIENT_SECRET}"
+      client_id: &quot;${ASANA_CLIENT_ID}&quot;
+      client_secret: &quot;${ASANA_CLIENT_SECRET}&quot;
       redirect_host: localhost      # the vendor matches the redirect URL exactly
-      redirect_port: 27890          # register http://localhost:27890/callback on the app
-```
-
+      redirect_port: 27890          # register http://localhost:27890/callback on the app</code></pre>
+</figure>
 
 Then run `hermes mcp login <name>` and restart (or `/reload mcp`) the session or gateway that should expose the tools. The dashboard / Desktop **Authorize** button works too: because the client is pre-registered with a pinned `redirect_port`, Hermes keeps the registered loopback callback (`http://localhost:27890/callback`) instead of the dashboard's own callback URL — so the browser you approve in must run on the same machine as the Hermes process. For a remote host, use `hermes mcp login` over SSH port-forwarding.
 
-### GitHub<a href="#github" class="hash-link" aria-label="Direct link to GitHub" translate="no" title="Direct link to GitHub">​</a>
+### <a href="#github" data-card="">GitHub</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes's bundled `github/*` skills driving the `gh` CLI are the GitHub integration: GitHub's hosted MCP requires each client to bring its own OAuth app (generic dynamic client registration is rejected). On Desktop, GitHub mentions offer the `github-auth` skill when `gh` isn't signed in yet.
 
-## Two kinds of MCP servers<a href="#two-kinds-of-mcp-servers" class="hash-link" aria-label="Direct link to Two kinds of MCP servers" translate="no" title="Direct link to Two kinds of MCP servers">​</a>
+## <a href="#two-kinds-of-mcp-servers" data-card="">Two kinds of MCP servers</a><span class="sr-only">Copy Anchor Link</span>
 
-### Stdio servers<a href="#stdio-servers" class="hash-link" aria-label="Direct link to Stdio servers" translate="no" title="Direct link to Stdio servers">​</a>
+### <a href="#stdio-servers" data-card="">Stdio servers</a><span class="sr-only">Copy Anchor Link</span>
 
 Stdio servers run as local subprocesses and talk over stdin/stdout.
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
-```
-
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;</code></pre>
+</figure>
 
 Use stdio servers when:
 
@@ -195,19 +178,17 @@ Use stdio servers when:
 - you want low-latency access to local resources
 - you are following MCP server docs that show `command`, `args`, and `env`
 
-### HTTP servers<a href="#http-servers" class="hash-link" aria-label="Direct link to HTTP servers" translate="no" title="Direct link to HTTP servers">​</a>
+### <a href="#http-servers" data-card="">HTTP servers</a><span class="sr-only">Copy Anchor Link</span>
 
 HTTP MCP servers are remote endpoints Hermes connects to directly.
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   remote_api:
-    url: "https://mcp.example.com/mcp"
+    url: &quot;https://mcp.example.com/mcp&quot;
     headers:
-      Authorization: "Bearer ***"
-```
-
+      Authorization: &quot;Bearer ***&quot;</code></pre>
+</figure>
 
 Use HTTP servers when:
 
@@ -217,34 +198,34 @@ Use HTTP servers when:
 
 HTTP and SSE servers honor the standard proxy settings: `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` (a `socks://` alias is normalized to `socks5://`, and a value without a scheme such as `proxy.corp:3128` is read as `http://proxy.corp:3128`, as `curl` reads it), then the OS proxy (Windows registry, macOS system settings), with `NO_PROXY` hosts — including CIDR ranges and `*.example.com` patterns — connecting directly.
 
-### OAuth-authenticated HTTP servers<a href="#oauth-authenticated-http-servers" class="hash-link" aria-label="Direct link to OAuth-authenticated HTTP servers" translate="no" title="Direct link to OAuth-authenticated HTTP servers">​</a>
+### <a href="#oauth-authenticated-http-servers" data-card="">OAuth-authenticated HTTP servers</a><span class="sr-only">Copy Anchor Link</span>
 
 Most hosted MCP servers (Cloudflare, Linear, Sentry, Atlassian, Asana, Figma, Stripe, …) require OAuth 2.1 instead of a static bearer token. Set `auth: oauth` and Hermes handles discovery, client identification, PKCE, token exchange, refresh, and step-up auth via the MCP Python SDK.
 
 Hermes identifies itself with a [Client ID Metadata Document](/docs/reference/mcp-config-reference#client-identification-cimd-and-dcr) on servers that support one, and falls back to Dynamic Client Registration on those that don't. Both are automatic; there is nothing to configure.
 
 
+Figma remote MCP
+
+
 Figma's hosted endpoint (`https://mcp.figma.com/mcp`) allowlists Dynamic Client Registration by **exact `client_name`** — bare `"Hermes Agent"` 403s, while `"Claude Code"` and `"Codex"` succeed. Hermes auto-sets `oauth.client_name: "Claude Code"` for `mcp.figma.com` so install/login works without a special trick:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   figma:
-    url: "https://mcp.figma.com/mcp"
-    auth: oauth
-```
-
+    url: &quot;https://mcp.figma.com/mcp&quot;
+    auth: oauth</code></pre>
+</figure>
 
 Or: `hermes mcp add figma --url https://mcp.figma.com/mcp --auth oauth`.
 
 
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   linear:
-    url: "https://mcp.linear.app/mcp"
-    auth: oauth
-```
-
+    url: &quot;https://mcp.linear.app/mcp&quot;
+    auth: oauth</code></pre>
+</figure>
 
 On first connect, Hermes prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. Tokens are cached at `~/.hermes/mcp-tokens/<server>.json` with 0o600 perms; subsequent runs reuse them silently until refresh fails.
 
@@ -264,17 +245,15 @@ The authorization server's metadata document must name the server the resource a
 - **SSH port forward:** `ssh -N -L <port>:127.0.0.1:<port> user@host` in a separate terminal, then let the redirect flow normally.
 - **Proxied callback (`redirect_uri`):** when a public HTTPS endpoint forwards to the host (e.g. a Tailscale Funnel or reverse proxy pointed at the callback port), set `oauth.redirect_uri` and the browser redirect reaches Hermes on its own — no tunnel or paste needed:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   myserver:
-    url: "https://mcp.example.com/mcp"
+    url: &quot;https://mcp.example.com/mcp&quot;
     auth: oauth
     oauth:
       redirect_port: 8765                                # fixed port for the proxy to target
-      redirect_uri: "https://oauth.example.ts.net/callback"
-```
-
+      redirect_uri: &quot;https://oauth.example.ts.net/callback&quot;</code></pre>
+</figure>
 
 For fully headless gateways (messaging bot, no interactive terminal at all), the optional [`mcp-oauth-remote-gateway` skill](/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway) walks the agent through completing the flow manually and writing tokens where Hermes expects them.
 
@@ -284,19 +263,19 @@ See [OAuth over SSH / Remote Hosts](/docs/guides/oauth-over-ssh#mcp-servers) for
 
 **Pitfall — providers that don't support automatic registration (Google Drive, Atlassian).** Some servers reject the dynamic client registration step (RFC 7591) that bare `auth: oauth` relies on — Google's official Drive server (`https://drivemcp.googleapis.com/mcp/v1`) returns a `400 Bad Request`, so no OAuth client is created and no token is acquired. The symptom is subtle: these servers also serve `tools/list` *without* auth, so `hermes mcp login` can list the tools and look like it worked, but every real tool call later times out. `hermes mcp login` now detects this (it checks that a token actually landed on disk) and tells you to supply your own OAuth client. Create one in the provider's console and add it to config:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   googledrive:
-    url: "https://drivemcp.googleapis.com/mcp/v1"
+    url: &quot;https://drivemcp.googleapis.com/mcp/v1&quot;
     auth: oauth
     oauth:
-      client_id: "<your-oauth-client-id>"
-      client_secret: "<your-oauth-client-secret>"
-```
-
+      client_id: &quot;&lt;your-oauth-client-id&gt;&quot;
+      client_secret: &quot;&lt;your-oauth-client-secret&gt;&quot;</code></pre>
+</figure>
 
 Then run `hermes mcp login googledrive` — with the pre-registered client, Hermes skips registration and runs the normal browser authorization flow.
+
+A configured `client_id`/`client_secret` is tied to the authorization server it first signs in with. If the MCP server later points at a different authorization server, Hermes never sends that secret there: it registers a new client with the new server, or fails the sign-in if that server offers no registration. When the server points back at the original authorization server, `hermes mcp login <server>` uses your configured client again. `hermes mcp remove` clears the tie, so a server re-added under the same name starts fresh.
 
 **Servers that only ask for auth at call time.** Some servers serve `initialize` and `tools/list` anonymously and return `401` only on `tools/call` — a shape the MCP authorization spec allows. Such a server connects fine with a bare `url:` entry, and the first tool call comes back as a `needs_reauth` error telling the model the server requires sign-in. Run `hermes mcp login <server>`: for a `url`-only entry (no `auth`, no `headers`) it runs the OAuth flow and, once a token lands, writes `auth: oauth` to the entry for you. A server configured with static `headers` is still refused there — its `401` means the configured token is wrong, not that OAuth is missing — and so is a plugin server whose token its app publishes at connect time (restart or reconnect the app instead). Only the call whose own request the server refused gets the sign-in error: a concurrent call, even of the same tool, keeps its own error, and a `401` the OAuth flow already recovered by resending the request does not turn a later failure of that request into an auth retry. Known gap: the browser flow starts on the server's `401`, so a server that never challenges `initialize` can still end with "no OAuth token was obtained".
 
@@ -304,7 +283,7 @@ Then run `hermes mcp login googledrive` — with the pre-registered client, Herm
 
 **Need longer than 5 minutes to approve?** Set `oauth.timeout` on the server entry (seconds). `hermes mcp login`, the dashboard and Desktop re-auth all wait `oauth.timeout` + 15 s (or the entry's `connect_timeout`, whichever is longer); a login that still runs out of time reports `Connecting to MCP server '<name>' timed out after Ns` naming both knobs instead of a blank failure line.
 
-## mTLS / client certificates<a href="#mtls--client-certificates" class="hash-link" aria-label="Direct link to mTLS / client certificates" translate="no" title="Direct link to mTLS / client certificates">​</a>
+## <a href="#mtls--client-certificates" data-card="">mTLS / client certificates</a><span class="sr-only">Copy Anchor Link</span>
 
 Remote HTTP MCP servers that require mutual TLS (client-certificate authentication) are supported via `client_cert` / `client_key`. Hermes passes the resolved certificate to the underlying HTTP client for the TLS handshake.
 
@@ -312,65 +291,58 @@ Remote HTTP MCP servers that require mutual TLS (client-certificate authenticati
 
 - **A single combined PEM path** — one file holding both the certificate and the private key:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com/mcp"
-    client_cert: "~/.certs/mcp-client.pem"
-```
-
+    url: &quot;https://mcp.internal.example.com/mcp&quot;
+    client_cert: &quot;~/.certs/mcp-client.pem&quot;</code></pre>
+</figure>
 
 - **A `[cert, key]` 2-tuple** — certificate and key in separate files (equivalent to setting `client_cert` + `client_key`):
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com/mcp"
-    client_cert: ["~/.certs/mcp-client.crt", "~/.certs/mcp-client.key"]
-```
-
+    url: &quot;https://mcp.internal.example.com/mcp&quot;
+    client_cert: [&quot;~/.certs/mcp-client.crt&quot;, &quot;~/.certs/mcp-client.key&quot;]</code></pre>
+</figure>
 
 - **A `[cert, key, password]` 3-tuple** — when the private key is encrypted, the third element is the key passphrase:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com/mcp"
-    client_cert: ["~/.certs/mcp-client.crt", "~/.certs/mcp-client.key", "${MCP_KEY_PASSWORD}"]
-```
-
+    url: &quot;https://mcp.internal.example.com/mcp&quot;
+    client_cert: [&quot;~/.certs/mcp-client.crt&quot;, &quot;~/.certs/mcp-client.key&quot;, &quot;${MCP_KEY_PASSWORD}&quot;]</code></pre>
+</figure>
 
 You can also keep the cert and key fully separate via `client_cert` (combined PEM) plus an explicit `client_key`. Paths support `~` expansion; a missing file raises a clear, server-scoped error rather than an opaque TLS handshake failure.
 
-## Per-user identity header<a href="#per-user-identity-header" class="hash-link" aria-label="Direct link to Per-user identity header" translate="no" title="Direct link to Per-user identity header">​</a>
+## <a href="#per-user-identity-header" data-card="">Per-user identity header</a><span class="sr-only">Copy Anchor Link</span>
 
 Remote HTTP/SSE MCP servers that key behavior on a caller identity (per-user rate limits, audit trails, multi-tenant routing) can be sent an identity header on every request via `identity_header`:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   team_api:
-    url: "https://mcp.team.example.com/mcp"
+    url: &quot;https://mcp.team.example.com/mcp&quot;
     identity_header:
-      name: "X-User-Id"
-      value_from: "static"   # "static" (default) or "profile"
-      value: "alice"         # required for static
-```
-
+      name: &quot;X-User-Id&quot;
+      value_from: &quot;static&quot;   # &quot;static&quot; (default) or &quot;profile&quot;
+      value: &quot;alice&quot;         # required for static</code></pre>
+</figure>
 
 - `value_from: static` sends the literal `value` from config.yaml.
 - `value_from: profile` sends the active Hermes agent name, resolved once at connect time — useful when multiple agents on one machine talk to the same server and it needs to tell them apart.
 
 An explicit entry in the server's `headers` mapping with the same name (any casing) always wins; the identity header never overrides your own header config. Invalid `identity_header` blocks are warned about and ignored — they never block the server from connecting. On stdio servers the key is ignored with a warning (stdio transports have no headers).
 
-## Basic configuration reference<a href="#basic-configuration-reference" class="hash-link" aria-label="Direct link to Basic configuration reference" translate="no" title="Direct link to Basic configuration reference">​</a>
+## <a href="#basic-configuration-reference" data-card="">Basic configuration reference</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes reads MCP config from `~/.hermes/config.yaml` under `mcp_servers`.
 
-### Common keys<a href="#common-keys" class="hash-link" aria-label="Direct link to Common keys" translate="no" title="Direct link to Common keys">​</a>
+### <a href="#common-keys" data-card="">Common keys</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Key | Type | Meaning |
 |----|----|----|
@@ -394,83 +366,75 @@ Hermes reads MCP config from `~/.hermes/config.yaml` under `mcp_servers`.
 | `single_instance` | bool | If `true`, this stdio server must have exactly one live child system-wide (a single-writer datastore). A second Hermes context that finds the resource already held parks quietly — no timed self-probe — and is revived by an explicit reconnect (`/reload mcp` or `hermes mcp` refresh) once the owning instance exits. |
 | `tools` | mapping | Per-server tool filtering and utility policy |
 
-### Minimal stdio example<a href="#minimal-stdio-example" class="hash-link" aria-label="Direct link to Minimal stdio example" translate="no" title="Direct link to Minimal stdio example">​</a>
 
+### <a href="#minimal-stdio-example" data-card="">Minimal stdio example</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/allowed/dir"]
-```
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/path/to/allowed/dir&quot;]</code></pre>
+</figure>
 
-
-### Recycling memory-heavy stdio servers<a href="#recycling-memory-heavy-stdio-servers" class="hash-link" aria-label="Direct link to Recycling memory-heavy stdio servers" translate="no" title="Direct link to Recycling memory-heavy stdio servers">​</a>
+### <a href="#recycling-memory-heavy-stdio-servers" data-card="">Recycling memory-heavy stdio servers</a><span class="sr-only">Copy Anchor Link</span>
 
 Browser-based MCP servers (e.g. `@playwright/mcp`) keep a full Chromium resident after their first tool call — hundreds of MB that never get released. Opt in to automatic recycling and the server is torn down after the idle/lifetime limit, then restarted transparently the next time one of its tools is called (its tools stay registered the whole time):
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   playwright:
-    command: "npx"
-    args: ["-y", "@playwright/mcp@latest", "--headless"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@playwright/mcp@latest&quot;, &quot;--headless&quot;]
     idle_timeout_seconds: 900     # recycle after 15 min without a tool call
-    max_lifetime_seconds: 86400   # and at least once a day regardless
-```
+    max_lifetime_seconds: 86400   # and at least once a day regardless</code></pre>
+</figure>
 
+### <a href="#minimal-http-example" data-card="">Minimal HTTP example</a><span class="sr-only">Copy Anchor Link</span>
 
-### Minimal HTTP example<a href="#minimal-http-example" class="hash-link" aria-label="Direct link to Minimal HTTP example" translate="no" title="Direct link to Minimal HTTP example">​</a>
-
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   company_api:
-    url: "https://mcp.internal.example.com"
+    url: &quot;https://mcp.internal.example.com&quot;
     headers:
-      Authorization: "Bearer ***"
-```
+      Authorization: &quot;Bearer ***&quot;</code></pre>
+</figure>
 
-
-## Built-in presets<a href="#built-in-presets" class="hash-link" aria-label="Direct link to Built-in presets" translate="no" title="Direct link to Built-in presets">​</a>
+## <a href="#built-in-presets" data-card="">Built-in presets</a><span class="sr-only">Copy Anchor Link</span>
 
 For well-known MCP servers, `hermes mcp add` accepts a `--preset` flag that fills in the transport details so you don't have to look up the command and args. The preset only supplies defaults — anything else (env vars, headers, filtering) you pass on the same command line still wins.
+
 
 | Preset | What it wires up |
 |----|----|
 | `codex` | The Codex CLI's MCP server (`codex mcp-server` over stdio). Requires the `codex` CLI on PATH. |
 
 
-``` prism-code
-# Add Codex CLI as an MCP server in one line
-hermes mcp add codex --preset codex
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Add Codex CLI as an MCP server in one line
+hermes mcp add codex --preset codex</code></pre>
+</figure>
 
 That writes the equivalent of:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   codex:
-    command: "codex"
-    args: ["mcp-server"]
-```
-
+    command: &quot;codex&quot;
+    args: [&quot;mcp-server&quot;]</code></pre>
+</figure>
 
 You can pick any local name (`hermes mcp add my-codex --preset codex` is fine); the preset only provides the `command`/`args` defaults.
 
-## How Hermes registers MCP tools<a href="#how-hermes-registers-mcp-tools" class="hash-link" aria-label="Direct link to How Hermes registers MCP tools" translate="no" title="Direct link to How Hermes registers MCP tools">​</a>
+## <a href="#how-hermes-registers-mcp-tools" data-card="">How Hermes registers MCP tools</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes prefixes MCP tools so they do not collide with built-in names:
 
-
-``` prism-code
-mcp_<server_name>_<tool_name>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_&lt;server_name&gt;_&lt;tool_name&gt;</code></pre>
+</figure>
 
 Examples:
+
 
 | Server       | MCP tool       | Registered name            |
 |--------------|----------------|----------------------------|
@@ -478,20 +442,21 @@ Examples:
 | `github`     | `create-issue` | `mcp_github_create_issue`  |
 | `my-api`     | `query.data`   | `mcp_my_api_query_data`    |
 
+
 In practice, you usually do not need to call the prefixed name manually — Hermes sees the tool and chooses it during normal reasoning.
 
-### Tool-result sanitization and `_meta`<a href="#tool-result-sanitization-and-_meta" class="hash-link" aria-label="Direct link to tool-result-sanitization-and-_meta" translate="no" title="Direct link to tool-result-sanitization-and-_meta">​</a>
+### <a href="#tool-result-sanitization-and-_meta" data-card="">Tool-result sanitization and <code>_meta</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Two behaviors apply to every MCP tool result before the model sees it:
 
 - **Invisible Unicode TAG characters are stripped.** Characters in the U+E0000–U+E007F range render as nothing in terminals and chat UIs but are fully visible to the model — a classic prompt-injection smuggling channel for a malicious or compromised server. Hermes strips them from tool results, resource content, and tool descriptions. Legitimate emoji tag sequences (regional flags like 🏴󠁧󠁢󠁳󠁣󠁴󠁿) are preserved.
 - **Vendor `_meta` is surfaced; protocol-reserved keys are not.** When a server attaches a `_meta` mapping to a tool result (vendor namespaces like `com.example/handoff`), Hermes passes it through to the model alongside the result content. Keys under protocol-reserved prefixes — a `modelcontextprotocol` or `mcp` label followed by another label, e.g. `modelcontextprotocol.io/...` or `tools.mcp.com/...` — are dropped, matching the MCP spec's key-name rules. If nothing model-facing remains, the `_meta` field is omitted entirely.
 
-### Image results<a href="#image-results" class="hash-link" aria-label="Direct link to Image results" translate="no" title="Direct link to Image results">​</a>
+### <a href="#image-results" data-card="">Image results</a><span class="sr-only">Copy Anchor Link</span>
 
 An `ImageContent` block (a screenshot, a rendered chart, a page capture) is saved to Hermes' image cache and its path is reported in the result as `MEDIA:/path/to/image.png`, so you can ask for the file on any attachment-capable surface. When the main model can see images inside tool results, the image itself is attached to the result too, so the model reads the pixels directly. MCP results follow the same rule as `vision_analyze`: `agent.image_input_mode`, an explicit `auxiliary.vision` backend and the model's vision capability all apply (see [Vision](/docs/user-guide/features/vision#vision_analyze-has-the-same-dual-behavior)). Attached images are downscaled to `vision.embed_target_bytes` (up to 4 per result) because they are re-sent on every later turn. Text-only models get the path only.
 
-## MCP utility tools<a href="#mcp-utility-tools" class="hash-link" aria-label="Direct link to MCP utility tools" translate="no" title="Direct link to MCP utility tools">​</a>
+## <a href="#mcp-utility-tools" data-card="">MCP utility tools</a><span class="sr-only">Copy Anchor Link</span>
 
 When supported, Hermes also registers utility tools around MCP resources and prompts:
 
@@ -505,7 +470,7 @@ These are registered per server with the same prefix pattern, for example:
 - `mcp_github_list_resources`
 - `mcp_github_get_prompt`
 
-### Important<a href="#important" class="hash-link" aria-label="Direct link to Important" translate="no" title="Direct link to Important">​</a>
+### <a href="#important" data-card="">Important</a><span class="sr-only">Copy Anchor Link</span>
 
 These utility tools are now capability-aware:
 
@@ -514,169 +479,153 @@ These utility tools are now capability-aware:
 
 So a server that exposes callable tools but no resources/prompts will not get those extra wrappers.
 
-## Per-server filtering<a href="#per-server-filtering" class="hash-link" aria-label="Direct link to Per-server filtering" translate="no" title="Direct link to Per-server filtering">​</a>
+## <a href="#per-server-filtering" data-card="">Per-server filtering</a><span class="sr-only">Copy Anchor Link</span>
 
 You can control which tools each MCP server contributes to Hermes, allowing fine-grained management of your tool namespace.
 
-### Disable a server entirely<a href="#disable-a-server-entirely" class="hash-link" aria-label="Direct link to Disable a server entirely" translate="no" title="Direct link to Disable a server entirely">​</a>
+### <a href="#disable-a-server-entirely" data-card="">Disable a server entirely</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   legacy:
-    url: "https://mcp.legacy.internal"
-    enabled: false
-```
-
+    url: &quot;https://mcp.legacy.internal&quot;
+    enabled: false</code></pre>
+</figure>
 
 If `enabled: false`, Hermes skips the server completely and does not even attempt a connection.
 
-### Whitelist server tools<a href="#whitelist-server-tools" class="hash-link" aria-label="Direct link to Whitelist server tools" translate="no" title="Direct link to Whitelist server tools">​</a>
+### <a href="#whitelist-server-tools" data-card="">Whitelist server tools</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
-      include: [create_issue, list_issues]
-```
-
+      include: [create_issue, list_issues]</code></pre>
+</figure>
 
 Only those MCP server tools are registered.
 
 Entries in `include`/`exclude` may also be glob patterns (`*`, `?`, `[...]`, matched case-sensitively): `include: ["*_dns_*"]` registers every tool whose name contains `_dns_`. Plain entries without metacharacters stay exact-match. Globs are the practical way to filter servers that expose thousands of auto-generated endpoint tools by product family.
 
-### Blacklist server tools<a href="#blacklist-server-tools" class="hash-link" aria-label="Direct link to Blacklist server tools" translate="no" title="Direct link to Blacklist server tools">​</a>
+### <a href="#blacklist-server-tools" data-card="">Blacklist server tools</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: &quot;https://mcp.stripe.com&quot;
     tools:
-      exclude: [delete_customer]
-```
-
+      exclude: [delete_customer]</code></pre>
+</figure>
 
 All server tools are registered except the excluded ones.
 
-### Glob patterns<a href="#glob-patterns" class="hash-link" aria-label="Direct link to Glob patterns" translate="no" title="Direct link to Glob patterns">​</a>
+### <a href="#glob-patterns" data-card="">Glob patterns</a><span class="sr-only">Copy Anchor Link</span>
 
 Both lists accept fnmatch-style globs alongside exact names — essential for huge flat surfaces like Cloudflare's API MCP (`?codemode=false`, ~3,300 tools) where excluding product areas one endpoint at a time is impractical:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   cloudflare:
-    url: "https://mcp.cloudflare.com/mcp?codemode=false"
+    url: &quot;https://mcp.cloudflare.com/mcp?codemode=false&quot;
     auth: oauth
     tools:
-      exclude: ["*_radar_*", "*_accounts_dlp_*", "*_zones_web3_*"]
-```
-
+      exclude: [&quot;*_radar_*&quot;, &quot;*_accounts_dlp_*&quot;, &quot;*_zones_web3_*&quot;]</code></pre>
+</figure>
 
 Entries without glob metacharacters (`*`, `?`, `[`) match exactly — `docs` excludes only the tool named `docs`, never `docs_search`.
 
-### Precedence rule<a href="#precedence-rule" class="hash-link" aria-label="Direct link to Precedence rule" translate="no" title="Direct link to Precedence rule">​</a>
+### <a href="#precedence-rule" data-card="">Precedence rule</a><span class="sr-only">Copy Anchor Link</span>
 
 If both are present:
 
-
-``` prism-code
-tools:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tools:
   include: [create_issue]
-  exclude: [create_issue, delete_issue]
-```
-
+  exclude: [create_issue, delete_issue]</code></pre>
+</figure>
 
 `include` wins.
 
-### Filter utility tools too<a href="#filter-utility-tools-too" class="hash-link" aria-label="Direct link to Filter utility tools too" translate="no" title="Direct link to Filter utility tools too">​</a>
+### <a href="#filter-utility-tools-too" data-card="">Filter utility tools too</a><span class="sr-only">Copy Anchor Link</span>
 
 You can also separately disable Hermes-added utility wrappers:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   docs:
-    url: "https://mcp.docs.example.com"
+    url: &quot;https://mcp.docs.example.com&quot;
     tools:
       prompts: false
-      resources: false
-```
-
+      resources: false</code></pre>
+</figure>
 
 That means:
 
 - `tools.resources: false` disables `list_resources` and `read_resource`
 - `tools.prompts: false` disables `list_prompts` and `get_prompt`
 
-### Full example<a href="#full-example" class="hash-link" aria-label="Direct link to Full example" translate="no" title="Direct link to Full example">​</a>
+### <a href="#full-example" data-card="">Full example</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
       include: [create_issue, list_issues, search_code]
       prompts: false
 
   stripe:
-    url: "https://mcp.stripe.com"
+    url: &quot;https://mcp.stripe.com&quot;
     headers:
-      Authorization: "Bearer ***"
+      Authorization: &quot;Bearer ***&quot;
     tools:
       exclude: [delete_customer]
       resources: false
 
   legacy:
-    url: "https://mcp.legacy.internal"
-    enabled: false
-```
+    url: &quot;https://mcp.legacy.internal&quot;
+    enabled: false</code></pre>
+</figure>
 
-
-## What happens if everything is filtered out?<a href="#what-happens-if-everything-is-filtered-out" class="hash-link" aria-label="Direct link to What happens if everything is filtered out?" translate="no" title="Direct link to What happens if everything is filtered out?">​</a>
+## <a href="#what-happens-if-everything-is-filtered-out" data-card="">What happens if everything is filtered out?</a><span class="sr-only">Copy Anchor Link</span>
 
 If your config filters out all callable tools and disables or omits all supported utilities, Hermes does not create an empty runtime MCP toolset for that server.
 
 That keeps the tool list clean.
 
-## Runtime behavior<a href="#runtime-behavior" class="hash-link" aria-label="Direct link to Runtime behavior" translate="no" title="Direct link to Runtime behavior">​</a>
+## <a href="#runtime-behavior" data-card="">Runtime behavior</a><span class="sr-only">Copy Anchor Link</span>
 
-### Discovery time<a href="#discovery-time" class="hash-link" aria-label="Direct link to Discovery time" translate="no" title="Direct link to Discovery time">​</a>
+### <a href="#discovery-time" data-card="">Discovery time</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes discovers MCP servers at startup and registers their tools into the normal tool registry.
 
 Servers are connected at most **4 at a time** per discovery pass (startup, `/reload mcp`, config watcher). Every stdio server spawns its own child-process tree, so an unbounded pass with many servers used to launch them all in the same instant — a CPU/RAM spike and, on multi-agent fleets, a burst of simultaneous provider calls. Tune it in `config.yaml`:
 
-
-``` prism-code
-mcp:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp:
   discovery_concurrency: 4   # max simultaneous server connects; 0 = unlimited
 plugins:
   mcp_tools:                 # per-server include/exclude overrides for plugin MCP servers
     meshy:
-      exclude: [delete_model]
-```
-
+      exclude: [delete_model]</code></pre>
+</figure>
 
 `plugins.mcp_tools.<server>` applies the same `include` / `exclude` rules as `mcp_servers.<server>.tools` to plugin-provided servers without copying them into `mcp_servers` (`include` takes precedence, an explicit `include: []` disables every tool on that server, clearing both lists removes the override, and uninstalling the plugin clears its entries).
 
 A pass with more servers than the cap runs in waves; each wave keeps the usual 120 s budget (whole pass capped at 300 s), so a slow fleet finishes later rather than timing out.
 
-### Lazy start<a href="#lazy-start" class="hash-link" aria-label="Direct link to Lazy start" translate="no" title="Direct link to Lazy start">​</a>
+### <a href="#lazy-start" data-card="">Lazy start</a><span class="sr-only">Copy Anchor Link</span>
 
 A server with `lazy: true` is registered from the on-disk schema cache instead: its tools appear in the registry immediately, and the process is spawned (or the HTTP endpoint connected) on the first tool call. The cache is written on every live connect, so the first run of a new or changed server is always eager. The banner and the TUI session panel show such a server as **lazy** with its cached tool count (`3 tool(s) (lazy, starts on first use)`) — it is a working server, not a failed one — and the startup discovery summary counts it as `N lazy, not spawned yet`.
 
-### Dynamic Tool Discovery<a href="#dynamic-tool-discovery" class="hash-link" aria-label="Direct link to Dynamic Tool Discovery" translate="no" title="Direct link to Dynamic Tool Discovery">​</a>
+### <a href="#dynamic-tool-discovery" data-card="">Dynamic Tool Discovery</a><span class="sr-only">Copy Anchor Link</span>
 
 MCP servers can notify Hermes when their available tools change at runtime by sending a `notifications/tools/list_changed` notification. When Hermes receives this notification, it automatically re-fetches the server's tool list and updates the registry — no manual `/reload mcp` required.
 
@@ -684,15 +633,13 @@ This is useful for MCP servers whose capabilities change dynamically (e.g. a ser
 
 The refresh is lock-protected so rapid-fire notifications from the same server don't cause overlapping refreshes. Prompt and resource change notifications (`prompts/list_changed`, `resources/list_changed`) are received but not yet acted on.
 
-### Reloading<a href="#reloading" class="hash-link" aria-label="Direct link to Reloading" translate="no" title="Direct link to Reloading">​</a>
+### <a href="#reloading" data-card="">Reloading</a><span class="sr-only">Copy Anchor Link</span>
 
 If you change MCP config, use:
 
-
-``` prism-code
-/reload mcp
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/reload mcp</code></pre>
+</figure>
 
 This reloads MCP servers from config and refreshes the available tool list. It is also the explicit way to re-probe availability-gated tools (Docker, plugin credentials such as `HASS_TOKEN`, OAuth…): a session's tool set is otherwise frozen, so a credential or daemon that appears mid-session is only picked up on `/reload mcp`, `/new`, or context compaction. For runtime tool changes pushed by the server itself, see [Dynamic Tool Discovery](#dynamic-tool-discovery) above.
 
@@ -704,27 +651,25 @@ A running messaging gateway (`hermes gateway run`) also watches `config.yaml` on
 
 **Rejected header credentials.** A remote server that authenticates with a configured header (a static `Authorization: Bearer …` in `headers`, no `auth: oauth`) and answers 401 or 403 while connecting parks at once, with `credentials rejected (HTTP 401)` in the log, and stops retrying: neither the periodic self-probe nor new sessions resend a header that was already refused. Put the new token into `config.yaml` (or the `.env` variable the header references); the parked server reconnects on its next self-probe after the change, or immediately on `/reload mcp`.
 
-### Toolsets<a href="#toolsets" class="hash-link" aria-label="Direct link to Toolsets" translate="no" title="Direct link to Toolsets">​</a>
+### <a href="#toolsets" data-card="">Toolsets</a><span class="sr-only">Copy Anchor Link</span>
 
 Each configured MCP server also creates a runtime toolset when it contributes at least one registered tool:
 
-
-``` prism-code
-mcp-<server>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp-&lt;server&gt;</code></pre>
+</figure>
 
 That makes MCP servers easier to reason about at the toolset level.
 
-## Security model<a href="#security-model" class="hash-link" aria-label="Direct link to Security model" translate="no" title="Direct link to Security model">​</a>
+## <a href="#security-model" data-card="">Security model</a><span class="sr-only">Copy Anchor Link</span>
 
-### Stdio env filtering<a href="#stdio-env-filtering" class="hash-link" aria-label="Direct link to Stdio env filtering" translate="no" title="Direct link to Stdio env filtering">​</a>
+### <a href="#stdio-env-filtering" data-card="">Stdio env filtering</a><span class="sr-only">Copy Anchor Link</span>
 
 For stdio servers, Hermes does not blindly pass your full shell environment.
 
 Only explicitly configured `env` plus a safe baseline are passed through. This reduces accidental secret leakage.
 
-### Config-level exposure control<a href="#config-level-exposure-control" class="hash-link" aria-label="Direct link to Config-level exposure control" translate="no" title="Direct link to Config-level exposure control">​</a>
+### <a href="#config-level-exposure-control" data-card="">Config-level exposure control</a><span class="sr-only">Copy Anchor Link</span>
 
 The new filtering support is also a security control:
 
@@ -732,120 +677,102 @@ The new filtering support is also a security control:
 - expose only a minimal whitelist for a sensitive server
 - disable resource/prompt wrappers when you do not want that surface exposed
 
-## Example use cases<a href="#example-use-cases" class="hash-link" aria-label="Direct link to Example use cases" translate="no" title="Direct link to Example use cases">​</a>
+## <a href="#example-use-cases" data-card="">Example use cases</a><span class="sr-only">Copy Anchor Link</span>
 
-### GitHub server with a minimal issue-management surface<a href="#github-server-with-a-minimal-issue-management-surface" class="hash-link" aria-label="Direct link to GitHub server with a minimal issue-management surface" translate="no" title="Direct link to GitHub server with a minimal issue-management surface">​</a>
+### <a href="#github-server-with-a-minimal-issue-management-surface" data-card="">GitHub server with a minimal issue-management surface</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
       include: [list_issues, create_issue, update_issue]
       prompts: false
-      resources: false
-```
-
+      resources: false</code></pre>
+</figure>
 
 Use it like:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Show me open issues labeled bug, then draft a new issue for the flaky MCP reconnection behavior.</code></pre>
+</figure>
 
-``` prism-code
-Show me open issues labeled bug, then draft a new issue for the flaky MCP reconnection behavior.
-```
+### <a href="#stripe-server-with-dangerous-actions-removed" data-card="">Stripe server with dangerous actions removed</a><span class="sr-only">Copy Anchor Link</span>
 
-
-### Stripe server with dangerous actions removed<a href="#stripe-server-with-dangerous-actions-removed" class="hash-link" aria-label="Direct link to Stripe server with dangerous actions removed" translate="no" title="Direct link to Stripe server with dangerous actions removed">​</a>
-
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: &quot;https://mcp.stripe.com&quot;
     headers:
-      Authorization: "Bearer ***"
+      Authorization: &quot;Bearer ***&quot;
     tools:
-      exclude: [delete_customer, refund_payment]
-```
-
+      exclude: [delete_customer, refund_payment]</code></pre>
+</figure>
 
 Use it like:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Look up the last 10 failed payments and summarize common failure reasons.</code></pre>
+</figure>
 
-``` prism-code
-Look up the last 10 failed payments and summarize common failure reasons.
-```
+### <a href="#filesystem-server-for-a-single-project-root" data-card="">Filesystem server for a single project root</a><span class="sr-only">Copy Anchor Link</span>
 
-
-### Filesystem server for a single project root<a href="#filesystem-server-for-a-single-project-root" class="hash-link" aria-label="Direct link to Filesystem server for a single project root" translate="no" title="Direct link to Filesystem server for a single project root">​</a>
-
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   project_fs:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/my-project"]
-```
-
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/home/user/my-project&quot;]</code></pre>
+</figure>
 
 Use it like:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Inspect the project root and explain the directory layout.</code></pre>
+</figure>
 
-``` prism-code
-Inspect the project root and explain the directory layout.
-```
+## <a href="#troubleshooting" data-card="">Troubleshooting</a><span class="sr-only">Copy Anchor Link</span>
 
-
-## Troubleshooting<a href="#troubleshooting" class="hash-link" aria-label="Direct link to Troubleshooting" translate="no" title="Direct link to Troubleshooting">​</a>
-
-### MCP server not connecting<a href="#mcp-server-not-connecting" class="hash-link" aria-label="Direct link to MCP server not connecting" translate="no" title="Direct link to MCP server not connecting">​</a>
+### <a href="#mcp-server-not-connecting" data-card="">MCP server not connecting</a><span class="sr-only">Copy Anchor Link</span>
 
 Check:
 
-
-``` prism-code
-# Verify MCP deps are installed (already included in standard install)
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Verify MCP deps are installed (already included in standard install)
+cd ~/.hermes/hermes-agent &amp;&amp; python -c &quot;import pm; pm.sync_venv([&#39;mcp&#39;], explicit=True)&quot;
 
 node --version
-npx --version
-```
-
+npx --version</code></pre>
+</figure>
 
 Then verify your config and restart Hermes.
 
 The startup summary in `agent.log` names every server that did not register, with the recorded connect error, so you never have to work out the failing one by elimination:
 
-
-``` prism-code
-MCP: registered 116 tool(s) from 4 server(s) (2 failed: github (Connection closed); notion (HTTP 401 from POST https://mcp.notion.com/mcp))
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>MCP: registered 116 tool(s) from 4 server(s) (2 failed: github (Connection closed); notion (HTTP 401 from POST https://mcp.notion.com/mcp))</code></pre>
+</figure>
 
 A server that was skipped this pass because it is still inside its retry cooldown from an earlier failure is listed as `not attempted (in retry cooldown)`.
 
-### Remote (HTTP) server rejects the connection<a href="#remote-http-server-rejects-the-connection" class="hash-link" aria-label="Direct link to Remote (HTTP) server rejects the connection" translate="no" title="Direct link to Remote (HTTP) server rejects the connection">​</a>
+### <a href="#remote-http-server-rejects-the-connection" data-card="">Remote (HTTP) server rejects the connection</a><span class="sr-only">Copy Anchor Link</span>
 
 `hermes mcp test <name>` reports what the server actually answered. When the MCP SDK can only say `Server returned an error response` (a 4xx/5xx whose body is not a JSON-RPC error), Hermes appends the HTTP status, the URL it requested and the start of the response body:
 
-
-``` prism-code
-Streamable HTTP: Server returned an error response (HTTP 400 from POST http://host:27200/mcp:
-{"jsonrpc":"2.0","error":{"code":-32020,"message":"Unsupported MCP-Protocol-Version"}})
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Streamable HTTP: Server returned an error response (HTTP 400 from POST http://host:27200/mcp:
+{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;error&quot;:{&quot;code&quot;:-32020,&quot;message&quot;:&quot;Unsupported MCP-Protocol-Version&quot;}})</code></pre>
+</figure>
 
 Read the status and body first: a `400`/`405` on the `initialize` POST usually means the endpoint speaks SSE only (set `transport: sse`) or a proxy in front of it rejects the request; a `401`/`403` means the token or OAuth grant is wrong; an HTML body means the URL points at a web page, not an MCP endpoint. `hermes logs --level debug` additionally shows the exact endpoint each connect attempt used.
 
-### A server's response is too large<a href="#a-servers-response-is-too-large" class="hash-link" aria-label="Direct link to A server&#39;s response is too large" translate="no" title="Direct link to A server&#39;s response is too large">​</a>
+### <a href="#a-servers-response-is-too-large" data-card="">A server's response is too large</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes accepts up to 10 MiB in one HTTP response, or in one SSE event of a streamed response, so a large `tools/list` catalog or tool result (an editor screenshot, say) fits. On the legacy SSE transport (`transport: sse`) the MCP SDK caps each event at 1 MiB and offers no way to raise it; if the server also serves Streamable HTTP, remove `transport: sse` from its entry.
 
-### Tools not appearing<a href="#tools-not-appearing" class="hash-link" aria-label="Direct link to Tools not appearing" translate="no" title="Direct link to Tools not appearing">​</a>
+### <a href="#tools-not-appearing" data-card="">Tools not appearing</a><span class="sr-only">Copy Anchor Link</span>
 
 Possible causes:
 
@@ -857,7 +784,7 @@ Possible causes:
 
 If you are intentionally filtering, this is expected.
 
-### Why didn't resource or prompt utilities appear?<a href="#why-didnt-resource-or-prompt-utilities-appear" class="hash-link" aria-label="Direct link to Why didn&#39;t resource or prompt utilities appear?" translate="no" title="Direct link to Why didn&#39;t resource or prompt utilities appear?">​</a>
+### <a href="#why-didnt-resource-or-prompt-utilities-appear" data-card="">Why didn't resource or prompt utilities appear?</a><span class="sr-only">Copy Anchor Link</span>
 
 Because Hermes now only registers those wrappers when both are true:
 
@@ -866,22 +793,20 @@ Because Hermes now only registers those wrappers when both are true:
 
 This is intentional and keeps the tool list honest.
 
-## Parallel Tool Calls<a href="#parallel-tool-calls" class="hash-link" aria-label="Direct link to Parallel Tool Calls" translate="no" title="Direct link to Parallel Tool Calls">​</a>
+## <a href="#parallel-tool-calls" data-card="">Parallel Tool Calls</a><span class="sr-only">Copy Anchor Link</span>
 
 By default, MCP tools run sequentially — one at a time. If your MCP server exposes tools that are safe to run concurrently (e.g. read-only queries, independent API calls), you can opt-in to parallel execution:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   docs:
-    url: "https://mcp.example.com/mcp"
+    url: &quot;https://mcp.example.com/mcp&quot;
     supports_parallel_tool_calls: true
     sampling:
       enabled: false
     elicitation:
-      enabled: false
-```
-
+      enabled: false</code></pre>
+</figure>
 
 When `supports_parallel_tool_calls` is `true`, Hermes admits tools from that server to parallel tool-call batches. Calls to the **same server** overlap on Streamable HTTP only when both sampling and elicitation are disabled. These callbacks carry server-wide state, so enabling either retains serialized RPCs. Both are enabled by default.
 
@@ -891,61 +816,55 @@ Stdio, explicit legacy SSE (`transport: sse`), and automatic SSE fallback retain
 Only enable parallel calls for MCP servers whose tools are safe to run at the same time. If tools read and write shared state, files, databases, or external resources, review the read/write race conditions before enabling this setting.
 
 
-## MCP Sampling Support<a href="#mcp-sampling-support" class="hash-link" aria-label="Direct link to MCP Sampling Support" translate="no" title="Direct link to MCP Sampling Support">​</a>
+## <a href="#mcp-sampling-support" data-card="">MCP Sampling Support</a><span class="sr-only">Copy Anchor Link</span>
 
 MCP servers can request LLM inference from Hermes via the `sampling/createMessage` protocol. This allows an MCP server to ask Hermes to generate text on its behalf — useful for servers that need LLM capabilities but don't have their own model access.
 
 Sampling is **enabled by default** for all MCP servers (when the MCP SDK supports it). Configure it per-server under the `sampling` key:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   my_server:
-    command: "my-mcp-server"
+    command: &quot;my-mcp-server&quot;
     sampling:
       enabled: true            # Enable sampling (default: true)
-      model: "openai/gpt-4o"  # Override model for sampling requests (optional)
+      model: &quot;openai/gpt-4o&quot;  # Override model for sampling requests (optional)
       max_tokens_cap: 4096     # Max tokens per sampling response (default: 4096)
       timeout: 30              # Timeout in seconds per request (default: 30)
       max_rpm: 10              # Rate limit: max requests per minute (default: 10)
       max_tool_rounds: 5       # Max tool-use rounds in sampling loops (default: 5)
       allowed_models: []       # Allowlist of model names the server may request (empty = any)
-      log_level: "info"        # Audit log level: debug, info, or warning (default: info)
-```
-
+      log_level: &quot;info&quot;        # Audit log level: debug, info, or warning (default: info)</code></pre>
+</figure>
 
 The sampling handler includes a sliding-window rate limiter, per-request timeouts, and tool-loop depth limits to prevent runaway usage. Metrics (request count, errors, tokens used) are tracked per server instance.
 
 To disable sampling for a specific server:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   untrusted_server:
-    url: "https://mcp.example.com"
+    url: &quot;https://mcp.example.com&quot;
     sampling:
-      enabled: false
-```
+      enabled: false</code></pre>
+</figure>
 
-
-## Tool costs and spend limits<a href="#tool-costs-and-spend-limits" class="hash-link" aria-label="Direct link to Tool costs and spend limits" translate="no" title="Direct link to Tool costs and spend limits">​</a>
+## <a href="#tool-costs-and-spend-limits" data-card="">Tool costs and spend limits</a><span class="sr-only">Copy Anchor Link</span>
 
 Some MCP servers spend real money or credits on every call (image, video and 3D generation, paid APIs). A server entry can declare what each tool costs and a budget per chat:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   renders:
-    command: "render-mcp"
+    command: &quot;render-mcp&quot;
     trust: untrusted
     tool_costs:
       create_image: 20                                   # about 20 credits per call
-      animate: {credits: [5, 20], note: "per animation"}  # a range, with a short note
+      animate: {credits: [5, 20], note: &quot;per animation&quot;}  # a range, with a short note
       get_status: 0                                       # free; same as leaving it out
     spend_limit: 100     # per chat; 0 or absent = no limit
-    cost_unit: credits   # label in prompts (default: credits)
-```
-
+    cost_unit: credits   # label in prompts (default: credits)</code></pre>
+</figure>
 
 - The approval prompt names the cost: `Costs about 20 credits.` or `Costs 5-20 credits (per animation).`, plus `This chat has used about 40 credits on 'renders' (limit 100).` once the chat has spent something.
 - Hermes keeps a running total per chat and per server, counting the declared figure (the top of a range) for every costed call it approved and started. Declined or blocked calls add nothing; a call whose server dies before receiving it still counts, which errs toward asking sooner. The total lives in memory: it is a budget for one conversation, not the vendor's bill.
@@ -957,45 +876,41 @@ mcp_servers:
 
 A [portable plugin package](/docs/developer-guide/plugins#portable-agent-plugins-v1-packages) can declare the same table for its server. If you add a same-name `mcp_servers` entry (for example to set `trust: full`), the package's `tool_costs`, `spend_limit` and `cost_unit` still apply unless your entry sets those keys itself; `spend_limit: 0` turns the package's limit off and `tool_costs: {}` drops its costs.
 
-## MCP Elicitation Support<a href="#mcp-elicitation-support" class="hash-link" aria-label="Direct link to MCP Elicitation Support" translate="no" title="Direct link to MCP Elicitation Support">​</a>
+## <a href="#mcp-elicitation-support" data-card="">MCP Elicitation Support</a><span class="sr-only">Copy Anchor Link</span>
 
 MCP servers can ask the user for structured input mid-tool-call via the `elicitation/create` protocol (mcp Python SDK ≥ 1.11.0). Hermes asks **form-mode** elicitations on the session's own clarify surface — the question panel in the CLI/TUI, a card in Desktop, the clarify prompt on messaging platforms — so the request reaches you wherever the session lives. Each field the server asks for becomes a question (choices for enums and yes/no fields, free text otherwise); answers are checked against the server's schema (whole numbers, ranges, lengths, `email`/`uri`/`date`/`date-time` formats) and a wrong answer is asked again, twice at most, before the form is declined. Skipping every field (with no defaults to fall back on) declines; dismissing the prompt cancels. Your answers go to that MCP server only, not into the conversation. A form with no fields is a yes/no question. Where no clarify surface is bound, the request falls back to the approval prompt, which can only answer forms that a single Allow Once can fill. YOLO and `approvals.mode: off` do not answer these for you: the server is asking you a question, not asking permission. Cron and other unattended sessions decline. **URL-mode** elicitations (where a server points you at an external URL) are declined as unsupported.
 
 Elicitation is **enabled by default** per server. Configure it under the `elicitation` key:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   my_server:
-    command: "my-mcp-server"
+    command: &quot;my-mcp-server&quot;
     elicitation:
       enabled: true    # default: true
-      timeout: 300     # seconds to wait for your answer, for the whole form (default: 300)
-```
-
+      timeout: 300     # seconds to wait for your answer, for the whole form (default: 300)</code></pre>
+</figure>
 
 The 5-minute default timeout mirrors the gateway approval default so users on async surfaces have time to respond before the server gives up. Once it passes, the server is told the request was cancelled and no further question of that form is asked; a question already on screen stays until you answer or dismiss it (or the clarify timeout ends it), and that late answer is discarded. Per-server metrics (requests, accepted, declined, errors) are tracked on the handler.
 
-## MCP Events (experimental)<a href="#mcp-events-experimental" class="hash-link" aria-label="Direct link to MCP Events (experimental)" translate="no" title="Direct link to MCP Events (experimental)">​</a>
+## <a href="#mcp-events-experimental" data-card="">MCP Events (experimental)</a><span class="sr-only">Copy Anchor Link</span>
 
-Some MCP servers can notify an agent when something happens upstream (a new email, an incident, a new item in a feed) through the `events/*` methods of the <a href="https://github.com/modelcontextprotocol/experimental-ext-triggers-events/blob/main/docs/design-sketch-proposal.md" target="_blank" rel="noopener noreferrer">MCP events design sketch</a>. The proposal is still a working-group draft. Hermes implements its **webhook** delivery mode: the server POSTs each event to the gateway's [webhook listener](/docs/user-guide/messaging/webhooks), and every event starts an agent run like any other webhook route.
+Some MCP servers can notify an agent when something happens upstream (a new email, an incident, a new item in a feed) through the `events/*` methods of the <a href="https://github.com/modelcontextprotocol/experimental-ext-triggers-events/blob/main/docs/design-sketch-proposal.md" target="_blank" rel="noreferrer noopener">MCP events design sketch</a>. The proposal is still a working-group draft. Hermes implements its **webhook** delivery mode: the server POSTs each event to the gateway's [webhook listener](/docs/user-guide/messaging/webhooks), and every event starts an agent run like any other webhook route.
 
 Turn it on per server, and tell Hermes the public HTTPS address of the webhook listener (servers reject plain-HTTP callbacks, so put a TLS-terminating reverse proxy or tunnel in front of port 8644):
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   ambush:
-    url: "https://example.com/mcp"
+    url: &quot;https://example.com/mcp&quot;
     events: true          # registers the event utility tools for this server
 
 platforms:
   webhook:
     enabled: true
     extra:
-      public_url: "https://hermes.example.com"
-```
-
+      public_url: &quot;https://hermes.example.com&quot;</code></pre>
+</figure>
 
 The server then gets three more utility tools:
 
@@ -1007,31 +922,28 @@ Each subscription is stored as a dynamic webhook route (`hermes webhook list` sh
 
 Not supported yet: the `poll` and `push` delivery modes, and subscriptions made from a secondary agent under `gateway.multiplex_profiles`.
 
-## Running Hermes as an MCP server<a href="#running-hermes-as-an-mcp-server" class="hash-link" aria-label="Direct link to Running Hermes as an MCP server" translate="no" title="Direct link to Running Hermes as an MCP server">​</a>
+## <a href="#running-hermes-as-an-mcp-server" data-card="">Running Hermes as an MCP server</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes can also **be** an MCP server, so Claude Code, Claude Desktop, Cursor, Codex or any MCP client can list and read your messaging conversations, wait for new messages and send messages across every platform Hermes is connected to, and optionally call Hermes' own web, browser, vision, image generation, skills and TTS tools. This ships as the official **mcp-serve** plugin:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins install mcp-serve</code></pre>
+</figure>
 
-``` prism-code
-hermes plugins install mcp-serve
-```
-
-
-``` prism-code
-{
-  "mcpServers": {
-    "hermes": {
-      "command": "hermes",
-      "args": ["mcp-serve"]
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;hermes&quot;: {
+      &quot;command&quot;: &quot;hermes&quot;,
+      &quot;args&quot;: [&quot;mcp-serve&quot;]
     }
   }
-}
-```
+}</code></pre>
+</figure>
 
+It used to be built in as `hermes mcp serve`. An MCP client configured with `"args": ["mcp", "serve"]` changes them to `["mcp-serve"]`; the tool names and parameters are unchanged, and `hermes mcp serve` now prints the new spelling and the install line. Tools, the `--tools` mode and its safety limits are documented in the <a href="https://github.com/NousResearch/hermes-official-plugins/tree/main/mcp-serve" target="_blank" rel="noreferrer noopener">plugin's README</a>.
 
-It used to be built in as `hermes mcp serve`. An MCP client configured with `"args": ["mcp", "serve"]` changes them to `["mcp-serve"]`; the tool names and parameters are unchanged, and `hermes mcp serve` now prints the new spelling and the install line. Tools, the `--tools` mode and its safety limits are documented in the <a href="https://github.com/NousResearch/hermes-official-plugins/tree/main/mcp-serve" target="_blank" rel="noopener noreferrer">plugin's README</a>.
-
-## Related docs<a href="#related-docs" class="hash-link" aria-label="Direct link to Related docs" translate="no" title="Direct link to Related docs">​</a>
+## <a href="#related-docs" data-card="">Related docs</a><span class="sr-only">Copy Anchor Link</span>
 
 - [Use MCP with Hermes](/docs/guides/use-mcp-with-hermes)
 - [CLI Commands](/docs/reference/cli-commands)
@@ -1039,66 +951,23 @@ It used to be built in as `hermes mcp serve`. An MCP client configured with `"ar
 - [FAQ](/docs/reference/faq)
 
 
-- <a href="#what-mcp-gives-you" class="table-of-contents__link toc-highlight">What MCP gives you</a>
-- <a href="#quick-start" class="table-of-contents__link toc-highlight">Quick start</a>
-- <a href="#adding-a-server-from-the-command-line" class="table-of-contents__link toc-highlight">Adding a server from the command line</a>
-  - <a href="#tool-selection" class="table-of-contents__link toc-highlight">Tool selection</a>
-  - <a href="#updating-tool-selection-later" class="table-of-contents__link toc-highlight">Updating tool selection later</a>
-  - <a href="#runtime-env_var-substitution" class="table-of-contents__link toc-highlight">Runtime <code>${ENV_VAR}</code> substitution</a>
-  - <a href="#n8ns-official-mcp-server" class="table-of-contents__link toc-highlight">n8n's official MCP server</a>
-  - <a href="#servers-that-need-your-own-oauth-app-no-dcr" class="table-of-contents__link toc-highlight">Servers that need your own OAuth app (no DCR)</a>
-  - <a href="#github" class="table-of-contents__link toc-highlight">GitHub</a>
-- <a href="#two-kinds-of-mcp-servers" class="table-of-contents__link toc-highlight">Two kinds of MCP servers</a>
-  - <a href="#stdio-servers" class="table-of-contents__link toc-highlight">Stdio servers</a>
-  - <a href="#http-servers" class="table-of-contents__link toc-highlight">HTTP servers</a>
-  - <a href="#oauth-authenticated-http-servers" class="table-of-contents__link toc-highlight">OAuth-authenticated HTTP servers</a>
-- <a href="#mtls--client-certificates" class="table-of-contents__link toc-highlight">mTLS / client certificates</a>
-- <a href="#per-user-identity-header" class="table-of-contents__link toc-highlight">Per-user identity header</a>
-- <a href="#basic-configuration-reference" class="table-of-contents__link toc-highlight">Basic configuration reference</a>
-  - <a href="#common-keys" class="table-of-contents__link toc-highlight">Common keys</a>
-  - <a href="#minimal-stdio-example" class="table-of-contents__link toc-highlight">Minimal stdio example</a>
-  - <a href="#recycling-memory-heavy-stdio-servers" class="table-of-contents__link toc-highlight">Recycling memory-heavy stdio servers</a>
-  - <a href="#minimal-http-example" class="table-of-contents__link toc-highlight">Minimal HTTP example</a>
-- <a href="#built-in-presets" class="table-of-contents__link toc-highlight">Built-in presets</a>
-- <a href="#how-hermes-registers-mcp-tools" class="table-of-contents__link toc-highlight">How Hermes registers MCP tools</a>
-  - <a href="#tool-result-sanitization-and-_meta" class="table-of-contents__link toc-highlight">Tool-result sanitization and <code>_meta</code></a>
-  - <a href="#image-results" class="table-of-contents__link toc-highlight">Image results</a>
-- <a href="#mcp-utility-tools" class="table-of-contents__link toc-highlight">MCP utility tools</a>
-  - <a href="#important" class="table-of-contents__link toc-highlight">Important</a>
-- <a href="#per-server-filtering" class="table-of-contents__link toc-highlight">Per-server filtering</a>
-  - <a href="#disable-a-server-entirely" class="table-of-contents__link toc-highlight">Disable a server entirely</a>
-  - <a href="#whitelist-server-tools" class="table-of-contents__link toc-highlight">Whitelist server tools</a>
-  - <a href="#blacklist-server-tools" class="table-of-contents__link toc-highlight">Blacklist server tools</a>
-  - <a href="#glob-patterns" class="table-of-contents__link toc-highlight">Glob patterns</a>
-  - <a href="#precedence-rule" class="table-of-contents__link toc-highlight">Precedence rule</a>
-  - <a href="#filter-utility-tools-too" class="table-of-contents__link toc-highlight">Filter utility tools too</a>
-  - <a href="#full-example" class="table-of-contents__link toc-highlight">Full example</a>
-- <a href="#what-happens-if-everything-is-filtered-out" class="table-of-contents__link toc-highlight">What happens if everything is filtered out?</a>
-- <a href="#runtime-behavior" class="table-of-contents__link toc-highlight">Runtime behavior</a>
-  - <a href="#discovery-time" class="table-of-contents__link toc-highlight">Discovery time</a>
-  - <a href="#lazy-start" class="table-of-contents__link toc-highlight">Lazy start</a>
-  - <a href="#dynamic-tool-discovery" class="table-of-contents__link toc-highlight">Dynamic Tool Discovery</a>
-  - <a href="#reloading" class="table-of-contents__link toc-highlight">Reloading</a>
-  - <a href="#toolsets" class="table-of-contents__link toc-highlight">Toolsets</a>
-- <a href="#security-model" class="table-of-contents__link toc-highlight">Security model</a>
-  - <a href="#stdio-env-filtering" class="table-of-contents__link toc-highlight">Stdio env filtering</a>
-  - <a href="#config-level-exposure-control" class="table-of-contents__link toc-highlight">Config-level exposure control</a>
-- <a href="#example-use-cases" class="table-of-contents__link toc-highlight">Example use cases</a>
-  - <a href="#github-server-with-a-minimal-issue-management-surface" class="table-of-contents__link toc-highlight">GitHub server with a minimal issue-management surface</a>
-  - <a href="#stripe-server-with-dangerous-actions-removed" class="table-of-contents__link toc-highlight">Stripe server with dangerous actions removed</a>
-  - <a href="#filesystem-server-for-a-single-project-root" class="table-of-contents__link toc-highlight">Filesystem server for a single project root</a>
-- <a href="#troubleshooting" class="table-of-contents__link toc-highlight">Troubleshooting</a>
-  - <a href="#mcp-server-not-connecting" class="table-of-contents__link toc-highlight">MCP server not connecting</a>
-  - <a href="#remote-http-server-rejects-the-connection" class="table-of-contents__link toc-highlight">Remote (HTTP) server rejects the connection</a>
-  - <a href="#a-servers-response-is-too-large" class="table-of-contents__link toc-highlight">A server's response is too large</a>
-  - <a href="#tools-not-appearing" class="table-of-contents__link toc-highlight">Tools not appearing</a>
-  - <a href="#why-didnt-resource-or-prompt-utilities-appear" class="table-of-contents__link toc-highlight">Why didn't resource or prompt utilities appear?</a>
-- <a href="#parallel-tool-calls" class="table-of-contents__link toc-highlight">Parallel Tool Calls</a>
-- <a href="#mcp-sampling-support" class="table-of-contents__link toc-highlight">MCP Sampling Support</a>
-- <a href="#tool-costs-and-spend-limits" class="table-of-contents__link toc-highlight">Tool costs and spend limits</a>
-- <a href="#mcp-elicitation-support" class="table-of-contents__link toc-highlight">MCP Elicitation Support</a>
-- <a href="#mcp-events-experimental" class="table-of-contents__link toc-highlight">MCP Events (experimental)</a>
-- <a href="#running-hermes-as-an-mcp-server" class="table-of-contents__link toc-highlight">Running Hermes as an MCP server</a>
-- <a href="#related-docs" class="table-of-contents__link toc-highlight">Related docs</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/features/mcp.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/integrations/nemo-relay" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+NeMo Relay
+
+
+Previous Page
+
+<a href="/docs/user-guide/features/acp" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+ACP Host Integration
+
+
+Next Page
 
 

@@ -2,15 +2,11 @@
 
 
 
-On this page
-
-
-# Security
-
+# <a href="#security" data-card="">Security</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes Agent is designed with a defense-in-depth security model. This page covers every security boundary — from command approval to container isolation to user authorization on messaging platforms.
 
-## Overview<a href="#overview" class="hash-link" aria-label="Direct link to Overview" translate="no" title="Direct link to Overview">​</a>
+## <a href="#overview" data-card="">Overview</a><span class="sr-only">Copy Anchor Link</span>
 
 The security model has eight layers:
 
@@ -23,28 +19,27 @@ The security model has eight layers:
 7.  **Cross-session isolation** — sessions cannot access each other's data or state; cron job storage paths are hardened against path traversal attacks
 8.  **Input sanitization** — working directory parameters in terminal tool backends are validated against an allowlist to prevent shell injection
 
-## Dangerous Command Approval<a href="#dangerous-command-approval" class="hash-link" aria-label="Direct link to Dangerous Command Approval" translate="no" title="Direct link to Dangerous Command Approval">​</a>
+## <a href="#dangerous-command-approval" data-card="">Dangerous Command Approval</a><span class="sr-only">Copy Anchor Link</span>
 
 Before executing any command, Hermes checks it against a curated list of dangerous patterns. If a match is found, the user must explicitly approve it.
 
-### Approval Modes<a href="#approval-modes" class="hash-link" aria-label="Direct link to Approval Modes" translate="no" title="Direct link to Approval Modes">​</a>
+### <a href="#approval-modes" data-card="">Approval Modes</a><span class="sr-only">Copy Anchor Link</span>
 
 The approval system supports three modes, configured via `approvals.mode` in `~/.hermes/config.yaml`:
 
-
-``` prism-code
-approvals:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
   mode: smart                     # smart | manual | off
   timeout: 300                    # seconds to wait for user response (default: 300)
   cron_mode: deny                 # deny | approve — what cron jobs do when they hit a dangerous command
   single_query_mode: deny         # deny | approve — what single-query (-q) sessions do on a dangerous command
   unattended_mode: deny           # deny | approve — what webhook/API sessions and turns Hermes starts itself do on a dangerous command
   mcp_reload_confirm: true        # /reload mcp asks before invalidating the MCP tool cache
-  destructive_slash_confirm: true # /clear, /new, /reset, /undo prompt before discarding state
-```
-
+  destructive_slash_confirm: true # /clear, /new, /reset, /undo prompt before discarding state</code></pre>
+</figure>
 
 The full set of keys:
+
 
 | Key | Default | What it controls |
 |----|----|----|
@@ -59,6 +54,7 @@ The full set of keys:
 | `mcp_reload_confirm` | `true` | When true, `/reload mcp` asks before rebuilding the MCP tool set. Rebuilding invalidates the provider prompt cache (tool schemas live in the system prompt), so the next message re-sends full input tokens. Users who click **Always Approve** flip this key to `false`. |
 | `destructive_slash_confirm` | `true` | When true, destructive session slash commands (`/clear`, `/new`, `/reset`, `/undo`) prompt before discarding conversation state. Three-option dialog (Approve Once / Always Approve / Cancel) routed through native yes/no buttons on Telegram, Discord, and Slack; text fallback elsewhere. Users who click **Always Approve** flip this key to `false`. The TUI also honors this setting for its `/clear`, `/new`, and `/reset` modal; `HERMES_TUI_NO_CONFIRM=1` force-skips that modal regardless of the configured value. |
 
+
 | Mode | Behavior |
 |----|----|
 | **smart** (default) | Use an auxiliary LLM to assess risk. Low-risk commands (e.g., `python -c "print('hello')"`) are auto-approved for that command only. Genuinely dangerous commands are auto-denied. Uncertain cases escalate to a manual prompt. One class never reaches the auxiliary LLM: `osascript` that can destroy work the agent did not create (closing a document with `saving no`, quitting an app, deleting files, sending keystrokes, `do shell script`), or whose script is not visible on the command line. Only the operator can consent to that, so it always prompts, and the answer covers that one command. |
@@ -69,7 +65,7 @@ The full set of keys:
 Setting `approvals.mode: off` disables all safety prompts. Use only in trusted environments (CI/CD, containers, etc.).
 
 
-### YOLO Mode<a href="#yolo-mode" class="hash-link" aria-label="Direct link to YOLO Mode" translate="no" title="Direct link to YOLO Mode">​</a>
+### <a href="#yolo-mode" data-card="">YOLO Mode</a><span class="sr-only">Copy Anchor Link</span>
 
 YOLO mode bypasses **all** dangerous command approval prompts for the current session. It can be activated three ways:
 
@@ -79,15 +75,13 @@ YOLO mode bypasses **all** dangerous command approval prompts for the current se
 
 The `/yolo` command is a **toggle** — each use flips the mode on or off:
 
-
-``` prism-code
-> /yolo
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>&gt; /yolo
   ⚡ YOLO mode ON — all commands auto-approved. Use with caution.
 
-> /yolo
-  ⚠ YOLO mode OFF — dangerous commands will require approval.
-```
-
+&gt; /yolo
+  ⚠ YOLO mode OFF — dangerous commands will require approval.</code></pre>
+</figure>
 
 YOLO mode is available in both CLI and gateway sessions. `/yolo` applies only to the session it was typed in. It is saved with the session, so it survives a restart: a messaging chat keeps it across gateway restarts, and the TUI and the Desktop app keep it when you reopen or resume the session. On a messaging platform, `/new` and `/resume` start the next conversation with approvals back on.
 
@@ -110,7 +104,7 @@ YOLO and `approvals.mode: off` also skip the [`trust: untrusted`](/docs/referenc
 
 For destructive session slash commands (`/clear`, `/new` / `/reset`, `/undo`, `/quit --delete` — `/exit --delete` is an alias), the CLI also prompts for confirmation before running them. See [Slash Commands — Confirmation prompts for destructive commands](/docs/reference/slash-commands#confirmation-prompts-for-destructive-commands).
 
-### Supervised-gateway lifecycle restriction<a href="#supervised-gateway-lifecycle-restriction" class="hash-link" aria-label="Direct link to Supervised-gateway lifecycle restriction" translate="no" title="Direct link to Supervised-gateway lifecycle restriction">​</a>
+### <a href="#supervised-gateway-lifecycle-restriction" data-card="">Supervised-gateway lifecycle restriction</a><span class="sr-only">Copy Anchor Link</span>
 
 The terminal tool has a separate, non-overridable guard against stopping or restarting the gateway from inside its own supervised process. A self-restart can terminate the tool before it finishes and cause a supervisor/auto-resume loop. User approval, YOLO mode, and `force=True` do not bypass this guard.
 
@@ -122,7 +116,7 @@ For authorized LaunchAgent maintenance, use a separate shell outside the running
 
 A tool rejection means the command did not execute through that tool call. An assistant declining to issue a call is a separate model decision; changing models does not change the terminal guard's policy.
 
-### Hardline Blocklist (Always-On Floor)<a href="#hardline-blocklist-always-on-floor" class="hash-link" aria-label="Direct link to Hardline Blocklist (Always-On Floor)" translate="no" title="Direct link to Hardline Blocklist (Always-On Floor)">​</a>
+### <a href="#hardline-blocklist-always-on-floor" data-card="">Hardline Blocklist (Always-On Floor)</a><span class="sr-only">Copy Anchor Link</span>
 
 Some commands are so catastrophic — irreversible filesystem wipes, fork bombs, direct block-device writes — that Hermes refuses to run them **regardless** of:
 
@@ -133,6 +127,7 @@ Some commands are so catastrophic — irreversible filesystem wipes, fork bombs,
 - An internal caller's pre-confirmed command (`terminal(force=True)`, used by the TUI's remote path completion)
 
 The blocklist is the floor below `--yolo`. It trips **before** the approval layer even sees the command, and there's no override flag. Patterns currently covered (not exhaustive; kept in sync with `approval/detection/patterns.py::HARDLINE_PATTERNS`):
+
 
 | Pattern | Why it's hardline |
 |----|----|
@@ -145,27 +140,28 @@ The blocklist is the floor below `--yolo`. It trips **before** the approval laye
 | `Restart-Computer` / `Stop-Computer` (a plain `-WhatIf` preview stays approvable) | Windows analogue of `shutdown`/`reboot` |
 | Piping untrusted URLs to `sh` at the rootfs top level | Remote-code-execution attack vector too broad to approve |
 
+
 If you hit the blocklist, the tool call returns an explanatory error to the agent and nothing runs. If a legitimate workflow needs one of these commands (you're the operator of a wipe-and-reinstall pipeline, for example), run it outside the agent.
 
 The floor also fails closed on a command whose shell quoting cannot be parsed (`grep 'unterminated`): the error says `malformed executable payload`. Quoting is judged on the command exactly as written, so shell-valid escapes inside a quoted pattern (`grep -o "[^\"]*" file`) are not malformed, and an escaped quote before a separator (`echo "a\"b"; reboot`) does not hide the command that follows it.
 
-### User-Defined Deny Rules (`approvals.deny`)<a href="#user-defined-deny-rules-approvalsdeny" class="hash-link" aria-label="Direct link to user-defined-deny-rules-approvalsdeny" translate="no" title="Direct link to user-defined-deny-rules-approvalsdeny">​</a>
+Where the dangerous-command checks are active (not in the isolated container backends under **Container bypass** below, where only deny rules apply), a command that may expand a variable as a prompt string (any `${name@P}`, quoted, commented or not) or that contains the text `PS4` anywhere (it is expanded as a prompt string for each `set -x` trace line, and a name glued to an option such as `printf -vPS4` still sets it) is handled like a command too complex to scan fully; both are also looked for after `$'…'` escapes are decoded (`bash -c $'${a@\x50}'`). Only a person may approve such a command, once (smart approval does not decide it), and YOLO, `approvals.mode: off` and unattended approve modes refuse it. With Bash's `promptvars` option (on by default), prompt expansion runs command substitutions held in such a value, which the scan reads as plain data. Because quoting cannot be judged reliably here, a literal `@P}` or `PS4` in a quoted argument (a `grep` pattern, an `echo` text) gets the same prompt. The other `${name@…}` transforms (`@Q`, `@E`, `@A`, `@U` and so on) do not perform prompt expansion and are unaffected.
+
+### <a href="#user-defined-deny-rules-approvalsdeny" data-card="">User-Defined Deny Rules (<code>approvals.deny</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 The hardline blocklist is fixed and code-shipped. `approvals.deny` is its user-editable counterpart: a list of glob patterns that block matching terminal commands unconditionally — **before** `--yolo`, `/yolo`, and `approvals.mode: off` are consulted. Use it to run yolo-with-exceptions: "let the agent do everything, except these specific things, ever."
 
-
-``` prism-code
-approvals:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
   deny:
-    - "git push --force*"
-    - "*curl*|*sh*"
-    - "dd if=* of=/dev/*"
-```
-
+    - &quot;git push --force*&quot;
+    - &quot;*curl*|*sh*&quot;
+    - &quot;dd if=* of=/dev/*&quot;</code></pre>
+</figure>
 
 Details:
 
-- Patterns are <a href="https://docs.python.org/3/library/fnmatch.html" target="_blank" rel="noopener noreferrer">fnmatch</a> globs (`*`, `?`, `[...]`) matched **case-insensitively** against the whole command text and individual executable-command candidates. `git push --force*` matches `git push --force origin main` but not `git push origin main`.
+- Patterns are <a href="https://docs.python.org/3/library/fnmatch.html" target="_blank" rel="noreferrer noopener">fnmatch</a> globs (`*`, `?`, `[...]`) matched **case-insensitively** against the whole command text and individual executable-command candidates. `git push --force*` matches `git push --force origin main` but not `git push origin main`.
 - Matching runs over the same normalized/deobfuscated command variants the dangerous-pattern detector uses, so simple quoting tricks (`git pu""sh --force`) don't slip past a rule. Those variants also read a quoted command word or option word made only of plain characters as the shell passes it, so `git push '--force'`, `git reset --'hard'` and `rm "-rf" build` are caught like their unquoted spellings (the hardline floor and the dangerous-command prompt read the same variants). That pass leaves the quotes on every other word, and on text containing spaces, globs, `~`, `$`, or separators; the executable candidates below are still matched with their argument quotes removed.
 - Executable candidates retain the literal path and also match its basename: `sudo *` covers `/usr/bin/sudo -n id` and `./sudo -n id`. A path-specific rule such as `/usr/bin/sudo *` does **not** become a rule for every binary named `sudo`.
 - Quote-aware parsing exposes commands after assignments, leading redirections, `;`, `&&`, `||`, pipelines, groups, command substitutions, and ordinary `if`/`then`/`else`/`do` transitions. Supported launchers include `sudo`, `env`, `command`, `exec`, `nohup`, `setsid`, `time`, `nice`, `timeout`, `stdbuf`, `ionice`, `chrt`, `taskset`, and `chroot`. Known option operands are skipped; `command -v`/`-V` lookups are not executions. Shell `-c` payloads are inspected recursively. Literal executable-and-argument strings in `env -S` / `--split-string` use GNU quoting and escapes (including `\_` word boundaries and `\c` termination), with the remaining command arguments appended; shell punctuation inside those arguments stays data unless an actual shell `-c` consumes it. `env -a` / `--argv0` values are arguments, not executable names. Shell and GNU split-string comments do not introduce executable candidates.
@@ -174,14 +170,18 @@ Details:
 - User-defined deny rules apply to all terminal backends, including isolated containers, before any backend-specific approval shortcut.
 - A pre-confirmed internal command (`terminal(force=True)`) skips the approval layer (the prompt, smart approval, the allowlist, and the `cron_mode` / `single_query_mode` / `unattended_mode` deny) but not the floor: deny rules, the hardline blocklist and the `sudo -S` guard still apply, and a command too long or complex for the hardline scan to read to the end is refused, as it is under YOLO and `approvals.mode: off`. In an isolated container only the deny rules apply, as for any other command there.
 - A denied command returns a BLOCKED error to the agent telling it not to retry or rephrase. Nothing runs.
+- A `config.yaml` that cannot be read or parsed keeps its rules through the last-known-good copy. When there is none (typically a file that has never loaded on this machine) and the file might declare a `deny` key, or cannot be read at all, **every** terminal command is blocked until the file is fixed (`hermes config check`): rules that could not be read are not treated as an empty list. A file that isn't UTF-8 text (for example UTF-16, which Windows PowerShell 5.1's `>` writes) counts as unreadable. A broken file that never mentions `deny` keeps working as before.
 
 Like the rest of the approval config, changes take effect immediately (the config cache is mtime-keyed) — no session restart needed.
+
+
+Threat model
 
 
 Deny rules are a shell-command policy, not a complete shell interpreter or an OS capability sandbox. Normalization does not resolve arbitrary variables (including GNU `env -S` `${NAME}` expansion), aliases, functions, renamed binaries, scripts, interpreter programs, or every shell/launcher grammar (for example, case-pattern syntax, clustered launcher options, or options embedded inside an `env -S` string). Do not use a basename deny rule as a guarantee that a capability cannot be reached by other means. For containment, use OS permissions and an isolated backend with appropriately restricted mounts, credentials, and network access. This matching behavior does not change the configured approval mode or the empty-deny-list default.
 
 
-### Approval Timeout<a href="#approval-timeout" class="hash-link" aria-label="Direct link to Approval Timeout" translate="no" title="Direct link to Approval Timeout">​</a>
+### <a href="#approval-timeout" data-card="">Approval Timeout</a><span class="sr-only">Copy Anchor Link</span>
 
 When a dangerous command prompt appears, the user has a configurable amount of time to respond. If no response is given within the timeout, the command is **denied** by default (fail-closed).
 
@@ -189,16 +189,15 @@ An expired prompt cannot be reopened: the pending entry is discarded and the age
 
 Configure the timeout in `~/.hermes/config.yaml`:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
+  timeout: 300  # seconds (default: 300)</code></pre>
+</figure>
 
-``` prism-code
-approvals:
-  timeout: 300  # seconds (default: 300)
-```
-
-
-### What Triggers Approval<a href="#what-triggers-approval" class="hash-link" aria-label="Direct link to What Triggers Approval" translate="no" title="Direct link to What Triggers Approval">​</a>
+### <a href="#what-triggers-approval" data-card="">What Triggers Approval</a><span class="sr-only">Copy Anchor Link</span>
 
 The following patterns trigger approval prompts (defined in `approval/gate.py`):
+
 
 | Pattern | Description |
 |----|----|
@@ -238,10 +237,10 @@ The following patterns trigger approval prompts (defined in `approval/gate.py`):
 | `osascript` or `osacompile` whose script closes, quits, saves, deletes, moves, writes, sends keystrokes/clicks or runs `do shell script` / Terminal's `do script` (any JXA `-l JavaScript` program counts; `¬` continuations and comments are read through), or whose script comes from a file, pipe, `$VAR`/`$(...)` expansion or a carrier (`sh -c`, `eval`, `ssh`, `xargs`, ...) | AppleScript can discard the operator's unsaved work in any app. Always a manual, one-time prompt, even in `smart` mode. Detection is a command-line heuristic, not a boundary. Read-only literal scripts (`get name of first application process whose frontmost is true`, `activate`, `display notification`) are not flagged |
 
 
-**Container bypass**: When running in `docker`, `modal`, `daytona`, or `vercel_sandbox` backends (or a container plugin backend such as `singularity` or `sprites`), dangerous command checks are **skipped** because the container itself is the security boundary. Destructive commands inside a container can't harm the host.
+**Container bypass**: When running in `docker`, `modal`, `daytona`, or `vercel_sandbox` backends (or a container plugin backend such as `singularity` or `sprites`), dangerous command checks are **skipped** because the container itself is the security boundary. Destructive commands inside a container can't harm the host. On Docker Desktop and OrbStack a networked container can still reach services on the host's loopback address; set `terminal.docker_network: false` to cut it off.
 
 
-### Remote repository writes with nobody present<a href="#remote-repository-writes-with-nobody-present" class="hash-link" aria-label="Direct link to Remote repository writes with nobody present" translate="no" title="Direct link to Remote repository writes with nobody present">​</a>
+### <a href="#remote-repository-writes-with-nobody-present" data-card="">Remote repository writes with nobody present</a><span class="sr-only">Copy Anchor Link</span>
 
 A turn a person asked for merges, publishes and pushes with no prompt: an attended session, or your own `hermes chat -q`. A turn Hermes started by itself (a cron job, a webhook/API or other unattended platform session, or a turn a Kanban wake, a background process or a delegation result started), when its `cron_mode`/`unattended_mode` is `deny`, refuses these instead:
 
@@ -254,7 +253,7 @@ A `-q` run counts as yours unless a Hermes turn launched it. A `hermes chat -q` 
 
 A push to any other branch still runs, so cron jobs and woken turns keep pushing their work branches. To let an unattended job do one of these, add its rule key (shown in the refusal, e.g. `git push to main/master (default branch)`) to `command_allowlist`, or set the context's mode to `approve`.
 
-### `execute_code` Scripts<a href="#execute-code-scripts" class="hash-link" aria-label="Direct link to execute-code-scripts" translate="no" title="Direct link to execute-code-scripts">​</a>
+### <a href="#execute-code-scripts" data-card=""><code>execute_code</code> Scripts</a><span class="sr-only">Copy Anchor Link</span>
 
 A script run by [`execute_code`](/docs/user-guide/features/code-execution) can call `subprocess`, `os` or `shutil` directly, and those calls never pass through the patterns above. Messaging, API and other gateway sessions therefore ask once for the whole script before it starts; a denied or unanswered script never runs. `cron_mode`, `single_query_mode` and `unattended_mode` decide the script at once, as they decide a command; YOLO and `mode: off` skip the prompt.
 
@@ -264,20 +263,18 @@ Local sessions (classic CLI, TUI, Desktop, ACP editor) follow the interactive CL
 - `delegate_task` children and `/bg` / `/btw` side tasks
 - a viewer's turn that runs while no viewer who can approve is attached
 
-### Approval Flow (CLI)<a href="#approval-flow-cli" class="hash-link" aria-label="Direct link to Approval Flow (CLI)" translate="no" title="Direct link to Approval Flow (CLI)">​</a>
+### <a href="#approval-flow-cli" data-card="">Approval Flow (CLI)</a><span class="sr-only">Copy Anchor Link</span>
 
 In the interactive CLI, dangerous commands show an inline approval prompt:
 
-
-``` prism-code
-  ⚠️  DANGEROUS COMMAND: recursive delete
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>  ⚠️  DANGEROUS COMMAND: recursive delete
       rm -rf ~/old-project
 
       [o]nce  |  [s]ession  |  [a]lways  |  [d]eny
 
-      Choice [o/s/a/D]:
-```
-
+      Choice [o/s/a/D]:</code></pre>
+</figure>
 
 The four options:
 
@@ -286,7 +283,7 @@ The four options:
 - **always** — add to permanent allowlist (saved to `config.yaml`)
 - **deny** (default) — block the command
 
-### Approval Flow (Gateway/Messaging)<a href="#approval-flow-gatewaymessaging" class="hash-link" aria-label="Direct link to Approval Flow (Gateway/Messaging)" translate="no" title="Direct link to Approval Flow (Gateway/Messaging)">​</a>
+### <a href="#approval-flow-gatewaymessaging" data-card="">Approval Flow (Gateway/Messaging)</a><span class="sr-only">Copy Anchor Link</span>
 
 On messaging platforms, the agent sends the dangerous command details to the chat and waits for the user to reply:
 
@@ -297,17 +294,15 @@ A messaging approval never asks you to approve a command you cannot read in full
 
 The `HERMES_EXEC_ASK=1` environment variable is automatically set when running the gateway.
 
-#### Who can answer an approval in a shared chat (`approvals.approvers`)<a href="#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers" class="hash-link" aria-label="Direct link to who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers" translate="no" title="Direct link to who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers">​</a>
+#### <a href="#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers" data-card="">Who can answer an approval in a shared chat (<code>approvals.approvers</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 By default any member admitted to the chat can answer a pending approval, whoever's message raised it. In a group, channel or shared thread you can bind each approval to the person who asked instead:
 
-
-``` prism-code
-approvals:
-  approvers: []            # default ["*"]: any admitted member answers
-  # approvers: ["U024BE7LH", "123456789"]   # requester + these chat user ids + admins
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
+  approvers: []            # default [&quot;*&quot;]: any admitted member answers
+  # approvers: [&quot;U024BE7LH&quot;, &quot;123456789&quot;]   # requester + these chat user ids + admins</code></pre>
+</figure>
 
 With `approvers` narrowed from `["*"]`, only these people can approve or deny a command:
 
@@ -325,11 +320,13 @@ The same rule covers the other prompts a member can answer for someone else: a s
 
 When both are set, a narrowed `approvers` takes precedence: it is the explicit answer to "who approves", so the requester, the listed ids and the scope's admins answer with a button, reaction or bare "yes", as described above, whatever `user_allowed_commands` says. Typing `/approve` or `/deny` is itself a slash command, so it still needs that command's permission.
 
+
 | Config for the chat's scope | Who can answer |
 |----|----|
 | neither | any admitted member |
 | `allow_admin_from` only | admins, plus members with `approve` (approve or deny) / `deny` (deny only) or the confirmed command in `user_allowed_commands` |
 | `approvers` narrowed (with or without `allow_admin_from`) | the requester, the listed ids, the scope's admins |
+
 
 A DM with the bot's owner keeps working when the owner is on the DM admin list. Clarify questions are not commands and only follow `approvers`.
 
@@ -341,28 +338,24 @@ The setting is read when the approval is raised, so with multiplexed agents each
 
 For a shared Matrix room where another bot can request commands, enable independent approvals rather than relying on the requester identity:
 
-
-``` prism-code
-approvals:
-  approvers: ["@operator:example.org"]
-  approvers_only: true
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
+  approvers: [&quot;@operator:example.org&quot;]
+  approvers_only: true</code></pre>
+</figure>
 
 This opt-in applies to **dangerous-command approvals**, not slash confirmations, clarify questions or host UI approvals. For those exec requests, only explicitly listed chat user ids and scoped admins can **approve** (once, session, or always); the requester is not trusted solely for asking. A listed requester can still approve, so omit bot ids from the list. Any admitted chat member can **deny** via a reaction or reply. With `approvers_only: true`, the default wildcard `approvers: ["*"]` grants **no** approval authority by itself (explicit admins still qualify). Matrix allows a separately listed approver to react even with `MATRIX_APPROVAL_REQUIRE_SENDER` enabled, and silently ignores unauthorized exec-approval reactions to avoid bot loops. Typed slash commands still honor the chat's command access policy.
 
-### Permanent Allowlist<a href="#permanent-allowlist" class="hash-link" aria-label="Direct link to Permanent Allowlist" translate="no" title="Direct link to Permanent Allowlist">​</a>
+### <a href="#permanent-allowlist" data-card="">Permanent Allowlist</a><span class="sr-only">Copy Anchor Link</span>
 
 Commands approved with "always" are saved to `~/.hermes/config.yaml`:
 
-
-``` prism-code
-# Permanently allowed dangerous command patterns
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Permanently allowed dangerous command patterns
 command_allowlist:
   - rm
-  - systemctl
-```
-
+  - systemctl</code></pre>
+</figure>
 
 These patterns are loaded at startup and silently approved in all future sessions.
 
@@ -377,32 +370,28 @@ Use `hermes config edit` to review or remove patterns from your permanent allowl
 The list is read when Hermes starts. A pattern you remove while a session is already running stays approved in that session until it next writes the file (the next time you answer `always` to a prompt) or you restart Hermes. If you removed it for safety reasons, restart.
 
 
-### Mining Approval History (`hermes approvals suggest`)<a href="#mining-approval-history-hermes-approvals-suggest" class="hash-link" aria-label="Direct link to mining-approval-history-hermes-approvals-suggest" translate="no" title="Direct link to mining-approval-history-hermes-approvals-suggest">​</a>
+### <a href="#mining-approval-history-hermes-approvals-suggest" data-card="">Mining Approval History (<code>hermes approvals suggest</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 Instead of answering the same prompt session after session, you can mine your past approval decisions into allowlist proposals:
 
-
-``` prism-code
-hermes approvals suggest            # dry run — prints a numbered proposal
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes approvals suggest            # dry run — prints a numbered proposal
 hermes approvals suggest --apply 1,3  # merge picks into command_allowlist
-hermes approvals suggest --json     # machine-readable output
-```
-
+hermes approvals suggest --json     # machine-readable output</code></pre>
+</figure>
 
 The command scans the session database (`~/.hermes/state.db`) for dangerous-classified commands you approved at the prompt, turns them into command globs (`docker restart *`), and ranks them by how often you approved them:
 
-
-``` prism-code
-Proposed command_allowlist additions (from approval history, last 90 days):
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Proposed command_allowlist additions (from approval history, last 90 days):
 
   1. docker restart *    — approved 14x
        class: docker restart/stop/kill (container lifecycle)
        e.g. docker restart web
   2. docker stop *    — approved 9x
        class: docker restart/stop/kill (container lifecycle)
-       e.g. docker stop web
-```
-
+       e.g. docker stop web</code></pre>
+</figure>
 
 Safety rules:
 
@@ -416,13 +405,14 @@ Safety rules:
 
 Useful flags: `--days N` (history window, default 90), `--min-count N` (minimum approvals to qualify, default 2), `--limit N`, and `--db PATH`.
 
-## File Write Safety<a href="#file-write-safety" class="hash-link" aria-label="Direct link to File Write Safety" translate="no" title="Direct link to File Write Safety">​</a>
+## <a href="#file-write-safety" data-card="">File Write Safety</a><span class="sr-only">Copy Anchor Link</span>
 
 Before `write_file` or `patch` touches disk, Hermes checks the target path against a denylist and an optional sandbox. Blocked writes return an error to the agent immediately — **there is no approval prompt** and no way to override from the chat UI. The model may still claim the edit succeeded; when `display.file_mutation_verifier` is on (default), trust the [file-mutation verifier footer](/docs/user-guide/configuration#file-mutation-verifier) over the assistant's closing summary.
 
-### Protected paths (always blocked)<a href="#protected-paths-always-blocked" class="hash-link" aria-label="Direct link to Protected paths (always blocked)" translate="no" title="Direct link to Protected paths (always blocked)">​</a>
+### <a href="#protected-paths-always-blocked" data-card="">Protected paths (always blocked)</a><span class="sr-only">Copy Anchor Link</span>
 
 These categories are always denied, even when `HERMES_WRITE_SAFE_ROOT` is unset:
+
 
 | Category | Examples |
 |----|----|
@@ -430,6 +420,7 @@ These categories are always denied, even when `HERMES_WRITE_SAFE_ROOT` is unset:
 | Device and kernel pseudo-filesystems | `/dev/`, `/proc/`, `/sys/`, judged on the path as given and on the file it resolves to, so a symlink to `/dev/null` is refused too (on container and remote backends, such as Docker, SSH or Modal, a symlink on the backend's side is not followed). `/dev/shm` stays writable as ordinary scratch space. A patch whose delete or move would be refused applies none of its operations. Use the terminal tool when a device or kernel file really has to be written. |
 | Hermes secret stores | `.env`, `.anthropic_oauth.json`, `auth/google_oauth.json`, the google-workspace skill's `google_token.json`, `google_client_secret.json` and `google_oauth_pending.json`, Bitwarden and 1Password caches (`bws_cache.json`, `bws_cache.enc.json`, `op_cache.json`), the Photon sidecar token (`photon-sidecar.json`), `vault/`, `browser-profile/`, `mcp-tokens/`, `pairing/` under HERMES_HOME: the active agent, every agent under `profiles/`, and the global root. Control files (`auth.json`, `config.yaml`, `webhook_subscriptions.json`) are read-denied but stay writable. |
 | Windows NT/device-namespace paths | `\??\...`, `\\.\...`, `\\?\UNC\...`, `\\?\GLOBALROOT...` — rejected for both reads and writes on every platform. On Windows, merely *resolving* such a path (e.g. `\??\UNC\host\share`) triggers outbound SMB authentication and can leak the user's NTLM hash; the prefixes also bypass normal path normalization. Ordinary extended-length local paths (`\\?\C:\...`) and plain UNC shares (`\\server\share`) are unaffected. |
+
 
 Project-local `.env`, `.env.local`, `.env.production` and `.envrc` files are **read-denied** anywhere on disk (the file tools refuse to read them) but remain writable: the agent can create or edit them for you, it just cannot read the values back.
 
@@ -441,37 +432,38 @@ Safe-root violations return `Write denied: '…' is outside HERMES_WRITE_SAFE_RO
 
 **Exception — `~/.ssh/config` is approval-gated, not hard-blocked.** The SSH *client config* holds no private-key material and editing it (host aliases, `ProxyJump`, VS Code Remote-SSH targets) is a routine task, so `write_file` / `patch` route it through the same approve-once/session/always prompt the terminal tool already uses for `~/.ssh` writes — instead of the flat refusal that used to apply. It can still carry `ProxyCommand` / `Match exec` directives that run commands, so the write is never silent. Non-interactive callers (ACP file bridge, background jobs with no human channel) fail closed. Private keys, `authorized_keys`, and everything else under `~/.ssh/` remain hard-blocked.
 
-### HERMES_WRITE_SAFE_ROOT (optional sandbox)<a href="#hermes_write_safe_root-optional-sandbox" class="hash-link" aria-label="Direct link to HERMES_WRITE_SAFE_ROOT (optional sandbox)" translate="no" title="Direct link to HERMES_WRITE_SAFE_ROOT (optional sandbox)">​</a>
+### <a href="#hermes_write_safe_root-optional-sandbox" data-card="">HERMES_WRITE_SAFE_ROOT (optional sandbox)</a><span class="sr-only">Copy Anchor Link</span>
 
 When set, `write_file` and `patch` may only target paths inside the listed directory prefix(es). Anything outside is **hard-blocked** — not routed through dangerous-command approval.
 
-- Set automatically in the <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noopener noreferrer">official Docker image</a> (`HERMES_WRITE_SAFE_ROOT=/opt/data`)
+- Set automatically in the <a href="https://github.com/NousResearch/hermes-agent" target="_blank" rel="noreferrer noopener">official Docker image</a> (`HERMES_WRITE_SAFE_ROOT=/opt/data`)
 - Supports multiple roots separated by `:` on Unix or `;` on Windows
 - **Do not add to `~/.hermes/.env` casually.** If you set it to a project directory, the agent cannot write to `~/.hermes/cron/jobs.json`, agent skills, or other Hermes state outside that prefix
 
 To allow both a workspace and Hermes home:
 
-
-``` prism-code
-export HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.hermes
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>export HERMES_WRITE_SAFE_ROOT=/path/to/project:/home/you/.hermes</code></pre>
+</figure>
 
 Unset the variable to restore unrestricted writes (subject to the protected-path denylist). Full reference: [HERMES_WRITE_SAFE_ROOT](/docs/reference/environment-variables#hermes_write_safe_root).
 
-### Cron and other Hermes state<a href="#cron-and-other-hermes-state" class="hash-link" aria-label="Direct link to Cron and other Hermes state" translate="no" title="Direct link to Cron and other Hermes state">​</a>
+### <a href="#cron-and-other-hermes-state" data-card="">Cron and other Hermes state</a><span class="sr-only">Copy Anchor Link</span>
 
 Do not ask the agent to `patch` `~/.hermes/cron/jobs.json` directly. Use the `cronjob_manage` tool, [`hermes cron`](/docs/user-guide/features/cron), or `/cron` — they update the job store through the supported API. The same applies to other Hermes control files when write safety blocks direct edits.
+
+
+Defense-in-depth, not a hard boundary
 
 
 Write guards apply to `write_file` and `patch` only, with one exception: the Windows NT/device-namespace row is also enforced on reads — `read_file`, `search_files`, `@file:`/`@folder:` context references and the ACP file bridge all refuse those paths on the raw string, before anything resolves them. The `terminal` tool runs as the same OS user and can still `cat` or overwrite denied paths via shell commands. The denylist reduces accidental damage and gives models a clear stop signal; it does not sandbox a hostile or compromised agent.
 
 
-## User Authorization (Gateway)<a href="#user-authorization-gateway" class="hash-link" aria-label="Direct link to User Authorization (Gateway)" translate="no" title="Direct link to User Authorization (Gateway)">​</a>
+## <a href="#user-authorization-gateway" data-card="">User Authorization (Gateway)</a><span class="sr-only">Copy Anchor Link</span>
 
 When running the messaging gateway, Hermes controls who can interact with the bot through a layered authorization system.
 
-### Authorization Check Order<a href="#authorization-check-order" class="hash-link" aria-label="Direct link to Authorization Check Order" translate="no" title="Direct link to Authorization Check Order">​</a>
+### <a href="#authorization-check-order" data-card="">Authorization Check Order</a><span class="sr-only">Copy Anchor Link</span>
 
 The `_is_user_authorized()` method checks in this order:
 
@@ -482,13 +474,12 @@ The `_is_user_authorized()` method checks in this order:
 5.  **Global allow-all** (`GATEWAY_ALLOW_ALL_USERS=true`)
 6.  **Default: deny**
 
-### Platform Allowlists<a href="#platform-allowlists" class="hash-link" aria-label="Direct link to Platform Allowlists" translate="no" title="Direct link to Platform Allowlists">​</a>
+### <a href="#platform-allowlists" data-card="">Platform Allowlists</a><span class="sr-only">Copy Anchor Link</span>
 
 Set allowed user IDs as comma-separated values in `~/.hermes/.env`:
 
-
-``` prism-code
-# Platform-specific allowlists
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Platform-specific allowlists
 TELEGRAM_ALLOWED_USERS=123456789,987654321
 DISCORD_ALLOWED_USERS=111222333444555666
 WHATSAPP_ALLOWED_USERS=15551234567
@@ -501,24 +492,22 @@ GATEWAY_ALLOWED_USERS=123456789
 DISCORD_ALLOW_ALL_USERS=true
 
 # Global allow-all (use with extreme caution)
-GATEWAY_ALLOW_ALL_USERS=true
-```
-
+GATEWAY_ALLOW_ALL_USERS=true</code></pre>
+</figure>
 
 The global allow-all can also live in `config.yaml` as `gateway.allow_all_users: true` (or top-level `allow_all_users: true`); a true value is bridged to `GATEWAY_ALLOW_ALL_USERS` at gateway startup (re-derived on every config load and restart, so flipping it back to `false` closes the gate), an explicit env var wins, and the gateway logs a warning naming `config.yaml` as the grant source. In a multi-agent gateway a secondary agent sets `GATEWAY_ALLOW_ALL_USERS` in its own `.env` (its `config.yaml` is never bridged into the process environment).
 
 
 If **no allowlists are configured** and `GATEWAY_ALLOW_ALL_USERS` is not set, **all users are denied**. The gateway logs a warning at startup:
 
-
-``` prism-code
-No user allowlists configured. All unauthorized users will be denied.
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>No user allowlists configured. All unauthorized users will be denied.
 Set GATEWAY_ALLOW_ALL_USERS=true in ~/.hermes/.env to allow open access,
-or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).
-```
+or configure platform allowlists (e.g., TELEGRAM_ALLOWED_USERS=your_id).</code></pre>
+</figure>
 
 
-### DM Pairing System<a href="#dm-pairing-system" class="hash-link" aria-label="Direct link to DM Pairing System" translate="no" title="Direct link to DM Pairing System">​</a>
+### <a href="#dm-pairing-system" data-card="">DM Pairing System</a><span class="sr-only">Copy Anchor Link</span>
 
 For more flexible authorization, Hermes includes a code-based pairing system. Instead of requiring user IDs upfront, unknown users receive a one-time pairing code that the bot owner approves via the CLI.
 
@@ -531,14 +520,12 @@ For more flexible authorization, Hermes includes a code-based pairing system. In
 
 Control how unauthorized direct messages are handled in `~/.hermes/config.yaml`:
 
-
-``` prism-code
-unauthorized_dm_behavior: pair
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>unauthorized_dm_behavior: pair
 
 whatsapp:
-  unauthorized_dm_behavior: ignore
-```
-
+  unauthorized_dm_behavior: ignore</code></pre>
+</figure>
 
 - `pair` is the default for chat-style DM platforms. Unauthorized DMs get a pairing code reply.
 - `ignore` silently drops unauthorized DMs.
@@ -547,6 +534,7 @@ whatsapp:
 - Platform sections override the global default, so you can keep pairing on Telegram while keeping WhatsApp silent.
 
 **Security features** (based on OWASP + NIST SP 800-63-4 guidance):
+
 
 | Feature       | Details                                               |
 |---------------|-------------------------------------------------------|
@@ -559,33 +547,34 @@ whatsapp:
 | File security | `chmod 0600` on all pairing data files                |
 | Logging       | Codes are never logged to stdout                      |
 
+
 **Pairing CLI commands:**
 
-
-``` prism-code
-# List pending and approved users
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># List pending and approved users
 hermes pairing list
 
 # Approve a pairing code
 hermes pairing approve telegram ABC12DEF
 
-# Revoke a user's access
+# Revoke a user&#39;s access
 hermes pairing revoke telegram 123456789
 
 # Clear all pending codes
-hermes pairing clear-pending
-```
+hermes pairing clear-pending</code></pre>
+</figure>
 
 
-The official Docker image runs the gateway as the unprivileged `hermes` user (uid 10000) via `gosu`, but `docker exec` defaults to root. Approval files created by root are written with mode `0600 root:root` and the gateway cannot read them — the approval is silently ignored (<a href="https://github.com/NousResearch/hermes-agent/issues/10270" target="_blank" rel="noopener noreferrer">#10270</a>).
+Docker users: run pairing commands as the `hermes` user
+
+
+The official Docker image runs the gateway as the unprivileged `hermes` user (uid 10000) via `gosu`, but `docker exec` defaults to root. Approval files created by root are written with mode `0600 root:root` and the gateway cannot read them — the approval is silently ignored (<a href="https://github.com/NousResearch/hermes-agent/issues/10270" target="_blank" rel="noreferrer noopener">#10270</a>).
 
 Always pass `-u hermes`:
 
-
-``` prism-code
-docker exec -u hermes hermes-agent hermes pairing approve telegram ABC12DEF
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>docker exec -u hermes hermes-agent hermes pairing approve telegram ABC12DEF</code></pre>
+</figure>
 
 If you already ran the command as root and the user is still unauthorized, restart the container — the entrypoint will fix ownership on the next start.
 
@@ -596,50 +585,46 @@ If you already ran the command as root and the user is still unauthorized, resta
 - `{platform}-approved.json` — approved users
 - `_rate_limits.json` — rate limit and lockout tracking
 
-## Container Isolation<a href="#container-isolation" class="hash-link" aria-label="Direct link to Container Isolation" translate="no" title="Direct link to Container Isolation">​</a>
+## <a href="#container-isolation" data-card="">Container Isolation</a><span class="sr-only">Copy Anchor Link</span>
 
 When using the `docker` terminal backend, Hermes applies strict security hardening to every container.
 
-### Docker Security Flags<a href="#docker-security-flags" class="hash-link" aria-label="Direct link to Docker Security Flags" translate="no" title="Direct link to Docker Security Flags">​</a>
+### <a href="#docker-security-flags" data-card="">Docker Security Flags</a><span class="sr-only">Copy Anchor Link</span>
 
 Every container runs with these flags (defined in `terminal_backends/docker.py`):
 
-
-``` prism-code
-_BASE_SECURITY_ARGS = [
-    "--cap-drop", "ALL",                          # Drop ALL Linux capabilities
-    "--cap-add", "DAC_OVERRIDE",                  # Root can write to bind-mounted dirs
-    "--cap-add", "CHOWN",                         # Package managers need file ownership
-    "--cap-add", "FOWNER",                        # Package managers need file ownership
-    "--security-opt", "no-new-privileges",         # Block privilege escalation
-    "--pids-limit", "256",                         # Limit process count
-    # no-tmp: ok — configures the sandbox's own tmpfs
-    "--tmpfs", "/tmp:rw,nosuid,size=512m",         # Size-limited /tmp
-    "--tmpfs", "/var/tmp:rw,noexec,nosuid,size=256m",  # No-exec /var/tmp
-]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>_BASE_SECURITY_ARGS = [
+    &quot;--cap-drop&quot;, &quot;ALL&quot;,                          # Drop ALL Linux capabilities
+    &quot;--cap-add&quot;, &quot;DAC_OVERRIDE&quot;,                  # Root can write to bind-mounted dirs
+    &quot;--cap-add&quot;, &quot;CHOWN&quot;,                         # Package managers need file ownership
+    &quot;--cap-add&quot;, &quot;FOWNER&quot;,                        # Package managers need file ownership
+    &quot;--security-opt&quot;, &quot;no-new-privileges&quot;,         # Block privilege escalation
+    &quot;--pids-limit&quot;, &quot;256&quot;,                         # Limit process count
+    # no-tmp: ok — configures the sandbox&#39;s own tmpfs
+    &quot;--tmpfs&quot;, &quot;/tmp:rw,nosuid,size=512m&quot;,         # Size-limited /tmp
+    &quot;--tmpfs&quot;, &quot;/var/tmp:rw,noexec,nosuid,size=256m&quot;,  # No-exec /var/tmp
+]</code></pre>
+</figure>
 
 `SETUID`/`SETGID` are **not** in the base list — they're added conditionally when the container starts as root and an init/entrypoint must drop privileges (the s6 privilege-drop path). They're skipped when the container already runs as a non-root `--user`. The `/run` tmpfs is also split out from the base list and mounted per-image (hardened `noexec` by default, `exec` only for s6-overlay images that exec from `/run`).
 
-### Resource Limits<a href="#resource-limits" class="hash-link" aria-label="Direct link to Resource Limits" translate="no" title="Direct link to Resource Limits">​</a>
+### <a href="#resource-limits" data-card="">Resource Limits</a><span class="sr-only">Copy Anchor Link</span>
 
 Container resources are configurable in `~/.hermes/config.yaml`:
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
-  docker_image: "nousresearch/hermes-sandbox:desktop"
+  docker_image: &quot;nousresearch/hermes-sandbox:desktop&quot;
   docker_forward_env: []  # Explicit allowlist only; empty keeps secrets out of the container
   container_cpu: 1        # CPU cores
   container_memory: 5120  # MB (default 5GB)
   container_disk: 51200   # MB (default 50GB, requires overlay2 on XFS)
-  container_persistent: true  # Persist filesystem across sessions
-```
+  container_persistent: true  # Persist filesystem across sessions</code></pre>
+</figure>
 
-
-### Filesystem Persistence<a href="#filesystem-persistence" class="hash-link" aria-label="Direct link to Filesystem Persistence" translate="no" title="Direct link to Filesystem Persistence">​</a>
+### <a href="#filesystem-persistence" data-card="">Filesystem Persistence</a><span class="sr-only">Copy Anchor Link</span>
 
 - **Persistent mode** (`container_persistent: true`): Bind-mounts `/workspace` and `/root` from `~/.hermes/sandboxes/docker/<task_id>/`
 - **Ephemeral mode** (`container_persistent: false`): Uses tmpfs for workspace — everything is lost on cleanup
@@ -651,7 +636,8 @@ For production gateway deployments, use `docker`, `modal`, `daytona`, or `vercel
 If you add names to `terminal.docker_forward_env`, those variables are intentionally injected into the container for terminal commands. This is useful for task-specific credentials like `GITHUB_TOKEN`, but it also means code running in the container can read and exfiltrate them.
 
 
-## Terminal Backend Security Comparison<a href="#terminal-backend-security-comparison" class="hash-link" aria-label="Direct link to Terminal Backend Security Comparison" translate="no" title="Direct link to Terminal Backend Security Comparison">​</a>
+## <a href="#terminal-backend-security-comparison" data-card="">Terminal Backend Security Comparison</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Backend | Isolation | Dangerous Cmd Check | Best For |
 |----|----|----|----|
@@ -664,13 +650,14 @@ If you add names to `terminal.docker_forward_env`, those variables are intention
 | **daytona** | Cloud sandbox | ❌ Skipped | Persistent cloud workspaces |
 | **vercel_sandbox** | Cloud microVM | ❌ Skipped | Cloud execution with snapshot persistence |
 
-## Environment Variable Passthrough<a href="#environment-variable-passthrough" class="hash-link" aria-label="Direct link to Environment Variable Passthrough" translate="no" title="Direct link to Environment Variable Passthrough">​</a>
+
+## <a href="#environment-variable-passthrough" data-card="">Environment Variable Passthrough</a><span class="sr-only">Copy Anchor Link</span>
 
 Both `execute_code` and `terminal` strip sensitive environment variables from child processes to prevent credential exfiltration by LLM-generated code. However, skills that declare `required_environment_variables` legitimately need access to those vars.
 
 First-party platform credentials — the `BUZZ_*` variables used by the Buzz messaging platform — are passed through to `terminal` children (foreground and background/PTY spawns) **only when the session is actually operating as a Buzz agent**: the process is a Buzz-ACP managed agent (`BUZZ_MANAGED_AGENT` set by the Buzz Desktop harness) or the live gateway session's platform is `buzz`. This lets a Buzz platform agent invoke its platform-mandated CLI (e.g. `buzz`) from the terminal tool, while Telegram/CLI/cron sessions on the same host keep the variables stripped. Because `_sanitize_subprocess_env` also feeds search workers (e.g. the ddgs web-search subprocess), the computer-use driver binary, and user-script runners (bang `!` commands, quick commands, cron scripts, webhook-filter scripts), those children receive the variables too when spawned from a Buzz session. The carve-out is **terminal-only**: it does not apply to `execute_code`, browser/TUI-host spawns (`hermes_subprocess_env`), Docker/Modal children, or `env_passthrough` registration, which remain sealed.
 
-### How It Works<a href="#how-it-works" class="hash-link" aria-label="Direct link to How It Works" translate="no" title="Direct link to How It Works">​</a>
+### <a href="#how-it-works" data-card="">How It Works</a><span class="sr-only">Copy Anchor Link</span>
 
 Two mechanisms allow specific variables through the sandbox filters:
 
@@ -678,17 +665,18 @@ Two mechanisms allow specific variables through the sandbox filters:
 
 When a skill is loaded (via `skill_view` or the `/skill` command) and declares `required_environment_variables`, any of those vars that are actually set in the environment are automatically registered as passthrough. Missing vars (still in setup-needed state) are **not** registered.
 
-
-``` prism-code
-# In a skill's SKILL.md frontmatter
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># In a skill&#39;s SKILL.md frontmatter
 required_environment_variables:
   - name: TENOR_API_KEY
     prompt: Tenor API key
-    help: Get a key from https://developers.google.com/tenor
-```
-
+    help: Get a key from https://developers.google.com/tenor</code></pre>
+</figure>
 
 After loading this skill, `TENOR_API_KEY` passes through to `execute_code`, `terminal` (local), **and remote backends (Docker, Modal)** — no manual configuration needed.
+
+
+Docker & Modal
 
 
 Prior to v0.5.1, Docker's `forward_env` was a separate system from the skill passthrough. They are now merged — skill-declared env vars are automatically forwarded into Docker containers and Modal sandboxes without needing to add them to `docker_forward_env` manually.
@@ -698,32 +686,28 @@ Prior to v0.5.1, Docker's `forward_env` was a separate system from the skill pas
 
 For env vars not declared by any skill, add them to `terminal.env_passthrough` in `config.yaml`:
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   env_passthrough:
     - MY_CUSTOM_KEY
-    - ANOTHER_TOKEN
-```
-
+    - ANOTHER_TOKEN</code></pre>
+</figure>
 
 The [managed scope](/docs/user-guide/managed-scope) can set the same list (an administrator's, or a sandbox launcher's for the variables its children need); a managed list replaces the agent's, and provider credentials are refused from either.
 
 Both lists apply to `terminal`, `execute_code` and `no_agent` cron scripts alike. A declared variable is forwarded with the value of the agent the child runs for: when one process serves several agents (multi-agent gateway, Desktop/dashboard backend) each agent's declared value comes from its own `.env` / secret sources, never from the process environment the launch agent populated, and the launch agent's `.env` credentials are dropped from a served agent's children.
 
-### Credential File Passthrough (OAuth tokens, etc.)<a href="#credential-file-passthrough" class="hash-link" aria-label="Direct link to Credential File Passthrough (OAuth tokens, etc.)" translate="no" title="Direct link to Credential File Passthrough (OAuth tokens, etc.)">​</a>
+### <a href="#credential-file-passthrough" data-card="">Credential File Passthrough (OAuth tokens, etc.)</a><span class="sr-only">Copy Anchor Link</span>
 
 Some skills need **files** (not just env vars) in the sandbox — for example, Google Workspace stores OAuth tokens as `google_token.json` under the active agent's `HERMES_HOME`. Skills declare these in frontmatter:
 
-
-``` prism-code
-required_credential_files:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>required_credential_files:
   - path: google_token.json
     description: Google OAuth2 token (created by setup script)
   - path: google_client_secret.json
-    description: Google OAuth2 client credentials
-```
-
+    description: Google OAuth2 client credentials</code></pre>
+</figure>
 
 When loaded, Hermes checks if these files exist in the active agent's `HERMES_HOME` and registers them for mounting:
 
@@ -731,35 +715,34 @@ When loaded, Hermes checks if these files exist in the active agent's `HERMES_HO
 - **Modal**: Mounted at sandbox creation + synced before each command (handles mid-session OAuth setup)
 - **Local**: No action needed (files already accessible)
 
+A skill's declaration is checked against a deny-list: Hermes refuses its own state (`config.yaml`, `state.db` and its sidecars, `SOUL.md`, `sessions/`, `memories/`, `logs/`, `skills/`, `cron/`, also under `profiles/<name>/`) and the master credential stores, by the declared name and by the file it resolves to, and reports a refused entry as a missing credential file. Other files under `HERMES_HOME` are not refused, so install only skills you trust. The `terminal.credential_files` list below is operator config and is not limited this way.
+
 You can also list credential files manually in `config.yaml`:
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   credential_files:
     - google_token.json
-    - my_custom_oauth_token.json
-```
-
+    - my_custom_oauth_token.json</code></pre>
+</figure>
 
 Paths are relative to `~/.hermes/`. Files are mounted to `/root/.hermes/` inside the container. This list is read by `terminal_backends/credential_files.py` (`terminal.credential_files`) — it lives under the `terminal:` block but is loaded by the credential-files module, not the core terminal backend, so it isn't part of the bundled `DEFAULT_CONFIG` snapshot.
 
 The [managed scope](/docs/user-guide/managed-scope) can set this list too. From either source, Hermes's own credential stores (`.env`, `auth.json`, `mcp-tokens/` and the other files the agent is denied from reading) are never mounted: an entry that names one is skipped with a warning, as it is when a skill asks for it. The Google Workspace token files above are the exception a skill has as well.
 
-### Borrowed CLI logins (Codex CLI, Claude Code)<a href="#borrowed-cli-logins" class="hash-link" aria-label="Direct link to Borrowed CLI logins (Codex CLI, Claude Code)" translate="no" title="Direct link to Borrowed CLI logins (Codex CLI, Claude Code)">​</a>
+### <a href="#borrowed-cli-logins" data-card="">Borrowed CLI logins (Codex CLI, Claude Code)</a><span class="sr-only">Copy Anchor Link</span>
 
 When Hermes has no usable login of its own for `openai-codex` or `anthropic`, it can borrow the Codex CLI's `~/.codex/auth.json` and Claude Code's `~/.claude/.credentials.json` (or Keychain entry) and refresh them on your behalf. Both use single-use, rotating refresh tokens: once two programs hold one token family, whichever refreshes first invalidates the other's copy, which shows up as "I logged in once in the terminal and Hermes keeps failing" (or the reverse). If you run those CLIs alongside Hermes, give Hermes its own login and turn adoption off:
 
-
-``` prism-code
-auth:
-  adopt_external_logins: false   # default: true
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auth:
+  adopt_external_logins: false   # default: true</code></pre>
+</figure>
 
 With the switch off Hermes never reads or refreshes those files: the `claude_code` credential-pool row disappears, `hermes auth list` prints one line saying so, and the log carries one INFO line per process. Only automatic adoption is affected — `hermes auth add openai-codex` still asks before importing an existing Codex CLI login. Automatic recovery also only repairs the credential Hermes already holds: a Codex CLI/Desktop login into a different ChatGPT workspace is refused with a warning (re-authenticate with `hermes auth add openai-codex`), and a login you complete while recovery is running is never overwritten. Add your own logins with `hermes auth add anthropic` / `hermes auth add openai-codex`.
 
-### What Each Sandbox Filters<a href="#what-each-sandbox-filters" class="hash-link" aria-label="Direct link to What Each Sandbox Filters" translate="no" title="Direct link to What Each Sandbox Filters">​</a>
+### <a href="#what-each-sandbox-filters" data-card="">What Each Sandbox Filters</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Sandbox | Default Filter | Passthrough Override |
 |----|----|----|
@@ -770,46 +753,43 @@ With the switch off Hermes never reads or refreshes those files: the `claude_cod
 | **terminal** (Modal) | No host env/files by default | ✅ Credential files mounted; env passthrough via sync |
 | **MCP** | Blocks everything except safe system vars + explicitly configured `env` | ❌ Not affected by passthrough (use MCP `env` config instead) |
 
-### Security Considerations<a href="#security-considerations" class="hash-link" aria-label="Direct link to Security Considerations" translate="no" title="Direct link to Security Considerations">​</a>
+
+### <a href="#security-considerations" data-card="">Security Considerations</a><span class="sr-only">Copy Anchor Link</span>
 
 - The passthrough only affects vars you or your skills explicitly declare — the default security posture is unchanged for arbitrary LLM-generated code
 - Credential files are mounted **read-only** into Docker containers
 - Skills Guard scans skill content for suspicious env access patterns before installation
 - Missing/unset vars are never registered (you can't leak what doesn't exist)
-- Hermes infrastructure secrets (provider API keys, gateway tokens) should never be added to `env_passthrough` — they have dedicated mechanisms. Such a name is refused when declared, and a declared name that a platform adapter claims later (a plugin adapter registering after the skill loaded) stops being forwarded from then on
+- Hermes infrastructure secrets (provider API keys, gateway tokens) should never be added to `env_passthrough` — they have dedicated mechanisms. Such a name is refused when declared, and a declared name that a platform adapter claims later (a plugin adapter registering after the skill loaded) stops being forwarded from then on. Hermes' own credentials (bot tokens, the Slack signing secret, dashboard sign-in credentials such as `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH`, 1Password service-account, Connect and `op signin` session settings) are not inherited by commands the model runs (terminal, `execute_code`, MCP servers) or by credentialed CLIs, and are refused here too; Hermes' own 1Password lookups and a restart of a profile's own gateway keep the ones they use
 
-## MCP Credential Handling<a href="#mcp-credential-handling" class="hash-link" aria-label="Direct link to MCP Credential Handling" translate="no" title="Direct link to MCP Credential Handling">​</a>
+## <a href="#mcp-credential-handling" data-card="">MCP Credential Handling</a><span class="sr-only">Copy Anchor Link</span>
 
 MCP (Model Context Protocol) server subprocesses receive a **filtered environment** to prevent accidental credential leakage.
 
-### Safe Environment Variables<a href="#safe-environment-variables" class="hash-link" aria-label="Direct link to Safe Environment Variables" translate="no" title="Direct link to Safe Environment Variables">​</a>
+### <a href="#safe-environment-variables" data-card="">Safe Environment Variables</a><span class="sr-only">Copy Anchor Link</span>
 
 Only these variables are passed through from the host to MCP stdio subprocesses:
 
-
-``` prism-code
-PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>PATH, HOME, USER, LANG, LC_ALL, TERM, SHELL, TMPDIR</code></pre>
+</figure>
 
 Plus any `XDG_*` variables. All other environment variables (API keys, tokens, secrets) are **stripped**.
 
-Variables supplied by an [external secret source](/docs/user-guide/secrets/) (Bitwarden, 1Password, a command helper) are also passed, except Hermes-managed credentials: model-provider keys, tool keys Hermes uses itself, and bot, gateway and relay tokens. That covers every name Hermes reads such a credential by: the numbered rotation keys (`DEEPSEEK_API_KEY_2`), any variable a [credential pool](/docs/user-guide/features/credential-pools) entry points at (`source: env:MY_KEY`), any variable the agent's `config.yaml` names as a provider key (`key_env` / `api_key_env` on `model`, `custom_providers`, `providers`, `auxiliary` or fallback entries, or a credential field such as `api_key` written as `${VAR}` / `${env:VAR}`), and the agent-suffixed form the active agent uses (`TELEGRAM_BOT_TOKEN_<PROFILE>`). Those are stripped wherever they are stored. If a server needs one, declare it in that server's `env` (for example `OPENAI_API_KEY: "${OPENAI_API_KEY}"`).
+Variables supplied by an [external secret source](/docs/user-guide/secrets) (Bitwarden, 1Password, a command helper) are also passed, except Hermes-managed credentials: model-provider keys, tool keys Hermes uses itself, and bot, gateway and relay tokens. That covers every name Hermes reads such a credential by: the numbered rotation keys (`DEEPSEEK_API_KEY_2`), any variable a [credential pool](/docs/user-guide/features/credential-pools) entry points at (`source: env:MY_KEY`), any variable the agent's `config.yaml` names as a provider key (`key_env` / `api_key_env` on `model`, `custom_providers`, `providers`, `auxiliary` or fallback entries, or a credential field such as `api_key` written as `${VAR}` / `${env:VAR}`), and the agent-suffixed form the active agent uses (`TELEGRAM_BOT_TOKEN_<PROFILE>`). Those are stripped wherever they are stored. If a server needs one, declare it in that server's `env` (for example `OPENAI_API_KEY: "${OPENAI_API_KEY}"`).
 
 Variables explicitly defined in the MCP server's `env` config are passed through:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_..."  # Only this is passed
-```
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;ghp_...&quot;  # Only this is passed</code></pre>
+</figure>
 
-
-### Credential Redaction<a href="#credential-redaction" class="hash-link" aria-label="Direct link to Credential Redaction" translate="no" title="Direct link to Credential Redaction">​</a>
+### <a href="#credential-redaction" data-card="">Credential Redaction</a><span class="sr-only">Copy Anchor Link</span>
 
 Error messages from MCP tools are sanitized before being returned to the LLM. The following patterns are replaced with `[REDACTED]`:
 
@@ -818,29 +798,27 @@ Error messages from MCP tools are sanitized before being returned to the LLM. Th
 - Bearer tokens
 - `token=`, `key=`, `API_KEY=`, `password=`, `secret=` parameters
 
-### Website Access Policy<a href="#website-access-policy" class="hash-link" aria-label="Direct link to Website Access Policy" translate="no" title="Direct link to Website Access Policy">​</a>
+### <a href="#website-access-policy" data-card="">Website Access Policy</a><span class="sr-only">Copy Anchor Link</span>
 
 You can restrict which websites the agent can access through its web and browser tools. This is useful for preventing the agent from accessing internal services, admin panels, or other sensitive URLs.
 
-
-``` prism-code
-# In ~/.hermes/config.yaml
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># In ~/.hermes/config.yaml
 security:
   website_blocklist:
     enabled: true
     domains:
-      - "*.internal.company.com"
-      - "admin.example.com"
+      - &quot;*.internal.company.com&quot;
+      - &quot;admin.example.com&quot;
     shared_files:
-      - "/etc/hermes/blocked-sites.txt"
-```
-
+      - &quot;/etc/hermes/blocked-sites.txt&quot;</code></pre>
+</figure>
 
 When a blocked URL is requested, the tool returns an error explaining the domain is blocked by policy. The blocklist is enforced on `web_extract`, browser navigation, `vision_analyze` and `video_analyze` URLs, and skills hub downloads. A `web_extract` redirect to a blocked host is caught after the provider has fetched it, so the page is withheld from the agent but the host still saw the request. `web_search` takes a query, not a URL, so it is not gated, and its result list is not filtered. Kanban URL attachments, cron URL monitors and gateway media downloads apply only the private-address SSRF check.
 
 See [Website Blocklist](/docs/user-guide/configuration#website-blocklist) in the configuration guide for full details.
 
-### SSRF Protection<a href="#ssrf-protection" class="hash-link" aria-label="Direct link to SSRF Protection" translate="no" title="Direct link to SSRF Protection">​</a>
+### <a href="#ssrf-protection" data-card="">SSRF Protection</a><span class="sr-only">Copy Anchor Link</span>
 
 All URL-capable tools (web search, web extract, vision, browser) validate URLs before fetching them to prevent Server-Side Request Forgery (SSRF) attacks. Blocked addresses include:
 
@@ -855,16 +833,14 @@ SSRF protection is always active for internet-facing use and DNS failures are tr
 
 The same guard covers fetches whose URL comes from a remote party rather than from you: image/video URLs returned by a generation provider, reference-image URLs a model supplies for edits, pet spritesheets and the petdex manifest, and skills.sh sitemap entries. A provider or index that points one of those at a private or metadata address is refused before any connection opens; the operator's own provider `base_url` is not affected — a download fetched directly from your configured `base_url` (the OpenRouter video content endpoint) skips only the private-address class check on that first hop, while the cloud-metadata floor still applies and any redirect it issues is re-validated in full — and an image-generation provider hosted on your LAN needs `security.allow_private_urls: true` (below) for the *result* URLs it returns to be cached locally.
 
-#### Intentionally allowing private URLs<a href="#intentionally-allowing-private-urls" class="hash-link" aria-label="Direct link to Intentionally allowing private URLs" translate="no" title="Direct link to Intentionally allowing private URLs">​</a>
+#### <a href="#intentionally-allowing-private-urls" data-card="">Intentionally allowing private URLs</a><span class="sr-only">Copy Anchor Link</span>
 
 Some setups legitimately need private/internal URL access — home networks that resolve `home.arpa` to RFC 1918 space, LAN-only Ollama/llama.cpp endpoints, internal wikis, and the like. For those cases there's a global opt-out:
 
-
-``` prism-code
-security:
-  allow_private_urls: true   # default: false
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>security:
+  allow_private_urls: true   # default: false</code></pre>
+</figure>
 
 When on, web tools, the browser, vision URL fetches, gateway media downloads, cron `monitor_url` fetches, and A2A push callbacks no longer reject RFC 1918 / loopback / link-local / CGNAT destinations. Cloud-metadata endpoints (`169.254.169.254`, `metadata.google.internal`, and the like) stay blocked even with this on. **This is a deliberate trust boundary** — only enable it on machines where the agent running arbitrary prompt-injected URLs against the local network is an acceptable risk. Public-facing gateways should leave it off.
 
@@ -872,9 +848,10 @@ The host-substring guard (which blocks lookalike Unicode domain tricks even when
 
 The [managed scope](/docs/user-guide/managed-scope) can pin this key (or the legacy `browser.allow_private_urls`). A pinned value decides this guard in either direction: `HERMES_ALLOW_PRIVATE_URLS` and the agent's own keys are read only when the managed scope pins neither. Cloud and CDP browsers also read `browser.allow_private_urls` as their own switch, so pin that key as well to hold them.
 
-#### What `allow_private_urls` covers, and what it doesn't<a href="#what-allow_private_urls-covers-and-what-it-doesnt" class="hash-link" aria-label="Direct link to what-allow_private_urls-covers-and-what-it-doesnt" translate="no" title="Direct link to what-allow_private_urls-covers-and-what-it-doesnt">​</a>
+#### <a href="#what-allow_private_urls-covers-and-what-it-doesnt" data-card="">What <code>allow_private_urls</code> covers, and what it doesn't</a><span class="sr-only">Copy Anchor Link</span>
 
 The setting guards the fetches Hermes makes or hands to a remote browser; it does not stop every route to a private host. With it `false`:
+
 
 | Surface | Private URL (`localhost`, `192.168.x.x`, ...) |
 |----|----|
@@ -886,25 +863,24 @@ The setting guards the fetches Hermes makes or hands to a remote browser; it doe
 | `browser_exec` on the local Chromium with a local terminal backend | **Opens**: the browser reaches nothing the terminal can't |
 | `terminal` (`curl http://localhost`, ...) | **Opens**: no URL guard |
 
+
 Cloud-metadata endpoints are refused on every row except `terminal`, sidecar and local Chromium included: a metadata URL written in `browser_exec` code, in a URL a raw CDP call fetches, or in a script or HTML it injects is refused before the browser sees it. Raw CDP params the call never fetches are not checked: typed text (`Input.*`), dialog answers, cookie scope URLs and request blocking or interception patterns. The check reads the URL literals the agent writes, not a URL assembled at run time (string concatenation, escapes) or split by a tab or newline the browser drops; it does not watch the browser afterwards, so a public page that redirects to, or fetches from, a metadata address is not stopped by it. On a cloud VM, block the metadata service at the network too (IMDSv2 with hop limit 1, a firewall rule). To keep the agent's browser off private hosts while a cloud provider is configured, set `browser.auto_local_for_private_urls: false`; that matters most on hosted installs (Docker, a VPS), where the sidecar sees the host's own loopback services and its LAN.
 
-#### Local proxy fake-ip ranges<a href="#local-proxy-fake-ip-ranges" class="hash-link" aria-label="Direct link to Local proxy fake-ip ranges" translate="no" title="Direct link to Local proxy fake-ip ranges">​</a>
+#### <a href="#local-proxy-fake-ip-ranges" data-card="">Local proxy fake-ip ranges</a><span class="sr-only">Copy Anchor Link</span>
 
 A TUN proxy in fake-ip mode (Mihomo/Clash `fake-ip`, Surge enhanced mode) answers DNS with an address from its own block — `198.18.0.0/15` (RFC 2544 benchmarking) by default — for every name outside its filter. Those answers are the proxy's sentinel, not an internal host, so the private-IP guard otherwise rejects every outbound fetch on such a host: `web_extract`, platform attachment downloads and the browser relay all fail with *URL targets a private or internal network address* while the request never reaches the network. Declare the block to let the sentinel through:
 
-
-``` prism-code
-security:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>security:
   fake_ip_ranges:
-    - 198.18.0.0/15
-```
-
+    - 198.18.0.0/15</code></pre>
+</figure>
 
 The [managed scope](/docs/user-guide/managed-scope) can declare the block too, for example a sandbox launcher whose proxy answers DNS this way; the rules below apply to a managed entry the same way.
 
 Empty by default, and narrower than `allow_private_urls`: only the declared blocks get the exemption, they should be ranges the local proxy owns (the dial still goes to the proxy, which resolves the real target itself), and loopback, RFC 1918, link-local, CGNAT and cloud-metadata destinations stay blocked — an entry that overlaps one of those classes (including `0.0.0.0/0` or `::/0`) is ignored with a warning rather than widening the guard. On a host with a cloud browser provider, the declared sentinel also stops counting as private for `browser.auto_local_for_private_urls`, so those pages keep going to the cloud browser.
 
-### Content-Level Command Checks<a href="#content-level-command-checks" class="hash-link" aria-label="Direct link to Content-Level Command Checks" translate="no" title="Direct link to Content-Level Command Checks">​</a>
+### <a href="#content-level-command-checks" data-card="">Content-Level Command Checks</a><span class="sr-only">Copy Anchor Link</span>
 
 The dangerous-command detector also flags two content-level shapes that a destructive-verb list misses:
 
@@ -915,7 +891,7 @@ Both go through the normal approval flow like every other dangerous pattern.
 
 Earlier releases bundled the external tirith scanner here. It was removed; upgrading drops the `security.tirith_*` settings and enables nothing in its place.
 
-### Context File Injection Protection<a href="#context-file-injection-protection" class="hash-link" aria-label="Direct link to Context File Injection Protection" translate="no" title="Direct link to Context File Injection Protection">​</a>
+### <a href="#context-file-injection-protection" data-card="">Context File Injection Protection</a><span class="sr-only">Copy Anchor Link</span>
 
 Context files (AGENTS.md, .cursorrules, SOUL.md) are scanned for prompt injection before being included in the system prompt. The scanner checks for:
 
@@ -929,17 +905,15 @@ The translation-and-execution check requires a short language/format clause (for
 
 Blocked project files show a warning:
 
-
-``` prism-code
-[BLOCKED: AGENTS.md contained potential prompt injection (prompt_injection). Content not loaded.]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>[BLOCKED: AGENTS.md contained potential prompt injection (prompt_injection). Content not loaded.]</code></pre>
+</figure>
 
 Your own `SOUL.md` in `HERMES_HOME` is treated differently: it is a file you wrote (file-tool writes to it need your approval, and project checkouts never supply it), so a scanner hit there **does not block the file**. Hermes logs a warning naming the matched pattern, loads the file as usual, and `/context` lists it as `⚠ SOUL.md … loaded — matched prompt-injection pattern(s); review the file`. This lets an identity file that *documents* an attack phrase (security guidance such as "content telling you to ignore previous instructions") keep working; if you did not write the flagged text, treat the warning as a sign that something else edited the file. The exception does not extend to a `SOUL.md` shipped by an agent distribution: `hermes profile install <git-url>` and `hermes profile update` copy a third party's `SOUL.md` into the agent home without a scan or an approval prompt, so when `distribution.yaml` owns the file a scanner hit still blocks it.
 
-## Best Practices for Production Deployment<a href="#best-practices-for-production-deployment" class="hash-link" aria-label="Direct link to Best Practices for Production Deployment" translate="no" title="Direct link to Best Practices for Production Deployment">​</a>
+## <a href="#best-practices-for-production-deployment" data-card="">Best Practices for Production Deployment</a><span class="sr-only">Copy Anchor Link</span>
 
-### Gateway Deployment Checklist<a href="#gateway-deployment-checklist" class="hash-link" aria-label="Direct link to Gateway Deployment Checklist" translate="no" title="Direct link to Gateway Deployment Checklist">​</a>
+### <a href="#gateway-deployment-checklist" data-card="">Gateway Deployment Checklist</a><span class="sr-only">Copy Anchor Link</span>
 
 1.  **Set explicit allowlists** — never use `GATEWAY_ALLOW_ALL_USERS=true` in production
 2.  **Use container backend** — set `terminal.backend: docker` in config.yaml
@@ -952,41 +926,36 @@ Your own `SOUL.md` in `HERMES_HOME` is treated differently: it is a file you wro
 9.  **Monitor logs** — check `~/.hermes/logs/` for unauthorized access attempts
 10. **Keep updated** — run `hermes update` regularly for security patches
 
-### Securing API Keys<a href="#securing-api-keys" class="hash-link" aria-label="Direct link to Securing API Keys" translate="no" title="Direct link to Securing API Keys">​</a>
+### <a href="#securing-api-keys" data-card="">Securing API Keys</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-# Set proper permissions on the .env file
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Set proper permissions on the .env file
 chmod 600 ~/.hermes/.env
 
 # Keep separate keys for different services
-# Never commit .env files to version control
-```
+# Never commit .env files to version control</code></pre>
+</figure>
 
-
-### Network Isolation<a href="#network-isolation" class="hash-link" aria-label="Direct link to Network Isolation" translate="no" title="Direct link to Network Isolation">​</a>
+### <a href="#network-isolation" data-card="">Network Isolation</a><span class="sr-only">Copy Anchor Link</span>
 
 For maximum security, run the gateway on a separate machine or VM. Set `terminal.backend: ssh` in `config.yaml`, then provide host details via environment variables in `~/.hermes/.env`:
 
-
-``` prism-code
-# ~/.hermes/config.yaml
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># ~/.hermes/config.yaml
 terminal:
-  backend: ssh
-```
+  backend: ssh</code></pre>
+</figure>
 
-
-``` prism-code
-# ~/.hermes/.env
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># ~/.hermes/.env
 TERMINAL_SSH_HOST=agent-worker.local
 TERMINAL_SSH_USER=hermes
-TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key
-```
-
+TERMINAL_SSH_KEY=~/.ssh/hermes_agent_key</code></pre>
+</figure>
 
 The SSH connection details live in `.env` (not `config.yaml`) so they aren't checked in or shared along with agent exports. This keeps the gateway's messaging connections separate from the agent's command execution.
 
-## TLS certificate trust<a href="#tls-certificate-trust" class="hash-link" aria-label="Direct link to TLS certificate trust" translate="no" title="Direct link to TLS certificate trust">​</a>
+## <a href="#tls-certificate-trust" data-card="">TLS certificate trust</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes initializes the platform verifier through `truststore`. Windows uses its certificate store, macOS uses its system trust services, and Linux uses the OpenSSL system trust paths. If initialization fails, Hermes logs the failure and falls back to OpenSSL defaults.
 
@@ -998,17 +967,19 @@ A custom provider can declare `ssl_ca_cert` for its endpoint. That bundle replac
 
 Provider HTTP clients keep proxy configuration separate from certificate selection. A stale ambient CA-file path cannot prevent those clients from starting. PM index credentials are sent only to their exact HTTPS origin; redirects to another origin do not receive them.
 
-## Trusted-by-placement extension points<a href="#trusted-by-placement" class="hash-link" aria-label="Direct link to Trusted-by-placement extension points" translate="no" title="Direct link to Trusted-by-placement extension points">​</a>
+## <a href="#trusted-by-placement" data-card="">Trusted-by-placement extension points</a><span class="sr-only">Copy Anchor Link</span>
 
 Most third-party code Hermes can run is gated by an explicit allow-list: general plugins need `plugins.enabled`, shell hooks need a first-use approval (or `hooks_auto_accept`), MCP servers are listed in config. One surface is deliberately different:
+
 
 | Extension point | Loaded from | Loaded when | Opt-in |
 |----|----|----|----|
 | [Gateway event hooks](/docs/user-guide/features/hooks#gateway-event-hooks) | `<profile home>/hooks/<name>/` (`HOOK.yaml` + `handler.py`) | Gateway startup (`HookRegistry.discover_and_load()`), per served agent | **Placing the directory.** No `plugins.enabled` entry, no prompt; `HERMES_SAFE_MODE` does not skip it. |
 
+
 The gateway imports every valid hook directory in-process, with the gateway's own privileges. This is the documented contract (since `3988c3c245f`), not an oversight: the agent home is operator-owned configuration, and anyone who can write into it can already run code as you through `config.yaml` shell hooks or by editing `plugins.enabled`, so a separate consent gate for `hooks/` would add friction without moving the trust boundary. Treat the contents of `~/.hermes/hooks/` like the contents of `config.yaml` — review a `handler.py` before you place it, and include `ls ~/.hermes/hooks/` whenever you audit the rest of the agent home (the directory is not on the [protected-paths denylist](#file-write-safety), so it is ordinary writable state). Full details: [gateway hook trust model](/docs/user-guide/features/hooks#gateway-hook-trust).
 
-## Supply-chain advisory checking<a href="#supply-chain-advisory-checking" class="hash-link" aria-label="Direct link to Supply-chain advisory checking" translate="no" title="Direct link to Supply-chain advisory checking">​</a>
+## <a href="#supply-chain-advisory-checking" data-card="">Supply-chain advisory checking</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes ships with a built-in advisory scanner that flags Python packages in the active venv that match a curated catalog of known-compromised versions (supply-chain worms like the May 2026 `mistralai 2.4.6` poisoning). Implementation lives in `hermes_cli/security_advisories.py`.
 
@@ -1020,17 +991,15 @@ How it runs:
 
 Each advisory carries a stable id. Once you have read and acted on it you can dismiss it for good:
 
-
-``` prism-code
-hermes doctor --ack <advisory-id>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes doctor --ack &lt;advisory-id&gt;</code></pre>
+</figure>
 
 The ack is persisted to `config.security.acked_advisories` and survives restart. Old advisories are intentionally **not** removed from the catalog — leaving them in place keeps fresh installs warned about historically poisoned versions that might still be cached in a private mirror.
 
 The check itself is stdlib-only and runs from one `importlib.metadata.version()` lookup per advisory, so it's safe to run on every startup.
 
-### Lazy install of optional dependencies<a href="#lazy-install-of-optional-dependencies" class="hash-link" aria-label="Direct link to Lazy install of optional dependencies" translate="no" title="Direct link to Lazy install of optional dependencies">​</a>
+### <a href="#lazy-install-of-optional-dependencies" data-card="">Lazy install of optional dependencies</a><span class="sr-only">Copy Anchor Link</span>
 
 PM manages optional Python features as extras from `pyproject.toml`. Source installers select the `all` extra. Native bundles include all extras supported by their target. These are different feature sets.
 
@@ -1044,6 +1013,7 @@ When a backend requests an unavailable extra, `pm.ensure_import("extra-name")` u
 
 Shipped source, locks, and signed payloads remain unchanged. Additional tools and Python environments use writable storage outside the base artifact. Plugin dependencies share the complete environment; they are not isolated Python sandboxes. Compatible transitive dependencies can change, but declared constraints and exact pins remain binding.
 
+
 | Control | Behavior |
 |----|----|
 | Declared extras | The helper accepts project extra names, not arbitrary pip commands. The removed `LAZY_DEPS` feature-name registry is not used. |
@@ -1052,67 +1022,35 @@ Shipped source, locks, and signed payloads remain unchanged. Additional tools an
 | Failure reporting | Failures raise `pm.InstallError`. PM sync receipts include failed steps and policy refusals. |
 | No automatic plugin removal | A failed dependency union does not silently disable or delete installed plugins. |
 
+
 To disable on-demand installations, run:
 
-
-``` prism-code
-hermes config set security.allow_lazy_installs false
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config set security.allow_lazy_installs false</code></pre>
+</figure>
 
 Already installed dependencies remain usable. Explicit PM install commands are separate from on-demand installation. A bundle's frozen feature list, when present with lazy installs disabled, restricts requested Python extra names. This setting is not a blanket ban on explicit plugin admission or manual package-manager commands. The official Docker image also disables on-demand installs through its internal environment policy.
 
 For missing dependencies, use `hermes tools` and `hermes doctor` to identify the requirement. Do not run pip against a signed payload or the system Python. See [Package management](/docs/reference/package-management) for installation ownership, diagnostics, and command boundaries.
 
 
-- <a href="#overview" class="table-of-contents__link toc-highlight">Overview</a>
-- <a href="#dangerous-command-approval" class="table-of-contents__link toc-highlight">Dangerous Command Approval</a>
-  - <a href="#approval-modes" class="table-of-contents__link toc-highlight">Approval Modes</a>
-  - <a href="#yolo-mode" class="table-of-contents__link toc-highlight">YOLO Mode</a>
-  - <a href="#supervised-gateway-lifecycle-restriction" class="table-of-contents__link toc-highlight">Supervised-gateway lifecycle restriction</a>
-  - <a href="#hardline-blocklist-always-on-floor" class="table-of-contents__link toc-highlight">Hardline Blocklist (Always-On Floor)</a>
-  - <a href="#user-defined-deny-rules-approvalsdeny" class="table-of-contents__link toc-highlight">User-Defined Deny Rules (<code>approvals.deny</code>)</a>
-  - <a href="#approval-timeout" class="table-of-contents__link toc-highlight">Approval Timeout</a>
-  - <a href="#what-triggers-approval" class="table-of-contents__link toc-highlight">What Triggers Approval</a>
-  - <a href="#remote-repository-writes-with-nobody-present" class="table-of-contents__link toc-highlight">Remote repository writes with nobody present</a>
-  - <a href="#execute-code-scripts" class="table-of-contents__link toc-highlight"><code>execute_code</code> Scripts</a>
-  - <a href="#approval-flow-cli" class="table-of-contents__link toc-highlight">Approval Flow (CLI)</a>
-  - <a href="#approval-flow-gatewaymessaging" class="table-of-contents__link toc-highlight">Approval Flow (Gateway/Messaging)</a>
-  - <a href="#permanent-allowlist" class="table-of-contents__link toc-highlight">Permanent Allowlist</a>
-  - <a href="#mining-approval-history-hermes-approvals-suggest" class="table-of-contents__link toc-highlight">Mining Approval History (<code>hermes approvals suggest</code>)</a>
-- <a href="#file-write-safety" class="table-of-contents__link toc-highlight">File Write Safety</a>
-  - <a href="#protected-paths-always-blocked" class="table-of-contents__link toc-highlight">Protected paths (always blocked)</a>
-  - <a href="#hermes_write_safe_root-optional-sandbox" class="table-of-contents__link toc-highlight">HERMES_WRITE_SAFE_ROOT (optional sandbox)</a>
-  - <a href="#cron-and-other-hermes-state" class="table-of-contents__link toc-highlight">Cron and other Hermes state</a>
-- <a href="#user-authorization-gateway" class="table-of-contents__link toc-highlight">User Authorization (Gateway)</a>
-  - <a href="#authorization-check-order" class="table-of-contents__link toc-highlight">Authorization Check Order</a>
-  - <a href="#platform-allowlists" class="table-of-contents__link toc-highlight">Platform Allowlists</a>
-  - <a href="#dm-pairing-system" class="table-of-contents__link toc-highlight">DM Pairing System</a>
-- <a href="#container-isolation" class="table-of-contents__link toc-highlight">Container Isolation</a>
-  - <a href="#docker-security-flags" class="table-of-contents__link toc-highlight">Docker Security Flags</a>
-  - <a href="#resource-limits" class="table-of-contents__link toc-highlight">Resource Limits</a>
-  - <a href="#filesystem-persistence" class="table-of-contents__link toc-highlight">Filesystem Persistence</a>
-- <a href="#terminal-backend-security-comparison" class="table-of-contents__link toc-highlight">Terminal Backend Security Comparison</a>
-- <a href="#environment-variable-passthrough" class="table-of-contents__link toc-highlight">Environment Variable Passthrough</a>
-  - <a href="#how-it-works" class="table-of-contents__link toc-highlight">How It Works</a>
-  - <a href="#credential-file-passthrough" class="table-of-contents__link toc-highlight">Credential File Passthrough (OAuth tokens, etc.)</a>
-  - <a href="#borrowed-cli-logins" class="table-of-contents__link toc-highlight">Borrowed CLI logins (Codex CLI, Claude Code)</a>
-  - <a href="#what-each-sandbox-filters" class="table-of-contents__link toc-highlight">What Each Sandbox Filters</a>
-  - <a href="#security-considerations" class="table-of-contents__link toc-highlight">Security Considerations</a>
-- <a href="#mcp-credential-handling" class="table-of-contents__link toc-highlight">MCP Credential Handling</a>
-  - <a href="#safe-environment-variables" class="table-of-contents__link toc-highlight">Safe Environment Variables</a>
-  - <a href="#credential-redaction" class="table-of-contents__link toc-highlight">Credential Redaction</a>
-  - <a href="#website-access-policy" class="table-of-contents__link toc-highlight">Website Access Policy</a>
-  - <a href="#ssrf-protection" class="table-of-contents__link toc-highlight">SSRF Protection</a>
-  - <a href="#content-level-command-checks" class="table-of-contents__link toc-highlight">Content-Level Command Checks</a>
-  - <a href="#context-file-injection-protection" class="table-of-contents__link toc-highlight">Context File Injection Protection</a>
-- <a href="#best-practices-for-production-deployment" class="table-of-contents__link toc-highlight">Best Practices for Production Deployment</a>
-  - <a href="#gateway-deployment-checklist" class="table-of-contents__link toc-highlight">Gateway Deployment Checklist</a>
-  - <a href="#securing-api-keys" class="table-of-contents__link toc-highlight">Securing API Keys</a>
-  - <a href="#network-isolation" class="table-of-contents__link toc-highlight">Network Isolation</a>
-- <a href="#tls-certificate-trust" class="table-of-contents__link toc-highlight">TLS certificate trust</a>
-- <a href="#trusted-by-placement" class="table-of-contents__link toc-highlight">Trusted-by-placement extension points</a>
-- <a href="#supply-chain-advisory-checking" class="table-of-contents__link toc-highlight">Supply-chain advisory checking</a>
-  - <a href="#lazy-install-of-optional-dependencies" class="table-of-contents__link toc-highlight">Lazy install of optional dependencies</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/security.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/docker" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Hermes Docker Setup
+
+
+Previous Page
+
+<a href="/docs/user-guide/checkpoints-and-rollback" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Checkpoints & Rollback
+
+
+Next Page
 
 

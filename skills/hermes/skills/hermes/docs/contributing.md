@@ -2,15 +2,11 @@
 
 
 
-On this page
-
-
-# Contributing
-
+# <a href="#contributing" data-card="">Contributing</a><span class="sr-only">Copy Anchor Link</span>
 
 Thank you for contributing to Hermes Agent! This guide covers setting up your dev environment, understanding the codebase, and getting your PR merged.
 
-## Contribution Priorities<a href="#contribution-priorities" class="hash-link" aria-label="Direct link to Contribution Priorities" translate="no" title="Direct link to Contribution Priorities">​</a>
+## <a href="#contribution-priorities" data-card="">Contribution Priorities</a><span class="sr-only">Copy Anchor Link</span>
 
 We value contributions in this order:
 
@@ -22,11 +18,11 @@ We value contributions in this order:
 6.  **New tools** — rarely needed; most capabilities should be skills
 7.  **Documentation** — fixes, clarifications, new examples
 
-## Contribution rubric<a href="#contribution-rubric" class="hash-link" aria-label="Direct link to Contribution rubric" translate="no" title="Direct link to Contribution rubric">​</a>
+## <a href="#contribution-rubric" data-card="">Contribution rubric</a><span class="sr-only">Copy Anchor Link</span>
 
 The project's intent layer, summarised in the root `AGENTS.md`; this is the long form with the examples. Hermes ships a lot: most merges are bug fixes and the product surface (platforms, providers, models, desktop/TUI features) expands on purpose. The restraint targets the core agent and the model tool schema, where every addition is paid for on every API call: expansive at the edges, conservative at the waist.
 
-### What we want<a href="#what-we-want" class="hash-link" aria-label="Direct link to What we want" translate="no" title="Direct link to What we want">​</a>
+### <a href="#what-we-want" data-card="">What we want</a><span class="sr-only">Copy Anchor Link</span>
 
 - **Fix real bugs, well.** Reproduce the symptom on current `main`, point to the exact line where it manifests, and fix the whole bug class — sibling call paths included.
 - **Expand reach at the edges.** New adapters, channels, providers, models, desktop/TUI/ dashboard features land routinely, including large ones — as long as they integrate with the existing setup/config UX (`hermes tools`, `hermes setup`, auto-install) rather than bolting on a raw env var.
@@ -38,7 +34,7 @@ The project's intent layer, summarised in the root `AGENTS.md`; this is the long
 - **Cache-, alternation-, and invariant-safe.** Preserve prompt caching, strict role alternation (never two same-role messages in a row; never a synthetic user message injected mid-loop), and a system prompt byte-stable for the life of a conversation.
 - **Contributor credit preserved.** Salvage external work by cherry-picking (rebase-merge) so authorship survives; build on top rather than reimplementing.
 
-### What we don't want (rejected even when well-built)<a href="#what-we-dont-want-rejected-even-when-well-built" class="hash-link" aria-label="Direct link to What we don&#39;t want (rejected even when well-built)" translate="no" title="Direct link to What we don&#39;t want (rejected even when well-built)">​</a>
+### <a href="#what-we-dont-want-rejected-even-when-well-built" data-card="">What we don't want (rejected even when well-built)</a><span class="sr-only">Copy Anchor Link</span>
 
 - **Speculative infrastructure.** Hooks/callbacks/extension points with no concrete consumer. Adding a hook is easy; removing one after plugins depend on it is hard. A hook with a real, stated use case is NOT speculative even if the consumer ships separately.
 - **New `HERMES_*` env vars for non-secret config.** `.env` is for secrets only. Behavioral settings (timeouts, thresholds, flags, display prefs) go in `config.yaml`; bridge to an internal env var in code if the mechanism needs one. Reject "set X in your .env" docs unless X is a credential.
@@ -49,7 +45,7 @@ The project's intent layer, summarised in the root `AGENTS.md`; this is the long
 - **Change-detector tests, cache-breaking mid-conversation, dead code wired in without E2E proof, plugins that touch core files.** Plugins work within the ABCs/hooks we provide; if one needs more, widen the generic plugin surface, never special-case it in core.
 - **Third-party products integrated into the core tree.** Observability backends, vendor SaaS connectors, analytics dashboards, and other "someone else's product" plugins do NOT land under `plugins/` — every one becomes our burden against a fast-moving core for a backend we don't own. Ship as a **standalone plugin repo** (`~/.hermes/plugins/` or pip entry point), promoted in the Nous Research Discord `#plugins-skills-and-skins`. This is a coupling decision, not a quality bar; such PRs are closed with a pointer to publish.
 
-### Before you call it a bug — verify the premise (and when NOT to close)<a href="#before-you-call-it-a-bug--verify-the-premise-and-when-not-to-close" class="hash-link" aria-label="Direct link to Before you call it a bug — verify the premise (and when NOT to close)" translate="no" title="Direct link to Before you call it a bug — verify the premise (and when NOT to close)">​</a>
+### <a href="#before-you-call-it-a-bug--verify-the-premise-and-when-not-to-close" data-card="">Before you call it a bug — verify the premise (and when NOT to close)</a><span class="sr-only">Copy Anchor Link</span>
 
 The most common reason a well-written PR is closed is a **wrong premise** or treating an **intentional design as a gap**. These patterns tell a reviewer what to scrutinize and tell the sweeper when a PR is NOT safe to close (when in doubt, leave it open for a human):
 
@@ -60,7 +56,7 @@ The most common reason a well-written PR is closed is a **wrong premise** or tre
 
 Throughline: **verify the claim AND the intent against the codebase before writing or merging a fix.** A reproduction on current `main` plus a line-level account beats a plausible rationale. When unsure about intent, asking is cheaper than shipping a fix that fights the design.
 
-### The Footprint Ladder (new capability decision)<a href="#the-footprint-ladder-new-capability-decision" class="hash-link" aria-label="Direct link to The Footprint Ladder (new capability decision)" translate="no" title="Direct link to The Footprint Ladder (new capability decision)">​</a>
+### <a href="#the-footprint-ladder-new-capability-decision" data-card="">The Footprint Ladder (new capability decision)</a><span class="sr-only">Copy Anchor Link</span>
 
 Choose the highest (least-footprint) rung that correctly solves the problem:
 
@@ -70,16 +66,17 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
 4.  **Plugin** — third-party/niche/user-specific; lives in `~/.hermes/plugins/` or a pip package, discovered at runtime.
 5.  **New core tool** — only when fundamental, broadly useful to nearly every user, and unreachable via terminal + file or an MCP server (terminal, read_file, web_search, browser_exec).
 
-## Common contribution paths<a href="#common-contribution-paths" class="hash-link" aria-label="Direct link to Common contribution paths" translate="no" title="Direct link to Common contribution paths">​</a>
+## <a href="#common-contribution-paths" data-card="">Common contribution paths</a><span class="sr-only">Copy Anchor Link</span>
 
 - Building a custom/local tool without modifying Hermes core? Start with [Build a Hermes Plugin](/docs/developer-guide/plugins)
 - Building a new built-in core tool for Hermes itself? Start with [Adding Tools](/docs/developer-guide/adding-tools)
 - Building a new skill? Start with [Creating Skills](/docs/developer-guide/creating-skills)
 - Building a new inference provider? Start with [Adding Providers](/docs/developer-guide/adding-providers)
 
-## Development Setup<a href="#development-setup" class="hash-link" aria-label="Direct link to Development Setup" translate="no" title="Direct link to Development Setup">​</a>
+## <a href="#development-setup" data-card="">Development Setup</a><span class="sr-only">Copy Anchor Link</span>
 
-### Prerequisites<a href="#prerequisites" class="hash-link" aria-label="Direct link to Prerequisites" translate="no" title="Direct link to Prerequisites">​</a>
+### <a href="#prerequisites" data-card="">Prerequisites</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Requirement | Notes |
 |----|----|
@@ -88,7 +85,8 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
 | **Node.js** | Use the PM pin or a version accepted by root `package.json` engines |
 | **pnpm** | Exactly the `pm/lock.json` pin; `source ./activate` provides it |
 
-### PM developer environment<a href="#pm-developer-environment" class="hash-link" aria-label="Direct link to PM developer environment" translate="no" title="Direct link to PM developer environment">​</a>
+
+### <a href="#pm-developer-environment" data-card="">PM developer environment</a><span class="sr-only">Copy Anchor Link</span>
 
 Use the [PM developer workflow](/docs/reference/package-management#developer-workflow) for preparation, activation, everyday commands, dependency changes, and test environments. Select your development home before setup so experimental code does not migrate production data.
 
@@ -96,27 +94,24 @@ Activate from the repository root in each new shell. Activation prepares the che
 
 Bash:
 
-
-``` prism-code
-source ./activate
-hermes --version
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>source ./activate
+hermes --version</code></pre>
+</figure>
 
 PowerShell:
 
-
-``` prism-code
-. .\activate.ps1
-hermes --version
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>. .\activate.ps1
+hermes --version</code></pre>
+</figure>
 
 Run `hermes` for this checkout. Activation defines it as a function for this worktree, so it hides a global `hermes` alias and refuses outside the worktree. PM activation syncs tools and Python dependencies before adding them to the shell. It does not install JS workspaces or rewrite launchers and shell configuration. `deactivate` restores the prior shell environment and removes the function.
 
-### Developer commands (`just`)<a href="#developer-commands" class="hash-link" aria-label="Direct link to developer-commands" translate="no" title="Direct link to developer-commands">​</a>
+### <a href="#developer-commands" data-card="">Developer commands (<code>just</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 `just` with no arguments lists every developer command. Each recipe calls one script or tool in this repository, so the commands below also work without `just`. The lefthook pre-commit hook calls the same recipes.
+
 
 | Recipe | Runs |
 |----|----|
@@ -134,21 +129,20 @@ Run `hermes` for this checkout. Activation defines it as a function for this wor
 | `just check-icons`, `just lint-docker`, `just check-plugin-catalog`, `just check-nix` | the committed-icons check, hadolint and shellcheck on the container inputs, the catalog validator, `nix flake check` |
 | `just test-catalog`, `just test-whatsapp-bridge`, `just test-rust` | the plugin-catalog tests, the WhatsApp bridge's node tests (after `just js-install-whatsapp-bridge`), the bootstrap installer's `cargo test --lib` |
 
+
 Recipes that run Python go through `scripts/run-in-hermes-env`, so they work in a shell that was never activated. A new developer command is a script under `scripts/` plus a recipe that calls it; the recipe holds no logic.
 
 `vitest run` on a workstation takes worker slots from one pool per machine and user: one slot per hardware thread, one worker per slot, locked with `flock` in `/run/user/<uid>/hermes-worker-slots` (or a per-host directory under `~/.cache`, `~/Library/Caches` on macOS). The package `vitest.config.ts` files call `scripts/worker_slots.py` through `scripts/vitest-worker-slots.mjs`. A run with the pool to itself takes vitest's usual size (one worker fewer than the machine has threads); a run that starts while others hold slots takes what is free, up to half the pool; a run waits while every slot is taken, and names the runs holding them. A run keeps its slots until it exits, so slots freed mid-run do not grow it. The pool is skipped in CI (`CI` set), for watch mode, and when `VITEST_MAX_WORKERS` or `--maxWorkers` chooses the size.
 
-### Manual development and test environment<a href="#manual-development-and-test-environment" class="hash-link" aria-label="Direct link to Manual development and test environment" translate="no" title="Direct link to Manual development and test environment">​</a>
+### <a href="#manual-development-and-test-environment" data-card="">Manual development and test environment</a><span class="sr-only">Copy Anchor Link</span>
 
 Use the [PM developer workflow](/docs/reference/package-management#developer-workflow) to prepare Python 3.14 first. Run these commands from that checkout with its prepared Python. Keep the same development `HERMES_HOME`. PM must be able to start before it can build another environment. On Windows, initialize the native C++ build environment for your architecture before building source dependencies.
 
 Build an independent interpreter for tests and editor tools:
 
-
-``` prism-code
-python -m pm.build_env --source . --out .venv --group dev --group test
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>python -m pm.build_env --source . --out .venv --group dev --group test</code></pre>
+</figure>
 
 PM builds from the committed lock and checks dependency consistency before returning the new interpreter. The `test` group includes native launcher test dependencies and does not enter the application runtime. If tests require another declared feature, add its `--extra`.
 
@@ -163,16 +157,14 @@ The canonical runner discovers repository `.venv` automatically. It clears `PYTH
 
 For an isolated development instance, select a disposable `HERMES_HOME` before starting the source command. Use `hermes setup` to configure it rather than copying production credentials into the checkout.
 
-### JavaScript workspaces and website<a href="#javascript-workspaces-and-website" class="hash-link" aria-label="Direct link to JavaScript workspaces and website" translate="no" title="Direct link to JavaScript workspaces and website">​</a>
+### <a href="#javascript-workspaces-and-website" data-card="">JavaScript workspaces and website</a><span class="sr-only">Copy Anchor Link</span>
 
 From the repository root, run `pnpm install --frozen-lockfile` (`just js-install`) for the desktop, TUI, dashboard, and shared JS workspaces. `pm/lock.json` pins pnpm (`source ./activate`, or `. .\activate.ps1` in PowerShell, provides that exact version). An install that runs lifecycle scripts refuses any other pnpm, a direct or filtered `pnpm install` included: the root `preinstall` script requires the `pm/lock.json` pnpm (and refuses `npm install`), and pnpm 10 and 11 also refuse the root `engines.pnpm` range. pnpm 12 skips the root `preinstall` under `--ignore-scripts`, `--lockfile-only` (which writes `pnpm-lock.yaml`) and `pnpm fetch`, so another pnpm 12 is not refused there; CI installs every changed lockfile with the pinned pnpm under `--frozen-lockfile`. The website is a separate npm project (`just docs-install`, `just docs-build`):
 
-
-``` prism-code
-npm ci --prefix website
-npm run build:fast --prefix website
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>npm ci --prefix website
+npm run build:fast --prefix website</code></pre>
+</figure>
 
 In the repository root and the JS workspace folders, npm refuses every command that installs or resolves dependencies (`npm install` with or without `--ignore-scripts`, `--package-lock-only` or `--force`, `npm ci`, `update`, `dedupe`, `uninstall`, `link`): each of these folders has an `.npmrc` with `engine-strict=true`, and its `package.json` declares an `engines.npm` that no npm satisfies. `npm rebuild` and `npm pkg set` are not refused. An explicit `--engine-strict=false` overrides the refusal.
 
@@ -182,16 +174,14 @@ Use a Node version accepted by the corresponding `package.json` engines. Native 
 
 Logos and icons are generated from `assets/nous-girl-*.svg` and `assets/backgrounds/`. `node scripts/generate-icons.mjs` (`just icons`) renders them with the Hermes runtime Python (`HERMES_PYTHON`, else `python` on PATH): Pillow and resvg-py are core dependencies. Do not commit generated PNG/ICO/ICNS outputs.
 
-### Run tests<a href="#run-tests" class="hash-link" aria-label="Direct link to Run tests" translate="no" title="Direct link to Run tests">​</a>
+### <a href="#run-tests" data-card="">Run tests</a><span class="sr-only">Copy Anchor Link</span>
 
 Use the canonical runner on every host:
 
-
-``` prism-code
-just test-all
-just test tests/agent/ -v
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>just test-all
+just test tests/agent/ -v</code></pre>
+</figure>
 
 Both recipes call `scripts/run_tests.sh`; `just test` refuses to start without a path, and `just test-all` runs the full suite.
 
@@ -199,26 +189,24 @@ On Windows, run the script through Bash. When no local `.venv` or `venv` contain
 
 CI splits the suite into slices (`--slice I/N`). Every slice job computes the same partition from the checkout alone: longest-first over the committed `scripts/run_tests_slice_weights.json`, which lists each file that takes 8 s or more on CI, rounded to a power of two (every other file counts as 2 s). Stale weights never drop or repeat a file; they only unbalance the slices, and the runner notes entries for deleted files. To regenerate them, save the logs of all slice jobs of three recent green `main` runs and pass them in together. A file's median across the three runs keeps one slow runner, or a flaky file whose progress line adds up both attempts, from moving it to another bucket:
 
-
-``` prism-code
-gh run view <run-id> --job <job-id> --log > run<run-id>-<job-id>.log   # each slice job of each run
-python scripts/run_tests_parallel.py --write-slice-weights run*.log
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gh run view &lt;run-id&gt; --job &lt;job-id&gt; --log &gt; run&lt;run-id&gt;-&lt;job-id&gt;.log   # each slice job of each run
+python scripts/run_tests_parallel.py --write-slice-weights run*.log</code></pre>
+</figure>
 
 Run the relevant JS workspace checks for JS changes. Native install/update E2E runs on disposable CI hosts, never against the developer's live app. See [Package management](/docs/reference/package-management) for PM commands and runtime ownership.
 
-## Code Style<a href="#code-style" class="hash-link" aria-label="Direct link to Code Style" translate="no" title="Direct link to Code Style">​</a>
+## <a href="#code-style" data-card="">Code Style</a><span class="sr-only">Copy Anchor Link</span>
 
 - **PEP 8** with practical exceptions (no strict line length enforcement)
 - **Comments**: Only when explaining non-obvious intent, trade-offs, or API quirks
 - **Error handling**: Catch specific exceptions. Use `logger.warning()`/`logger.error()` with `exc_info=True` for unexpected errors
 - **Cross-platform**: Never assume Unix (see below)
-- **Agent-safe paths**: Never hardcode `~/.hermes` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See <a href="https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support" target="_blank" rel="noopener noreferrer">AGENTS.md</a> for full rules.
+- **Agent-safe paths**: Never hardcode `~/.hermes` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See <a href="https://github.com/NousResearch/hermes-agent/blob/main/AGENTS.md#profiles-multi-instance-support" target="_blank" rel="noreferrer noopener">AGENTS.md</a> for full rules.
 
-## Cross-Platform Compatibility<a href="#cross-platform-compatibility" class="hash-link" aria-label="Direct link to Cross-Platform Compatibility" translate="no" title="Direct link to Cross-Platform Compatibility">​</a>
+## <a href="#cross-platform-compatibility" data-card="">Cross-Platform Compatibility</a><span class="sr-only">Copy Anchor Link</span>
 
-See **[Platform Support](/docs/getting-started/platform-support)**. Native Windows uses Git Bash (from <a href="https://git-scm.com/download/win" target="_blank" rel="noopener noreferrer">Git for Windows</a>) for shell commands. The dashboard uses POSIX PTYs on Unix and the `pywinpty`/ConPTY bridge on Windows. Availability depends on that host's native dependency support. If you're doing Windows-heavy dev, run the Windows-footgun lint (`scripts/check-windows-footguns.py`) before pushing.
+See **[Platform Support](/docs/getting-started/platform-support)**. Native Windows uses Git Bash (from <a href="https://git-scm.com/download/win" target="_blank" rel="noreferrer noopener">Git for Windows</a>) for shell commands. The dashboard uses POSIX PTYs on Unix and the `pywinpty`/ConPTY bridge on Windows. Availability depends on that host's native dependency support. If you're doing Windows-heavy dev, run the Windows-footgun lint (`scripts/check-windows-footguns.py`) before pushing.
 
 When contributing code, keep these rules in mind:
 
@@ -230,40 +218,37 @@ When contributing code, keep these rules in mind:
 
 Key patterns:
 
-### 1. File encoding<a href="#1-file-encoding" class="hash-link" aria-label="Direct link to 1. File encoding" translate="no" title="Direct link to 1. File encoding">​</a>
+### <a href="#1-file-encoding" data-card="">1. File encoding</a><span class="sr-only">Copy Anchor Link</span>
 
 Some environments may save `.env` files in non-UTF-8 encodings:
 
-
-``` prism-code
-try:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>try:
     load_dotenv(env_path)
 except UnicodeDecodeError:
-    load_dotenv(env_path, encoding="latin-1")
-```
+    load_dotenv(env_path, encoding=&quot;latin-1&quot;)</code></pre>
+</figure>
 
-
-### 2. Process management<a href="#2-process-management" class="hash-link" aria-label="Direct link to 2. Process management" translate="no" title="Direct link to 2. Process management">​</a>
+### <a href="#2-process-management" data-card="">2. Process management</a><span class="sr-only">Copy Anchor Link</span>
 
 `os.setsid()`, `os.killpg()`, and signal handling differ across platforms:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>import platform
+if platform.system() != &quot;Windows&quot;:
+    kwargs[&quot;preexec_fn&quot;] = os.setsid</code></pre>
+</figure>
 
-``` prism-code
-import platform
-if platform.system() != "Windows":
-    kwargs["preexec_fn"] = os.setsid
-```
-
-
-### 3. Path separators<a href="#3-path-separators" class="hash-link" aria-label="Direct link to 3. Path separators" translate="no" title="Direct link to 3. Path separators">​</a>
+### <a href="#3-path-separators" data-card="">3. Path separators</a><span class="sr-only">Copy Anchor Link</span>
 
 Use `pathlib.Path` instead of string concatenation with `/`.
 
-## Security Considerations<a href="#security-considerations" class="hash-link" aria-label="Direct link to Security Considerations" translate="no" title="Direct link to Security Considerations">​</a>
+## <a href="#security-considerations" data-card="">Security Considerations</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes has terminal access. Security matters.
 
-### Existing Protections<a href="#existing-protections" class="hash-link" aria-label="Direct link to Existing Protections" translate="no" title="Direct link to Existing Protections">​</a>
+### <a href="#existing-protections" data-card="">Existing Protections</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Layer | Implementation |
 |----|----|
@@ -275,7 +260,8 @@ Hermes has terminal access. Security matters.
 | **Code execution sandbox** | Child process runs with API keys stripped |
 | **Container hardening** | Docker: all capabilities dropped, no privilege escalation, PID limits |
 
-### Contributing Security-Sensitive Code<a href="#contributing-security-sensitive-code" class="hash-link" aria-label="Direct link to Contributing Security-Sensitive Code" translate="no" title="Direct link to Contributing Security-Sensitive Code">​</a>
+
+### <a href="#contributing-security-sensitive-code" data-card="">Contributing Security-Sensitive Code</a><span class="sr-only">Copy Anchor Link</span>
 
 - Always use `shlex.quote()` when interpolating user input into shell commands
 - Resolve symlinks with `os.path.realpath()` before access control checks
@@ -283,30 +269,28 @@ Hermes has terminal access. Security matters.
 - Catch broad exceptions around tool execution
 - Test on all platforms if your change touches file paths or processes
 
-## Pull Request Process<a href="#pull-request-process" class="hash-link" aria-label="Direct link to Pull Request Process" translate="no" title="Direct link to Pull Request Process">​</a>
+## <a href="#pull-request-process" data-card="">Pull Request Process</a><span class="sr-only">Copy Anchor Link</span>
 
-### Branch Naming<a href="#branch-naming" class="hash-link" aria-label="Direct link to Branch Naming" translate="no" title="Direct link to Branch Naming">​</a>
+### <a href="#branch-naming" data-card="">Branch Naming</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-fix/description        # Bug fixes
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>fix/description        # Bug fixes
 feat/description       # New features
 docs/description       # Documentation
 test/description       # Tests
-refactor/description   # Code restructuring
-```
+refactor/description   # Code restructuring</code></pre>
+</figure>
 
-
-### Before Submitting<a href="#before-submitting" class="hash-link" aria-label="Direct link to Before Submitting" translate="no" title="Direct link to Before Submitting">​</a>
+### <a href="#before-submitting" data-card="">Before Submitting</a><span class="sr-only">Copy Anchor Link</span>
 
 1.  **Run tests**: `scripts/run_tests.sh` for CI-parity. Use direct `python -m pytest ...` only when the wrapper is unavailable or you are intentionally debugging outside the wrapper.
 2.  **Test manually**: Run `hermes` and exercise the code path you changed
 3.  **Check cross-platform impact**: Consider macOS, Linux, WSL2, and native Windows. If you touch file I/O, process management, terminal handling, subprocesses, or signals, run `scripts/check-windows-footguns.py`.
 4.  **Keep PRs focused**: One logical change per PR
 5.  **Prompt or tool-schema changes**: if `tests/ci/test_prompt_surface.py` fails, your change alters the system prompt or a tool schema that every session sends. Regenerate with `scripts/run-in-hermes-env python scripts/ci/prompt_surface.py render` and commit the snapshot. Changes there need a maintainer approval (see [Prompt Assembly](/docs/developer-guide/prompt-assembly#reviewing-changes-to-the-prompt-surface)).
-6.  **New config keys or slash commands**: if `tests/ci/test_docs_drift.py` fails, a `DEFAULT_CONFIG` key or slash command you added has no docs. Mention the dotted key (`agent.max_turns`) or show it in a YAML example under `website/docs/` (usually `user-guide/configuration.md`), and add slash commands to `reference/slash-commands.md`. If a key really should stay undocumented, `python scripts/ci/check_docs_drift.py --update` adds it to `scripts/ci/docs_drift_baseline.json` where reviewers see it. Keys that were undocumented when the check landed are already baselined; documenting one never fails.
+6.  **New config keys or slash commands**: if `tests/ci/test_docs_drift.py` fails, a `DEFAULT_CONFIG` key or slash command you added has no docs. Mention the dotted key (`agent.max_turns`) or show it in a YAML example under `apps/docs/content/en/` (usually `user-guide/configuration.mdx`), and add slash commands to `reference/slash-commands.md`. If a key really should stay undocumented, `python scripts/ci/check_docs_drift.py --update` adds it to `scripts/ci/docs_drift_baseline.json` where reviewers see it. Keys that were undocumented when the check landed are already baselined; documenting one never fails.
 
-### PR Description<a href="#pr-description" class="hash-link" aria-label="Direct link to PR Description" translate="no" title="Direct link to PR Description">​</a>
+### <a href="#pr-description" data-card="">PR Description</a><span class="sr-only">Copy Anchor Link</span>
 
 Include:
 
@@ -315,14 +299,13 @@ Include:
 - **What platforms** you tested on
 - Reference any related issues
 
-### Commit Messages<a href="#commit-messages" class="hash-link" aria-label="Direct link to Commit Messages" translate="no" title="Direct link to Commit Messages">​</a>
+### <a href="#commit-messages" data-card="">Commit Messages</a><span class="sr-only">Copy Anchor Link</span>
 
-We use <a href="https://www.conventionalcommits.org/" target="_blank" rel="noopener noreferrer">Conventional Commits</a>:
+We use <a href="https://www.conventionalcommits.org/" target="_blank" rel="noreferrer noopener">Conventional Commits</a>:
 
-
-``` prism-code
-<type>(<scope>): <description>
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>&lt;type&gt;(&lt;scope&gt;): &lt;description&gt;</code></pre>
+</figure>
 
 
 | Type       | Use for                       |
@@ -334,31 +317,28 @@ We use <a href="https://www.conventionalcommits.org/" target="_blank" rel="noope
 | `refactor` | Code restructuring            |
 | `chore`    | Build, CI, dependency updates |
 
+
 Scopes: `cli`, `gateway`, `tools`, `skills`, `agent`, `install`, `whatsapp`, `security`
 
 Examples:
 
-
-``` prism-code
-fix(cli): prevent crash in save_config_value when model is a string
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>fix(cli): prevent crash in save_config_value when model is a string
 feat(gateway): add WhatsApp multi-user session isolation
-fix(security): prevent shell injection in sudo password piping
-```
+fix(security): prevent shell injection in sudo password piping</code></pre>
+</figure>
 
-
-### Repo-local review checklists: `.agents/checks/*.md`<a href="#repo-local-review-checklists-agentschecksmd" class="hash-link" aria-label="Direct link to repo-local-review-checklists-agentschecksmd" translate="no" title="Direct link to repo-local-review-checklists-agentschecksmd">​</a>
+### <a href="#repo-local-review-checklists-agentschecksmd" data-card="">Repo-local review checklists: <code>.agents/checks/*.md</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Projects built on (or reviewed by) Hermes can keep reviewer checklists inside the repository under `.agents/checks/`. Each file is a focused, plain-markdown checklist that an agent loads before reviewing a change touching the matching area:
 
-
-``` prism-code
-.agents/
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>.agents/
   checks/
-    security.md        # e.g. "search the diff for shell interpolation; check subprocess calls quote args"
-    migrations.md      # e.g. "every schema change ships a backfill and a rollback note"
-    public-api.md      # e.g. "exported signatures changed? flag for semver review"
-```
-
+    security.md        # e.g. &quot;search the diff for shell interpolation; check subprocess calls quote args&quot;
+    migrations.md      # e.g. &quot;every schema change ships a backfill and a rollback note&quot;
+    public-api.md      # e.g. &quot;exported signatures changed? flag for semver review&quot;</code></pre>
+</figure>
 
 Conventions that make these work well:
 
@@ -369,55 +349,42 @@ Conventions that make these work well:
 
 When you ask Hermes to review a PR in a repository that has `.agents/checks/`, tell it (or teach it via a skill) to read the relevant checklists first and report against them. This gives review agents the project-specific bar that generic review prompts miss.
 
-## Reporting Issues<a href="#reporting-issues" class="hash-link" aria-label="Direct link to Reporting Issues" translate="no" title="Direct link to Reporting Issues">​</a>
+## <a href="#reporting-issues" data-card="">Reporting Issues</a><span class="sr-only">Copy Anchor Link</span>
 
-- Use <a href="https://github.com/NousResearch/hermes-agent/issues" target="_blank" rel="noopener noreferrer">GitHub Issues</a>
+- Use <a href="https://github.com/NousResearch/hermes-agent/issues" target="_blank" rel="noreferrer noopener">GitHub Issues</a>
 - Include: OS, Python version, Hermes version (`hermes --version`), full error traceback
 - Include steps to reproduce
 - Check existing issues before creating duplicates
 - For security vulnerabilities, please report privately
 
-## Community<a href="#community" class="hash-link" aria-label="Direct link to Community" translate="no" title="Direct link to Community">​</a>
+## <a href="#community" data-card="">Community</a><span class="sr-only">Copy Anchor Link</span>
 
-- **Discord**: <a href="https://discord.gg/NousResearch" target="_blank" rel="noopener noreferrer">discord.gg/NousResearch</a>
+- **Discord**: <a href="https://discord.gg/NousResearch" target="_blank" rel="noreferrer noopener">discord.gg/NousResearch</a>
 - **GitHub Discussions**: For design proposals and architecture discussions
 - **Skills Hub**: Upload specialized skills and share with the community
 
-## License<a href="#license" class="hash-link" aria-label="Direct link to License" translate="no" title="Direct link to License">​</a>
+## <a href="#license" data-card="">License</a><span class="sr-only">Copy Anchor Link</span>
 
-By contributing, you agree that your contributions will be licensed under the <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>.
+By contributing, you agree that your contributions will be licensed under the <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">MIT License</a>.
 
 
-- <a href="#contribution-priorities" class="table-of-contents__link toc-highlight">Contribution Priorities</a>
-- <a href="#contribution-rubric" class="table-of-contents__link toc-highlight">Contribution rubric</a>
-  - <a href="#what-we-want" class="table-of-contents__link toc-highlight">What we want</a>
-  - <a href="#what-we-dont-want-rejected-even-when-well-built" class="table-of-contents__link toc-highlight">What we don't want (rejected even when well-built)</a>
-  - <a href="#before-you-call-it-a-bug--verify-the-premise-and-when-not-to-close" class="table-of-contents__link toc-highlight">Before you call it a bug — verify the premise (and when NOT to close)</a>
-  - <a href="#the-footprint-ladder-new-capability-decision" class="table-of-contents__link toc-highlight">The Footprint Ladder (new capability decision)</a>
-- <a href="#common-contribution-paths" class="table-of-contents__link toc-highlight">Common contribution paths</a>
-- <a href="#development-setup" class="table-of-contents__link toc-highlight">Development Setup</a>
-  - <a href="#prerequisites" class="table-of-contents__link toc-highlight">Prerequisites</a>
-  - <a href="#pm-developer-environment" class="table-of-contents__link toc-highlight">PM developer environment</a>
-  - <a href="#developer-commands" class="table-of-contents__link toc-highlight">Developer commands (<code>just</code>)</a>
-  - <a href="#manual-development-and-test-environment" class="table-of-contents__link toc-highlight">Manual development and test environment</a>
-  - <a href="#javascript-workspaces-and-website" class="table-of-contents__link toc-highlight">JavaScript workspaces and website</a>
-  - <a href="#run-tests" class="table-of-contents__link toc-highlight">Run tests</a>
-- <a href="#code-style" class="table-of-contents__link toc-highlight">Code Style</a>
-- <a href="#cross-platform-compatibility" class="table-of-contents__link toc-highlight">Cross-Platform Compatibility</a>
-  - <a href="#1-file-encoding" class="table-of-contents__link toc-highlight">1. File encoding</a>
-  - <a href="#2-process-management" class="table-of-contents__link toc-highlight">2. Process management</a>
-  - <a href="#3-path-separators" class="table-of-contents__link toc-highlight">3. Path separators</a>
-- <a href="#security-considerations" class="table-of-contents__link toc-highlight">Security Considerations</a>
-  - <a href="#existing-protections" class="table-of-contents__link toc-highlight">Existing Protections</a>
-  - <a href="#contributing-security-sensitive-code" class="table-of-contents__link toc-highlight">Contributing Security-Sensitive Code</a>
-- <a href="#pull-request-process" class="table-of-contents__link toc-highlight">Pull Request Process</a>
-  - <a href="#branch-naming" class="table-of-contents__link toc-highlight">Branch Naming</a>
-  - <a href="#before-submitting" class="table-of-contents__link toc-highlight">Before Submitting</a>
-  - <a href="#pr-description" class="table-of-contents__link toc-highlight">PR Description</a>
-  - <a href="#commit-messages" class="table-of-contents__link toc-highlight">Commit Messages</a>
-  - <a href="#repo-local-review-checklists-agentschecksmd" class="table-of-contents__link toc-highlight">Repo-local review checklists: <code>.agents/checks/*.md</code></a>
-- <a href="#reporting-issues" class="table-of-contents__link toc-highlight">Reporting Issues</a>
-- <a href="#community" class="table-of-contents__link toc-highlight">Community</a>
-- <a href="#license" class="table-of-contents__link toc-highlight">License</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/contributing.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/guides/operate-teams-meeting-pipeline" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Operate the Teams Meeting Pipeline
+
+
+Previous Page
+
+<a href="/docs/developer-guide/worktree-ui-dev" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+TUI & Desktop from Worktrees
+
+
+Next Page
 
 

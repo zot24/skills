@@ -2,17 +2,13 @@
 
 
 
-On this page
-
-
-# Tools & Toolsets
-
+# <a href="#tools--toolsets" data-card="">Tools &amp; Toolsets</a><span class="sr-only">Copy Anchor Link</span>
 
 Python dependency commands on this page use a [PM-prepared source checkout](/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
 Tools are functions that extend the agent's capabilities. They're organized into logical **toolsets** that can be enabled or disabled per platform.
 
-## Available Tools<a href="#available-tools" class="hash-link" aria-label="Direct link to Available Tools" translate="no" title="Direct link to Available Tools">​</a>
+## <a href="#available-tools" data-card="">Available Tools</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes ships with a broad built-in tool registry covering web search, browser automation, terminal execution, file editing, memory, delegation, scheduled tasks, and more. Plugins add more tools — for example Home Assistant device control comes from the `homeassistant` catalog plugin.
 
@@ -21,6 +17,7 @@ Hermes ships with a broad built-in tool registry covering web search, browser au
 
 
 High-level categories:
+
 
 | Category | Examples | Description |
 |----|----|----|
@@ -34,41 +31,44 @@ High-level categories:
 | **Automation** | `cronjob` | Scheduled tasks with create/list/update/pause/resume/run/remove actions. Outbound delivery is handled by cron's own delivery, the `hermes send` CLI, and the gateway notifier — not by an agent-callable tool. |
 | **Integrations** | MCP server tools, plugin tools | MCP and plugin integrations, e.g. Home Assistant (`ha_*`, from the [`homeassistant` catalog plugin](/docs/user-guide/messaging/homeassistant)). |
 
+
 For the authoritative code-derived registry, see [Built-in Tools Reference](/docs/reference/tools-reference) and [Toolsets Reference](/docs/reference/toolsets-reference).
 
 
-Paid <a href="https://portal.nousresearch.com" target="_blank" rel="noopener noreferrer">Nous Portal</a> subscribers can use web search, image generation, TTS, and browser automation through the **[Tool Gateway](/docs/user-guide/features/tool-gateway)** — no separate API keys needed. Run `hermes model` to enable it, or configure individual tools with `hermes tools`.
+Nous Tool Gateway
 
 
-## Using Toolsets<a href="#using-toolsets" class="hash-link" aria-label="Direct link to Using Toolsets" translate="no" title="Direct link to Using Toolsets">​</a>
+Paid <a href="https://portal.nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Portal</a> subscribers can use web search, image generation, TTS, and browser automation through the **[Tool Gateway](/docs/user-guide/features/tool-gateway)** — no separate API keys needed. Run `hermes model` to enable it, or configure individual tools with `hermes tools`.
 
 
-``` prism-code
-# Use specific toolsets
-hermes chat --toolsets "web,terminal"
+## <a href="#using-toolsets" data-card="">Using Toolsets</a><span class="sr-only">Copy Anchor Link</span>
+
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Use specific toolsets
+hermes chat --toolsets &quot;web,terminal&quot;
 
 # See all available tools
 hermes tools
 
 # Configure tools per platform (interactive)
-hermes tools
-```
-
+hermes tools</code></pre>
+</figure>
 
 Common toolsets include `web`, `search`, `terminal`, `file`, `browser`, `vision`, `image_gen`, `skills`, `tts`, `todo`, `memory`, `session_search`, `cronjob`, `code_execution`, `delegation`, `clarify`, `messaging`, `discord`, `discord_admin`, `debugging`, and `safe`.
 
 See [Toolsets Reference](/docs/reference/toolsets-reference) for the full set, including platform presets such as `hermes-cli`, `hermes-telegram`, and dynamic MCP toolsets like `mcp-<server>`.
 
-## Tool result annotations<a href="#tool-result-annotations" class="hash-link" aria-label="Direct link to Tool result annotations" translate="no" title="Direct link to Tool result annotations">​</a>
+## <a href="#tool-result-annotations" data-card="">Tool result annotations</a><span class="sr-only">Copy Anchor Link</span>
 
 A few tool behaviors are worth knowing when you read agent transcripts:
 
 - **Signal deaths are explained.** When a terminal command is killed by a signal, the result carries a human-readable note instead of a bare numeric code — e.g. exit `-9`/`137` becomes "terminated by signal 9: SIGKILL — often the kernel OOM killer on memory exhaustion, or an explicit kill -9", and segfaults, aborts, SIGTERM, broken pipes, and CPU/file-size limits are labeled the same way. Negative codes (subprocess semantics) are stated definitively; the shell's `128+signum` convention is hedged with "usually" since an application can legitimately exit with those codes.
 - **UTF-16 text files are transcoded, not refused.** `read_file` detects UTF-16 (BOM or byte-pattern heuristic, either endianness — common for Windows Notepad files and PowerShell `>` redirects) and transcodes it to UTF-8 for display instead of flagging the file as binary. The result includes a hint disclosing the conversion; edits via `patch`/`write_file` re-encode as UTF-8. Files over 10 MB and genuinely binary files still get the binary-file refusal.
 
-## Terminal Backends<a href="#terminal-backends" class="hash-link" aria-label="Direct link to Terminal Backends" translate="no" title="Direct link to Terminal Backends">​</a>
+## <a href="#terminal-backends" data-card="">Terminal Backends</a><span class="sr-only">Copy Anchor Link</span>
 
 The terminal tool can execute commands in different environments:
+
 
 | Backend | Description | Use Case |
 |----|----|----|
@@ -81,19 +81,18 @@ The terminal tool can execute commands in different environments:
 | `daytona` | Cloud sandbox workspace | Persistent remote dev environments |
 | `vercel_sandbox` | Vercel Sandbox cloud microVM | Cloud execution with snapshot-backed filesystem persistence |
 
-### Configuration<a href="#configuration" class="hash-link" aria-label="Direct link to Configuration" translate="no" title="Direct link to Configuration">​</a>
 
+### <a href="#configuration" data-card="">Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-# In ~/.hermes/config.yaml
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># In ~/.hermes/config.yaml
 terminal:
   backend: local    # or: docker, ssh, modal, daytona, vercel_sandbox, or a plugin backend (singularity, sprites)
-  cwd: "."          # Working directory
-  timeout: 180      # Command timeout in seconds
-```
+  cwd: &quot;.&quot;          # Working directory
+  timeout: 180      # Command timeout in seconds</code></pre>
+</figure>
 
-
-### Shell startup files and non-interactive commands<a href="#shell-startup-files-and-non-interactive-commands" class="hash-link" aria-label="Direct link to Shell startup files and non-interactive commands" translate="no" title="Direct link to Shell startup files and non-interactive commands">​</a>
+### <a href="#shell-startup-files-and-non-interactive-commands" data-card="">Shell startup files and non-interactive commands</a><span class="sr-only">Copy Anchor Link</span>
 
 Agent terminal calls run your shell **non-interactively** — there is no TTY and no human at the prompt. Heavy or interactive shell initialisation that you never notice in a normal terminal can break or badly slow every command the agent runs:
 
@@ -103,123 +102,104 @@ Agent terminal calls run your shell **non-interactively** — there is no TTY an
 
 The fix is the standard guard most distros already ship at the top of `.bashrc` — return early when the shell is non-interactive, and keep anything heavy or interactive below it:
 
-
-``` prism-code
-# ~/.bashrc — keep this guard near the top
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># ~/.bashrc — keep this guard near the top
 case $- in
   *i*) ;;      # interactive: continue
   *) return;;  # non-interactive: stop here
 esac
 
 # heavy/interactive init goes BELOW the guard
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-```
-
+export NVM_DIR=&quot;$HOME/.nvm&quot;
+[ -s &quot;$NVM_DIR/nvm.sh&quot; ] &amp;&amp; \. &quot;$NVM_DIR/nvm.sh&quot;</code></pre>
+</figure>
 
 Zsh users: put login-only setup in `.zprofile` and interactive-only setup in `.zshrc`; keep `.zshenv` minimal, since it runs for every shell including non-interactive ones. If the agent genuinely needs a tool that only your rc file puts on `PATH`, export the `PATH` change *above* the guard (path exports are cheap) or symlink the binary into `~/.local/bin`.
 
 If agent terminal commands hang or time out immediately after working in your own terminal, your shell init is the first suspect.
 
-### Docker Backend<a href="#docker-backend" class="hash-link" aria-label="Direct link to Docker Backend" translate="no" title="Direct link to Docker Backend">​</a>
+### <a href="#docker-backend" data-card="">Docker Backend</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
-  docker_image: python:3.11-slim
-```
-
+  docker_image: python:3.11-slim</code></pre>
+</figure>
 
 **One persistent container, shared across the whole process.** Hermes starts a single long-lived container on first use (`docker run -d ... sleep infinity`) and routes every terminal, file, and `execute_code` call through `docker exec` into that same container. Working-directory changes, installed packages, environment tweaks, and files written to `/workspace` all carry over from one tool call to the next, across `/new`, `/reset`, and `delegate_task` subagents, for the lifetime of the Hermes process. The container is stopped and removed on shutdown.
 
 This means the Docker backend behaves like a persistent sandbox VM, not a fresh container per command. If you `pip install foo` once, it's there for the rest of the session. If you `cd /workspace/project`, subsequent `ls` calls see that directory. See [Configuration → Docker Backend](/docs/user-guide/configuration#docker-backend) for the full lifecycle details and the `container_persistent` flag that controls whether `/workspace` and `/root` survive across Hermes restarts.
 
-### SSH Backend<a href="#ssh-backend" class="hash-link" aria-label="Direct link to SSH Backend" translate="no" title="Direct link to SSH Backend">​</a>
+### <a href="#ssh-backend" data-card="">SSH Backend</a><span class="sr-only">Copy Anchor Link</span>
 
 Recommended for security — agent can't modify its own code:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
+  backend: ssh</code></pre>
+</figure>
 
-``` prism-code
-terminal:
-  backend: ssh
-```
-
-
-``` prism-code
-# Set credentials in ~/.hermes/.env
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Set credentials in ~/.hermes/.env
 TERMINAL_SSH_HOST=my-server.example.com
 TERMINAL_SSH_USER=myuser
-TERMINAL_SSH_KEY=~/.ssh/id_rsa
-```
+TERMINAL_SSH_KEY=~/.ssh/id_rsa</code></pre>
+</figure>
 
+### <a href="#singularityapptainer" data-card="">Singularity/Apptainer</a><span class="sr-only">Copy Anchor Link</span>
 
-### Singularity/Apptainer<a href="#singularityapptainer" class="hash-link" aria-label="Direct link to Singularity/Apptainer" translate="no" title="Direct link to Singularity/Apptainer">​</a>
+An official plugin (<a href="https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity" target="_blank" rel="noreferrer noopener"><code>singularity</code></a>), formerly built in; `hermes update` installs it for agents that already use it.
 
-An official plugin (<a href="https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity" target="_blank" rel="noopener noreferrer"><code>singularity</code></a>), formerly built in; `hermes update` installs it for agents that already use it.
-
-
-``` prism-code
-hermes plugins install singularity
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins install singularity
 
 # Pre-build SIF for parallel workers
 apptainer build ~/python.sif docker://python:3.11-slim
 
 # Configure
 hermes config set terminal.backend singularity
-hermes config set terminal.singularity_image ~/python.sif
-```
+hermes config set terminal.singularity_image ~/python.sif</code></pre>
+</figure>
 
+### <a href="#sprites" data-card="">Sprites</a><span class="sr-only">Copy Anchor Link</span>
 
-### Sprites<a href="#sprites" class="hash-link" aria-label="Direct link to Sprites" translate="no" title="Direct link to Sprites">​</a>
+A plugin (<a href="https://github.com/NousResearch/hermes-plugin-sprites" target="_blank" rel="noreferrer noopener"><code>sprites</code></a>) that runs commands in a stateful <a href="https://fly.io/sprites" target="_blank" rel="noreferrer noopener">Sprite</a> on Fly.io. See [Sprites Backend](/docs/user-guide/configuration#sprites-backend).
 
-A plugin (<a href="https://github.com/NousResearch/hermes-plugin-sprites" target="_blank" rel="noopener noreferrer"><code>sprites</code></a>) that runs commands in a stateful <a href="https://fly.io/sprites" target="_blank" rel="noopener noreferrer">Sprite</a> on Fly.io. See [Sprites Backend](/docs/user-guide/configuration#sprites-backend).
-
-
-``` prism-code
-hermes plugins install NousResearch/hermes-plugin-sprites --enable
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins install NousResearch/hermes-plugin-sprites --enable
 hermes config set terminal.backend sprites
-# Add SPRITES_TOKEN to ~/.hermes/.env
-```
+# Add SPRITES_TOKEN to ~/.hermes/.env</code></pre>
+</figure>
 
+### <a href="#modal-serverless-cloud" data-card="">Modal (Serverless Cloud)</a><span class="sr-only">Copy Anchor Link</span>
 
-### Modal (Serverless Cloud)<a href="#modal-serverless-cloud" class="hash-link" aria-label="Direct link to Modal (Serverless Cloud)" translate="no" title="Direct link to Modal (Serverless Cloud)">​</a>
-
-
-``` prism-code
-python -c "import pm; pm.sync_venv(['modal'], explicit=True)"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>python -c &quot;import pm; pm.sync_venv([&#39;modal&#39;], explicit=True)&quot;
 modal setup
-hermes config set terminal.backend modal
-```
+hermes config set terminal.backend modal</code></pre>
+</figure>
 
+### <a href="#vercel-sandbox" data-card="">Vercel Sandbox</a><span class="sr-only">Copy Anchor Link</span>
 
-### Vercel Sandbox<a href="#vercel-sandbox" class="hash-link" aria-label="Direct link to Vercel Sandbox" translate="no" title="Direct link to Vercel Sandbox">​</a>
-
-
-``` prism-code
-python -c "import pm; pm.sync_venv(['vercel'], explicit=True)"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>python -c &quot;import pm; pm.sync_venv([&#39;vercel&#39;], explicit=True)&quot;
 hermes config set terminal.backend vercel_sandbox
-hermes config set terminal.vercel_image vercel/sandbox/universal:latest
-```
-
+hermes config set terminal.vercel_image vercel/sandbox/universal:latest</code></pre>
+</figure>
 
 Authenticate with all three of `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, and `VERCEL_TEAM_ID`. This access-token setup is the supported path for deployments and normal long-running Hermes processes on Render, Railway, Docker, and similar hosts. Fresh sandboxes start from `terminal.vercel_image` (default `vercel/sandbox/universal:latest`; the legacy `vercel_runtime` presets are deprecated by Vercel); Hermes defaults to `/vercel/sandbox` as the remote workspace root.
 
 For one-off local development, Hermes also accepts short-lived Vercel OIDC tokens:
 
-
-``` prism-code
-VERCEL_OIDC_TOKEN="$(vc project token <project-name>)" hermes chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>VERCEL_OIDC_TOKEN=&quot;$(vc project token &lt;project-name&gt;)&quot; hermes chat</code></pre>
+</figure>
 
 From a linked Vercel project directory:
 
-
-``` prism-code
-VERCEL_OIDC_TOKEN="$(vc project token)" hermes chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>VERCEL_OIDC_TOKEN=&quot;$(vc project token)&quot; hermes chat</code></pre>
+</figure>
 
 With `container_persistent: true`, Hermes uses Vercel snapshots to preserve filesystem state across sandbox recreation for the same task. This can include Hermes-synced credentials, skills, and cache files inside the sandbox. Snapshots do not preserve live processes, PID space, or the same live sandbox identity.
 
@@ -227,24 +207,24 @@ Background terminal commands use Hermes' generic non-local process flow: spawn, 
 
 Leave `container_disk` unset or at the shared default `51200`; custom disk sizing is unsupported for Vercel Sandbox and will fail diagnostics/backend creation.
 
-### Container Resources<a href="#container-resources" class="hash-link" aria-label="Direct link to Container Resources" translate="no" title="Direct link to Container Resources">​</a>
+`container_cpu` sizes a Vercel sandbox (2048 MB of memory per vCPU), so `container_memory` applies only when `container_cpu` is `0`. When one Hermes process serves several profiles (a multi-profile gateway), each profile needs its own `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` and `VERCEL_TEAM_ID`, and `VERCEL_OIDC_TOKEN` is not used. See [Vercel Sandbox Backend](/docs/user-guide/configuration#vercel-sandbox-backend).
+
+### <a href="#container-resources" data-card="">Container Resources</a><span class="sr-only">Copy Anchor Link</span>
 
 Configure CPU, memory, disk, and persistence for all container backends:
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker  # or modal, daytona, vercel_sandbox, singularity (plugin)
   container_cpu: 1              # CPU cores (default: 1)
   container_memory: 5120        # Memory in MB (default: 5GB)
   container_disk: 51200         # Disk in MB (default: 50GB)
-  container_persistent: true    # Persist filesystem across sessions (default: true)
-```
-
+  container_persistent: true    # Persist filesystem across sessions (default: true)</code></pre>
+</figure>
 
 When `container_persistent: true`, installed packages, files, and config survive across sessions.
 
-### Container Security<a href="#container-security" class="hash-link" aria-label="Direct link to Container Security" translate="no" title="Direct link to Container Security">​</a>
+### <a href="#container-security" data-card="">Container Security</a><span class="sr-only">Copy Anchor Link</span>
 
 All container backends run with security hardening:
 
@@ -257,47 +237,43 @@ All container backends run with security hardening:
 
 Docker can optionally receive an explicit env allowlist via `terminal.docker_forward_env`, but forwarded variables are visible to commands inside the container and should be treated as exposed to that session.
 
-## Background Process Management<a href="#background-process-management" class="hash-link" aria-label="Direct link to Background Process Management" translate="no" title="Direct link to Background Process Management">​</a>
+## <a href="#background-process-management" data-card="">Background Process Management</a><span class="sr-only">Copy Anchor Link</span>
 
 Start background processes and manage them:
 
-
-``` prism-code
-terminal(command="pytest -v tests/", background=true)
-# Returns: {"session_id": "proc_abc123", "pid": 12345}
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal(command=&quot;pytest -v tests/&quot;, background=true)
+# Returns: {&quot;session_id&quot;: &quot;proc_abc123&quot;, &quot;pid&quot;: 12345}
 
 # Then manage with the process tool:
-process(action="list")       # Show all running processes
-process(action="poll", session_id="proc_abc123")   # Check status
-process(action="wait", session_id="proc_abc123")   # Block until done
-process(action="log", session_id="proc_abc123")    # Full output
-process(action="kill", session_id="proc_abc123")   # Terminate
-process(action="write", session_id="proc_abc123", data="y")  # Send input
-```
-
+process(action=&quot;list&quot;)       # Show all running processes
+process(action=&quot;poll&quot;, session_id=&quot;proc_abc123&quot;)   # Check status
+process(action=&quot;wait&quot;, session_id=&quot;proc_abc123&quot;)   # Block until done
+process(action=&quot;log&quot;, session_id=&quot;proc_abc123&quot;)    # Full output
+process(action=&quot;kill&quot;, session_id=&quot;proc_abc123&quot;)   # Terminate
+process(action=&quot;write&quot;, session_id=&quot;proc_abc123&quot;, data=&quot;y&quot;)  # Send input</code></pre>
+</figure>
 
 PTY mode (`pty=true`) enables interactive CLI tools like Codex and Claude Code.
 
 A foreground command whose only backgrounding is a trailing `&` (for example `python3 -m http.server 8765 &` or `cd app && npm start > app.log 2>&1 &`) runs as `background=true` with the `&` removed, and the result carries an `auto_backgrounded` note with the `session_id`. It goes through the same approval checks as any background command. Shapes that mix in other commands (`server & curl ...`, `a; b &`, multi-line scripts), `nohup`/`disown`/`setsid` wrappers, command substitutions (`$(...)`, backticks, `<(...)`) and commands whose approval category would change without the `&` are still refused with guidance, because Hermes cannot safely tell which part should keep running.
 
-### Repeated waits on a quiet process<a href="#repeated-waits-on-a-quiet-process" class="hash-link" aria-label="Direct link to Repeated waits on a quiet process" translate="no" title="Direct link to Repeated waits on a quiet process">​</a>
+### <a href="#repeated-waits-on-a-quiet-process" data-card="">Repeated waits on a quiet process</a><span class="sr-only">Copy Anchor Link</span>
 
 When the agent calls `process(action="wait")` or `process(action="poll")` twice in a row on a process that is still running and has printed nothing new, Hermes turns on `notify_on_complete` for that process and the result tells the agent to stop checking: the exit (code and final output) arrives later as its own message, so the agent can do other work or end its turn instead of spending a model call on every unchanged check. New output, the process exiting, or any other action on that process resets the count.
 
 This applies where a completion can reach the agent: the interactive CLI (including interactive `hermes chat -q`), the TUI and desktop app, and messaging chats. Non-interactive `hermes chat -q`, one-shot `hermes -z`, cron jobs, Kanban workers, stateless API requests and delegated subagents keep the previous behaviour because they cannot receive a later completion, as does any agent with `display.background_process_notifications: off` (completions never start an agent turn there). Checking a process whose completion goes to someone else (another session's process, or a subagent's process that was not handed off) also stays plain polling. Admin-managed settings and `${VAR}` values count. To keep plain polling everywhere, set:
 
-
-``` prism-code
-terminal:
-  process_wait_auto_notify: false
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
+  process_wait_auto_notify: false</code></pre>
+</figure>
 
 Completed background commands retain their exit status and captured output in the active agent. Resume the conversation that launched the command (or its compressed continuation), then use the original `session_id` with `process(action="log")` for output and `process(action="poll")` for exit status. Unrelated conversations and requests without a bound owning session cannot read retained receipts, even with an exact process handle. `process(action="list")` also includes retained results for the current task or conversation.
 
 Hermes keeps the newest **64 completed results**, for up to **7 days after completion**, under `logs/process-results/` in the agent's Hermes home. Each receipt contains at most the existing rolling **200,000-character output tail**, with terminal secret-redaction rules always applied, even when live-output redaction is disabled. Receipts expire on subsequent result reads or writes. Recovery does not rerun commands or replay completion notifications. This preserves work that finished while the parent was alive; it does not keep unfinished children alive after a timeout or crash.
 
-## Sudo Support<a href="#sudo-support" class="hash-link" aria-label="Direct link to Sudo Support" translate="no" title="Direct link to Sudo Support">​</a>
+## <a href="#sudo-support" data-card="">Sudo Support</a><span class="sr-only">Copy Anchor Link</span>
 
 On an interactive parent session, supported sudo commands use the masked password prompt (cached for the session). This includes literal absolute or quoted executable paths and `env` prefixes with ordinary options and assignments, such as `env -u UNUSED /usr/bin/sudo id`. Passwordless sudo does not need a prompt. You can also configure `SUDO_PASSWORD` in your agent's `.env` file on the agent machine. It is sent to whichever terminal backend runs the command, so set it to the sudo password of that backend (the remote host for SSH, the container user for Docker), not to a password that belongs to a different machine. Programs running in a container, cloud sandbox or remote backend can read the password there, so use one that is only valid in that environment, or set up passwordless sudo in its image; Hermes logs a one-time warning the first time it sends a sudo password to a backend other than the local one.
 
@@ -313,22 +289,23 @@ Delegated subagents cannot open a password prompt: their concurrent work does no
 On messaging platforms, if sudo fails, the output includes a tip to add `SUDO_PASSWORD` to `~/.hermes/.env`.
 
 
-- <a href="#available-tools" class="table-of-contents__link toc-highlight">Available Tools</a>
-- <a href="#using-toolsets" class="table-of-contents__link toc-highlight">Using Toolsets</a>
-- <a href="#tool-result-annotations" class="table-of-contents__link toc-highlight">Tool result annotations</a>
-- <a href="#terminal-backends" class="table-of-contents__link toc-highlight">Terminal Backends</a>
-  - <a href="#configuration" class="table-of-contents__link toc-highlight">Configuration</a>
-  - <a href="#shell-startup-files-and-non-interactive-commands" class="table-of-contents__link toc-highlight">Shell startup files and non-interactive commands</a>
-  - <a href="#docker-backend" class="table-of-contents__link toc-highlight">Docker Backend</a>
-  - <a href="#ssh-backend" class="table-of-contents__link toc-highlight">SSH Backend</a>
-  - <a href="#singularityapptainer" class="table-of-contents__link toc-highlight">Singularity/Apptainer</a>
-  - <a href="#sprites" class="table-of-contents__link toc-highlight">Sprites</a>
-  - <a href="#modal-serverless-cloud" class="table-of-contents__link toc-highlight">Modal (Serverless Cloud)</a>
-  - <a href="#vercel-sandbox" class="table-of-contents__link toc-highlight">Vercel Sandbox</a>
-  - <a href="#container-resources" class="table-of-contents__link toc-highlight">Container Resources</a>
-  - <a href="#container-security" class="table-of-contents__link toc-highlight">Container Security</a>
-- <a href="#background-process-management" class="table-of-contents__link toc-highlight">Background Process Management</a>
-  - <a href="#repeated-waits-on-a-quiet-process" class="table-of-contents__link toc-highlight">Repeated waits on a quiet process</a>
-- <a href="#sudo-support" class="table-of-contents__link toc-highlight">Sudo Support</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/features/tools.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/features/tool-gateway" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Tool Gateway
+
+
+Previous Page
+
+<a href="/docs/user-guide/features/document-extraction" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Document Extraction
+
+
+Next Page
 
 

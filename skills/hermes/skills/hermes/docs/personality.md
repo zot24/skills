@@ -2,11 +2,7 @@
 
 
 
-On this page
-
-
-# Personality & SOUL.md
-
+# <a href="#personality--soulmd" data-card="">Personality &amp; SOUL.md</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes Agent's personality is fully customizable. `SOUL.md` is the **primary identity** — it's the first thing in the system prompt and defines who the agent is.
 
@@ -15,25 +11,21 @@ Hermes Agent's personality is fully customizable. `SOUL.md` is the **primary ide
 
 If you want to change who Hermes is — or replace it with an entirely different agent persona — edit `SOUL.md`.
 
-## How SOUL.md works now<a href="#how-soulmd-works-now" class="hash-link" aria-label="Direct link to How SOUL.md works now" translate="no" title="Direct link to How SOUL.md works now">​</a>
+## <a href="#how-soulmd-works-now" data-card="">How SOUL.md works now</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes now seeds a default `SOUL.md` automatically in:
 
-
-``` prism-code
-~/.hermes/SOUL.md
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>~/.hermes/SOUL.md</code></pre>
+</figure>
 
 More precisely, it uses the current instance's `HERMES_HOME`, so if you run Hermes with a custom home directory, it will use:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>$HERMES_HOME/SOUL.md</code></pre>
+</figure>
 
-``` prism-code
-$HERMES_HOME/SOUL.md
-```
-
-
-### Important behavior<a href="#important-behavior" class="hash-link" aria-label="Direct link to Important behavior" translate="no" title="Direct link to Important behavior">​</a>
+### <a href="#important-behavior" data-card="">Important behavior</a><span class="sr-only">Copy Anchor Link</span>
 
 - **SOUL.md is the agent's primary identity.** It occupies slot \#1 in the system prompt, replacing the hardcoded default identity.
 - Hermes creates a starter `SOUL.md` automatically if one does not exist yet
@@ -46,7 +38,7 @@ $HERMES_HOME/SOUL.md
 
 That makes `SOUL.md` a true per-user or per-instance identity, not just an additive layer.
 
-## Why this design<a href="#why-this-design" class="hash-link" aria-label="Direct link to Why this design" translate="no" title="Direct link to Why this design">​</a>
+## <a href="#why-this-design" data-card="">Why this design</a><span class="sr-only">Copy Anchor Link</span>
 
 This keeps personality predictable.
 
@@ -56,25 +48,21 @@ That also makes it easier to teach users:
 
 - "Edit `~/.hermes/SOUL.md` to change Hermes' default personality."
 
-## Where to edit it<a href="#where-to-edit-it" class="hash-link" aria-label="Direct link to Where to edit it" translate="no" title="Direct link to Where to edit it">​</a>
+## <a href="#where-to-edit-it" data-card="">Where to edit it</a><span class="sr-only">Copy Anchor Link</span>
 
 For most users:
 
-
-``` prism-code
-~/.hermes/SOUL.md
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>~/.hermes/SOUL.md</code></pre>
+</figure>
 
 If you use a custom home:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>$HERMES_HOME/SOUL.md</code></pre>
+</figure>
 
-``` prism-code
-$HERMES_HOME/SOUL.md
-```
-
-
-## What should go in SOUL.md?<a href="#what-should-go-in-soulmd" class="hash-link" aria-label="Direct link to What should go in SOUL.md?" translate="no" title="Direct link to What should go in SOUL.md?">​</a>
+## <a href="#what-should-go-in-soulmd" data-card="">What should go in SOUL.md?</a><span class="sr-only">Copy Anchor Link</span>
 
 Use it for durable voice and personality guidance, such as:
 
@@ -94,7 +82,7 @@ Use it less for:
 
 Those belong in `AGENTS.md`, not `SOUL.md`.
 
-## Good SOUL.md content<a href="#good-soulmd-content" class="hash-link" aria-label="Direct link to Good SOUL.md content" translate="no" title="Direct link to Good SOUL.md content">​</a>
+## <a href="#good-soulmd-content" data-card="">Good SOUL.md content</a><span class="sr-only">Copy Anchor Link</span>
 
 A good SOUL file is:
 
@@ -103,11 +91,10 @@ A good SOUL file is:
 - specific enough to materially shape the voice
 - focused on communication and identity, not task-specific instructions
 
-### Example<a href="#example" class="hash-link" aria-label="Direct link to Example" translate="no" title="Direct link to Example">​</a>
+### <a href="#example" data-card="">Example</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-# Personality
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Personality
 
 You are a pragmatic senior engineer with strong taste.
 You optimize for truth, clarity, and usefulness over politeness theater.
@@ -122,17 +109,16 @@ You optimize for truth, clarity, and usefulness over politeness theater.
 ## What to avoid
 - Sycophancy
 - Hype language
-- Repeating the user's framing if it's wrong
+- Repeating the user&#39;s framing if it&#39;s wrong
 - Overexplaining obvious things
 
 ## Technical posture
 - Prefer simple systems over clever systems
 - Care about operational reality, not idealized architecture
-- Treat edge cases as part of the design, not cleanup
-```
+- Treat edge cases as part of the design, not cleanup</code></pre>
+</figure>
 
-
-## What Hermes injects into the prompt<a href="#what-hermes-injects-into-the-prompt" class="hash-link" aria-label="Direct link to What Hermes injects into the prompt" translate="no" title="Direct link to What Hermes injects into the prompt">​</a>
+## <a href="#what-hermes-injects-into-the-prompt" data-card="">What Hermes injects into the prompt</a><span class="sr-only">Copy Anchor Link</span>
 
 `SOUL.md` content goes directly into slot \#1 of the system prompt — the agent identity position. No wrapper language is added around it.
 
@@ -143,17 +129,17 @@ The content goes through:
 
 If the file is empty, whitespace-only, or cannot be read, Hermes falls back to a built-in default identity ("You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of the ask..."). This fallback also applies when `skip_context_files` is set (e.g., in subagent/delegation contexts).
 
-## Security scanning<a href="#security-scanning" class="hash-link" aria-label="Direct link to Security scanning" translate="no" title="Direct link to Security scanning">​</a>
+## <a href="#security-scanning" data-card="">Security scanning</a><span class="sr-only">Copy Anchor Link</span>
 
 `SOUL.md` is scanned like other context-bearing files for prompt injection patterns before inclusion.
 
 That means you should still keep it focused on persona/voice rather than trying to sneak in strange meta-instructions.
 
-## SOUL.md vs AGENTS.md<a href="#soulmd-vs-agentsmd" class="hash-link" aria-label="Direct link to SOUL.md vs AGENTS.md" translate="no" title="Direct link to SOUL.md vs AGENTS.md">​</a>
+## <a href="#soulmd-vs-agentsmd" data-card="">SOUL.md vs AGENTS.md</a><span class="sr-only">Copy Anchor Link</span>
 
 This is the most important distinction.
 
-### SOUL.md<a href="#soulmd" class="hash-link" aria-label="Direct link to SOUL.md" translate="no" title="Direct link to SOUL.md">​</a>
+### <a href="#soulmd" data-card="">SOUL.md</a><span class="sr-only">Copy Anchor Link</span>
 
 Use for:
 
@@ -163,7 +149,7 @@ Use for:
 - communication defaults
 - personality-level behavior
 
-### AGENTS.md<a href="#agentsmd" class="hash-link" aria-label="Direct link to AGENTS.md" translate="no" title="Direct link to AGENTS.md">​</a>
+### <a href="#agentsmd" data-card="">AGENTS.md</a><span class="sr-only">Copy Anchor Link</span>
 
 Use for:
 
@@ -178,7 +164,7 @@ A useful rule:
 - if it should follow you everywhere, it belongs in `SOUL.md`
 - if it belongs to a project, it belongs in `AGENTS.md`
 
-## SOUL.md vs `/personality`<a href="#soulmd-vs-personality" class="hash-link" aria-label="Direct link to soulmd-vs-personality" translate="no" title="Direct link to soulmd-vs-personality">​</a>
+## <a href="#soulmd-vs-personality" data-card="">SOUL.md vs <code>/personality</code></a><span class="sr-only">Copy Anchor Link</span>
 
 `SOUL.md` is your durable default personality.
 
@@ -194,9 +180,10 @@ Examples:
 - keep a pragmatic default SOUL, then use `/personality teacher` for a tutoring conversation
 - keep a concise SOUL, then use `/personality creative` for brainstorming
 
-## Built-in personalities<a href="#built-in-personalities" class="hash-link" aria-label="Direct link to Built-in personalities" translate="no" title="Direct link to Built-in personalities">​</a>
+## <a href="#built-in-personalities" data-card="">Built-in personalities</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes ships with built-in personalities you can switch to with `/personality`.
+
 
 | Name            | Description                                  |
 |-----------------|----------------------------------------------|
@@ -215,73 +202,67 @@ Hermes ships with built-in personalities you can switch to with `/personality`.
 | **philosopher** | Deep contemplation on every query            |
 | **hype**        | MAXIMUM ENERGY AND ENTHUSIASM!!!             |
 
-## Switching personalities with commands<a href="#switching-personalities-with-commands" class="hash-link" aria-label="Direct link to Switching personalities with commands" translate="no" title="Direct link to Switching personalities with commands">​</a>
 
-### CLI<a href="#cli" class="hash-link" aria-label="Direct link to CLI" translate="no" title="Direct link to CLI">​</a>
+## <a href="#switching-personalities-with-commands" data-card="">Switching personalities with commands</a><span class="sr-only">Copy Anchor Link</span>
 
+### <a href="#cli" data-card="">CLI</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-/personality
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/personality
 /personality concise
-/personality technical
-```
+/personality technical</code></pre>
+</figure>
 
+### <a href="#messaging-platforms" data-card="">Messaging platforms</a><span class="sr-only">Copy Anchor Link</span>
 
-### Messaging platforms<a href="#messaging-platforms" class="hash-link" aria-label="Direct link to Messaging platforms" translate="no" title="Direct link to Messaging platforms">​</a>
-
-
-``` prism-code
-/personality teacher
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/personality teacher</code></pre>
+</figure>
 
 These are convenient overlays, but your global `SOUL.md` still gives Hermes its persistent default personality unless the overlay meaningfully changes it.
 
-## Custom personalities in config<a href="#custom-personalities-in-config" class="hash-link" aria-label="Direct link to Custom personalities in config" translate="no" title="Direct link to Custom personalities in config">​</a>
+## <a href="#custom-personalities-in-config" data-card="">Custom personalities in config</a><span class="sr-only">Copy Anchor Link</span>
 
 Built-in personalities are always available on every surface (CLI, messaging platforms, TUI, and the desktop app). You can add your own — or override a built-in by reusing its name — in `~/.hermes/config.yaml` under `agent.personalities` (a top-level `personalities:` block works too; `agent.personalities` wins if the same name appears in both).
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   personalities:
-    codereviewer: >
+    codereviewer: &gt;
       You are a meticulous code reviewer. Identify bugs, security issues,
-      performance concerns, and unclear design choices. Be precise and constructive.
-```
-
+      performance concerns, and unclear design choices. Be precise and constructive.</code></pre>
+</figure>
 
 Then switch to it with:
 
-
-``` prism-code
-/personality codereviewer
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/personality codereviewer</code></pre>
+</figure>
 
 In the desktop app you can do the same without editing the file: open an agent's **Settings › Chat**, pick **Custom…** in the Personality menu, and give it a name and a system prompt (a description is optional). It is saved to that agent's `config.yaml` under `personalities:` and selected for new chats. While a custom personality is selected, **Edit** and **Delete** appear next to the setting.
 
 Your selection is stored as a name in `display.personality`. Personalities never touch `agent.system_prompt` — that field is reserved for a manual system prompt you write yourself, and it applies only when no personality is selected.
 
-## Resetting to the default<a href="#resetting-to-the-default" class="hash-link" aria-label="Direct link to Resetting to the default" translate="no" title="Direct link to Resetting to the default">​</a>
+## <a href="#resetting-to-the-default" data-card="">Resetting to the default</a><span class="sr-only">Copy Anchor Link</span>
 
 To cancel the active personality overlay and return to base behavior (your `SOUL.md` persona, plus `agent.system_prompt` if you set one), use any of:
 
-
-``` prism-code
-/personality none
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/personality none
 /personality default
-/personality neutral
-```
-
+/personality neutral</code></pre>
+</figure>
 
 All three clear the selection (`display.personality`) and the change takes effect on your next message. Running `/personality` with no arguments also lists `none` alongside the available presets and marks the active one.
+
+
+One-time reset on upgrade
 
 
 Older Hermes versions saved personality state inconsistently across surfaces, which could re-enable a personality you had previously turned off. On your first run after upgrading, any saved personality selection is reset to `none` once (the migration prints which personality was cleared). Re-enable it with `/personality <name>` if you still want it. Manual `agent.system_prompt` text is never touched.
 
 
-## Recommended workflow<a href="#recommended-workflow" class="hash-link" aria-label="Direct link to Recommended workflow" translate="no" title="Direct link to Recommended workflow">​</a>
+## <a href="#recommended-workflow" data-card="">Recommended workflow</a><span class="sr-only">Copy Anchor Link</span>
 
 A strong default setup is:
 
@@ -295,7 +276,7 @@ That gives you:
 - project-specific behavior where it belongs
 - temporary control when needed
 
-## How personality interacts with the full prompt<a href="#how-personality-interacts-with-the-full-prompt" class="hash-link" aria-label="Direct link to How personality interacts with the full prompt" translate="no" title="Direct link to How personality interacts with the full prompt">​</a>
+## <a href="#how-personality-interacts-with-the-full-prompt" data-card="">How personality interacts with the full prompt</a><span class="sr-only">Copy Anchor Link</span>
 
 At a high level, the prompt stack includes:
 
@@ -310,14 +291,14 @@ At a high level, the prompt stack includes:
 
 `SOUL.md` is the foundation — everything else builds on top of it.
 
-## Related docs<a href="#related-docs" class="hash-link" aria-label="Direct link to Related docs" translate="no" title="Direct link to Related docs">​</a>
+## <a href="#related-docs" data-card="">Related docs</a><span class="sr-only">Copy Anchor Link</span>
 
 - [Context Files](/docs/user-guide/features/context-files)
 - [Configuration](/docs/user-guide/configuration)
 - [Tips & Best Practices](/docs/guides/tips)
 - [SOUL.md Guide](/docs/guides/use-soul-with-hermes)
 
-## CLI appearance vs conversational personality<a href="#cli-appearance-vs-conversational-personality" class="hash-link" aria-label="Direct link to CLI appearance vs conversational personality" translate="no" title="Direct link to CLI appearance vs conversational personality">​</a>
+## <a href="#cli-appearance-vs-conversational-personality" data-card="">CLI appearance vs conversational personality</a><span class="sr-only">Copy Anchor Link</span>
 
 Conversational personality and CLI appearance are separate:
 
@@ -327,28 +308,23 @@ Conversational personality and CLI appearance are separate:
 For terminal appearance, see [Skins & Themes](/docs/user-guide/features/skins).
 
 
-- <a href="#how-soulmd-works-now" class="table-of-contents__link toc-highlight">How SOUL.md works now</a>
-  - <a href="#important-behavior" class="table-of-contents__link toc-highlight">Important behavior</a>
-- <a href="#why-this-design" class="table-of-contents__link toc-highlight">Why this design</a>
-- <a href="#where-to-edit-it" class="table-of-contents__link toc-highlight">Where to edit it</a>
-- <a href="#what-should-go-in-soulmd" class="table-of-contents__link toc-highlight">What should go in SOUL.md?</a>
-- <a href="#good-soulmd-content" class="table-of-contents__link toc-highlight">Good SOUL.md content</a>
-  - <a href="#example" class="table-of-contents__link toc-highlight">Example</a>
-- <a href="#what-hermes-injects-into-the-prompt" class="table-of-contents__link toc-highlight">What Hermes injects into the prompt</a>
-- <a href="#security-scanning" class="table-of-contents__link toc-highlight">Security scanning</a>
-- <a href="#soulmd-vs-agentsmd" class="table-of-contents__link toc-highlight">SOUL.md vs AGENTS.md</a>
-  - <a href="#soulmd" class="table-of-contents__link toc-highlight">SOUL.md</a>
-  - <a href="#agentsmd" class="table-of-contents__link toc-highlight">AGENTS.md</a>
-- <a href="#soulmd-vs-personality" class="table-of-contents__link toc-highlight">SOUL.md vs <code>/personality</code></a>
-- <a href="#built-in-personalities" class="table-of-contents__link toc-highlight">Built-in personalities</a>
-- <a href="#switching-personalities-with-commands" class="table-of-contents__link toc-highlight">Switching personalities with commands</a>
-  - <a href="#cli" class="table-of-contents__link toc-highlight">CLI</a>
-  - <a href="#messaging-platforms" class="table-of-contents__link toc-highlight">Messaging platforms</a>
-- <a href="#custom-personalities-in-config" class="table-of-contents__link toc-highlight">Custom personalities in config</a>
-- <a href="#resetting-to-the-default" class="table-of-contents__link toc-highlight">Resetting to the default</a>
-- <a href="#recommended-workflow" class="table-of-contents__link toc-highlight">Recommended workflow</a>
-- <a href="#how-personality-interacts-with-the-full-prompt" class="table-of-contents__link toc-highlight">How personality interacts with the full prompt</a>
-- <a href="#related-docs" class="table-of-contents__link toc-highlight">Related docs</a>
-- <a href="#cli-appearance-vs-conversational-personality" class="table-of-contents__link toc-highlight">CLI appearance vs conversational personality</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/features/personality.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/features/mixture-of-agents" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Mixture of Agents
+
+
+Previous Page
+
+<a href="/docs/user-guide/features/skins" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Skins & Themes
+
+
+Next Page
 
 

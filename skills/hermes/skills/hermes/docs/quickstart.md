@@ -2,19 +2,15 @@
 
 
 
-On this page
-
-
-# Hermes Agent Quickstart
-
+# <a href="#hermes-agent-quickstart" data-card="">Hermes Agent Quickstart</a><span class="sr-only">Copy Anchor Link</span>
 
 Python dependency commands on this page use a [PM-prepared source checkout](/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
 This guide gets you from zero to a working Hermes setup that survives real use. Install, choose a provider, verify a working chat, and know exactly what to do when something breaks.
 
-## Prefer to watch?<a href="#prefer-to-watch" class="hash-link" aria-label="Direct link to Prefer to watch?" translate="no" title="Direct link to Prefer to watch?">​</a>
+## <a href="#prefer-to-watch" data-card="">Prefer to watch?</a><span class="sr-only">Copy Anchor Link</span>
 
-**Onchain AI Garage** put together a Masterclass walkthrough of installation, setup, and basic commands — a good companion to this page if you'd rather follow along on video. For more, see the full <a href="https://www.youtube.com/playlist?list=PLmpUb_PWAkDxewld5ZYyKifuHxgIbiq2d" target="_blank" rel="noopener noreferrer">Hermes Agent Tutorials &amp; Use Cases</a> playlist.
+**Onchain AI Garage** put together a Masterclass walkthrough of installation, setup, and basic commands — a good companion to this page if you'd rather follow along on video. For more, see the full <a href="https://www.youtube.com/playlist?list=PLmpUb_PWAkDxewld5ZYyKifuHxgIbiq2d" target="_blank" rel="noreferrer noopener">Hermes Agent Tutorials &amp; Use Cases</a> playlist.
 
 
 # An error occurred.
@@ -23,16 +19,17 @@ This guide gets you from zero to a working Hermes setup that survives real use. 
 Unable to execute JavaScript.
 
 
-## Who this is for<a href="#who-this-is-for" class="hash-link" aria-label="Direct link to Who this is for" translate="no" title="Direct link to Who this is for">​</a>
+## <a href="#who-this-is-for" data-card="">Who this is for</a><span class="sr-only">Copy Anchor Link</span>
 
 - Brand new and want the shortest path to a working setup
 - Switching providers and don't want to lose time to config mistakes
 - Setting up Hermes for a team, bot, or always-on workflow
 - Tired of "it installed, but it still does nothing"
 
-## The fastest path<a href="#the-fastest-path" class="hash-link" aria-label="Direct link to The fastest path" translate="no" title="Direct link to The fastest path">​</a>
+## <a href="#the-fastest-path" data-card="">The fastest path</a><span class="sr-only">Copy Anchor Link</span>
 
 Pick the row that matches your goal:
+
 
 | Goal | Do this first | Then do this |
 |----|----|----|
@@ -42,69 +39,67 @@ Pick the row that matches your goal:
 | I want a local or self-hosted model | `hermes model` → custom endpoint | Verify the endpoint, model name, and context length |
 | I want multi-provider fallback | `hermes model` first | Add routing and fallback only after the base chat works |
 
+
 **Rule of thumb:** if Hermes cannot complete a normal chat, do not add more features yet. Get one clean conversation working first, then layer on gateway, cron, skills, voice, or routing.
 
 ------------------------------------------------------------------------
 
-## 1. Install Hermes Agent<a href="#1-install-hermes-agent" class="hash-link" aria-label="Direct link to 1. Install Hermes Agent" translate="no" title="Direct link to 1. Install Hermes Agent">​</a>
+## <a href="#1-install-hermes-agent" data-card="">1. Install Hermes Agent</a><span class="sr-only">Copy Anchor Link</span>
 
-### With the Hermes Desktop installer on macOS or Windows (recommended)<a href="#with-the-hermes-desktop-installer-on-macos-or-windows-recommended" class="hash-link" aria-label="Direct link to With the Hermes Desktop installer on macOS or Windows (recommended)" translate="no" title="Direct link to With the Hermes Desktop installer on macOS or Windows (recommended)">​</a>
+### <a href="#with-the-hermes-desktop-installer-on-macos-or-windows-recommended" data-card="">With the Hermes Desktop installer on macOS or Windows (recommended)</a><span class="sr-only">Copy Anchor Link</span>
 
-To easily install the command-line and desktop applications, <a href="https://hermesagent.com/" target="_blank" rel="noopener noreferrer">download the Hermes Desktop installer</a> from our website and run it.
+To easily install the command-line and desktop applications, <a href="https://hermesagent.com/" target="_blank" rel="noreferrer noopener">download the Hermes Desktop installer</a> from our website and run it.
 
-### Without Hermes Desktop:<a href="#without-hermes-desktop" class="hash-link" aria-label="Direct link to Without Hermes Desktop:" translate="no" title="Direct link to Without Hermes Desktop:">​</a>
+### <a href="#without-hermes-desktop" data-card="">Without Hermes Desktop:</a><span class="sr-only">Copy Anchor Link</span>
 
 For a command-line only install without Hermes Desktop, run:
 
 For aarch64 Android devices, use the separate [Termux APT guide](/docs/getting-started/termux).
 
-#### Linux / macOS / WSL2<a href="#linux--macos--wsl2" class="hash-link" aria-label="Direct link to Linux / macOS / WSL2" translate="no" title="Direct link to Linux / macOS / WSL2">​</a>
+#### <a href="#linux--macos--wsl2" data-card="">Linux / macOS / WSL2</a><span class="sr-only">Copy Anchor Link</span>
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>curl -fsSL https://hermesagent.com/install.sh | bash</code></pre>
+</figure>
 
-``` prism-code
-curl -fsSL https://hermesagent.com/install.sh | bash
-```
-
-
-#### Windows (native)<a href="#windows-native" class="hash-link" aria-label="Direct link to Windows (native)" translate="no" title="Direct link to Windows (native)">​</a>
+#### <a href="#windows-native" data-card="">Windows (native)</a><span class="sr-only">Copy Anchor Link</span>
 
 Run in powershell:
 
-
-``` prism-code
-iex (irm https://hermesagent.com/install.ps1) 
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>iex (irm https://hermesagent.com/install.ps1) </code></pre>
+</figure>
 
 After it finishes, reload your shell:
 
-
-``` prism-code
-source ~/.bashrc   # or source ~/.zshrc
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>source ~/.bashrc   # or source ~/.zshrc</code></pre>
+</figure>
 
 For detailed installation options, prerequisites, and troubleshooting, see the [Installation guide](/docs/getting-started/installation).
 
-## 2. Choose a Provider<a href="#2-choose-a-provider" class="hash-link" aria-label="Direct link to 2. Choose a Provider" translate="no" title="Direct link to 2. Choose a Provider">​</a>
+## <a href="#2-choose-a-provider" data-card="">2. Choose a Provider</a><span class="sr-only">Copy Anchor Link</span>
 
 The single most important setup step. Use `hermes model` to walk through the choice interactively:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes model</code></pre>
+</figure>
 
-``` prism-code
-hermes model
-```
+
+Easiest path: Nous Portal
 
 
 One subscription covers 300+ models plus the [Tool Gateway](/docs/user-guide/features/tool-gateway) (web search, image generation, TTS, cloud browser). On a fresh install:
 
-
-``` prism-code
-hermes setup --portal
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes setup --portal</code></pre>
+</figure>
 
 That logs you in, sets Nous as your provider, and turns on the Tool Gateway in one command.
+
+
+Setup modes
 
 
 Coming from OpenClaw, Claude Code, Codex CLI or Cursor? When a fresh `hermes setup` finds one of them on your computer it first offers to import your setup (it installs the `agent-importers` plugin for that; see [Import from Other Agents](/docs/user-guide/import-from-other-agents)).
@@ -123,6 +118,7 @@ Blank Slate writes an explicit `platform_toolsets.cli` list plus `agent.disabled
 
 
 Good defaults:
+
 
 | Provider | What it is | How to set up |
 |----|----|----|
@@ -165,7 +161,11 @@ Good defaults:
 | **Vercel AI Gateway** | Vercel AI Gateway routing | Set `AI_GATEWAY_API_KEY` |
 | **Custom Endpoint** | VLLM, SGLang, Ollama, or any OpenAI-compatible API | Set base URL + API key |
 
+
 For most first-time users: choose a provider, accept the defaults unless you know why you're changing them. The full provider catalog with env vars and setup steps lives on the [Providers](/docs/integrations/providers) page.
+
+
+Minimum context: 64K tokens
 
 
 Hermes Agent requires a model with at least **64,000 tokens** of context. Models with smaller windows cannot maintain enough working memory for multi-step tool-calling workflows and will be rejected at startup. Most hosted models (Claude, GPT, Gemini, Qwen, DeepSeek) meet this easily. If you're running a local model, set its context size to at least 64K (e.g. `--ctx-size 65536` for llama.cpp or `-c 65536` for Ollama).
@@ -174,7 +174,7 @@ Hermes Agent requires a model with at least **64,000 tokens** of context. Models
 You can switch providers at any time with `hermes model` — no lock-in. For a full list of all supported providers and setup details, see [AI Providers](/docs/integrations/providers).
 
 
-### How settings are stored<a href="#how-settings-are-stored" class="hash-link" aria-label="Direct link to How settings are stored" translate="no" title="Direct link to How settings are stored">​</a>
+### <a href="#how-settings-are-stored" data-card="">How settings are stored</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes separates secrets from normal config:
 
@@ -183,45 +183,41 @@ Hermes separates secrets from normal config:
 
 The easiest way to set values correctly is through the CLI:
 
-
-``` prism-code
-hermes config set model anthropic/claude-opus-4.6
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config set model anthropic/claude-opus-4.6
 hermes config set terminal.backend docker
-hermes config set OPENROUTER_API_KEY sk-or-...
-```
-
+hermes config set OPENROUTER_API_KEY sk-or-...</code></pre>
+</figure>
 
 The right value goes to the right file automatically.
 
-## 3. Run Your First Chat<a href="#3-run-your-first-chat" class="hash-link" aria-label="Direct link to 3. Run Your First Chat" translate="no" title="Direct link to 3. Run Your First Chat">​</a>
+## <a href="#3-run-your-first-chat" data-card="">3. Run Your First Chat</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes            # classic CLI
-hermes --tui      # modern TUI (recommended)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes            # classic CLI
+hermes --tui      # modern TUI (recommended)</code></pre>
+</figure>
 
 You'll see a welcome banner with your model, available tools, and skills. Use a prompt that's specific and easy to verify:
+
+
+Pick your interface
 
 
 Hermes ships with two terminal interfaces: the classic `prompt_toolkit` CLI and a newer [TUI](/docs/user-guide/tui) with modal overlays, mouse selection, and non-blocking input. Both share the same sessions, slash commands, and config — try each with `hermes` vs `hermes --tui`.
 
 
-``` prism-code
-Summarize this repo in 5 bullets and tell me what the main entrypoint is.
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Summarize this repo in 5 bullets and tell me what the main entrypoint is.</code></pre>
+</figure>
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Check my current directory and tell me what looks like the main project file.</code></pre>
+</figure>
 
-``` prism-code
-Check my current directory and tell me what looks like the main project file.
-```
-
-
-``` prism-code
-Help me set up a clean GitHub PR workflow for this codebase.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Help me set up a clean GitHub PR workflow for this codebase.</code></pre>
+</figure>
 
 **What success looks like:**
 
@@ -232,34 +228,31 @@ Help me set up a clean GitHub PR workflow for this codebase.
 
 If that works, you're past the hardest part.
 
-## 4. Verify Sessions Work<a href="#4-verify-sessions-work" class="hash-link" aria-label="Direct link to 4. Verify Sessions Work" translate="no" title="Direct link to 4. Verify Sessions Work">​</a>
+## <a href="#4-verify-sessions-work" data-card="">4. Verify Sessions Work</a><span class="sr-only">Copy Anchor Link</span>
 
 Before moving on, make sure resume works:
 
-
-``` prism-code
-hermes --continue    # Resume the most recent session
-hermes -c            # Short form
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes --continue    # Resume the most recent session
+hermes -c            # Short form</code></pre>
+</figure>
 
 That should bring you back to the session you just had. If it doesn't, check whether you're in the same agent and whether the session actually saved. This matters later when you're juggling multiple setups or machines.
 
-## 5. Try Key Features<a href="#5-try-key-features" class="hash-link" aria-label="Direct link to 5. Try Key Features" translate="no" title="Direct link to 5. Try Key Features">​</a>
+## <a href="#5-try-key-features" data-card="">5. Try Key Features</a><span class="sr-only">Copy Anchor Link</span>
 
-### Use the terminal<a href="#use-the-terminal" class="hash-link" aria-label="Direct link to Use the terminal" translate="no" title="Direct link to Use the terminal">​</a>
+### <a href="#use-the-terminal" data-card="">Use the terminal</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-❯ What's my disk usage? Show the top 5 largest directories.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>❯ What&#39;s my disk usage? Show the top 5 largest directories.</code></pre>
+</figure>
 
 The agent runs terminal commands on your behalf and shows results.
 
-### Slash commands<a href="#slash-commands" class="hash-link" aria-label="Direct link to Slash commands" translate="no" title="Direct link to Slash commands">​</a>
+### <a href="#slash-commands" data-card="">Slash commands</a><span class="sr-only">Copy Anchor Link</span>
 
 Type `/` to see an autocomplete dropdown of all commands:
+
 
 | Command               | What it does                |
 |-----------------------|-----------------------------|
@@ -269,52 +262,49 @@ Type `/` to see an autocomplete dropdown of all commands:
 | `/personality pirate` | Try a fun personality       |
 | `/save`               | Save the conversation       |
 
-### Multi-line input<a href="#multi-line-input" class="hash-link" aria-label="Direct link to Multi-line input" translate="no" title="Direct link to Multi-line input">​</a>
+
+### <a href="#multi-line-input" data-card="">Multi-line input</a><span class="sr-only">Copy Anchor Link</span>
 
 Press `Alt+Enter`, `Ctrl+J`, or `Shift+Enter` to add a new line. `Shift+Enter` requires a terminal that sends it as a distinct sequence (Kitty / foot / WezTerm / Ghostty by default; iTerm2 / Alacritty / VS Code terminal once the Kitty keyboard protocol is enabled). `Alt+Enter` and `Ctrl+J` work in every terminal.
 
-### Interrupt the agent<a href="#interrupt-the-agent" class="hash-link" aria-label="Direct link to Interrupt the agent" translate="no" title="Direct link to Interrupt the agent">​</a>
+### <a href="#interrupt-the-agent" data-card="">Interrupt the agent</a><span class="sr-only">Copy Anchor Link</span>
 
 If the agent is taking too long, type a new message and press Enter — it interrupts the current task and switches to your new instructions. `Ctrl+C` also works.
 
-## 6. Add the Next Layer<a href="#6-add-the-next-layer" class="hash-link" aria-label="Direct link to 6. Add the Next Layer" translate="no" title="Direct link to 6. Add the Next Layer">​</a>
+## <a href="#6-add-the-next-layer" data-card="">6. Add the Next Layer</a><span class="sr-only">Copy Anchor Link</span>
 
 Only after the base chat works. Pick what you need:
 
-### Bot or shared assistant<a href="#bot-or-shared-assistant" class="hash-link" aria-label="Direct link to Bot or shared assistant" translate="no" title="Direct link to Bot or shared assistant">​</a>
+### <a href="#bot-or-shared-assistant" data-card="">Bot or shared assistant</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway setup    # Interactive platform configuration
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway setup    # Interactive platform configuration</code></pre>
+</figure>
 
 Connect [Telegram](/docs/user-guide/messaging/telegram), [Discord](/docs/user-guide/messaging/discord), [Slack](/docs/user-guide/messaging/slack), [WhatsApp](/docs/user-guide/messaging/whatsapp), [Signal](/docs/user-guide/messaging/signal), [Email](/docs/user-guide/messaging/email), [Home Assistant](/docs/user-guide/messaging/homeassistant) (plugin), or [Microsoft Teams](/docs/user-guide/messaging/teams).
 
-### Automation and tools<a href="#automation-and-tools" class="hash-link" aria-label="Direct link to Automation and tools" translate="no" title="Direct link to Automation and tools">​</a>
+### <a href="#automation-and-tools" data-card="">Automation and tools</a><span class="sr-only">Copy Anchor Link</span>
 
 - `hermes tools` — tune tool access per platform
 - `hermes skills` — browse and install reusable workflows
 - Cron — only after your bot or CLI setup is stable
 
-### Sandboxed terminal<a href="#sandboxed-terminal" class="hash-link" aria-label="Direct link to Sandboxed terminal" translate="no" title="Direct link to Sandboxed terminal">​</a>
+### <a href="#sandboxed-terminal" data-card="">Sandboxed terminal</a><span class="sr-only">Copy Anchor Link</span>
 
 For safety, run the agent in a Docker container or on a remote server:
 
-
-``` prism-code
-hermes config set terminal.backend docker    # Docker isolation
-hermes config set terminal.backend ssh       # Remote server
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config set terminal.backend docker    # Docker isolation
+hermes config set terminal.backend ssh       # Remote server</code></pre>
+</figure>
 
 For Docker sandboxes, you can also enable the **egress credential-injection proxy** so the sandbox never sees your real API keys — only opaque proxy tokens that work exclusively from behind a local TLS-intercepting daemon. See [Egress proxy](/docs/user-guide/egress/iron-proxy). Setup is `hermes egress setup && hermes egress start`; `hermes setup terminal` also points Docker users at it. Modal, SSH, Daytona, and Singularity are not wired yet.
 
-### Voice mode<a href="#voice-mode" class="hash-link" aria-label="Direct link to Voice mode" translate="no" title="Direct link to Voice mode">​</a>
+### <a href="#voice-mode" data-card="">Voice mode</a><span class="sr-only">Copy Anchor Link</span>
 
 Run `hermes tools` and configure the Voice providers. Then enable `/voice on` in the CLI and press `Ctrl+B` to record. PM handles missing supported requirements; a dependency change can require a restart. Local Faster-Whisper is not available on every architecture. See [Voice Mode](/docs/user-guide/features/voice-mode).
 
-### Skills<a href="#skills" class="hash-link" aria-label="Direct link to Skills" translate="no" title="Direct link to Skills">​</a>
+### <a href="#skills" data-card="">Skills</a><span class="sr-only">Copy Anchor Link</span>
 
 Skills are on-demand instruction documents that teach Hermes how to do a specific task — deploy to Kubernetes, open a GitHub PR, fine-tune a model, search for GIFs. Each is a `SKILL.md` file with a name, a description, and a step-by-step procedure. The agent reads the short descriptions for free and only loads a skill's full content when a task actually calls for it, so adding skills doesn't bloat every request.
 
@@ -322,52 +312,44 @@ Hermes ships with a catalog of bundled skills already installed in `~/.hermes/sk
 
 **Browse and install from the hub:**
 
-
-``` prism-code
-hermes skills browse                      # list everything available
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes skills browse                      # list everything available
 hermes skills search kubernetes           # find skills by keyword
-hermes skills install openai/skills/k8s   # install one (runs a security scan first)
-```
-
+hermes skills install openai/skills/k8s   # install one (runs a security scan first)</code></pre>
+</figure>
 
 The install argument is a `source/path` slug from the hub — `openai/skills/k8s` means the `k8s` skill from OpenAI's catalog. `hermes skills browse` shows the exact slugs to use.
 
 **Use a skill** — every installed skill becomes a slash command automatically:
 
-
-``` prism-code
-/k8s deploy the staging manifest          # run the skill with a request
-/k8s                                       # load it and let Hermes ask what you need
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/k8s deploy the staging manifest          # run the skill with a request
+/k8s                                       # load it and let Hermes ask what you need</code></pre>
+</figure>
 
 This works in the CLI and in any connected messaging platform. You don't have to install everything up front — the agent picks the right bundled skill on its own during normal conversation when a task matches one.
 
 See [Skills System](/docs/user-guide/features/skills) for writing your own, external skill directories, and the full hub source list.
 
-### MCP servers<a href="#mcp-servers" class="hash-link" aria-label="Direct link to MCP servers" translate="no" title="Direct link to MCP servers">​</a>
+### <a href="#mcp-servers" data-card="">MCP servers</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-# Add to ~/.hermes/config.yaml
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Add to ~/.hermes/config.yaml
 mcp_servers:
   github:
     command: npx
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_xxx"
-```
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;ghp_xxx&quot;</code></pre>
+</figure>
 
-
-### Editor integration (ACP)<a href="#editor-integration-acp" class="hash-link" aria-label="Direct link to Editor integration (ACP)" translate="no" title="Direct link to Editor integration (ACP)">​</a>
+### <a href="#editor-integration-acp" data-card="">Editor integration (ACP)</a><span class="sr-only">Copy Anchor Link</span>
 
 ACP support ships with the standard `[all]` extras, so the curl installer already includes it. Just run:
 
-
-``` prism-code
-hermes acp
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes acp</code></pre>
+</figure>
 
 (If you installed without `[all]`, run `cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"` first.)
 
@@ -375,9 +357,10 @@ See [ACP Editor Integration](/docs/user-guide/features/acp).
 
 ------------------------------------------------------------------------
 
-## Common Failure Modes<a href="#common-failure-modes" class="hash-link" aria-label="Direct link to Common Failure Modes" translate="no" title="Direct link to Common Failure Modes">​</a>
+## <a href="#common-failure-modes" data-card="">Common Failure Modes</a><span class="sr-only">Copy Anchor Link</span>
 
 These are the problems that waste the most time:
+
 
 | Symptom | Likely cause | Fix |
 |----|----|----|
@@ -388,7 +371,8 @@ These are the problems that waste the most time:
 | Model unavailable or odd fallback behavior | Provider routing or fallback settings are too aggressive | Keep routing off until the base provider is stable |
 | `hermes doctor` flags config problems | Config values are missing or stale | Fix the config, retest a plain chat before adding features |
 
-## Recovery Toolkit<a href="#recovery-toolkit" class="hash-link" aria-label="Direct link to Recovery Toolkit" translate="no" title="Direct link to Recovery Toolkit">​</a>
+
+## <a href="#recovery-toolkit" data-card="">Recovery Toolkit</a><span class="sr-only">Copy Anchor Link</span>
 
 When something feels off, use this order:
 
@@ -403,7 +387,8 @@ That sequence gets you from "broken vibes" back to a known state fast.
 
 ------------------------------------------------------------------------
 
-## Quick Reference<a href="#quick-reference" class="hash-link" aria-label="Direct link to Quick Reference" translate="no" title="Direct link to Quick Reference">​</a>
+## <a href="#quick-reference" data-card="">Quick Reference</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Command             | Description                                       |
 |---------------------|---------------------------------------------------|
@@ -416,12 +401,13 @@ That sequence gets you from "broken vibes" back to a known state fast.
 | `hermes gateway`    | Start the messaging gateway                       |
 | `hermes --continue` | Resume last session                               |
 
-## Next Steps<a href="#next-steps" class="hash-link" aria-label="Direct link to Next Steps" translate="no" title="Direct link to Next Steps">​</a>
+
+## <a href="#next-steps" data-card="">Next Steps</a><span class="sr-only">Copy Anchor Link</span>
 
 - **[User Stories](/docs/user-stories)**: real setups from the community, a good place to start if you're not sure what to hand Hermes first
 - **[CLI Guide](/docs/user-guide/cli)** — Master the terminal interface
 - **[Configuration](/docs/user-guide/configuration)** — Customize your setup
-- **[Messaging Gateway](/docs/user-guide/messaging/)** — Connect Telegram, Discord, Slack, WhatsApp, Signal, Email, Home Assistant, Teams, and more
+- **[Messaging Gateway](/docs/user-guide/messaging)** — Connect Telegram, Discord, Slack, WhatsApp, Signal, Email, Home Assistant, Teams, and more
 - **[Tools & Toolsets](/docs/user-guide/features/tools)** — Explore available capabilities
 - **[AI Providers](/docs/integrations/providers)** — Full provider list and setup details
 - **[Skills System](/docs/user-guide/features/skills)** — Reusable workflows and knowledge
@@ -429,32 +415,23 @@ That sequence gets you from "broken vibes" back to a known state fast.
 - **[Moving to another machine](/docs/reference/faq#exporting-hermes-to-another-machine)** — `hermes backup` migrates your whole setup (or [a single agent](/docs/reference/faq#moving-a-single-profile-to-another-machine)); no need to rebuild from scratch
 
 
-- <a href="#prefer-to-watch" class="table-of-contents__link toc-highlight">Prefer to watch?</a>
-- <a href="#who-this-is-for" class="table-of-contents__link toc-highlight">Who this is for</a>
-- <a href="#the-fastest-path" class="table-of-contents__link toc-highlight">The fastest path</a>
-- <a href="#1-install-hermes-agent" class="table-of-contents__link toc-highlight">1. Install Hermes Agent</a>
-  - <a href="#with-the-hermes-desktop-installer-on-macos-or-windows-recommended" class="table-of-contents__link toc-highlight">With the Hermes Desktop installer on macOS or Windows (recommended)</a>
-  - <a href="#without-hermes-desktop" class="table-of-contents__link toc-highlight">Without Hermes Desktop:</a>
-- <a href="#2-choose-a-provider" class="table-of-contents__link toc-highlight">2. Choose a Provider</a>
-  - <a href="#how-settings-are-stored" class="table-of-contents__link toc-highlight">How settings are stored</a>
-- <a href="#3-run-your-first-chat" class="table-of-contents__link toc-highlight">3. Run Your First Chat</a>
-- <a href="#4-verify-sessions-work" class="table-of-contents__link toc-highlight">4. Verify Sessions Work</a>
-- <a href="#5-try-key-features" class="table-of-contents__link toc-highlight">5. Try Key Features</a>
-  - <a href="#use-the-terminal" class="table-of-contents__link toc-highlight">Use the terminal</a>
-  - <a href="#slash-commands" class="table-of-contents__link toc-highlight">Slash commands</a>
-  - <a href="#multi-line-input" class="table-of-contents__link toc-highlight">Multi-line input</a>
-  - <a href="#interrupt-the-agent" class="table-of-contents__link toc-highlight">Interrupt the agent</a>
-- <a href="#6-add-the-next-layer" class="table-of-contents__link toc-highlight">6. Add the Next Layer</a>
-  - <a href="#bot-or-shared-assistant" class="table-of-contents__link toc-highlight">Bot or shared assistant</a>
-  - <a href="#automation-and-tools" class="table-of-contents__link toc-highlight">Automation and tools</a>
-  - <a href="#sandboxed-terminal" class="table-of-contents__link toc-highlight">Sandboxed terminal</a>
-  - <a href="#voice-mode" class="table-of-contents__link toc-highlight">Voice mode</a>
-  - <a href="#skills" class="table-of-contents__link toc-highlight">Skills</a>
-  - <a href="#mcp-servers" class="table-of-contents__link toc-highlight">MCP servers</a>
-  - <a href="#editor-integration-acp" class="table-of-contents__link toc-highlight">Editor integration (ACP)</a>
-- <a href="#common-failure-modes" class="table-of-contents__link toc-highlight">Common Failure Modes</a>
-- <a href="#recovery-toolkit" class="table-of-contents__link toc-highlight">Recovery Toolkit</a>
-- <a href="#quick-reference" class="table-of-contents__link toc-highlight">Quick Reference</a>
-- <a href="#next-steps" class="table-of-contents__link toc-highlight">Next Steps</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/getting-started/quickstart.mdx" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-stories" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+User Stories & Use Cases
+
+
+Previous Page
+
+<a href="/docs/getting-started/installation" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Installation
+
+
+Next Page
 
 

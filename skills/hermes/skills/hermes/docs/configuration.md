@@ -2,25 +2,23 @@
 
 
 
-On this page
-
-
-# Hermes Agent Configuration
-
+# <a href="#hermes-agent-configuration" data-card="">Hermes Agent Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
 Python dependency commands on this page use a [PM-prepared source checkout](/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
 All settings are stored in the `~/.hermes/` directory for easy access.
 
 
+Easiest path to a working `config.yaml`
+
+
 Run `hermes setup --portal` — one OAuth gets you a model provider and all four Tool Gateway tools without hand-editing YAML. Portal subscribers also get 10% off token-billed providers. See [Nous Portal](/docs/integrations/nous-portal).
 
 
-## Directory Structure<a href="#directory-structure" class="hash-link" aria-label="Direct link to Directory Structure" translate="no" title="Direct link to Directory Structure">​</a>
+## <a href="#directory-structure" data-card="">Directory Structure</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-~/.hermes/
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>~/.hermes/
 ├── config.yaml     # Settings (model, terminal, TTS, compression, etc.)
 ├── .env            # API keys and secrets
 ├── auth.json       # OAuth provider credentials (Nous Portal, etc.)
@@ -29,15 +27,13 @@ Run `hermes setup --portal` — one OAuth gets you a model provider and all four
 ├── skills/         # Agent-created skills (managed via skill_manage tool)
 ├── cron/           # Scheduled jobs
 ├── sessions/       # Gateway sessions
-└── logs/           # Logs (errors.log, gateway.log — secrets auto-redacted)
-```
+└── logs/           # Logs (errors.log, gateway.log — secrets auto-redacted)</code></pre>
+</figure>
 
+## <a href="#managing-configuration" data-card="">Managing Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
-## Managing Configuration<a href="#managing-configuration" class="hash-link" aria-label="Direct link to Managing Configuration" translate="no" title="Direct link to Managing Configuration">​</a>
-
-
-``` prism-code
-hermes config              # View current configuration
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config              # View current configuration
 hermes config edit         # Open config.yaml in your editor
 hermes config get KEY      # Print a resolved value
 hermes config set KEY VAL  # Set a specific value
@@ -50,14 +46,14 @@ hermes config get model
 hermes config set model anthropic/claude-opus-4
 hermes config set terminal.backend docker
 hermes config unset terminal.backend
-hermes config set OPENROUTER_API_KEY sk-or-...  # Saves to .env
-```
+hermes config set OPENROUTER_API_KEY sk-or-...  # Saves to .env</code></pre>
+</figure>
 
 
 The `hermes config set` command automatically routes values to the right file — every `UPPER_SNAKE` name (`OPENROUTER_API_KEY`, `DISCORD_HOME_CHANNEL`, `TELEGRAM_GROUP_ALLOWED_USERS`, `HERMES_TIMEZONE`, …) is an environment variable and is saved to `.env`, never to `config.yaml`; dotted settings go to `config.yaml`. Any other `UPPER_SNAKE` name is saved to `.env` as-is (it is exported to the process environment for plugins and skills); names on the env writer's denylist (`HERMES_YOLO_MODE`, `PATH`, …) are refused. A known key written under the wrong prefix (`gateway.discord.foo`, where `discord.foo` is itself a known key) is refused with a did-you-mean before anything is written; pass `--force` to write it anyway. Any other unknown path under a known section (a typo such as `agent.max_turnz`, or a runtime-read key with no seeded default) is written together with a did-you-mean notice, since the schema alone cannot tell the two apart. `hermes config get` on such a path prints the value from your file together with a stderr notice that Hermes may not read it, so a leftover key cannot silently pass for a live setting.
 
 
-## Configuration Precedence<a href="#configuration-precedence" class="hash-link" aria-label="Direct link to Configuration Precedence" translate="no" title="Direct link to Configuration Precedence">​</a>
+## <a href="#configuration-precedence" data-card="">Configuration Precedence</a><span class="sr-only">Copy Anchor Link</span>
 
 Settings are resolved in this order (highest priority first):
 
@@ -67,12 +63,16 @@ Settings are resolved in this order (highest priority first):
 4.  **Built-in defaults** — hardcoded safe defaults when nothing else is set
 
 
+Rule of Thumb
+
+
 Secrets (API keys, bot tokens, passwords) go in `.env`. Everything else (model, terminal backend, compression settings, memory limits, toolsets) goes in `config.yaml`. When both are set, `config.yaml` wins for non-secret settings.
 
 
-### Credentials written by Hermes<a href="#credentials-written-by-hermes" class="hash-link" aria-label="Direct link to Credentials written by Hermes" translate="no" title="Direct link to Credentials written by Hermes">​</a>
+### <a href="#credentials-written-by-hermes" data-card="">Credentials written by Hermes</a><span class="sr-only">Copy Anchor Link</span>
 
 When Hermes itself writes a credential for a config field, the value goes to the agent's `.env` and `config.yaml` gets only a reference to it. This covers `hermes config set` on these fields, the dashboard / desktop model and auxiliary pickers, and the `hermes model` custom-endpoint and auxiliary flows:
+
 
 | Field | Saved in `.env` as | `config.yaml` stores |
 |----|----|----|
@@ -84,6 +84,7 @@ When Hermes itself writes a credential for a config field, the value goes to the
 | `custom_providers.<N>.api_key` (`hermes config set`) | the entry's `HERMES_CUSTOM_..._API_KEY` (an entry without a `base_url` uses its name: `HERMES_PROVIDER_<NAME>_<HASH>_API_KEY`) | `${...}` |
 | `providers.<name>.api_key` (`hermes config set`), a dashboard Custom Endpoints entry | `HERMES_PROVIDER_<NAME>_<HASH>_API_KEY` | `${...}` |
 
+
 The path segment is only added when it is something other than `/v1`. A plugin task key that is not all lowercase (`My_Task`) also gets `_<HASH>`, so it never shares a variable with `my_task`. `<HASH>` is 8 hex characters derived from the exact endpoint URL (or provider name), so endpoints whose names look alike, such as `my-host.com` and `my.host.com`, never share a variable. Hermes refuses to overwrite a variable that another endpoint in `config.yaml` already reads with a different key. A value you type as a reference (`hermes config set model.api_key '${MY_KEY}'`) is stored as you typed it. These variables are always stripped from terminal and subprocess environments, even when `env_passthrough` lists them or `inherit_credentials` is on. With a remote config backend, which does not share `.env` between hosts, values are stored as given.
 
 A running gateway re-reads `.env` at the start of every turn, so its next message uses a newly saved key without a restart. A process that read `.env` only at startup and is not driven by gateway turns picks the key up after `/reload` or a restart; until then, an auxiliary task whose key was just saved sends the unexpanded `${VAR}` text as the key.
@@ -91,40 +92,38 @@ A running gateway re-reads `.env` at the start of every turn, so its next messag
 Inline credentials already in `config.yaml` still work and are not migrated, but they are discouraged. Move one by hand with `hermes config set <field> <value>`, which rewrites it as a reference.
 
 
+Org deployments
+
+
 An administrator can pin specific config and secret values that a standard user cannot override, via a system-level managed directory. See [Managed Scope](/docs/user-guide/managed-scope).
 
 
-## Runtime Limits<a href="#runtime-limits" class="hash-link" aria-label="Direct link to Runtime Limits" translate="no" title="Direct link to Runtime Limits">​</a>
+## <a href="#runtime-limits" data-card="">Runtime Limits</a><span class="sr-only">Copy Anchor Link</span>
 
 Long-running Hermes server surfaces (including the gateway and `hermes serve --isolated`) apply the configured `RLIMIT_NOFILE` soft limit during startup when the operating system supports it:
 
-
-``` prism-code
-runtime:
-  nofile_soft_limit: 4096
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>runtime:
+  nofile_soft_limit: 4096</code></pre>
+</figure>
 
 The default is `4096`. Hermes clamps the target to the operating system's hard limit and never lowers a process that already has a higher soft limit. Set the value to `0`, `false`, or `null` to disable the adjustment. On Windows and in sandboxes where the limit cannot be changed, startup continues without changing the limit.
 
 On Linux with glibc, the gateway, `hermes serve` and `hermes dashboard` also cap the number of malloc arenas the process may create:
 
-
-``` prism-code
-runtime:
-  malloc_arena_max: 4
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>runtime:
+  malloc_arena_max: 4</code></pre>
+</figure>
 
 glibc otherwise hands every new thread its own arena, up to eight per CPU core, and keeps each arena's freed pages; a long-running gateway with many short-lived worker threads ends up holding hundreds of MB of free-but-unreturned memory. The cap is set at startup, before the server starts any thread, and applies only to the Hermes server process itself — commands it runs (terminal tools, MCP servers, builds) keep glibc's default. An explicit `MALLOC_ARENA_MAX` (or `GLIBC_TUNABLES=glibc.malloc.arena_max=…`) takes precedence, whether exported before launch or set in the agent's `.env`. Set the value to `0`, `false`, or `null` to keep glibc's default. Other platforms ignore it.
 
-## Database Settings<a href="#database-settings" class="hash-link" aria-label="Direct link to Database Settings" translate="no" title="Direct link to Database Settings">​</a>
+## <a href="#database-settings" data-card="">Database Settings</a><span class="sr-only">Copy Anchor Link</span>
 
 The `database:` section controls how Hermes opens its SQLite state database (`state.db`), which stores sessions, messages, and gateway routing:
 
-
-``` prism-code
-database:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>database:
   # Journal mode for state.db: wal (default) or delete.
   # Use delete on filesystems where WAL is unsafe (network mounts). On
   # virtiofs/9p bind mounts (Docker Desktop, Podman on macOS, OrbStack)
@@ -140,7 +139,7 @@ database:
   journal_mode: wal
 
   # Durability level for every state.db connection: OFF, NORMAL, FULL,
-  # EXTRA (or 0-3). Unset leaves SQLite's compile-time default, which
+  # EXTRA (or 0-3). Unset leaves SQLite&#39;s compile-time default, which
   # differs between interpreter builds. On macOS this is a floor, not a
   # pin: values below FULL are refused to protect against Darwin fsync
   # reordering; EXTRA is honored.
@@ -148,27 +147,24 @@ database:
 
   # Optional WAL sizing pragmas (integers). Unset = SQLite defaults.
   # wal_autocheckpoint: 1000     # pages between automatic checkpoints
-  # journal_size_limit: 67108864 # cap the WAL/journal size in bytes
-```
-
+  # journal_size_limit: 67108864 # cap the WAL/journal size in bytes</code></pre>
+</figure>
 
 Hermes also warns (once per process per database) when an existing database's on-disk journal mode is silently flipped to WAL on open — for example a database an operator had manually converted to `delete` — and names `database.journal_mode` as the setting that makes the choice stick. The reverse never happens automatically: a database that is already in WAL mode is not live-downgraded when you set `journal_mode: delete` (a downgrade under open connections can corrupt it). `hermes doctor` warns `<db> is in WAL mode despite database.journal_mode=delete` until you stop every Hermes process for the agent and run `hermes sessions set-journal-mode delete` (it refuses while anything still holds the file and verifies the converted header). Under that warning it names the processes currently holding the database (`<db> is held by PID <n> (<command>)`) so you know what to stop; when the holder scan is partial or unavailable it says `cannot prove the database is quiet` instead of giving an all-clear.
 
-## Environment Variable Substitution<a href="#environment-variable-substitution" class="hash-link" aria-label="Direct link to Environment Variable Substitution" translate="no" title="Direct link to Environment Variable Substitution">​</a>
+## <a href="#environment-variable-substitution" data-card="">Environment Variable Substitution</a><span class="sr-only">Copy Anchor Link</span>
 
 You can reference environment variables in `config.yaml` using `${VAR_NAME}` syntax:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   vision:
     api_key: ${GOOGLE_API_KEY}
     base_url: ${CUSTOM_VISION_URL}
 
 delegation:
-  api_key: ${DELEGATION_KEY}
-```
-
+  api_key: ${DELEGATION_KEY}</code></pre>
+</figure>
 
 Multiple references in a single value work: `url: "${HOST}:${PORT}"`. If a referenced variable is not set, the placeholder is kept verbatim (`${UNDEFINED_VAR}` stays as-is) and a warning is logged. Bare `$VAR` is not expanded.
 
@@ -180,21 +176,21 @@ Cursor-style SecretRef syntax is also accepted: `${env:VAR_NAME}` resolves exact
 
 For AI provider setup (OpenRouter, Anthropic, custom endpoints, self-hosted LLMs, fallback models, etc.), see [AI Providers](/docs/integrations/providers).
 
-### Provider Timeouts<a href="#provider-timeouts" class="hash-link" aria-label="Direct link to Provider Timeouts" translate="no" title="Direct link to Provider Timeouts">​</a>
+### <a href="#provider-timeouts" data-card="">Provider Timeouts</a><span class="sr-only">Copy Anchor Link</span>
 
 You can set `providers.<id>.request_timeout_seconds` for a provider-wide request timeout, plus `providers.<id>.models.<model>.timeout_seconds` for a model-specific override. Applies to the primary turn client on every transport (OpenAI-wire, native Anthropic, Anthropic-compatible), the fallback chain, rebuilds after credential rotation, and (for OpenAI-wire) the per-request timeout kwarg — so the configured value wins over the legacy `HERMES_API_TIMEOUT` env var.
 
 You can also set `providers.<id>.stale_timeout_seconds` for the non-streaming stale-call detector, plus `providers.<id>.models.<model>.stale_timeout_seconds` for a model-specific override. This wins over the legacy `HERMES_API_CALL_STALE_TIMEOUT` env var. The same key is the streaming stale-stream deadline: an explicit value is used as-is — the implicit context-size tiers (240s above 50k tokens, 300s above 100k) and the reasoning-model floors apply only to the 180s default, so an explicit value can shorten how long a hung stream is tolerated.
 
-Leaving these unset keeps the legacy defaults (`HERMES_API_TIMEOUT=1800`s, `HERMES_API_CALL_STALE_TIMEOUT=90`s, native Anthropic 900s). The non-streaming stale detector is auto-disabled for local endpoints when left implicit and can scale upward for very large contexts. On AWS Bedrock (`providers.bedrock`), the resolved request timeout is the socket read timeout of the boto3 Converse client (`bedrock_converse`) and of the AnthropicBedrock SDK client, picked per request for the active model so a `/model` switch or fallback uses that model's value. The connect timeout stays fixed (botocore's 60s on Converse, 10s on AnthropicBedrock), and a read timeout bounds each socket read, not the whole call. Unset keeps botocore's 60s read on Converse and 900s on AnthropicBedrock. See the commented example in <a href="https://github.com/NousResearch/hermes-agent/blob/main/cli-config.yaml.example" target="_blank" rel="noopener noreferrer"><code>cli-config.yaml.example</code></a>.
+Leaving these unset keeps the legacy defaults (`HERMES_API_TIMEOUT=1800`s, `HERMES_API_CALL_STALE_TIMEOUT=90`s, native Anthropic 900s). The non-streaming stale detector is auto-disabled for local endpoints when left implicit and can scale upward for very large contexts. On AWS Bedrock (`providers.bedrock`), the resolved request timeout is the socket read timeout of the boto3 Converse client (`bedrock_converse`) and of the AnthropicBedrock SDK client, picked per request for the active model so a `/model` switch or fallback uses that model's value. The connect timeout stays fixed (botocore's 60s on Converse, 10s on AnthropicBedrock), and a read timeout bounds each socket read, not the whole call. Unset keeps botocore's 60s read on Converse and 900s on AnthropicBedrock. See the commented example in <a href="https://github.com/NousResearch/hermes-agent/blob/main/cli-config.yaml.example" target="_blank" rel="noreferrer noopener"><code>cli-config.yaml.example</code></a>.
 
-## Update Behavior<a href="#update-behavior" class="hash-link" aria-label="Direct link to Update Behavior" translate="no" title="Direct link to Update Behavior">​</a>
+## <a href="#update-behavior" data-card="">Update Behavior</a><span class="sr-only">Copy Anchor Link</span>
 
-### Background checks<a href="#background-checks" class="hash-link" aria-label="Direct link to Background checks" translate="no" title="Direct link to Background checks">​</a>
+### <a href="#background-checks" data-card="">Background checks</a><span class="sr-only">Copy Anchor Link</span>
 
 Passive update checks (CLI banner, TUI badge, dashboard, desktop app) ask the GitHub REST API for the tip of `main` and, when it differs from your checkout, the compare endpoint for the exact count and changelog. They never run `git fetch` — in a partial (`--filter=blob:none`) clone they also never download missing objects from the promisor remote (Git 2.44 or newer) — and every install asks at most **once per 24 hours** (a failed check retries after an hour). Applying an update (`hermes update`, or the desktop's Update button) always fetches fresh and invalidates the cached answer. Explicit checks — `hermes update --check`, the desktop's "Check for Updates…" menu item, Settings → About → "Check now" — bypass the cache.
 
-### SSH authentication<a href="#ssh-authentication" class="hash-link" aria-label="Direct link to SSH authentication" translate="no" title="Direct link to SSH authentication">​</a>
+### <a href="#ssh-authentication" data-card="">SSH authentication</a><span class="sr-only">Copy Anchor Link</span>
 
 The startup update check reads the origin URL with the same isolated Git configuration used for its network calls. Global `url.*.insteadOf` rewrites therefore cannot hide an official SSH remote from the public HTTPS path.
 
@@ -204,15 +200,13 @@ The internal default overrides repository `core.sshCommand` settings. An explici
 
 `hermes update` settings live under `updates` in `config.yaml`:
 
-
-``` prism-code
-updates:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>updates:
   pre_update_backup: quick       # quick (state snapshot, default) | full (snapshot + HERMES_HOME zip) | off
   backup_keep: 5                 # Keep this many full pre-update backup zips
   non_interactive_local_changes: stash  # stash | discard
-  auto_switch_parked_branch: true       # auto-switch a clean, fully merged parked branch back to main
-```
-
+  auto_switch_parked_branch: true       # auto-switch a clean, fully merged parked branch back to main</code></pre>
+</figure>
 
 `pre_update_backup` is the single pre-update safety knob: `quick` (default) snapshots critical state files (pairing data, cron jobs, config, auth; files over 1 GiB are skipped) into `state-snapshots/`; `full` additionally zips all of `HERMES_HOME` into `backups/` and can add minutes on large homes; `off` disables both. Legacy booleans are honored (`true` → `full`, `false` → `off`).
 
@@ -222,26 +216,24 @@ For git installs, Hermes auto-stashes dirty tracked files, plus any untracked fi
 
 Before that stash step, Hermes also restores tracked `package-lock.json` diffs that npm installs leave in the WhatsApp bridge and Photon sidecar. Commit or manually stash intentional lockfile edits before updating.
 
-## Terminal Backend Configuration<a href="#terminal-backend-configuration" class="hash-link" aria-label="Direct link to Terminal Backend Configuration" translate="no" title="Direct link to Terminal Backend Configuration">​</a>
+## <a href="#terminal-backend-configuration" data-card="">Terminal Backend Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes ships six terminal backends. Each determines where the agent's shell commands actually execute — your local machine, a Docker container, a remote server via SSH, a Modal cloud sandbox (direct or via the Nous-managed gateway), a Daytona workspace, or a Vercel Sandbox. Plugins add more, such as the official [Singularity/Apptainer](#singularityapptainer-backend) and [Sprites](#sprites-backend) backends.
 
-
-``` prism-code
-terminal:
-  backend: local    # local | docker | ssh | modal | daytona | vercel_sandbox | <plugin backend>
-  cwd: "."          # Gateway/cron working directory (CLI always uses launch dir)
-  temp_dir: ""      # Session temp root; empty = TMPDIR, else ~/.hermes/cache/terminal
-  font_family: ""   # Desktop terminal font; e.g. "MesloLGS NF"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
+  backend: local    # local | docker | ssh | modal | daytona | vercel_sandbox | &lt;plugin backend&gt;
+  cwd: &quot;.&quot;          # Gateway/cron working directory (CLI always uses launch dir)
+  temp_dir: &quot;&quot;      # Session temp root; empty = TMPDIR, else ~/.hermes/cache/terminal
+  font_family: &quot;&quot;   # Desktop terminal font; e.g. &quot;MesloLGS NF&quot;
   timeout: 180      # Per-command timeout in seconds
   home_mode: auto   # auto | real | profile — subprocess HOME policy
   env_passthrough: []  # Env var names to forward to sandboxed execution (terminal + execute_code)
-  client_env_passthrough: []  # Extra non-secret toolchain names (e.g. GEM_HOME) a local CLI/TUI session's tools take from its launching shell
+  client_env_passthrough: []  # Extra non-secret toolchain names (e.g. GEM_HOME) a local CLI/TUI session&#39;s tools take from its launching shell
   sync_back_max_bytes: 2147483648  # Remote backends: refuse to extract a state archive larger than this (bytes)
-  modal_image: "nousresearch/hermes-sandbox:desktop"                 # Container image for Modal backend
-  daytona_image: "nousresearch/hermes-sandbox:desktop"               # Container image for Daytona backend
-```
-
+  modal_image: &quot;nousresearch/hermes-sandbox:desktop&quot;                 # Container image for Modal backend
+  daytona_image: &quot;nousresearch/hermes-sandbox:desktop&quot;               # Container image for Daytona backend</code></pre>
+</figure>
 
 `terminal.temp_dir` controls where Hermes puts session temp artifacts on the local backend — background-process logs/pid/exit files, code-execution sandboxes, and spilled tool results. When it's empty (the default), Hermes honors an explicit `TMPDIR`/`TMP`/`TEMP` from the environment and otherwise uses a managed directory on real storage at `~/.hermes/cache/terminal` instead of `/tmp` — on many distros (Arch-based setups in particular) `/tmp` is a small RAM-backed tmpfs that Hermes session artifacts can fill under load. The managed directory is auto-pruned: artifacts idle for 24 hours (no write anywhere inside them) are swept hourly by gateway housekeeping and once per process on CLI-only installs. Set `temp_dir` to an existing absolute path to redirect session temp anywhere else; user-set paths are never auto-pruned.
 
@@ -253,7 +245,8 @@ Independently of `terminal.temp_dir`, every Hermes process (CLI, TUI, gateway, D
 
 For cloud sandboxes such as Modal, Daytona, Vercel Sandbox, and Sprites, `container_persistent: true` means Hermes will try to preserve filesystem state across sandbox recreation. It does not promise that the same live sandbox, PID space, or background processes will still be running later.
 
-### Backend Overview<a href="#backend-overview" class="hash-link" aria-label="Direct link to Backend Overview" translate="no" title="Direct link to Backend Overview">​</a>
+### <a href="#backend-overview" data-card="">Backend Overview</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Backend | Where commands run | Isolation | Best for |
 |----|----|----|----|
@@ -266,22 +259,21 @@ For cloud sandboxes such as Modal, Daytona, Vercel Sandbox, and Sprites, `contai
 | **singularity** (plugin) | Singularity/Apptainer container | Namespaces (--containall) | HPC clusters, shared machines |
 | **sprites** (plugin) | Sprite on Fly.io | Full (cloud microVM) | Stateful cloud sandboxes that persist between sessions |
 
-### Local Backend<a href="#local-backend" class="hash-link" aria-label="Direct link to Local Backend" translate="no" title="Direct link to Local Backend">​</a>
+
+### <a href="#local-backend" data-card="">Local Backend</a><span class="sr-only">Copy Anchor Link</span>
 
 The default. Commands run directly on your machine with no isolation. No special setup required.
 
-
-``` prism-code
-terminal:
-  backend: local
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
+  backend: local</code></pre>
+</figure>
 
 By default, local tool subprocesses keep your real OS-user `HOME`. This lets external CLIs such as `git`, `ssh`, `gh`, `az`, `npm`, Claude Code, and Codex find the credentials and config they already use in your normal shell. Hermes state is still agent-scoped through `HERMES_HOME`; `HOME` is not how agents select config, memory, sessions, or skills.
 
 Hermes does **not** change your system-wide `HOME`, your shell startup files, or the operating system account home. This setting only controls the environment passed to subprocesses that Hermes launches through tools such as `terminal`, background terminal processes, `execute_code`, and ACP helper processes.
 
-#### Foreground command isolation (systemd gateways)<a href="#foreground-command-isolation-systemd-gateways" class="hash-link" aria-label="Direct link to Foreground command isolation (systemd gateways)" translate="no" title="Direct link to Foreground command isolation (systemd gateways)">​</a>
+#### <a href="#foreground-command-isolation-systemd-gateways" data-card="">Foreground command isolation (systemd gateways)</a><span class="sr-only">Copy Anchor Link</span>
 
 On Linux, when the gateway runs as a systemd service and the gateway user has a user systemd session, each **foreground** `terminal` command is launched in its own transient user scope (`systemd-run --user --scope --unit hermes-fg-<gateway-pid>-<suffix>`). An OOM, a memory-limit breach, or a `systemd-oomd` cgroup kill inside that command therefore stops the command's own cgroup instead of the gateway's — the messaging control plane keeps serving. This is the same isolation [cron workers](/docs/user-guide/features/cron#restart-safe-workers-under-systemd) and [kanban workers](/docs/user-guide/features/kanban#workers-and-systemd-cgroups) already get, and the same machinery `terminal(background=true)` uses.
 
@@ -292,7 +284,8 @@ Two consequences worth knowing:
 
 The scope name carries the gateway's PID. On a graceful exit the gateway stops its own scopes; if it is SIGKILLed (OOM victim, `TimeoutStopSec` escalation, a crash) the `ExecStopPost` reaper (`gateway/cgroup_cleanup.py`) enumerates the loaded `hermes-fg-*` scopes and stops each one whose PID is no longer alive, so a live gateway's commands are never matched and no PID file has to survive the crash. Treat it as a best-effort backstop rather than a guarantee: an unreachable systemd manager or an unnameable unit means no stop at all, and the reaper enqueues the stop instead of waiting for it.
 
-#### `terminal.home_mode`<a href="#terminalhome_mode" class="hash-link" aria-label="Direct link to terminalhome_mode" translate="no" title="Direct link to terminalhome_mode">​</a>
+#### <a href="#terminalhome_mode" data-card=""><code>terminal.home_mode</code></a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Mode | Host installs | Containers | Tradeoff |
 |----|----|----|----|
@@ -300,35 +293,33 @@ The scope name carries the gateway's PID. On a graceful exit the gateway stops i
 | `real` | Force the real OS-user `HOME` | Force the real OS-user `HOME` if visible | Useful if a parent process accidentally started with `HOME` pointed at an agent home. |
 | `profile` | Use `{HERMES_HOME}/home` when it exists | Use `{HERMES_HOME}/home` when it exists | Strict per-agent CLI config isolation, but normal `~/.ssh`, `~/.gitconfig`, `~/.azure`, `~/.config/gh`, Claude/Codex auth, npm state, etc. will not be visible unless you initialize or link them inside the agent home. |
 
+
 The downside of the default is that host agents share the same normal user-level CLI credentials/config under `~`. If you need an agent with a separate git identity, SSH keys, GitHub CLI login, npm config, or cloud CLI login, use `home_mode: profile` and initialize those tools inside that agent home deliberately.
 
 If you intentionally want strict per-agent tool-config isolation, set:
 
-
-``` prism-code
-terminal:
-  home_mode: profile
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
+  home_mode: profile</code></pre>
+</figure>
 
 In that mode tool subprocesses use `{HERMES_HOME}/home` as `HOME`. Hermes also sets `HERMES_REAL_HOME` so scripts can still locate the actual user home when they need it. Container backends keep using `{HERMES_HOME}/home` in `auto` mode because that directory lives on the persistent Hermes data volume.
 
 Scripts that need to distinguish agent state from the real user home should prefer `HERMES_HOME` for Hermes data and `HERMES_REAL_HOME` for the account home:
 
-
-``` prism-code
-from pathlib import Path
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>from pathlib import Path
 import os
 
-hermes_home = Path(os.environ["HERMES_HOME"])
-real_home = Path(os.environ.get("HERMES_REAL_HOME", os.environ["HOME"]))
-```
+hermes_home = Path(os.environ[&quot;HERMES_HOME&quot;])
+real_home = Path(os.environ.get(&quot;HERMES_REAL_HOME&quot;, os.environ[&quot;HOME&quot;]))</code></pre>
+</figure>
 
 
 The agent has the same filesystem access as your user account. Use `hermes tools` to disable tools you don't want, or switch to Docker for sandboxing.
 
 
-### Docker Backend<a href="#docker-backend" class="hash-link" aria-label="Direct link to Docker Backend" translate="no" title="Direct link to Docker Backend">​</a>
+### <a href="#docker-backend" data-card="">Docker Backend</a><span class="sr-only">Copy Anchor Link</span>
 
 Runs commands inside a Docker container with security hardening (all capabilities dropped, no privilege escalation, PID limits).
 
@@ -342,30 +333,29 @@ Terminal, file, and `execute_code` calls use `docker exec` in the selected conta
 
 **Per-session isolation mode (`container_persistent: false`).** Setting `container_persistent: false` on the Docker backend switches to one container **per session**: every chat (desktop app session, gateway conversation, TUI session) gets its own fresh sandbox, created on its first terminal/file call and removed when the session closes or goes idle past `lifetime_seconds`. Nothing carries over between sessions — no filesystem state, no mounts, no background processes. With `docker_mount_cwd_to_workspace: true`, only the workspace **attached to that session** is mounted at `/workspace`; a fresh session with no attached directory gets an empty workspace instead of inheriting the previous session's mount. `delegate_task` subagents still share their parent session's container. Use this mode when the sandbox is a security boundary between conversations; keep the default `true` when you want the long-lived shared container described above.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
   # Default: nikolaik/python-nodejs (Python 3.13 / Node 26) plus a display stack, so Bot Screen,
-  # computer_use and the browser run INSIDE this sandbox (Bot Screen → "Where the screen runs").
+  # computer_use and the browser run INSIDE this sandbox (Bot Screen → &quot;Where the screen runs&quot;).
   # Any other image works for shell work; the screen then needs bot_desktop.placement: gateway.
   # Writing this key is a decision: a persisted container on another image is recreated on the next
   # terminal call. Left unset, an existing container is kept and the CLI / Screen pane ask first.
-  docker_image: "nousresearch/hermes-sandbox:desktop"
+  docker_image: &quot;nousresearch/hermes-sandbox:desktop&quot;
   docker_mount_cwd_to_workspace: false  # Mount launch dir into /workspace
-  docker_run_as_host_user: false   # See "Running container as host user" below
-  docker_snap_compat: false        # See "Snap-packaged Docker (AppArmor)" below
+  docker_run_as_host_user: false   # See &quot;Running container as host user&quot; below
+  docker_snap_compat: false        # See &quot;Snap-packaged Docker (AppArmor)&quot; below
   docker_forward_env:              # Host env vars to forward into container
-    - "GITHUB_TOKEN"
+    - &quot;GITHUB_TOKEN&quot;
   docker_env:                      # Literal env vars to inject (KEY=value)
-    DEBUG: "1"
-    PYTHONUNBUFFERED: "1"
+    DEBUG: &quot;1&quot;
+    PYTHONUNBUFFERED: &quot;1&quot;
   docker_volumes:                  # Host directory mounts
-    - "/home/user/projects:/workspace/projects"
-    - "/home/user/data:/data:ro"   # :ro for read-only
+    - &quot;/home/user/projects:/workspace/projects&quot;
+    - &quot;/home/user/data:/data:ro&quot;   # :ro for read-only
   docker_extra_args:               # Extra flags appended verbatim to `docker run`
-    - "--gpus=all"
-    - "--network=host"
+    - &quot;--gpus=all&quot;
+    - &quot;--network=host&quot;
   docker_network: true             # false = air-gap the container (--network=none)
 
   # Resource limits
@@ -374,17 +364,16 @@ terminal:
   container_disk: 51200            # MB (requires overlay2 on XFS+pquota)
   container_persistent: true       # true = persist /workspace + /root, shared container; false = fresh container per session (see below)
 
-  # Cross-process container reuse (defaults match the "one long-lived
-  # container shared across sessions" contract — see Container lifecycle).
+  # Cross-process container reuse (defaults match the &quot;one long-lived
+  # container shared across sessions&quot; contract — see Container lifecycle).
   docker_persist_across_processes: true   # Reuse container across Hermes restarts
-  docker_shared_container_key: ""         # Opt in trusted profiles to one identity
+  docker_shared_container_key: &quot;&quot;         # Opt in trusted profiles to one identity
   docker_orphan_reaper: true              # Sweep abandoned Exited containers at startup
 
   # Cross-backend lifecycle settings (apply to docker as well)
   timeout: 180                     # Per-command timeout in seconds
-  lifetime_seconds: 300            # Idle-reaper window; also feeds 2× orphan-reaper threshold
-```
-
+  lifetime_seconds: 300            # Idle-reaper window; also feeds 2× orphan-reaper threshold</code></pre>
+</figure>
 
 **`docker_env`** vs **`docker_forward_env`**: the former injects literal `KEY=value` pairs you specify in the config (the values live in your `config.yaml` or are passed as a JSON dict via `TERMINAL_DOCKER_ENV='{"DEBUG":"1"}'`). The latter forwards values from your shell or `~/.hermes/.env`, so the actual secret never appears in the config file. Use `docker_forward_env` for tokens and `docker_env` for static knobs the container needs.
 
@@ -394,7 +383,7 @@ terminal:
 
 **Requirements:** Docker Desktop or Docker Engine installed and running. Hermes probes `$PATH` plus common macOS install locations (`/usr/local/bin/docker`, `/opt/homebrew/bin/docker`, Docker Desktop app bundle). Podman is supported out of the box: set `HERMES_DOCKER_BINARY=podman` (or the full path) to force it when both are installed.
 
-#### Container lifecycle<a href="#container-lifecycle" class="hash-link" aria-label="Direct link to Container lifecycle" translate="no" title="Direct link to Container lifecycle">​</a>
+#### <a href="#container-lifecycle" data-card="">Container lifecycle</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes-managed containers carry labels so subsequent processes (and the orphan reaper) can identify them:
 
@@ -411,12 +400,14 @@ When a Hermes process exits — `/quit`, closing a TUI session, gateway shutdown
 
 **The container is only torn down (stopped and `docker rm -f`'d) in these cases:**
 
+
 | Trigger | When it fires |
 |----|----|
 | `docker_persist_across_processes: false` | Explicit per-process isolation. Every `cleanup()` does `stop` + `rm -f`. Matches pre-issue-#20561 behavior. |
 | Idle reaper (`lifetime_seconds`, default 300s) | Only when the env is `persist_across_processes=false`. Persist-mode envs are no-op'd; container survives the idle sweep. |
 | Orphan reaper at next startup | Sweeps **Exited** hermes-labeled containers older than `2 × lifetime_seconds` (default 600s = 10 min), scoped to the current agent. **Running containers are never touched** — sibling-process safety. Set `docker_orphan_reaper: false` to disable. |
 | Direct user action | `docker rm -f`, `docker system prune`, Docker Desktop restart. We don't set `--restart=always`, so a host reboot leaves the container `Exited` (its CoW layer survives and gets reused on next startup, but bg processes are gone). |
+
 
 Edge cases worth knowing:
 
@@ -435,9 +426,10 @@ Parallel subagents spawned via `delegate_task(tasks=[...])` share this one conta
 
 **Credential forwarding:** Env vars listed in `docker_forward_env` are resolved from your shell environment first, then `~/.hermes/.env`. Skills can also declare `required_environment_variables` which are merged automatically.
 
-#### Environment variable overrides<a href="#environment-variable-overrides" class="hash-link" aria-label="Direct link to Environment variable overrides" translate="no" title="Direct link to Environment variable overrides">​</a>
+#### <a href="#environment-variable-overrides" data-card="">Environment variable overrides</a><span class="sr-only">Copy Anchor Link</span>
 
 Every key under `terminal:` has an env-var override of the form `TERMINAL_<KEY_UPPERCASE>`. The most useful ones for the Docker backend:
+
 
 | Env var | Maps to | Notes |
 |----|----|----|
@@ -462,28 +454,26 @@ Every key under `terminal:` has an env-var override of the form `TERMINAL_<KEY_U
 | `TERMINAL_TIMEOUT` | `timeout` | Per-command timeout. A foreground command (up to the 600 s foreground cap) and a `process_manage` wait run to this window even when it exceeds the generic per-tool deadline (`timeouts.tools.sequential_call`, 420 s), so the tool's own timeout fires and returns the partial output |
 | `HERMES_DOCKER_BINARY` | *none* | Force a specific docker/podman binary path |
 
-### SSH Backend<a href="#ssh-backend" class="hash-link" aria-label="Direct link to SSH Backend" translate="no" title="Direct link to SSH Backend">​</a>
+
+### <a href="#ssh-backend" data-card="">SSH Backend</a><span class="sr-only">Copy Anchor Link</span>
 
 Runs commands on a remote server over SSH. Uses ControlMaster for connection reuse (5-minute idle keepalive). Each command is a fresh `ssh … bash -c`; the working directory always carries over, and exported environment variables carry over while `persistent_shell` is on (the default). See [Persistent Shell](#persistent-shell).
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: ssh
-  persistent_shell: true           # Carry exported env vars between commands (default: true)
-```
-
+  persistent_shell: true           # Carry exported env vars between commands (default: true)</code></pre>
+</figure>
 
 **Required environment variables:**
 
-
-``` prism-code
-TERMINAL_SSH_HOST=my-server.example.com
-TERMINAL_SSH_USER=ubuntu
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>TERMINAL_SSH_HOST=my-server.example.com
+TERMINAL_SSH_USER=ubuntu</code></pre>
+</figure>
 
 **Optional:**
+
 
 | Variable | Default | Description |
 |----|----|----|
@@ -491,32 +481,29 @@ TERMINAL_SSH_USER=ubuntu
 | `TERMINAL_SSH_KEY` | (system default) | Path to SSH private key |
 | `TERMINAL_SSH_PERSISTENT` | follows `terminal.persistent_shell` (`true`) | Carry exported env vars between commands |
 
+
 **How it works:** Connects at init time with `BatchMode=yes` and `StrictHostKeyChecking=accept-new`, then captures the remote login shell's environment once into a snapshot file. Every command runs as a fresh `bash -c` that sources that snapshot, `cd`s to the tracked working directory, and runs your command.
 
 **Skill / config env passthrough:** variables a skill declares in `required_environment_variables`, or that you list under `terminal.env_passthrough`, are forwarded with OpenSSH `SendEnv` — the names go on the `ssh` command line and the values travel in the client's environment, never in the remote command text. The remote `sshd` must accept them; add to `/etc/ssh/sshd_config` on the server and reload sshd:
 
-
-``` prism-code
-AcceptEnv NEXTCLOUD_URL NEXTCLOUD_*      # or the names your skills need
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>AcceptEnv NEXTCLOUD_URL NEXTCLOUD_*      # or the names your skills need</code></pre>
+</figure>
 
 Without a matching `AcceptEnv`, the server silently drops the variables and the remote shell sees them unset. Hermes provider credentials (`OPENAI_API_KEY`, …) are never forwarded even if listed. See [Env Var Passthrough](/docs/user-guide/security#environment-variable-passthrough).
 
-### Modal Backend<a href="#modal-backend" class="hash-link" aria-label="Direct link to Modal Backend" translate="no" title="Direct link to Modal Backend">​</a>
+### <a href="#modal-backend" data-card="">Modal Backend</a><span class="sr-only">Copy Anchor Link</span>
 
-Runs commands in a <a href="https://modal.com" target="_blank" rel="noopener noreferrer">Modal</a> cloud sandbox. Each task gets an isolated VM with configurable CPU, memory, and disk. Filesystem can be snapshot/restored across sessions.
+Runs commands in a <a href="https://modal.com" target="_blank" rel="noreferrer noopener">Modal</a> cloud sandbox. Each task gets an isolated VM with configurable CPU, memory, and disk. Filesystem can be snapshot/restored across sessions.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: modal
   container_cpu: 1                 # CPU cores
   container_memory: 5120           # MB (5GB)
   container_disk: 51200            # MB (50GB)
-  container_persistent: true       # Snapshot/restore filesystem
-```
-
+  container_persistent: true       # Snapshot/restore filesystem</code></pre>
+</figure>
 
 **Required:** Either `MODAL_TOKEN_ID` + `MODAL_TOKEN_SECRET` environment variables, or a `~/.modal.toml` config file. These are for direct Modal; the managed Nous tool gateway needs neither. The `~/.modal.toml` login is used only by a single-agent Hermes: on a multiplexed gateway, direct Modal for a routed agent needs both `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` in that agent's own `.env` (or secret source), and is refused without them.
 
@@ -524,20 +511,18 @@ terminal:
 
 **Credential files:** Automatically mounted from `~/.hermes/` (OAuth tokens, etc.) and synced before each command.
 
-### Daytona Backend<a href="#daytona-backend" class="hash-link" aria-label="Direct link to Daytona Backend" translate="no" title="Direct link to Daytona Backend">​</a>
+### <a href="#daytona-backend" data-card="">Daytona Backend</a><span class="sr-only">Copy Anchor Link</span>
 
-Runs commands in a <a href="https://daytona.io" target="_blank" rel="noopener noreferrer">Daytona</a> managed workspace. Supports stop/resume for persistence.
+Runs commands in a <a href="https://daytona.io" target="_blank" rel="noreferrer noopener">Daytona</a> managed workspace. Supports stop/resume for persistence.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: daytona
   container_cpu: 1                 # CPU cores
   container_memory: 5120           # MB → converted to GiB
   container_disk: 10240            # MB → converted to GiB (max 10 GiB)
-  container_persistent: true       # Stop/resume instead of delete
-```
-
+  container_persistent: true       # Stop/resume instead of delete</code></pre>
+</figure>
 
 **Required:** `DAYTONA_API_KEY` environment variable.
 
@@ -545,50 +530,44 @@ terminal:
 
 **Disk limit:** Daytona enforces a 10 GiB maximum. Requests above this are capped with a warning.
 
-### Vercel Sandbox Backend<a href="#vercel-sandbox-backend" class="hash-link" aria-label="Direct link to Vercel Sandbox Backend" translate="no" title="Direct link to Vercel Sandbox Backend">​</a>
+### <a href="#vercel-sandbox-backend" data-card="">Vercel Sandbox Backend</a><span class="sr-only">Copy Anchor Link</span>
 
-Runs commands in a <a href="https://vercel.com/docs/vercel-sandbox" target="_blank" rel="noopener noreferrer">Vercel Sandbox</a> cloud microVM. Hermes uses the normal terminal and file tool surfaces; there are no Vercel-specific model-facing tools.
+Runs commands in a <a href="https://vercel.com/docs/vercel-sandbox" target="_blank" rel="noreferrer noopener">Vercel Sandbox</a> cloud microVM. Hermes uses the normal terminal and file tool surfaces; there are no Vercel-specific model-facing tools.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: vercel_sandbox
   vercel_image: vercel/sandbox/universal:latest   # Vercel managed image or a VCR repository[:tag]
   cwd: /vercel/sandbox            # default workspace root
   container_persistent: true      # Snapshot/restore filesystem
-  container_disk: 51200           # Shared default only; custom disk is unsupported
-```
-
+  container_disk: 51200           # Shared default only; custom disk is unsupported</code></pre>
+</figure>
 
 **Required install:** Install the optional SDK extra:
 
-
-``` prism-code
-python -c "import pm; pm.sync_venv(['vercel'], explicit=True)"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>python -c &quot;import pm; pm.sync_venv([&#39;vercel&#39;], explicit=True)&quot;</code></pre>
+</figure>
 
 **Required authentication:** Configure access-token auth with all three of `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, and `VERCEL_TEAM_ID`. This is the supported setup for deployments and normal long-running Hermes processes on Render, Railway, Docker, and similar hosts.
 
 For one-off local development, Hermes also accepts short-lived Vercel OIDC tokens:
 
-
-``` prism-code
-VERCEL_OIDC_TOKEN="$(vc project token <project-name>)" hermes chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>VERCEL_OIDC_TOKEN=&quot;$(vc project token &lt;project-name&gt;)&quot; hermes chat</code></pre>
+</figure>
 
 From a linked Vercel project directory, you can omit the project name:
 
-
-``` prism-code
-VERCEL_OIDC_TOKEN="$(vc project token)" hermes chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>VERCEL_OIDC_TOKEN=&quot;$(vc project token)&quot; hermes chat</code></pre>
+</figure>
 
 OIDC tokens are short-lived and should not be used as the documented deployment path.
 
-**Image:** `terminal.vercel_image` picks the container image for fresh sandboxes: a <a href="https://vercel.com/docs/sandbox/concepts/images" target="_blank" rel="noopener noreferrer">Vercel managed image</a> such as `vercel/sandbox/universal:latest` (the default: Ubuntu, Node.js 24, Python 3.14), `vercel/sandbox/node:26` or `vercel/sandbox/python:3.14`, or a repository from your project's Vercel Container Registry (a bare name resolves to `latest`; a tag or digest pins it). The older `terminal.vercel_runtime` presets (`node24`, `node22`, `python3.13`) are <a href="https://vercel.com/docs/sandbox/concepts/runtimes" target="_blank" rel="noopener noreferrer">deprecated by Vercel</a>; a pinned runtime still works and overrides the image, but the two cannot be combined. Snapshot restores carry their own filesystem and send neither.
+**Multiple profiles:** when one Hermes process serves several profiles (a multi-profile gateway), each profile's sandboxes run on that profile's own `VERCEL_TOKEN`, `VERCEL_PROJECT_ID` and `VERCEL_TEAM_ID`, so every such profile must set all three in its own secret scope: its `.env`, or the secret source it is configured with. A profile without them gets no Vercel sandbox; it never falls back to another profile's credentials, and `VERCEL_OIDC_TOKEN` works only for a single-profile Hermes. `hermes doctor` and `hermes status --full` report what that gateway's backend will do for the profile: they read its own secret scope as the gateway does (blank values count as unset; for the default profile, the environment you run them in stands in for the gateway's own, so credentials set only in the gateway's service environment show as missing), skip a profile the gateway does not serve (`gateway.standalone: true`, parked, or run elsewhere by a plugin), and warn instead of failing when the default profile's `config.yaml` cannot be read.
+
+**Image:** `terminal.vercel_image` picks the container image for fresh sandboxes: a <a href="https://vercel.com/docs/sandbox/concepts/images" target="_blank" rel="noreferrer noopener">Vercel managed image</a> such as `vercel/sandbox/universal:latest` (the default: Ubuntu, Node.js 24, Python 3.14), `vercel/sandbox/node:26` or `vercel/sandbox/python:3.14`, or a repository from your project's Vercel Container Registry (a bare name resolves to `latest`; a tag or digest pins it). The older `terminal.vercel_runtime` presets (`node24`, `node22`, `python3.13`) are <a href="https://vercel.com/docs/sandbox/concepts/runtimes" target="_blank" rel="noreferrer noopener">deprecated by Vercel</a>; a pinned runtime still works and overrides the image, but the two cannot be combined. Snapshot restores carry their own filesystem and send neither.
 
 **Persistence:** When `container_persistent: true`, Hermes snapshots the sandbox filesystem during cleanup and restores a later sandbox for the same task from that snapshot. Snapshot contents can include Hermes-synced credentials, skills, and cache files that were copied into the sandbox. This preserves filesystem state only; it does not preserve live sandbox identity, PID space, shell state, or running background processes.
 
@@ -596,25 +575,24 @@ OIDC tokens are short-lived and should not be used as the documented deployment 
 
 **Disk sizing:** Vercel Sandbox does not currently support Hermes' `container_disk` resource knob. Leave `container_disk` unset or at the shared default `51200`; non-default values fail diagnostics and backend creation instead of being silently ignored.
 
-### Singularity/Apptainer Backend<a href="#singularityapptainer-backend" class="hash-link" aria-label="Direct link to Singularity/Apptainer Backend" translate="no" title="Direct link to Singularity/Apptainer Backend">​</a>
+**CPU and memory:** Vercel fixes memory at 2048 MB per vCPU, so `container_cpu` sizes the sandbox, rounded down to a count Vercel offers (1 or an even number, at most 32; at least 1), and `container_memory` applies only when `container_cpu` is `0`.
 
-Runs commands in a <a href="https://apptainer.org" target="_blank" rel="noopener noreferrer">Singularity/Apptainer</a> container. Designed for HPC clusters and shared machines where Docker isn't available. It is the official <a href="https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity" target="_blank" rel="noopener noreferrer"><code>singularity</code> plugin</a> (formerly built into core; `hermes update` installs it for agents that already use it):
+### <a href="#singularityapptainer-backend" data-card="">Singularity/Apptainer Backend</a><span class="sr-only">Copy Anchor Link</span>
 
+Runs commands in a <a href="https://apptainer.org" target="_blank" rel="noreferrer noopener">Singularity/Apptainer</a> container. Designed for HPC clusters and shared machines where Docker isn't available. It is the official <a href="https://github.com/NousResearch/hermes-official-plugins/tree/main/singularity" target="_blank" rel="noreferrer noopener"><code>singularity</code> plugin</a> (formerly built into core; `hermes update` installs it for agents that already use it):
 
-``` prism-code
-hermes plugins install singularity
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins install singularity</code></pre>
+</figure>
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: singularity
-  singularity_image: "docker://nousresearch/hermes-sandbox:desktop"
+  singularity_image: &quot;docker://nousresearch/hermes-sandbox:desktop&quot;
   container_cpu: 1                 # CPU cores
   container_memory: 5120           # MB
-  container_persistent: true       # Writable overlay persists across sessions
-```
-
+  container_persistent: true       # Writable overlay persists across sessions</code></pre>
+</figure>
 
 **Requirements:** the `singularity` plugin and an `apptainer` or `singularity` binary in `$PATH`.
 
@@ -624,26 +602,22 @@ terminal:
 
 **Isolation:** Uses `--containall --no-home` for full namespace isolation without mounting the host home directory.
 
-### Sprites Backend<a href="#sprites-backend" class="hash-link" aria-label="Direct link to Sprites Backend" translate="no" title="Direct link to Sprites Backend">​</a>
+### <a href="#sprites-backend" data-card="">Sprites Backend</a><span class="sr-only">Copy Anchor Link</span>
 
-Runs commands in a <a href="https://fly.io/sprites" target="_blank" rel="noopener noreferrer">Sprite</a>, a stateful cloud sandbox on Fly.io with checkpoint and restore. It is the <a href="https://github.com/NousResearch/hermes-plugin-sprites" target="_blank" rel="noopener noreferrer"><code>sprites</code> plugin</a>; install it, then select it:
+Runs commands in a <a href="https://fly.io/sprites" target="_blank" rel="noreferrer noopener">Sprite</a>, a stateful cloud sandbox on Fly.io with checkpoint and restore. It is the <a href="https://github.com/NousResearch/hermes-plugin-sprites" target="_blank" rel="noreferrer noopener"><code>sprites</code> plugin</a>; install it, then select it:
 
-
-``` prism-code
-hermes plugins install NousResearch/hermes-plugin-sprites --enable
-hermes config set terminal.backend sprites
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins install NousResearch/hermes-plugin-sprites --enable
+hermes config set terminal.backend sprites</code></pre>
+</figure>
 
 The install asks before it adds the plugin's Python dependency (`sprites-py`); restart Hermes afterwards.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: sprites
-  container_persistent: true       # Keep the Sprite between sessions (default)
-```
-
+  container_persistent: true       # Keep the Sprite between sessions (default)</code></pre>
+</figure>
 
 **Required:** `SPRITES_TOKEN` in `~/.hermes/.env`. Create the token in your organization's Sprites settings in the Fly.io dashboard; `sprite login` on its own does not give Hermes a token.
 
@@ -651,9 +625,9 @@ terminal:
 
 **Sharing:** Gateway and WebUI sessions each get their own Sprite, `delegate_task` subagents share their parent's, and flows without a session (CLI, cron) share the agent's default Sprite.
 
-**Optional settings** live under `plugins.entries.sprites.settings` (also editable in the Plugins hub): `name_prefix` (replace `hermes-` in every Sprite name), `scope` (`session` or `instance`, one Sprite per agent), and `image`, `max_cpus`, `max_ram_gb`, `max_disk_gb` for newly created Sprites. An invalid value stops the backend from starting, and `hermes doctor` names it. See the <a href="https://github.com/NousResearch/hermes-plugin-sprites#settings" target="_blank" rel="noopener noreferrer">plugin README</a>.
+**Optional settings** live under `plugins.entries.sprites.settings` (also editable in the Plugins hub): `name_prefix` (replace `hermes-` in every Sprite name), `scope` (`session` or `instance`, one Sprite per agent), and `image`, `max_cpus`, `max_ram_gb`, `max_disk_gb` for newly created Sprites. An invalid value stops the backend from starting, and `hermes doctor` names it. See the <a href="https://github.com/NousResearch/hermes-plugin-sprites#settings" target="_blank" rel="noreferrer noopener">plugin README</a>.
 
-### Common Terminal Backend Issues<a href="#common-terminal-backend-issues" class="hash-link" aria-label="Direct link to Common Terminal Backend Issues" translate="no" title="Direct link to Common Terminal Backend Issues">​</a>
+### <a href="#common-terminal-backend-issues" data-card="">Common Terminal Backend Issues</a><span class="sr-only">Copy Anchor Link</span>
 
 If terminal commands fail immediately or the terminal tool is reported as disabled:
 
@@ -667,7 +641,7 @@ If terminal commands fail immediately or the terminal tool is reported as disabl
 
 When in doubt, set `terminal.backend` back to `local` and verify that commands run there first.
 
-### Remote-to-Host State Sync on Teardown<a href="#remote-to-host-state-sync-on-teardown" class="hash-link" aria-label="Direct link to Remote-to-Host State Sync on Teardown" translate="no" title="Direct link to Remote-to-Host State Sync on Teardown">​</a>
+### <a href="#remote-to-host-state-sync-on-teardown" data-card="">Remote-to-Host State Sync on Teardown</a><span class="sr-only">Copy Anchor Link</span>
 
 For the **SSH**, **Modal**, and **Daytona** backends, Hermes pushes your `~/.hermes/` state (credential files, skills, cache) into the remote sandbox during the session, and on teardown **syncs changed state files back** to their original host locations. Files that differ from what was originally pushed (compared by content hash) are applied back in place; new remote files under a synced directory (e.g. a skill the agent created remotely) are mapped back to the corresponding host path. Upload-only credential files are never overwritten on the host.
 
@@ -676,20 +650,18 @@ For the **SSH**, **Modal**, and **Daytona** backends, Hermes pushes your `~/.her
 - Docker and Singularity use bind mounts (live host filesystem view) and don't need this. Sprites keeps its own persistent filesystem and does not sync back either.
 - This covers Hermes state (`~/.hermes/`), **not** arbitrary working-tree files inside the sandbox — have the agent copy important artifacts out explicitly (e.g. `scp`, `modal volume put`) before the sandbox is destroyed.
 
-### Docker Volume Mounts<a href="#docker-volume-mounts" class="hash-link" aria-label="Direct link to Docker Volume Mounts" translate="no" title="Direct link to Docker Volume Mounts">​</a>
+### <a href="#docker-volume-mounts" data-card="">Docker Volume Mounts</a><span class="sr-only">Copy Anchor Link</span>
 
 When using the Docker backend, `docker_volumes` lets you share host directories with the container. Each entry uses standard Docker `-v` syntax: `host_path:container_path[:options]`.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
   docker_volumes:
-    - "/home/user/projects:/workspace/projects"   # Read-write (default)
-    - "/home/user/datasets:/data:ro"              # Read-only
-    - "/home/user/.hermes/cache/documents:/output" # Gateway-visible exports
-```
-
+    - &quot;/home/user/projects:/workspace/projects&quot;   # Read-write (default)
+    - &quot;/home/user/datasets:/data:ro&quot;              # Read-only
+    - &quot;/home/user/.hermes/cache/documents:/output&quot; # Gateway-visible exports</code></pre>
+</figure>
 
 This is useful for:
 
@@ -709,19 +681,17 @@ YAML duplicate keys silently override earlier ones. If you already have a `docke
 
 Can also be set via environment variable: `TERMINAL_DOCKER_VOLUMES='["/host:/container"]'` (JSON array).
 
-### Docker Credential Forwarding<a href="#docker-credential-forwarding" class="hash-link" aria-label="Direct link to Docker Credential Forwarding" translate="no" title="Direct link to Docker Credential Forwarding">​</a>
+### <a href="#docker-credential-forwarding" data-card="">Docker Credential Forwarding</a><span class="sr-only">Copy Anchor Link</span>
 
 By default, Docker terminal sessions do not inherit arbitrary host credentials. If you need a specific token inside the container, add it to `terminal.docker_forward_env`.
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
   docker_forward_env:
-    - "GITHUB_TOKEN"
-    - "NPM_TOKEN"
-```
-
+    - &quot;GITHUB_TOKEN&quot;
+    - &quot;NPM_TOKEN&quot;</code></pre>
+</figure>
 
 Hermes resolves each listed variable from your current shell first, then falls back to `~/.hermes/.env` if it was saved with `hermes config set`.
 
@@ -729,57 +699,49 @@ Hermes resolves each listed variable from your current shell first, then falls b
 Anything listed in `docker_forward_env` becomes visible to commands run inside the container. Only forward credentials you are comfortable exposing to the terminal session.
 
 
-### Running the Container as Your Host User<a href="#running-the-container-as-your-host-user" class="hash-link" aria-label="Direct link to Running the Container as Your Host User" translate="no" title="Direct link to Running the Container as Your Host User">​</a>
+### <a href="#running-the-container-as-your-host-user" data-card="">Running the Container as Your Host User</a><span class="sr-only">Copy Anchor Link</span>
 
 By default Docker containers run as `root` (UID 0). Files created inside `/workspace` or other bind-mounts end up owned by root on the host, so after a session you have to `sudo chown` them before you can edit them from your host editor. On Linux, when Hermes stops and removes a root container, it first hands the files in its own sandbox bind mounts (`/root` and `/workspace` under `TERMINAL_SANDBOX_DIR`) back to your user (not your `docker_volumes` or mounted host directory; skipped on rootless Docker and userns-remap). Those sandbox files also lose setuid/setgid bits and file capabilities, whatever their owner, so nothing the container left there runs with elevated rights when you execute it on the host; a long-lived container that is never removed gets that strip (without any owner change) whenever a session detaches from it or reattaches, and before the stale-container sweep removes it. A file the agent sends with `MEDIA:` that the gateway cannot read (a root-owned `chmod 600` deliverable in a live container) is handed back to your user on its own just before delivery, through that container, so it arrives without waiting for teardown; its mode stays as the agent set it. The `terminal.docker_run_as_host_user` flag fixes this for every mount and for long-lived containers that are never removed:
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
-  docker_run_as_host_user: true   # default: false
-```
-
+  docker_run_as_host_user: true   # default: false</code></pre>
+</figure>
 
 When enabled, Hermes appends `--user $(id -u):$(id -g)` to the `docker run` command so files written into bind-mounted directories (`/workspace`, `/root`, anything in `docker_volumes`) are owned by your host user, not root. The trade-off: the container can no longer `apt install` or write to root-owned paths like `/root/.npm` — use a base image whose `HOME` is owned by a non-root user (or add your required tooling at image build time) if you need both.
 
 Leave this `false` (the default) for backwards-compatible behavior. Turn it on when your workflow is mostly "edit mounted host files" and you're tired of `sudo chown -R`.
 
-### Snap-packaged Docker (AppArmor)<a href="#snap-packaged-docker-apparmor" class="hash-link" aria-label="Direct link to Snap-packaged Docker (AppArmor)" translate="no" title="Direct link to Snap-packaged Docker (AppArmor)">​</a>
+### <a href="#snap-packaged-docker-apparmor" data-card="">Snap-packaged Docker (AppArmor)</a><span class="sr-only">Copy Anchor Link</span>
 
 On hosts where Docker was installed as a snap (common on Ubuntu cloud images, e.g. Azure VMs), the snap's AppArmor confinement rejects two of the sandbox's hardening flags and the container dies at start:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>exec /sbin/docker-init: operation not permitted     # --init
+exec /usr/bin/sleep: operation not permitted        # --security-opt no-new-privileges</code></pre>
+</figure>
 
-``` prism-code
-exec /sbin/docker-init: operation not permitted     # --init
-exec /usr/bin/sleep: operation not permitted        # --security-opt no-new-privileges
-```
+This is a snapd limitation (<a href="https://bugs.launchpad.net/snapd/+bug/1908448" target="_blank" rel="noreferrer noopener">LP#1908448</a>), not something Hermes can probe around. Either install Docker from Docker's apt repository instead of the snap (preferred — all hardening stays on), or opt in:
 
-
-This is a snapd limitation (<a href="https://bugs.launchpad.net/snapd/+bug/1908448" target="_blank" rel="noopener noreferrer">LP#1908448</a>), not something Hermes can probe around. Either install Docker from Docker's apt repository instead of the snap (preferred — all hardening stays on), or opt in:
-
-
-``` prism-code
-terminal:
-  docker_snap_compat: true   # drops --init and no-new-privileges; cap-drop, tmpfs, PID limits stay
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
+  docker_snap_compat: true   # drops --init and no-new-privileges; cap-drop, tmpfs, PID limits stay</code></pre>
+</figure>
 
 With it on, zombie processes inside the sandbox are not reaped by an init and a setuid binary inside the container can regain privileges; a warning is logged at container start.
 
-### Optional: Mount the Launch Directory into `/workspace`<a href="#optional-mount-the-launch-directory-into-workspace" class="hash-link" aria-label="Direct link to optional-mount-the-launch-directory-into-workspace" translate="no" title="Direct link to optional-mount-the-launch-directory-into-workspace">​</a>
+### <a href="#optional-mount-the-launch-directory-into-workspace" data-card="">Optional: Mount the Launch Directory into <code>/workspace</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Docker sandboxes stay isolated by default. Hermes does **not** pass your current host working directory into the container unless you explicitly opt in.
 
 Enable it in `config.yaml`:
 
-
-``` prism-code
-terminal:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>terminal:
   backend: docker
-  docker_mount_cwd_to_workspace: true
-```
-
+  docker_mount_cwd_to_workspace: true</code></pre>
+</figure>
 
 When enabled:
 
@@ -796,11 +758,14 @@ Security tradeoff:
 
 Use the opt-in only when you intentionally want the container to work on live host files.
 
+The mount is writable, so Hermes refuses to bind your home directory, a Hermes home (the active profile's, the one Hermes was launched with, and the root holding all profiles), any directory that contains one of them, or profile state inside a Hermes home such as `sessions/`, the kanban board databases or another profile under `profiles/`. Symlinks are resolved first. A few work trees Hermes starts sessions in stay mountable: kanban task workspaces, a profile's `workspace/` and a Docker sandbox's `workspace`. These are trusted by location, so a file you put there is mounted with them. The `hermes-agent` install checkout inside a Hermes home (the default install location) is refused too: the container could otherwise rewrite code the host runs; mount it through `docker_volumes` if you work on Hermes itself in the sandbox. Launching from `~` with this flag on logs a warning and the container keeps its own `/workspace`; start the session in a project directory instead. Directories inside your home, such as `~/projects/my-app`, are mounted as before. Before an existing container is reused, its mounts are checked: one that binds a refused directory, or whose mounts cannot be read, is not reused and is left in place (it may belong to another session sharing the container key), and Hermes tries the next candidate (running ones first, at most five) or starts a fresh container. Only binds this profile requests as a separate `-v <source>:<destination>` pair (from `docker_volumes`, or `-v` in `docker_extra_args`) count as its own request; the same bind written another way in `docker_extra_args` (`--volume`, `--volume=…`, `--mount`) is judged like any other, so use `docker_volumes` for a bind you want reuse to accept. Before removing a skipped container by hand (`docker rm -f <container>`), check which profile or session created it and that nothing is running in it.
+
 A host path in `terminal.cwd` (for example `C:\Users\me\project` on Windows, or a desktop/TUI session's workspace) never becomes the container's working directory: when it is the directory mounted at `/workspace`, file tools and terminal commands use `/workspace`; otherwise the container keeps its own working directory. If a file tool still cannot enter its working directory, the error names the invalid `terminal.cwd` for the active backend rather than the shell's raw `cd:` line.
 
-### Persistent Shell<a href="#persistent-shell" class="hash-link" aria-label="Direct link to Persistent Shell" translate="no" title="Direct link to Persistent Shell">​</a>
+### <a href="#persistent-shell" data-card="">Persistent Shell</a><span class="sr-only">Copy Anchor Link</span>
 
 Every terminal command on the **local** and **SSH** backends runs in a fresh `bash` process. Hermes captures your login shell's environment once (PATH, exports from your profile, functions, aliases) and starts the first command from that snapshot. With the setting off, every command starts from it. With the setting on, each command saves its exported variables for the next one, and that saved copy holds exported variables only, so profile functions and aliases are gone after the first command.
+
 
 | What | Setting on (default) | Setting off |
 |----|----|----|
@@ -811,40 +776,39 @@ Every terminal command on the **local** and **SSH** backends runs in a fresh `ba
 | Login environment (PATH, profile exports) | always present | always present |
 | Profile functions / aliases | first command only | always present |
 
+
 The working directory always carries over because the file tools resolve relative paths against it. To make a variable stick in either mode, `export` it (setting on) or put it in your shell profile or `terminal.env_passthrough`.
 
 The SSH backend reads `terminal.persistent_shell`; the local backend has its own switch. Both default to on. To make each command start from the login environment:
 
-
-``` prism-code
-hermes config set terminal.persistent_shell false   # SSH
-export TERMINAL_LOCAL_PERSISTENT=false              # local
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config set terminal.persistent_shell false   # SSH
+export TERMINAL_LOCAL_PERSISTENT=false              # local</code></pre>
+</figure>
 
 **Precedence:**
+
 
 | Backend | Variable | Default |
 |----|----|----|
 | SSH | `TERMINAL_SSH_PERSISTENT`, else `terminal.persistent_shell` (`TERMINAL_PERSISTENT_SHELL`) | `true` |
 | Local | `TERMINAL_LOCAL_PERSISTENT` | `true` |
 
+
 Docker, Modal, Daytona, Vercel Sandbox and plugin backends (Singularity included) ignore these settings.
 
 See [Code Execution](/docs/user-guide/features/code-execution) and the [Terminal section of the README](/docs/user-guide/features/tools) for details on each backend.
 
-## Skill Settings<a href="#skill-settings" class="hash-link" aria-label="Direct link to Skill Settings" translate="no" title="Direct link to Skill Settings">​</a>
+## <a href="#skill-settings" data-card="">Skill Settings</a><span class="sr-only">Copy Anchor Link</span>
 
 Skills can declare their own configuration settings via their SKILL.md frontmatter. These are non-secret values (paths, preferences, domain settings) stored under the `skills.config` namespace in `config.yaml`.
 
-
-``` prism-code
-skills:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
   config:
     myplugin:
-      path: ~/myplugin-data   # Example — each skill defines its own keys
-```
-
+      path: ~/myplugin-data   # Example — each skill defines its own keys</code></pre>
+</figure>
 
 **How skill settings work:**
 
@@ -854,147 +818,123 @@ skills:
 
 **Setting values manually:**
 
-
-``` prism-code
-hermes config set skills.config.myplugin.path ~/myplugin-data
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config set skills.config.myplugin.path ~/myplugin-data</code></pre>
+</figure>
 
 For details on declaring config settings in your own skills, see [Creating Skills — Config Settings](/docs/developer-guide/creating-skills#config-settings-configyaml).
 
-### Auto-loading skills every session<a href="#auto-loading-skills-every-session" class="hash-link" aria-label="Direct link to Auto-loading skills every session" translate="no" title="Direct link to Auto-loading skills every session">​</a>
+### <a href="#auto-loading-skills-every-session" data-card="">Auto-loading skills every session</a><span class="sr-only">Copy Anchor Link</span>
 
 Pin skills so they are fully loaded at the start of every new session, on every surface:
 
-
-``` prism-code
-skills:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
   auto_load:
     - my-workflow
-    - github-pr-workflow
-```
-
+    - github-pr-workflow</code></pre>
+</figure>
 
 Resolved once per session when the system prompt is first built (so the prompt stays cache-stable; edits apply to the next session). Missing or disabled skills warn and are skipped; `--ignore-rules` / `HERMES_IGNORE_RULES=1` suppresses the list. Agent-scoped. See [CLI — persistent auto-load](/docs/user-guide/cli#persistent-auto-load-via-config).
 
-### Skill index description width<a href="#skill-index-description-width" class="hash-link" aria-label="Direct link to Skill index description width" translate="no" title="Direct link to Skill index description width">​</a>
+### <a href="#skill-index-description-width" data-card="">Skill index description width</a><span class="sr-only">Copy Anchor Link</span>
 
 The system prompt lists every skill as `name: description`, and that description is the main signal the model uses to pick a skill. Each row shows the first 60 characters by default. Raise it when your skills put their trigger phrases past character 60:
 
-
-``` prism-code
-skills:
-  index_desc_limit: 200   # default: 60; accepted range 60–1024
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
+  index_desc_limit: 200   # default: 60; accepted range 60–1024</code></pre>
+</figure>
 
 Longer rows cost prompt tokens on every session (about one token per four extra characters, per skill whose description is longer than 60). `skill_manage`, `/learn` and the curator use the same width, so the agent may write descriptions up to it. Bundled skills still follow the 60-character authoring standard. Applies to new sessions; agent-scoped.
 
-### Guard on agent-created skill writes<a href="#guard-on-agent-created-skill-writes" class="hash-link" aria-label="Direct link to Guard on agent-created skill writes" translate="no" title="Direct link to Guard on agent-created skill writes">​</a>
+### <a href="#guard-on-agent-created-skill-writes" data-card="">Guard on agent-created skill writes</a><span class="sr-only">Copy Anchor Link</span>
 
 When the agent uses `skill_manage` to create, edit, patch, or delete a skill, Hermes can optionally scan the new/updated content for dangerous keyword patterns (credential harvesting, obvious prompt injection, exfil instructions). The scanner is **off by default** — real agent workflows that legitimately touch `~/.ssh/` or mention `$OPENAI_API_KEY` were tripping the heuristic too often. Turn it back on if you want the scanner to prompt you before the agent's skill writes land:
 
-
-``` prism-code
-skills:
-  guard_agent_created: true   # default: false
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
+  guard_agent_created: true   # default: false</code></pre>
+</figure>
 
 When on, any flagged `skill_manage` write surfaces as an approval prompt with the scanner's rationale. Accepted writes land; denied writes return an explanatory error to the agent.
 
 Writes from the background self-improvement review are always scanned, whatever this setting says: that fork has no `terminal()`, so `skill_manage` is its only way to write a skill. A scan that flags the content, or cannot finish, blocks the write. Approving a staged review write with `/skills approve` runs the same scan.
 
-### Write approval for skill writes<a href="#write-approval-for-skill-writes" class="hash-link" aria-label="Direct link to Write approval for skill writes" translate="no" title="Direct link to Write approval for skill writes">​</a>
+### <a href="#write-approval-for-skill-writes" data-card="">Write approval for skill writes</a><span class="sr-only">Copy Anchor Link</span>
 
 Independent of the content scanner above, `skills.write_approval` gates every skill write made through the `skill_manage` tool (create / edit / patch / delete / supporting files) behind your explicit approval — the same approve/deny mechanism as dangerous commands:
 
-
-``` prism-code
-skills:
-  write_approval: false   # false = write freely (default) | true = stage every write for review
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
+  write_approval: false   # false = write freely (default) | true = stage every write for review</code></pre>
+</figure>
 
 When on, skill writes are staged under `~/.hermes/pending/skills/` and reviewed with `/skills pending`, `/skills diff <id>`, `/skills approve <id>`, `/skills reject <id>` — from the CLI or any messaging platform. Toggle at runtime with `/skills approval on|off`. Memory has the same gate (`memory.write_approval`, below). Neither gate covers direct edits by the generic file tools or the terminal. Full walkthrough: [Gating agent skill writes](/docs/user-guide/features/skills#gating-agent-skill-writes-skillswrite_approval).
 
-## Memory Configuration<a href="#memory-configuration" class="hash-link" aria-label="Direct link to Memory Configuration" translate="no" title="Direct link to Memory Configuration">​</a>
+## <a href="#memory-configuration" data-card="">Memory Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-memory:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>memory:
   memory_enabled: true
   user_profile_enabled: true
   memory_char_limit: 2200   # ~800 tokens
   user_char_limit: 1375     # ~500 tokens
-  write_approval: false     # true = require approval for memory-tool writes
-```
-
+  write_approval: false     # true = require approval for memory-tool writes</code></pre>
+</figure>
 
 With `memory.write_approval: true`, writes made through the `memory` tool need your approval before they land: interactive CLI turns prompt inline; messaging sessions and the background self-improvement review stage the write for `/memory pending` → `/memory approve <id>` / `/memory reject <id>` review. Toggle at runtime with `/memory approval on|off`. See [Controlling memory writes](/docs/user-guide/features/memory#controlling-memory-writes-write_approval).
 
-## Context File Truncation<a href="#context-file-truncation" class="hash-link" aria-label="Direct link to Context File Truncation" translate="no" title="Direct link to Context File Truncation">​</a>
+## <a href="#context-file-truncation" data-card="">Context File Truncation</a><span class="sr-only">Copy Anchor Link</span>
 
 Controls how much content Hermes loads from each automatic context file before applying head/tail truncation. This applies to files injected into the system prompt such as `SOUL.md`, `.hermes.md`, `AGENTS.md`, `CLAUDE.md`, and `.cursorrules`. It does **not** affect the `read_file` tool.
 
-
-``` prism-code
-context_file_max_chars: null  # default — dynamic cap scaled to the model's context window (floor 20K, ceiling 500K chars)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>context_file_max_chars: null  # default — dynamic cap scaled to the model&#39;s context window (floor 20K, ceiling 500K chars)</code></pre>
+</figure>
 
 Set a positive integer to pin a fixed cap instead of the dynamic behavior:
 
-
-``` prism-code
-context_file_max_chars: 25000
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>context_file_max_chars: 25000</code></pre>
+</figure>
 
 Each context file read is also bounded by `context_file_read_timeout` (seconds, default `5.0`). A file that takes longer to read — typically on a network-backed filesystem such as iCloud Drive, OneDrive or NFS — is skipped with a warning so the rest of the system prompt still loads:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>context_file_read_timeout: 5.0</code></pre>
+</figure>
 
-``` prism-code
-context_file_read_timeout: 5.0
-```
-
-
-## File Read Safety<a href="#file-read-safety" class="hash-link" aria-label="Direct link to File Read Safety" translate="no" title="Direct link to File Read Safety">​</a>
+## <a href="#file-read-safety" data-card="">File Read Safety</a><span class="sr-only">Copy Anchor Link</span>
 
 Controls how much content a single `read_file` call can return. Reads that exceed the limit are rejected with an error telling the agent to use `offset` and `limit` for a smaller range. This prevents a single read of a minified JS bundle or large data file from flooding the context window.
 
-
-``` prism-code
-file_read_max_chars: 100000  # default — ~25-35K tokens
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>file_read_max_chars: 100000  # default — ~25-35K tokens</code></pre>
+</figure>
 
 Raise it if you're on a model with a large context window and frequently read big files. Lower it for small-context models to keep reads efficient:
 
-
-``` prism-code
-# Large context model (200K+)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Large context model (200K+)
 file_read_max_chars: 200000
 
 # Small local model (16K context)
-file_read_max_chars: 30000
-```
-
+file_read_max_chars: 30000</code></pre>
+</figure>
 
 The agent also deduplicates file reads automatically — if the same file region is read twice and the file hasn't changed, a lightweight stub is returned instead of re-sending the content. This resets on context compression so the agent can re-read files after their content is summarized away.
 
-## Tool Output Truncation Limits<a href="#tool-output-truncation-limits" class="hash-link" aria-label="Direct link to Tool Output Truncation Limits" translate="no" title="Direct link to Tool Output Truncation Limits">​</a>
+## <a href="#tool-output-truncation-limits" data-card="">Tool Output Truncation Limits</a><span class="sr-only">Copy Anchor Link</span>
 
 Three related caps control how much raw output a tool can return before Hermes truncates it:
 
-
-``` prism-code
-tool_output:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tool_output:
   max_bytes: 50000        # terminal output cap (chars)
   max_lines: 2000         # read_file pagination cap
-  max_line_length: 2000   # per-line cap in read_file's line-numbered view
-```
-
+  max_line_length: 2000   # per-line cap in read_file&#39;s line-numbered view</code></pre>
+</figure>
 
 - **`max_bytes`** — When a `terminal` command produces more than this many characters of combined stdout/stderr, Hermes keeps the first 40% and last 60% and inserts a `[OUTPUT TRUNCATED]` notice between them. Default `50000` (≈12-15K tokens across typical tokenisers).
 - **`max_lines`** — Upper bound on the `limit` parameter of a single `read_file` call. Requests above this are clamped so a single read can't flood the context window. Default `2000`.
@@ -1002,9 +942,8 @@ tool_output:
 
 Raise the limits on models with large context windows that can afford more raw output per call. Lower them for small-context models to keep tool results compact:
 
-
-``` prism-code
-# Large context model (200K+)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Large context model (200K+)
 tool_output:
   max_bytes: 150000
   max_lines: 5000
@@ -1012,39 +951,34 @@ tool_output:
 # Small local model (16K context)
 tool_output:
   max_bytes: 20000
-  max_lines: 500
-```
+  max_lines: 500</code></pre>
+</figure>
 
-
-### Tool-Result Spillover Budget<a href="#tool-result-spillover-budget" class="hash-link" aria-label="Direct link to Tool-Result Spillover Budget" translate="no" title="Direct link to Tool-Result Spillover Budget">​</a>
+### <a href="#tool-result-spillover-budget" data-card="">Tool-Result Spillover Budget</a><span class="sr-only">Copy Anchor Link</span>
 
 Separately from truncation, oversized tool *results* are spilled to disk rather than cut: the full output is saved under `$HERMES_HOME/cache/spillover/` and the in-context content is replaced by a preview plus the saved file's path (readable with `read_file` using `offset`/`limit`, or processable with `execute_code`). The generic per-result spillover threshold is 100,000 chars, scaled down automatically for small-context models. A spill file is kept as long as any session's transcript still points at it, and leaves with its session when that session is deleted or pruned; the gateway's hourly housekeeping and the first spill of each process only sweep unreferenced files older than the session retention window (`sessions.retention_days`, default 90 days, never less than 24 hours), so a session resumed later still finds what its transcript points at. The originals of tool results the proactive prune shortened (`$HERMES_HOME/cache/pruned/`, see below) are kept and swept the same way.
 
 MCP tool results (tools named `mcp_*`) spill at a tighter **50,000-char** default: MCP servers routinely return large un-paginated payloads (tool-discovery catalogs, batched executions) that would otherwise sit under the generic threshold and bloat context on every subsequent turn. Nothing is lost — the full result is preserved on disk. Override the threshold via:
 
-
-``` prism-code
-tool_budget:
-  mcp_result_size_chars: 50000   # per-result spillover threshold for mcp_* tools
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tool_budget:
+  mcp_result_size_chars: 50000   # per-result spillover threshold for mcp_* tools</code></pre>
+</figure>
 
 The MCP threshold is always capped at the (possibly context-scaled) generic per-result threshold, so raising it cannot exceed what the active model's window allows.
 
 Hermes also flags **provider-side elision**: when an MCP or web tool result embeds its own truncation markers (`...N more items`, `"has_more": true`, "saved to sandbox" notes), a one-line notice is appended to the result warning that the visible data is incomplete and should be paged/fetched before treating any enumeration as complete.
 
-## Global Toolset Disable<a href="#global-toolset-disable" class="hash-link" aria-label="Direct link to Global Toolset Disable" translate="no" title="Direct link to Global Toolset Disable">​</a>
+## <a href="#global-toolset-disable" data-card="">Global Toolset Disable</a><span class="sr-only">Copy Anchor Link</span>
 
 To suppress specific toolsets across the CLI and every gateway platform in one place, list their names under `agent.disabled_toolsets`:
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   disabled_toolsets:
     - memory       # hide memory tools + MEMORY_GUIDANCE injection
-    - web          # no web_search / web_extract anywhere
-```
-
+    - web          # no web_search / web_extract anywhere</code></pre>
+</figure>
 
 This applies **after** per-platform tool config (`platform_toolsets` written by `hermes tools`), so a toolset listed here is always removed — even if a platform's saved config still lists it. Use this when you want a single switch for "turn X off everywhere" rather than editing 15+ platform rows in the `hermes tools` UI.
 
@@ -1052,56 +986,49 @@ Removal is per tool, so a listed toolset also takes its tools out of any enabled
 
 Leaving the list empty, or omitting the key, is a no-op.
 
-## Git Worktree Isolation<a href="#git-worktree-isolation" class="hash-link" aria-label="Direct link to Git Worktree Isolation" translate="no" title="Direct link to Git Worktree Isolation">​</a>
+## <a href="#git-worktree-isolation" data-card="">Git Worktree Isolation</a><span class="sr-only">Copy Anchor Link</span>
 
 Enable isolated git worktrees for running multiple agents in parallel on the same repo:
 
-
-``` prism-code
-worktree: true    # Always create a worktree (same as hermes -w)
-# worktree: false # Default — only when -w flag is passed
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>worktree: true    # Always create a worktree (same as hermes -w)
+# worktree: false # Default — only when -w flag is passed</code></pre>
+</figure>
 
 When enabled, each CLI session creates a fresh worktree under `.worktrees/` with its own branch. Agents can edit files, commit, push, and create PRs without interfering with each other. Clean worktrees are removed on exit; dirty ones are kept for manual recovery.
 
 By default the new worktree branches from the **freshly-fetched remote tip** (the current branch's upstream, otherwise the remote's default branch) so it starts current with the project rather than from the local clone's possibly-stale `HEAD`. This keeps a PR's diff scoped to the actual change instead of inheriting whatever the local clone was behind by. Set `worktree_sync: false` to branch from local `HEAD` instead — useful offline, or when you deliberately want the clone's exact current state as the base. If the remote can't be reached, it falls back to local `HEAD` automatically.
 
-
-``` prism-code
-worktree_sync: true    # Default — branch from the fetched remote tip
-# worktree_sync: false # Branch from local HEAD (offline / pinned base)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>worktree_sync: true    # Default — branch from the fetched remote tip
+# worktree_sync: false # Branch from local HEAD (offline / pinned base)</code></pre>
+</figure>
 
 You can also list gitignored files to copy into worktrees via `.worktreeinclude` in your repo root:
 
-
-``` prism-code
-# .worktreeinclude
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># .worktreeinclude
 .env
 .venv/
-node_modules/
-```
+node_modules/</code></pre>
+</figure>
 
-
-## Context Compression<a href="#context-compression" class="hash-link" aria-label="Direct link to Context Compression" translate="no" title="Direct link to Context Compression">​</a>
+## <a href="#context-compression" data-card="">Context Compression</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes automatically compresses long conversations to stay within your model's context window. The compression summarizer is a separate LLM call — you can point it at any provider or endpoint.
 
 All compression settings live in `config.yaml` (no environment variables).
 
-### Full reference<a href="#full-reference" class="hash-link" aria-label="Direct link to Full reference" translate="no" title="Direct link to Full reference">​</a>
+### <a href="#full-reference" data-card="">Full reference</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-compression:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>compression:
   enabled: true                                     # Toggle compression on/off
   progress_notices: false                           # Opt-in: deliver routine compression progress notices to chat platforms — see below
   threshold: 0.50                                   # Compress at this % of context limit
   threshold_tokens: null                            # Absolute token cap (optional) — takes lower of ratio vs absolute
   target_ratio: 0.20                                # Fraction of threshold to preserve as recent tail
-  tail_mode: lean                                   # Tail retention: "lean" (default — clamped 2.5% tail, 10K-25K, never above 20% of the window, with a detailed session log + anchor index + session_search recovery pointers in the summary, all from ONE auxiliary summarizer call; ~3x fewer retained tokens after compaction) or "legacy" (0.20×threshold verbatim tail)
+  tail_mode: lean                                   # Tail retention: &quot;lean&quot; (default — clamped 2.5% tail, 10K-25K, never above 20% of the window, with a detailed session log + anchor index + session_search recovery pointers in the summary, all from ONE auxiliary summarizer call; ~3x fewer retained tokens after compaction) or &quot;legacy&quot; (0.20×threshold verbatim tail)
   protect_last_n: 20                                # Min recent messages to keep uncompressed
   protect_first_n: 3                                # Non-system head messages pinned across compactions (0 = pin nothing)
   in_place: true                                    # Compact on the same session id (no rotation) — see below
@@ -1115,16 +1042,19 @@ compression:
   context_timeout_seconds: 120                      # Inactivity budget for in-agent compress_context (loop /compress / preflight) — see below
   context_total_ceiling_seconds: 600                # Absolute cap on the *pre-commit* in-agent compress_context wait even while tokens are still streaming (an already-started session-store commit is never abandoned; overruns are logged + surfaced)
   proactive_prune_tokens: 0                         # Tokens trigger for the no-LLM tool-result prune (0 = off; see below)
-  proactive_prune_min_result_chars: 8000            # Prune's summarize pass only touches tool results larger than this (clamped >= 200)
+  proactive_prune_min_result_chars: 8000            # Prune&#39;s summarize pass only touches tool results larger than this (clamped &gt;= 200)
   proactive_prune_min_reclaim_tokens: 4096          # Prune only commits when it reclaims at least this many tokens (0 = commit any)
 
 # The summarization model/provider is configured under auxiliary:
 auxiliary:
   compression:
-    model: ""                                       # Empty = use main chat model. Override with e.g. "google/gemini-3-flash-preview" for cheaper/faster compression.
-    provider: "auto"                                # Provider: "auto", "openrouter", "nous", "codex", "main", etc.
-    base_url: null                                  # Custom OpenAI-compatible endpoint (overrides provider)
-```
+    model: &quot;&quot;                                       # Empty = use main chat model. Override with e.g. &quot;google/gemini-3-flash-preview&quot; for cheaper/faster compression.
+    provider: &quot;auto&quot;                                # Provider: &quot;auto&quot;, &quot;openrouter&quot;, &quot;nous&quot;, &quot;codex&quot;, &quot;main&quot;, etc.
+    base_url: null                                  # Custom OpenAI-compatible endpoint (overrides provider)</code></pre>
+</figure>
+
+
+Legacy config migration
 
 
 Older configs with `compression.summary_model`, `compression.summary_provider`, and `compression.summary_base_url` are automatically migrated to `auxiliary.compression.*` on first load (config version 17). No manual action needed.
@@ -1158,7 +1088,7 @@ The value is the **first rung** of an escalating ladder, not a fixed interval: c
 
 `idle_compact_after_seconds` is an **opt-in, time-based** trigger that complements the size-based `threshold`. Default `0` (disabled). When set above 0, a session that resumes after at least that many seconds of inactivity compacts its accumulated history up front, before the first reply — so a long-lived thread (e.g. a Telegram conversation you come back to hours later) doesn't re-read its full stale context on every subsequent turn. It never fires when the context is already at or below the post-compression target (`threshold × target_ratio`), and it honors the same failure-cooldown, anti-thrash, and per-session lock guards as every automatic compaction. Example: `idle_compact_after_seconds: 1800` compacts after 30 minutes idle.
 
-In the messaging gateway the compaction does not wait for you to come back: the gateway's housekeeping tick (every 5 minutes) compacts a cached chat once it has been idle that long, on every model route (local models and custom endpoints included), so your next message starts on the compacted history. It is silent in the chat (the outcome goes to the gateway log), runs at most once per idle stretch, skips a chat with a turn running or a message waiting, and uses the same gates as above. A chat whose cached agent the gateway already released (it stays idle past the agent cache idle TTL, 1 hour by default) compacts at that release if it is due, otherwise when it resumes. A channel can override the value, or turn it off with `0`, via `platforms.<platform>.channel_overrides.<channel_id>.idle_compact_after_seconds` (see [per-channel overrides](/docs/user-guide/messaging/#per-channel-model--system-prompt-overrides)).
+In the messaging gateway the compaction does not wait for you to come back: the gateway's housekeeping tick (every 5 minutes) compacts a cached chat once it has been idle that long, on every model route (local models and custom endpoints included), so your next message starts on the compacted history. It is silent in the chat (the outcome goes to the gateway log), runs at most once per idle stretch, skips a chat with a turn running or a message waiting, and uses the same gates as above. A chat whose cached agent the gateway already released (it stays idle past the agent cache idle TTL, 1 hour by default) compacts at that release if it is due, otherwise when it resumes. A channel can override the value, or turn it off with `0`, via `platforms.<platform>.channel_overrides.<channel_id>.idle_compact_after_seconds` (see [per-channel overrides](/docs/user-guide/messaging#per-channel-model--system-prompt-overrides)).
 
 **Compaction before the prompt cache expires** is step 2 of the prompt-cache lifecycle; see [Keeping the prompt cache warm](#keeping-the-prompt-cache-warm) below.
 
@@ -1171,51 +1101,49 @@ In the messaging gateway the compaction does not wait for you to come back: the 
 Archive files follow the spillover rules: a file is kept while any `state.db` row still points at it and is otherwise swept after `sessions.retention_days`. Rows keep pointing at it after a compaction (as inactive rows), so a referenced archive stays on disk until its session is deleted, and `sessions.auto_prune` is off by default: without it, archives are never removed. The prune never runs when `compression.checkpoint_required` is on (also after a live config change) or when the session has no store row to archive the originals into. This runs only under the built-in `compressor` engine; other context engines inherit a no-op.
 
 
+Gateway hot-reload of compression and context length
+
+
 As of recent releases, editing `model.context_length` or any `compression.*` key in `config.yaml` on a running gateway takes effect on the next message — no gateway restart, no `/reset`, no session rotation required. The cached-agent signature includes these keys, so the gateway transparently rebuilds the agent when it sees a change. API keys and tool/skill config still require the usual reload paths.
 
 
-### Common setups<a href="#common-setups" class="hash-link" aria-label="Direct link to Common setups" translate="no" title="Direct link to Common setups">​</a>
+### <a href="#common-setups" data-card="">Common setups</a><span class="sr-only">Copy Anchor Link</span>
 
 **Default (auto-detect) — no configuration needed:**
 
-
-``` prism-code
-compression:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>compression:
   enabled: true
-  threshold: 0.50
-```
-
+  threshold: 0.50</code></pre>
+</figure>
 
 Uses your main provider and main model. Override per-task (e.g. `auxiliary.compression.provider: openrouter` + `model: google/gemini-3.5-flash-lite`) if you want compression on a cheaper model than your main chat model.
 
 **Force a specific provider** (OAuth or API-key based):
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
     provider: nous
-    model: gemini-3-flash
-```
-
+    model: gemini-3-flash</code></pre>
+</figure>
 
 Works with any provider: `nous`, `openrouter`, `codex`, `anthropic`, `main`, etc.
 
 **Custom endpoint** (self-hosted, Ollama, zai, DeepSeek, etc.):
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
     model: glm-4.7
     base_url: https://api.z.ai/api/coding/paas/v4
-    api_key: ${GLM_API_KEY}
-```
-
+    api_key: ${GLM_API_KEY}</code></pre>
+</figure>
 
 Points at a custom OpenAI-compatible endpoint, authenticated with `api_key`. Without one, Hermes reuses the main model's key only on the main endpoint's exact origin, and `OPENAI_API_KEY` only on OpenAI hosts or the exact `OPENAI_BASE_URL` it is paired with.
 
-### How the three knobs interact<a href="#how-the-three-knobs-interact" class="hash-link" aria-label="Direct link to How the three knobs interact" translate="no" title="Direct link to How the three knobs interact">​</a>
+### <a href="#how-the-three-knobs-interact" data-card="">How the three knobs interact</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | `auxiliary.compression.provider` | `auxiliary.compression.base_url` | Result |
 |----|----|----|
@@ -1223,7 +1151,8 @@ Points at a custom OpenAI-compatible endpoint, authenticated with `api_key`. Wit
 | `nous` / `openrouter` / etc. | not set | Force that provider, use its auth |
 | any | set | Use the custom endpoint directly (provider ignored) |
 
-### Stream progress timeout<a href="#stream-progress-timeout" class="hash-link" aria-label="Direct link to Stream progress timeout" translate="no" title="Direct link to Stream progress timeout">​</a>
+
+### <a href="#stream-progress-timeout" data-card="">Stream progress timeout</a><span class="sr-only">Copy Anchor Link</span>
 
 When the summary streams (compression always streams over chat-completions and Responses routes, e.g. `openai-codex` or a custom OpenAI-compatible endpoint), two timeouts apply, and they are independent:
 
@@ -1232,84 +1161,79 @@ When the summary streams (compression always streams over chat-completions and R
 
 Raising `timeout` alone does **not** widen the progress window — a request configured for 600s still aborts after a 60s gap. Set `no_progress_timeout` to change that gap; the effective window is capped at `timeout`, and the host's hard deadline / cancellation still win. The host's own inactivity budget is the outer cap here: in-agent compaction gives up on a silent summariser after `compression.context_timeout_seconds` (default 120s, floored at the effective `auxiliary.compression.timeout`, itself at least 300s) and gateway hygiene after `compression.hygiene_timeout_seconds` (default 30s), so a `no_progress_timeout` larger than the applicable host budget is silently cut short by it. The key is per task (`auxiliary.<task>.no_progress_timeout`), so widening it for compression does not change other auxiliary tasks. A value that is not a positive number is ignored with a warning in the log and the 60s default applies.
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
     provider: openai-codex
     timeout: 600
-    no_progress_timeout: 180   # tolerate a 3-minute silent gap on a long reasoning summary
-```
+    no_progress_timeout: 180   # tolerate a 3-minute silent gap on a long reasoning summary</code></pre>
+</figure>
+
+
+Summary model context length requirement
 
 
 The summary model **must** have a context window at least as large as your main agent model's. The compressor sends the full middle section of the conversation to the summary model — if that model's context window is smaller than the main model's, the summarization call will fail with a context length error. When this happens, the middle turns are **dropped without a summary**, losing conversation context silently. If you override the model, verify its context length meets or exceeds your main model's.
 
 
-## Gateway Turn Lease Timeout<a href="#gateway-turn-lease-timeout" class="hash-link" aria-label="Direct link to Gateway Turn Lease Timeout" translate="no" title="Direct link to Gateway Turn Lease Timeout">​</a>
+## <a href="#gateway-turn-lease-timeout" data-card="">Gateway Turn Lease Timeout</a><span class="sr-only">Copy Anchor Link</span>
 
 The gateway serializes turns by their resolved session ID so two routing keys cannot load and write the same transcript concurrently. Configure the maximum lease wait independently of the ordinary agent inactivity timeout:
 
-
-``` prism-code
-agent:
-  gateway_turn_lease_timeout: 5
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  gateway_turn_lease_timeout: 5</code></pre>
+</figure>
 
 If another turn still holds the session lease when this budget expires, Hermes fails closed: it does not load the transcript or run the model for the waiting message. The user receives a rejection notice and must resend. Hermes does not automatically requeue the message because doing so without durable ordering and idempotency could process it twice. Non-positive values use the 5-second default.
 
-## Gateway SessionDB Loop Guard<a href="#gateway-sessiondb-loop-guard" class="hash-link" aria-label="Direct link to Gateway SessionDB Loop Guard" translate="no" title="Direct link to Gateway SessionDB Loop Guard">​</a>
+## <a href="#gateway-sessiondb-loop-guard" data-card="">Gateway SessionDB Loop Guard</a><span class="sr-only">Copy Anchor Link</span>
 
 A debugging aid for gateway stalls: a synchronous `state.db` read or write on the gateway's event loop blocks every platform for as long as the storage takes. With the guard on, the gateway flags such calls:
 
-
-``` prism-code
-gateway:
-  sessiondb_loop_guard: warn   # off (default) | warn | raise
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
+  sessiondb_loop_guard: warn   # off (default) | warn | raise</code></pre>
+</figure>
 
 `warn` logs each offending call site once with its stack; `raise` makes the call fail (useful in development and CI). Off costs nothing: no storage method is wrapped. Takes effect on the next gateway start. The guard is process-wide, so under multiplexing only the launching agent's `config.yaml` sets it; a secondary agent's value is ignored.
 
-## Gateway Restart Drain<a href="#gateway-restart-drain" class="hash-link" aria-label="Direct link to Gateway Restart Drain" translate="no" title="Direct link to Gateway Restart Drain">​</a>
+## <a href="#gateway-restart-drain" data-card="">Gateway Restart Drain</a><span class="sr-only">Copy Anchor Link</span>
 
 When the gateway stops or restarts (SIGTERM, `hermes update`, `hermes gateway stop`, or the final phase of `hermes gateway restart` / `/restart`), `agent.restart_drain_timeout` is how many seconds it lets in-flight chat turns keep running before it interrupts them:
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   restart_drain_timeout: 0          # default: interrupt in-flight chat turns at once
   cron_drain_timeout: 30            # floor for cron jobs and api_server (/v1) runs
-  restart_after_turn_timeout: 1800  # /restart and `gateway restart` restart when idle; warn (never interrupt) every N s
-```
-
+  restart_after_turn_timeout: 1800  # /restart and `gateway restart` restart when idle; warn (never interrupt) every N s</code></pre>
+</figure>
 
 With the default `0`, a restart interrupts a running turn immediately. The turn settles as interrupted and is never run again; the TUI and Desktop show a "Gateway restarting" (or "Gateway shutting down") notice on that turn, and you send the message again once Hermes reconnects. Queued messages behind it are kept and run in order on the new gateway.
 
 Set a positive value if you would rather let turns finish:
 
-
-``` prism-code
-agent:
-  restart_drain_timeout: 60
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  restart_drain_timeout: 60</code></pre>
+</figure>
 
 A longer drain makes every restart and update wait up to that long. `HERMES_RESTART_DRAIN_TIMEOUT` overrides the config value.
+
+
+systemd `TimeoutStopSec`
 
 
 The generated systemd unit sizes `TimeoutStopSec` from this value: the larger of `restart_drain_timeout` and `cron_drain_timeout` + 10 s, plus 30 s of headroom, and at least 60 s (`gateway/restart.py`, `resolve_systemd_timeout_stop_sec`). If you raise `restart_drain_timeout`, re-run `hermes gateway install` so the unit picks up the new budget. Otherwise systemd SIGKILLs the gateway in the middle of its drain. launchd caps its stop timeout at 60 s, so on macOS the drain is limited to what fits inside that.
 
 
-## Session Stall Watchdog<a href="#session-stall-watchdog" class="hash-link" aria-label="Direct link to Session Stall Watchdog" translate="no" title="Direct link to Session Stall Watchdog">​</a>
+## <a href="#session-stall-watchdog" data-card="">Session Stall Watchdog</a><span class="sr-only">Copy Anchor Link</span>
 
 The gateway runs a notify-only stall watchdog (`agent.session_stall_timeout`, default `300` seconds, `0` = disabled). When a busy session has a **pending inbound follow-up** and the agent's shared activity clock has been idle for at least this long, the gateway logs a WARNING and sends the user a one-shot notification:
 
-
-``` prism-code
-⚠️ Agent session appears stalled (last activity N min ago). Try /new to reset.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>⚠️ Agent session appears stalled (last activity N min ago). Try /new to reset.</code></pre>
+</figure>
 
 Semantics:
 
@@ -1318,14 +1242,12 @@ Semantics:
 - Progress comes only from the shared activity snapshot (tool calls, API stream progress, compression heartbeats). Pending inbound is a notify gate, not a progress clock.
 - **Before the agent starts.** A turn still setting up (session load, transcript, `agent:start` hooks) answers a follow-up past this timeout with "Still starting this turn … Use /stop if it should be cancelled". Setup itself is bounded by `agent.gateway_timeout`: past it the turn ends with "Turn setup stalled … Please resend your message" and the next message runs. `/stop` and `/new` end a turn still in setup.
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  session_stall_timeout: 300   # seconds; 0 disables the watchdog</code></pre>
+</figure>
 
-``` prism-code
-agent:
-  session_stall_timeout: 300   # seconds; 0 disables the watchdog
-```
-
-
-## Reconnect Attention Escalation<a href="#reconnect-attention-escalation" class="hash-link" aria-label="Direct link to Reconnect Attention Escalation" translate="no" title="Direct link to Reconnect Attention Escalation">​</a>
+## <a href="#reconnect-attention-escalation" data-card="">Reconnect Attention Escalation</a><span class="sr-only">Copy Anchor Link</span>
 
 When a platform adapter fails to connect (network outage, revoked bot token, broken sidecar), the gateway retries it indefinitely with capped exponential backoff — retries never stop, so a transient outage always self-heals without operator action. The downside is that a *permanent* failure (a revoked Telegram token, missing Discord privileged intents) looks identical to a blip: "retrying", forever.
 
@@ -1334,28 +1256,24 @@ Two mechanisms make permanent failures visible:
 - **Terminal classification.** Failures whose exception *type* proves they can never self-heal — rejected/revoked tokens (`telegram_auth_error`, `discord_auth_error`, `email_auth_error`), missing privileged intents (`discord_intents_required`), a Photon sidecar whose dependencies cannot install (`SIDECAR_DEPS_MISSING`) or whose node binary is missing (`SIDECAR_NODE_MISSING`) — are marked fatal instead of entering the retry queue. Classification is strictly type-based; ambiguous errors always keep retrying.
 - **Needs-attention escalation.** A platform continuously in the retry queue past `agent.reconnect_attention_after` (default `7200` seconds = 2 hours, `0` disables) gets `needs_attention: true` and a `retrying_since` timestamp in gateway runtime status (`hermes status`), plus a WARNING log. Retries continue unchanged — this is a signal, not a circuit breaker. The flag clears on successful reconnect.
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  reconnect_attention_after: 7200   # seconds; 0 disables the escalation flag</code></pre>
+</figure>
 
-``` prism-code
-agent:
-  reconnect_attention_after: 7200   # seconds; 0 disables the escalation flag
-```
-
-
-## Gateway Agent Cache<a href="#gateway-agent-cache" class="hash-link" aria-label="Direct link to Gateway Agent Cache" translate="no" title="Direct link to Gateway Agent Cache">​</a>
+## <a href="#gateway-agent-cache" data-card="">Gateway Agent Cache</a><span class="sr-only">Copy Anchor Link</span>
 
 The gateway keeps one agent per session so a conversation reuses its cached prompt prefix instead of rebuilding the system prompt every turn. That cached agent also holds the session's full transcript — tool output included, which is tens of megabytes on a session with a hundred tool calls. On a busy multi-platform gateway the cache is therefore the largest single consumer of memory in the process.
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   agent_cache:
     max_size: 128            # LRU entry cap
     idle_ttl_secs: 3600      # evict an agent idle this long
-    memory_high_mb: auto     # anon-RSS budget; number, "auto", or 0/off
+    memory_high_mb: auto     # anon-RSS budget; number, &quot;auto&quot;, or 0/off
     max_evictions_per_pass: 16
-    protect_recent: 8
-```
-
+    protect_recent: 8</code></pre>
+</figure>
 
 `max_size` and `idle_ttl_secs` bound the cache by count and by time. Neither knows how many bytes it holds, so `memory_high_mb` adds a third bound: once anonymous memory crosses the budget, it sheds least-recently-used transcripts, which reload from the stored session on the next turn. Lower it if the gateway is competing for memory with other services; raise it (or set `0` to switch the pass off) if you would rather keep every prefix warm.
 
@@ -1363,53 +1281,45 @@ agent:
 
 Sessions that are mid-turn, the `protect_recent` most recently used ones, and any session whose transcript has not finished being written to disk are never shed. Eviction is logged at WARNING with the measured RSS and the sessions dropped:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Agent cache pressure: anon RSS 6802MB over budget 6656MB — evicting 5 LRU session(s): ...</code></pre>
+</figure>
 
-``` prism-code
-Agent cache pressure: anon RSS 6802MB over budget 6656MB — evicting 5 LRU session(s): ...
-```
-
-
-## Context Engine<a href="#context-engine" class="hash-link" aria-label="Direct link to Context Engine" translate="no" title="Direct link to Context Engine">​</a>
+## <a href="#context-engine" data-card="">Context Engine</a><span class="sr-only">Copy Anchor Link</span>
 
 The context engine controls how conversations are managed when approaching the model's token limit. The built-in `compressor` engine uses lossy summarization (see [Context Compression](/docs/developer-guide/context-compression-and-caching)). Plugin engines can replace it with alternative strategies.
 
-
-``` prism-code
-context:
-  engine: "compressor"    # default — built-in lossy summarization
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>context:
+  engine: &quot;compressor&quot;    # default — built-in lossy summarization</code></pre>
+</figure>
 
 To use a plugin engine (e.g., LCM for lossless context management):
 
-
-``` prism-code
-context:
-  engine: "lcm"          # must match the plugin's name
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>context:
+  engine: &quot;lcm&quot;          # must match the plugin&#39;s name</code></pre>
+</figure>
 
 Plugin engines are **never auto-activated** — you must explicitly set `context.engine` to the plugin name. Available engines can be browsed and selected via `hermes plugins` → Provider Plugins → Context Engine.
 
 See [Memory Providers](/docs/user-guide/features/memory-providers) for the analogous single-select system for memory plugins.
 
-## Iteration Budget<a href="#iteration-budget" class="hash-link" aria-label="Direct link to Iteration Budget" translate="no" title="Direct link to Iteration Budget">​</a>
+## <a href="#iteration-budget" data-card="">Iteration Budget</a><span class="sr-only">Copy Anchor Link</span>
 
 When the agent is working on a complex task with many tool calls, it can burn through its iteration budget when you set one (`agent.max_turns`; unlimited by default). Hermes does **not** inject mid-task pressure warnings — earlier builds warned the model at 70%/90% budget, which caused models to abandon complex tasks prematurely and was removed in April 2026.
 
 Instead, when the budget is actually exhausted (500/500), Hermes injects one message asking the model to wrap up and allows a single **grace call** so it can deliver a final response. If that grace call still doesn't produce text, the agent is asked to summarise what it accomplished.
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   max_turns: none              # Iterations per conversation turn (default: none = unlimited)
-                               # Set a positive integer to cap; "none"/"null"/
-                               # "unlimited"/"inf"/"infinity"/"infinite"/0/-1 = no limit
+                               # Set a positive integer to cap; &quot;none&quot;/&quot;null&quot;/
+                               # &quot;unlimited&quot;/&quot;inf&quot;/&quot;infinity&quot;/&quot;infinite&quot;/0/-1 = no limit
   budget_warning_ratio: null   # Optional one-time checkpoint warning, e.g. 0.75
   api_max_retries: 3           # Retries per provider before fallback engages (default: 3)
-  auto_recovery_cycles: 5      # Wait-and-retry cycles after retries + fallback are spent on an outage (0 = off)
-```
-
+  auto_recovery_cycles: 5      # Wait-and-retry cycles after retries + fallback are spent on an outage (0 = off)</code></pre>
+</figure>
 
 `agent.max_turns` is **unlimited by default** — the turn cap caused more problems than it solved (silent mid-task truncation), so out of the box Hermes runs a conversation turn to completion. To impose a cap, set a positive integer. To be explicit about "no limit", any of these case-insensitive spellings work: `"none"`, `"null"`, `"unlimited"`, `"infinite"`, `"infinity"`, `"inf"`, `0`, `-1` (they resolve to a `sys.maxsize` sentinel so the loop never exits on a turn count).
 
@@ -1425,24 +1335,20 @@ A rate limit that names its reset (`Retry-After` or a `retry_after` body field) 
 
 `agent.auto_recovery_cycles` is the safety net *after* both the retries and the fallback chain are spent. When the failure is a transient outage (HTTP 5xx, an `overloaded`/529 response, a connect or read timeout) and no answer text has reached you yet, Hermes does not end the turn with "API failed after N retries" — it waits and tries again, up to this many cycles (default `5`), with a jittered 15/30/60/60/60 s schedule. A provider `Retry-After` header wins over the schedule (honoured up to 120 s). Every surface shows the same line while it waits — `⏳ Provider temporarily unavailable — retrying automatically in 30s (cycle 2/5); press Esc to stop` on the CLI/TUI/Desktop, a status bubble on messaging platforms (`send /stop to cancel`), a `hermes.status` SSE event on the API server, and a log line for cron jobs. Pressing Esc (or `/stop`) cancels the wait immediately. Fallback still comes first: with a fallback chain configured, exhaustion moves to the next provider as before, and the ladder only engages once the chain has nothing left. Authentication, billing, request-format, entitlement, content-policy and account-policy errors never enter the ladder. Set `0` to disable it.
 
-## Wall-Clock Run Budget<a href="#wall-clock-run-budget" class="hash-link" aria-label="Direct link to Wall-Clock Run Budget" translate="no" title="Direct link to Wall-Clock Run Budget">​</a>
+## <a href="#wall-clock-run-budget" data-card="">Wall-Clock Run Budget</a><span class="sr-only">Copy Anchor Link</span>
 
 Separate from the iteration budget, you can give each conversation run an optional **wall-clock** budget. This is designed for one-shot and eval-harness invocations that run under a hard external ceiling (e.g. a 900-second per-task limit): without it, a run can time out with the work essentially done — one generation short of emitting the final answer, or stuck in a single hung provider call.
 
-
-``` prism-code
-agent:
-  run_budget_seconds: null     # Optional; unset/null = feature fully off (default)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  run_budget_seconds: null     # Optional; unset/null = feature fully off (default)</code></pre>
+</figure>
 
 Or per-invocation via the CLI:
 
-
-``` prism-code
-hermes chat --run-budget 850 -q "..."
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes chat --run-budget 850 -q &quot;...&quot;</code></pre>
+</figure>
 
 When a budget is set, two things happen:
 
@@ -1451,19 +1357,17 @@ When a budget is set, two things happen:
 
 The budget is per `run_conversation` turn (it resets on each user message) and the feature is completely dormant when unset — no clock reads, no injection, no timeout changes.
 
-## Verify-on-Stop (coding verification)<a href="#verify-on-stop-coding-verification" class="hash-link" aria-label="Direct link to Verify-on-Stop (coding verification)" translate="no" title="Direct link to Verify-on-Stop (coding verification)">​</a>
+## <a href="#verify-on-stop-coding-verification" data-card="">Verify-on-Stop (coding verification)</a><span class="sr-only">Copy Anchor Link</span>
 
 When enabled, Hermes refuses to accept a final answer on a turn where the agent edited code in a workspace but produced no fresh verification evidence (a passing test run, build, lint, etc.) — it injects a synthetic follow-up asking the agent to verify or explain why it can't. Doc/markdown/skill-only edits never trigger it, and the loop is bounded so it can never trap the agent.
 
-
-``` prism-code
-agent:
-  verify_on_stop: false        # true | false | "auto" (surface-aware: on for CLI/TUI/desktop, off for messaging)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  verify_on_stop: false        # true | false | &quot;auto&quot; (surface-aware: on for CLI/TUI/desktop, off for messaging)
   verify_guidance: true        # Append creative-UI / clean-diff guidance to the missing-evidence nudge
   max_verify_nudges: 3         # Cap on consecutive continue nudges per turn (built-in + pre_verify hooks)
-  coding_instructions: ""      # Standing project-wide coding rules appended to the coding brief
-```
-
+  coding_instructions: &quot;&quot;      # Standing project-wide coding rules appended to the coding brief</code></pre>
+</figure>
 
 `verify_on_stop` accepts `true` (on everywhere), `false` (off — the default), or `"auto"` (legacy surface-aware behavior: on for interactive coding surfaces — CLI, TUI, desktop — and programmatic callers; off for messaging surfaces like Telegram/Discord where the verification narrative reads as chat noise). Off is the default everywhere: fresh installs ship `false` and the config migration turned it off on existing installs, so enabling it is an explicit opt-in. The `HERMES_VERIFY_ON_STOP` env var overrides the config value when set.
 
@@ -1471,24 +1375,23 @@ The evidence that feeds this guard (which test/lint/build commands ran, which fi
 
 For a user/plugin policy gate at the same point — keep the agent going with your own checks — see the [`pre_verify` hook](/docs/user-guide/features/hooks#pre_verify).
 
-## Standing Goals (`/goal`)<a href="#standing-goals-goal" class="hash-link" aria-label="Direct link to standing-goals-goal" translate="no" title="Direct link to standing-goals-goal">​</a>
+## <a href="#standing-goals-goal" data-card="">Standing Goals (<code>/goal</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 When a standing goal is active, Hermes judges whether each assistant response satisfies it. If not, it feeds a continuation prompt back into the same session and keeps working until the goal is done, the turn budget is exhausted, or the user pauses/clears it. The turn budget is the real backstop — judge failures fail **open** (continue) so a flaky judge never wedges progress.
 
-
-``` prism-code
-goals:
-  max_turns: 20   # Max continuation turns before Hermes auto-pauses the goal (default: 20)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>goals:
+  max_turns: 20   # Max continuation turns before Hermes auto-pauses the goal (default: 20)</code></pre>
+</figure>
 
 `max_turns` caps how many continuation turns a goal can drive before Hermes auto-pauses it and asks the user to `/goal resume`. It protects against judge false negatives (goal actually done but judge says continue) and unbounded model spend on fuzzy or unachievable goals. See [Goals](/docs/user-guide/features/goals) for the full feature.
 
-### API Timeouts<a href="#api-timeouts" class="hash-link" aria-label="Direct link to API Timeouts" translate="no" title="Direct link to API Timeouts">​</a>
+### <a href="#api-timeouts" data-card="">API Timeouts</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes has separate timeout layers for streaming, plus a stale detector for non-streaming calls. The stale detectors auto-adjust for local providers only when you leave them at their implicit defaults.
 
 External-process providers (a model reached through a CLI child process, such as the Claude subscription DirectSDK plugin or an ACP agent) get the same "Local providers" column below, for every model, because the child sends nothing until the model's first token. One exception: a non-streaming call to an external process is bounded by the request timeout (1800s by default) instead of being left unbounded, so a child that stops reading its input cannot hang Hermes. They are not treated as a local server anywhere else: a context rejection compresses and retries, and Hermes does not probe them for Ollama or llama.cpp.
+
 
 | Timeout | Default | Local providers | Config / env |
 |----|----|----|----|
@@ -1499,6 +1402,7 @@ External-process providers (a model reached through a CLI child process, such as
 | Responses first-event watchdog | 120s | Raised to the 900s ceiling (`agent.local_stream_stale_timeout`) | `HERMES_CODEX_TTFB_TIMEOUT_SECONDS` |
 | API call (non-streaming) | 1800s | Unchanged | `providers.<id>.request_timeout_seconds` / `timeout_seconds` or `HERMES_API_TIMEOUT` |
 | Post-terminal stream drain (Codex/Responses) | 2s | Unchanged | `agent.stream_drain_timeout` |
+
 
 The **socket read timeout** controls how long httpx waits for the next chunk of data from the provider. Local LLMs can take minutes for prefill on large contexts before producing the first token, so Hermes raises this to 30 minutes when it detects a local endpoint. If you explicitly set `HERMES_STREAM_READ_TIMEOUT`, that value is always used regardless of endpoint detection.
 
@@ -1518,63 +1422,57 @@ The periodic provider-wait notice appears only after at least **60 seconds of si
 
 Cron jobs and delegated subagents stream too. They run the request inline on their own thread (the interrupt worker other sessions use wedges inside the gateway's nested thread pools), but the wire request is still `stream: true`, so the **stale stream detection** budget above governs them — every token counts as liveness, so a reasoning model that thinks for minutes is not mistaken for a hung provider, and edge proxies that kill silent connections keep seeing bytes.
 
-### Disabling API streaming<a href="#disabling-api-streaming" class="hash-link" aria-label="Direct link to Disabling API streaming" translate="no" title="Direct link to Disabling API streaming">​</a>
+### <a href="#disabling-api-streaming" data-card="">Disabling API streaming</a><span class="sr-only">Copy Anchor Link</span>
 
 `model.streaming: false` forces non-streaming requests for the whole session — parent and subagents alike. It is an escape hatch for self-hosted OpenAI-compatible servers whose *streaming* tool-call path is broken (for example vLLM with `--tool-call-parser qwen3_xml` plus a reasoning parser can leak tool-call markup into plain text and return zero `tool_calls`, so delegated tasks silently no-op). Default is `true`; leave it unless you hit that class of bug, since non-streaming calls lose the liveness properties described above. This is separate from `display.streaming`, which only controls token rendering in the terminal.
 
 Hermes also switches a session to non-streaming on its own when streaming cannot make progress: the provider reports that streaming is not supported, or an OpenAI-compatible gateway answers a streaming request with a contentless SSE frame (a bare `data:` / `event: ping` keepalive with no payload, typical of a degraded relay). The turn is retried without streaming, a warning is shown, and streaming stays off for the rest of that session.
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>model:
+  streaming: false</code></pre>
+</figure>
 
-``` prism-code
-model:
-  streaming: false
-```
-
-
-## Context Pressure Warnings<a href="#context-pressure-warnings" class="hash-link" aria-label="Direct link to Context Pressure Warnings" translate="no" title="Direct link to Context Pressure Warnings">​</a>
+## <a href="#context-pressure-warnings" data-card="">Context Pressure Warnings</a><span class="sr-only">Copy Anchor Link</span>
 
 Separate from iteration budget pressure, context pressure tracks how close the conversation is to the **compaction threshold** — the point where context compression fires to summarize older messages. This helps both you and the agent understand when the conversation is getting long.
+
 
 | Progress | Level | What happens |
 |----|----|----|
 | **≥ 60%** to threshold | Info | CLI shows a cyan progress bar; gateway sends an informational notice |
 | **≥ 85%** to threshold | Warning | CLI shows a bold yellow bar; gateway warns compaction is imminent |
 
+
 In the CLI, context pressure appears as a progress bar in the tool output feed:
 
-
-``` prism-code
-  ◐ context ████████████░░░░░░░░ 62% to compaction  48k threshold (50%) · approaching compaction
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>  ◐ context ████████████░░░░░░░░ 62% to compaction  48k threshold (50%) · approaching compaction</code></pre>
+</figure>
 
 On messaging platforms, a plain-text notification is sent:
 
-
-``` prism-code
-◐ Context: ████████████░░░░░░░░ 62% to compaction (threshold: 50% of window).
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>◐ Context: ████████████░░░░░░░░ 62% to compaction (threshold: 50% of window).</code></pre>
+</figure>
 
 If auto-compression is disabled, the warning tells you context may be truncated instead.
 
 Context pressure is automatic — no configuration needed. It fires purely as a user-facing notification and does not modify the message stream or inject anything into the model's context.
 
-## Credential Pool Strategies<a href="#credential-pool-strategies" class="hash-link" aria-label="Direct link to Credential Pool Strategies" translate="no" title="Direct link to Credential Pool Strategies">​</a>
+## <a href="#credential-pool-strategies" data-card="">Credential Pool Strategies</a><span class="sr-only">Copy Anchor Link</span>
 
 When you have multiple API keys or OAuth tokens for the same provider, configure the rotation strategy:
 
-
-``` prism-code
-credential_pool_strategies:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>credential_pool_strategies:
   openrouter: round_robin    # cycle through keys evenly
-  anthropic: least_used      # always pick the least-used key
-```
-
+  anthropic: least_used      # always pick the least-used key</code></pre>
+</figure>
 
 Options: `fill_first` (default), `round_robin`, `least_used`, `random`. See [Credential Pools](/docs/user-guide/features/credential-pools) for full documentation.
 
-## Prompt caching<a href="#prompt-caching" class="hash-link" aria-label="Direct link to Prompt caching" translate="no" title="Direct link to Prompt caching">​</a>
+## <a href="#prompt-caching" data-card="">Prompt caching</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes turns on cross-session prompt caching automatically when the active provider supports it — no user config needed.
 
@@ -1586,13 +1484,11 @@ Leave it on: it saves money even on single-turn conversations because the system
 
 The one explicit knob is the cache TTL tier Hermes requests on Anthropic-style breakpoints:
 
-
-``` prism-code
-prompt_caching:
-  cache_ttl: "auto"   # default; or pin "5m" / "1h"; "off" disables caching; any other value means "5m"
-  route_ttl_ceilings: {}   # per-provider cap, e.g. {nous: "5m"}; {<provider>: "1h"} lifts a shipped cap
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>prompt_caching:
+  cache_ttl: &quot;auto&quot;   # default; or pin &quot;5m&quot; / &quot;1h&quot;; &quot;off&quot; disables caching; any other value means &quot;5m&quot;
+  route_ttl_ceilings: {}   # per-provider cap, e.g. {nous: &quot;5m&quot;}; {&lt;provider&gt;: &quot;1h&quot;} lifts a shipped cap</code></pre>
+</figure>
 
 `cache_ttl` selects the breakpoint TTL Hermes attaches for Claude via the native Anthropic API, OpenRouter, and Nous Portal. The two Anthropic tiers (`"5m"`, `"1h"`) are sent as-is; an off value (`"off"`, `false`, `none`) disables prompt caching; any other value falls back to `"5m"`. Providers with their own caps (e.g. Qwen Cloud, which maxes at 5 minutes) still clamp to what the upstream allows.
 
@@ -1614,7 +1510,7 @@ The clock is saved with the session (`sessions.prompt_cache_clock`), so a resume
 
 The status bars answer the one question you usually have before sending: is the cache still warm, and for how long? The CLI and TUI show `● live 4m` (the time left, in whole minutes, `<1m` in the last one) until the window above ends and `○ cold` after it (the TUI from 76 columns; field `cache_state`), the Desktop status bar shows **Cache live · 4m** / **Cache cold** (hover for the time it goes cold), and `/usage` adds `Prompt cache: live, 3m 12s left (until 14:32)` or `Prompt cache: cold`. A keep-alive between messages moves the deadline on, so the indicator stays live across a pause the keep-alives cover. Reopening a chat (`--resume`, the session list, after a gateway restart) shows its state before you send anything, from the window saved with the chat. After a compaction, `/model` switch or `/new` it reads cold, since the next message writes the prompt afresh. It is hidden while the window is unknown (no cached request yet, a route with no known lifetime, a local server that never expires).
 
-### Keeping the prompt cache warm<a href="#keeping-the-prompt-cache-warm" class="hash-link" aria-label="Direct link to Keeping the prompt cache warm" translate="no" title="Direct link to Keeping the prompt cache warm">​</a>
+### <a href="#keeping-the-prompt-cache-warm" data-card="">Keeping the prompt cache warm</a><span class="sr-only">Copy Anchor Link</span>
 
 A cache entry expires a while after its last use; the next request after that re-sends the whole conversation at full price. One controller per chat watches the cache clock above and, shortly before the entry would expire, makes one decision. There is nothing to configure.
 
@@ -1637,21 +1533,23 @@ If the clock cannot vouch for the window (`unknown` or `assumed` on `/context`),
 
 Every compaction (automatic, prepared, `/compress`, gateway hygiene and the cache-edge one) summarizes the original tool results first, so the summary reads what the tools actually returned. Only after the summary is written does it save each tool result it removed or shortened to `$HERMES_HOME/cache/pruned/`, byte for byte, once, and leave a `— full result: <path>` pointer in its place, so the model can still reach the exact output; short and duplicate results the summary drops are saved too. Planning whether to compact writes nothing, and a summary that fails writes nothing. The committed summary ends with an `Archived tool output` list naming every saved file that would otherwise leave the live context (no kept message and no part of the generated summary still names it), so no file loses its last reference (the retention sweep keeps files a stored message names); an earlier summary's list is not repeated once that summary is stored in `state.db`, where it stays. A shortened result whose file cannot be written (disk full, read-only home) stays whole; one the summary replaces is then kept only by the summary and the original rows in `state.db`, and a warning is logged. The built-in sandboxed backends (docker, modal, ssh, daytona, vercel_sandbox) get the same archive at the path the sandbox reads (see above). On a backend that does not publish `cache/pruned` (plugin backends, a hosted sandbox) tool output is summarized and shortened without an archive: the removed text is gone from the live context (the original rows stay in `state.db`).
 
-## Auxiliary Models<a href="#auxiliary-models" class="hash-link" aria-label="Direct link to Auxiliary Models" translate="no" title="Direct link to Auxiliary Models">​</a>
+## <a href="#auxiliary-models" data-card="">Auxiliary Models</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes uses "auxiliary" models for side tasks like image analysis, browser screenshot analysis, session-title generation, and context compression. By default (`auxiliary.*.provider: "auto"`), Hermes routes every auxiliary task to your **main chat model** — the same provider/model you picked in `hermes model`. You don't need to configure anything to get started, but be aware that on expensive reasoning models (Opus, MiniMax M2.7, etc.) auxiliary tasks add meaningful cost. If you want cheap-and-fast side tasks regardless of your main model, set `auxiliary.<task>.provider` and `auxiliary.<task>.model` explicitly (for example, Gemini Flash on OpenRouter for vision). (Web extraction is not an auxiliary task: `web_extract` and browser snapshots truncate long content deterministically and store the full text for `read_file` paging — no LLM involved.)
+
+
+Why "auto" uses your main model
 
 
 Earlier builds split aggregator users (OpenRouter, Nous Portal) onto a cheap provider-side default. That was surprising — users who paid for an aggregator subscription would see a different model handling their auxiliary traffic. `auto` now uses the main model for everyone, and per-task overrides in `config.yaml` still win (see [Full auxiliary config reference](#full-auxiliary-config-reference) below).
 
 
-### Configuring auxiliary models interactively<a href="#configuring-auxiliary-models-interactively" class="hash-link" aria-label="Direct link to Configuring auxiliary models interactively" translate="no" title="Direct link to Configuring auxiliary models interactively">​</a>
+### <a href="#configuring-auxiliary-models-interactively" data-card="">Configuring auxiliary models interactively</a><span class="sr-only">Copy Anchor Link</span>
 
 Instead of hand-editing YAML, run `hermes model` and pick **"Configure auxiliary models"** from the menu. You'll get an interactive per-task picker:
 
-
-``` prism-code
-$ hermes model
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>$ hermes model
 → Configure auxiliary models
 
 [ ] vision               currently: auto / main model
@@ -1663,15 +1561,18 @@ $ hermes model
 [ ] triage_specifier     currently: auto / main model
 [ ] kanban_decomposer    currently: auto / main model
 [ ] profile_describer    currently: auto / main model
-[ ] delegation           currently: auto / inherit main agent
-```
-
+[ ] delegation           currently: auto / inherit main agent</code></pre>
+</figure>
 
 Select a task, pick a provider (OAuth flows open a browser; API-key providers prompt), pick a model. The change persists to `auxiliary.<task>.*` in `config.yaml`. Same machinery as the main-model picker — no extra syntax to learn.
 
 The **Delegation** entry is special: it routes the model used by `delegate_task` subagents and persists to the top-level `delegation.*` section (`delegation.provider` / `delegation.model`) rather than `auxiliary.*`, because subagents are full child agents, not side-LLM calls. Its `auto` means "inherit the parent agent's provider, model, and credentials."
 
 The **Voice chat** entry picks the model that answers spoken voice-mode turns (tools included); typed turns stay on the main model. See [Voice chat model](/docs/user-guide/features/voice-mode#voice-chat-model).
+
+With `auxiliary.voice_chat` unset or empty, voice turns inherit the **live session's model and thinking settings**, including session-scoped `/model` and `/reasoning` choices. With `provider: auto` or `main`, an empty model also follows the live session. If you route voice to a separate model but leave its `reasoning_effort` unset or empty, it still inherits the live session's thinking settings, not a freshly loaded disk default.
+
+Set `auxiliary.voice_chat.reasoning_effort: low` or `none` only as an explicit latency/cost opt-in. On Anthropic, changing thinking settings between typed and voice turns can split the message cache and require the conversation prefix to be written again. Existing saved `reasoning_effort: none` values remain explicit overrides; they are **not migrated** to inheritance. Remove the saved value or set it to `""` to inherit.
 
 If you do not want Hermes to auto-generate titles after the first exchange, set `auxiliary.title_generation.enabled: false`. Manual titles still work through `/title` and `hermes sessions rename`.
 
@@ -1683,21 +1584,19 @@ In Hermes Desktop, a plain-text paste over 3,000 characters becomes a generated 
 
 In the local messaging gateway, text messages supply their original request to session titling, before channel-bound skills and platform context are added. The main model and conversation history still retain the full skill content. Attachment-only turns retain the existing enriched-message title fallback. This affects new title generation; it does not repair previously named sessions.
 
-### Stream-only endpoints<a href="#stream-only-endpoints" class="hash-link" aria-label="Direct link to Stream-only endpoints" translate="no" title="Direct link to Stream-only endpoints">​</a>
+### <a href="#stream-only-endpoints" data-card="">Stream-only endpoints</a><span class="sr-only">Copy Anchor Link</span>
 
 Some OpenAI-compatible endpoints reject non-streaming chat requests outright (e.g. Tencent Copilot returns HTTP 400 `"Non-stream chat request is currently not supported"`). Interactive chat already streams, but auxiliary tasks (title generation, compression, vision) use non-streaming calls and would fail on every attempt. Hermes always treats `copilot.tencent.com` as stream-only; for any other such endpoint, list a URL substring under `auxiliary.stream_only_base_urls`:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   stream_only_base_urls:
-    - "my-stream-only-proxy.example.com"
-```
-
+    - &quot;my-stream-only-proxy.example.com&quot;</code></pre>
+</figure>
 
 Matching auxiliary calls are sent with `stream=True` and the chunks (including tool-call deltas) are aggregated client-side — no behavior change for any other endpoint.
 
-### Video Tutorial<a href="#video-tutorial" class="hash-link" aria-label="Direct link to Video Tutorial" translate="no" title="Direct link to Video Tutorial">​</a>
+### <a href="#video-tutorial" data-card="">Video Tutorial</a><span class="sr-only">Copy Anchor Link</span>
 
 
 # An error occurred.
@@ -1706,9 +1605,10 @@ Matching auxiliary calls are sent with `stream=True` and the chunks (including t
 Unable to execute JavaScript.
 
 
-### The universal config pattern<a href="#the-universal-config-pattern" class="hash-link" aria-label="Direct link to The universal config pattern" translate="no" title="Direct link to The universal config pattern">​</a>
+### <a href="#the-universal-config-pattern" data-card="">The universal config pattern</a><span class="sr-only">Copy Anchor Link</span>
 
 Every model slot in Hermes — auxiliary tasks, compression, fallback — uses the same three knobs:
+
 
 | Key | What it does | Default |
 |----|----|----|
@@ -1716,11 +1616,14 @@ Every model slot in Hermes — auxiliary tasks, compression, fallback — uses t
 | `model` | Which model to request | provider's default |
 | `base_url` | Custom OpenAI-compatible endpoint (overrides provider) | not set |
 
+
 Auxiliary task blocks additionally accept a `reasoning_effort` knob:
+
 
 | Key | What it does | Default |
 |----|----|----|
 | `reasoning_effort` | Thinking level for that task's LLM calls: `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, `ultra` | not set (provider default) |
+
 
 This is the per-task counterpart of the global `agent.reasoning_effort`: run compression at `low` or vision at `none` to cut side-task latency and cost when your main model is an expensive reasoning model, without touching your main chat behavior. It applies to auxiliary-client tasks such as `vision`, `compression`, `title_generation`, and `curator`, across all three auxiliary wire formats (chat completions, Codex Responses, Anthropic Messages). An explicit `extra_body.reasoning` on the same task wins over the shorthand. A caller that turns thinking off for its own call (title generation does — a 64-token title has no room for reasoning) wins over both: the task-level effort is dropped for that request instead of being sent beside the provider's thinking-off field.
 
@@ -1732,15 +1635,13 @@ Some models cannot turn thinking off at all (`400 Reasoning is mandatory for thi
 
 **MoA also uses a different configuration:** reasoning depth for Mixture-of-Agents is configured **per slot** in the MoA preset (`moa.presets.<name>.reference_models[].reasoning_effort` / `aggregator.reasoning_effort`), not on the `moa_reference`/`moa_aggregator` auxiliary blocks — see [Mixture of Agents](/docs/user-guide/features/mixture-of-agents).
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
-    reasoning_effort: "low"    # summaries don't need deep thinking
+    reasoning_effort: &quot;low&quot;    # summaries don&#39;t need deep thinking
   vision:
-    reasoning_effort: "none"   # disable thinking for image description
-```
-
+    reasoning_effort: &quot;none&quot;   # disable thinking for image description</code></pre>
+</figure>
 
 When `base_url` is set, Hermes ignores the provider and calls that endpoint directly (using `api_key` for auth; see below for the fallbacks). When only `provider` is set, Hermes uses that provider's built-in auth and base URL.
 
@@ -1753,48 +1654,56 @@ Local OpenAI-compatible servers work under their own names too: `provider: ollam
 When a routed `auxiliary.<task>` block cannot be resolved (unknown provider, missing endpoint or credentials), the task runs on the main model and Hermes says so: `background_review` emits a one-time user-visible warning naming the provider and reason (plus a `WARNING` line in `agent.log` per review), and `hermes doctor` resolves every routed `auxiliary.<task>` block through the same resolver and reports the ones that fail.
 
 
+MiniMax OAuth
+
+
 `minimax-oauth` logs in via browser OAuth (no API key needed). Run `hermes model` and select **MiniMax (OAuth)** to authenticate. Auxiliary tasks use `MiniMax-M2.7-highspeed` automatically. See the [MiniMax OAuth guide](/docs/guides/minimax-oauth).
+
+
+xAI Grok OAuth
 
 
 `xai-oauth` logs in via browser OAuth for SuperGrok and X Premium+ subscribers (no API key needed). Run `hermes model` and select **xAI Grok OAuth (SuperGrok / Premium+)** to authenticate. The same OAuth token is reused for every direct-to-xAI surface (chat, auxiliary tasks, TTS, image gen, video gen, transcription). See the [xAI Grok OAuth guide](/docs/guides/xai-grok-oauth), and if Hermes is on a remote host see [OAuth over SSH / Remote Hosts](/docs/guides/oauth-over-ssh).
 
 
+`"main"` is for auxiliary tasks only
+
+
 The `"main"` provider option means "use whatever provider my main agent uses" — it's only valid inside `auxiliary:`, `compression:`, and primary fallback entries (`fallback_providers:` or legacy `fallback_model:`). It is **not** a valid value for your top-level `model.provider` setting. If you use a custom OpenAI-compatible endpoint, set `provider: custom` in your `model:` section. See [AI Providers](/docs/integrations/providers) for all main model provider options.
 
 
-### Full auxiliary config reference<a href="#full-auxiliary-config-reference" class="hash-link" aria-label="Direct link to Full auxiliary config reference" translate="no" title="Direct link to Full auxiliary config reference">​</a>
+### <a href="#full-auxiliary-config-reference" data-card="">Full auxiliary config reference</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   # Image analysis (vision_analyze tool + browser screenshots)
   vision:
-    provider: "auto"           # "auto", "openrouter", "nous", "codex", "main", etc.
-    model: ""                  # e.g. "openai/gpt-4o", "google/gemini-3.5-flash-lite"
-    base_url: ""               # Custom OpenAI-compatible endpoint (overrides provider)
-    api_key: ""                # API key for base_url (OPENAI_API_KEY fallback: OpenAI hosts only)
+    provider: &quot;auto&quot;           # &quot;auto&quot;, &quot;openrouter&quot;, &quot;nous&quot;, &quot;codex&quot;, &quot;main&quot;, etc.
+    model: &quot;&quot;                  # e.g. &quot;openai/gpt-4o&quot;, &quot;google/gemini-3.5-flash-lite&quot;
+    base_url: &quot;&quot;               # Custom OpenAI-compatible endpoint (overrides provider)
+    api_key: &quot;&quot;                # API key for base_url (OPENAI_API_KEY fallback: OpenAI hosts only)
     timeout: 120               # seconds — LLM API call timeout; vision payloads need generous timeout
     download_timeout: 30       # seconds — image HTTP download; increase for slow connections
     max_concurrency: 8         # max concurrent image encode/resize bursts across the process
                                # (default: host CPU core count, no ceiling) — bounds only the
-                               # CPU-bound encode step so a video-frame fan-out can't saturate
+                               # CPU-bound encode step so a video-frame fan-out can&#39;t saturate
                                # every core and starve the event loop; LLM calls stay fully
-                               # concurrent. Minimum 1; values < 1 are ignored.
+                               # concurrent. Minimum 1; values &lt; 1 are ignored.
 
   # Dangerous command approval classifier
   approval:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: &quot;auto&quot;
+    model: &quot;&quot;
+    base_url: &quot;&quot;
+    api_key: &quot;&quot;
     timeout: 30                # seconds
 
   # Gemini 3.1 TTS hidden audio-tag insertion
   tts_audio_tags:
-    provider: "auto"
-    model: ""                  # empty = main chat model
-    base_url: ""
-    api_key: ""
+    provider: &quot;auto&quot;
+    model: &quot;&quot;                  # empty = main chat model
+    base_url: &quot;&quot;
+    api_key: &quot;&quot;
     timeout: 30
 
   # Context compression timeout (separate from compression.* config)
@@ -1807,52 +1716,52 @@ auxiliary:
     #     model: deepseek/deepseek-chat
     #   - provider: openrouter
     #     model: google/gemini-3.5-flash-lite
-    #     base_url: ""
-    #     api_key: ""
+    #     base_url: &quot;&quot;
+    #     api_key: &quot;&quot;
     # max_concurrency: 2       # Optional: cap simultaneous compression LLM calls so
-                               # multiple sessions don't pile retries on a degraded provider
+                               # multiple sessions don&#39;t pile retries on a degraded provider
 
   # Auto-generated session titles. Empty language follows the conversation;
-  # set e.g. "English" or "Japanese" to pin titles to one language.
+  # set e.g. &quot;English&quot; or &quot;Japanese&quot; to pin titles to one language.
   title_generation:
     enabled: true              # set false to disable auto-title generation
     model_upgrade_enabled: true  # set false to keep the instant derived title, never call a model
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: &quot;auto&quot;
+    model: &quot;&quot;
+    base_url: &quot;&quot;
+    api_key: &quot;&quot;
     timeout: 30
-    language: ""
+    language: &quot;&quot;
 
   # MCP tool dispatch
   mcp:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: &quot;auto&quot;
+    model: &quot;&quot;
+    base_url: &quot;&quot;
+    api_key: &quot;&quot;
     timeout: 30
 
   # Auto-generated short session titles after the first exchange
   title_generation:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
+    provider: &quot;auto&quot;
+    model: &quot;&quot;
+    base_url: &quot;&quot;
+    api_key: &quot;&quot;
     timeout: 30
     # max_concurrency: 2       # Optional: cap simultaneous title-generation calls
 
-  # Kanban triage specifier — `hermes kanban specify <id>` (or the
-  # dashboard's ✨ Specify button on Triage-column cards) uses this
+  # Kanban triage specifier — `hermes kanban specify &lt;id&gt;` (or the
+  # dashboard&#39;s ✨ Specify button on Triage-column cards) uses this
   # slot to expand a one-liner into a concrete spec and promote the
   # task to `todo`. Cheap fast models work well here; spec expansion
-  # is short and doesn't need reasoning depth.
+  # is short and doesn&#39;t need reasoning depth.
   triage_specifier:
-    provider: "auto"
-    model: ""
-    base_url: ""
-    api_key: ""
-    timeout: 120
-```
+    provider: &quot;auto&quot;
+    model: &quot;&quot;
+    base_url: &quot;&quot;
+    api_key: &quot;&quot;
+    timeout: 120</code></pre>
+</figure>
 
 
 Each auxiliary task has a configurable `timeout` (in seconds). Defaults: vision 120s, approval 30s, compression 120s, title generation 30s, every other task 30s. Increase these if you use slow local models for auxiliary tasks — a reasoning model that emits a thinking block before its answer routinely needs more than 30s for a title, and a request that hits the deadline is logged as `Auxiliary <task>: request to <base_url> timed out after <N>s (raise auxiliary.<task>.timeout …)` before Hermes tries the fallback chain. Title generation, compression and vision give up on the primary route after one full timeout window (no same-provider retry) so a slow model cannot multiply the wait. Vision also has a separate `download_timeout` (default 30s) for the HTTP image download — increase this for slow connections or self-hosted image servers.
@@ -1861,13 +1770,12 @@ Each auxiliary task has a configurable `timeout` (in seconds). Defaults: vision 
 Context compression has its own `compression:` block for thresholds and an `auxiliary.compression:` block for model/provider settings — see [Context Compression](#context-compression) above. The primary fallback chain uses a top-level `fallback_providers:` list — see [Fallback Providers](/docs/integrations/providers#fallback-providers). All three follow the same provider/model/base_url pattern.
 
 
-### Per-task fallback chain for auxiliary tasks<a href="#per-task-fallback-chain-for-auxiliary-tasks" class="hash-link" aria-label="Direct link to Per-task fallback chain for auxiliary tasks" translate="no" title="Direct link to Per-task fallback chain for auxiliary tasks">​</a>
+### <a href="#per-task-fallback-chain-for-auxiliary-tasks" data-card="">Per-task fallback chain for auxiliary tasks</a><span class="sr-only">Copy Anchor Link</span>
 
 Each auxiliary task can optionally define a `fallback_chain` — a list of provider/model entries that Hermes tries when the primary auxiliary provider fails due to rate limits, connectivity issues, or payment restrictions:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
     provider: openrouter
     model: openai/gpt-4o-mini
@@ -1875,13 +1783,13 @@ auxiliary:
       - provider: nous
         model: deepseek/deepseek-chat
       - provider: openrouter
-        model: google/gemini-3.5-flash-lite
-```
-
+        model: google/gemini-3.5-flash-lite</code></pre>
+</figure>
 
 When the primary auxiliary provider (`openrouter` / `openai/gpt-4o-mini`) returns a rate-limit, connection timeout, or payment-required error, Hermes walks the `fallback_chain` in order. It skips entries whose provider matches the already-failed provider, and tries each remaining entry until one succeeds or the chain is exhausted. If all fallbacks fail, Hermes falls back to the main agent model as a final safety net.
 
 Each entry supports the same three knobs as any auxiliary task config:
+
 
 | Key | Description |
 |----|----|
@@ -1889,13 +1797,14 @@ Each entry supports the same three knobs as any auxiliary task config:
 | `model` | Model name for that provider |
 | `base_url` | (Optional) Custom OpenAI-compatible endpoint |
 
+
 `fallback_chain` is available on any auxiliary task — `compression`, `vision`, `approval`, `mcp`, etc.
 
-### Native vision embed budgets (top-level `vision:`)<a href="#native-vision-embed-budgets-top-level-vision" class="hash-link" aria-label="Direct link to native-vision-embed-budgets-top-level-vision" translate="no" title="Direct link to native-vision-embed-budgets-top-level-vision">​</a>
+### <a href="#native-vision-embed-budgets-top-level-vision" data-card="">Native vision embed budgets (top-level <code>vision:</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 Separate from `auxiliary.vision` (which picks the describer model): when the *main* model is vision-capable, `vision_analyze` and browser screenshots embed real pixels into tool results that are re-sent every later turn. `vision.embed_target_bytes` (default `262144`, clamped 64 KiB..4 MiB) sizes one embed; `vision.max_calls_per_image` caps how often the same image may be embedded per session (unset = 3 inside delegated subagents, unlimited for the main agent; `0` = unlimited); `vision.replay_recent_images` (default `3`, `0` = off) re-sends the newest user images on turns rebuilt from the session database (API server, `--resume`). See [Vision → Native embeds ride the session](/docs/user-guide/features/vision#native-embeds-ride-the-session-visionembed_target_bytes-and-visionmax_calls_per_image).
 
-### Limiting auxiliary concurrency<a href="#limiting-auxiliary-concurrency" class="hash-link" aria-label="Direct link to Limiting auxiliary concurrency" translate="no" title="Direct link to Limiting auxiliary concurrency">​</a>
+### <a href="#limiting-auxiliary-concurrency" data-card="">Limiting auxiliary concurrency</a><span class="sr-only">Copy Anchor Link</span>
 
 `max_concurrency` caps in-flight LLM calls for auxiliary tasks such as `compression` and `title_generation` across the whole process. `auxiliary.vision.max_concurrency` is excluded: it already controls only vision's CPU-bound image encode/resize workers, not LLM requests. This is most useful when:
 
@@ -1904,65 +1813,58 @@ Separate from `auxiliary.vision` (which picks the describer model): when the *ma
 
 The default is unlimited. A typical safety cap is `2`:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   title_generation:
     max_concurrency: 2
   compression:
-    max_concurrency: 2
-```
-
+    max_concurrency: 2</code></pre>
+</figure>
 
 The semaphore wraps the entire call including retries and fallbacks, so a single slow call counts only once toward the limit.
 
-### OpenRouter routing & Pareto Code for auxiliary tasks<a href="#openrouter-routing--pareto-code-for-auxiliary-tasks" class="hash-link" aria-label="Direct link to OpenRouter routing &amp; Pareto Code for auxiliary tasks" translate="no" title="Direct link to OpenRouter routing &amp; Pareto Code for auxiliary tasks">​</a>
+### <a href="#openrouter-routing--pareto-code-for-auxiliary-tasks" data-card="">OpenRouter routing &amp; Pareto Code for auxiliary tasks</a><span class="sr-only">Copy Anchor Link</span>
 
 When an auxiliary task resolves to OpenRouter (either explicitly or via `provider: "main"` while your main agent is on OpenRouter), the main agent's `provider_routing` and `openrouter.min_coding_score` settings **do not propagate** — by design, each auxiliary task is independent. To set OpenRouter provider preferences or use the [Pareto Code router](/docs/integrations/providers#openrouter-pareto-code-router) for a specific aux task, set them per-task via `extra_body`:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
     provider: openrouter
     model: openrouter/pareto-code         # use the Pareto Code router for this task
     extra_body:
       provider:                            # OpenRouter provider routing prefs
         order: [anthropic, google]         # try these providers in order
-        sort: throughput                   # or "price" | "latency"
+        sort: throughput                   # or &quot;price&quot; | &quot;latency&quot;
         # only: [anthropic]                # restrict to a specific provider
         # ignore: [deepinfra]              # exclude specific providers
       plugins:                             # OpenRouter Pareto Code router knob
         - id: pareto-router
-          min_coding_score: 0.5            # 0.0–1.0; higher = stronger coders
-```
+          min_coding_score: 0.5            # 0.0–1.0; higher = stronger coders</code></pre>
+</figure>
 
+The shape mirrors what OpenRouter accepts in the chat completions request body. Hermes forwards the entire `extra_body` verbatim, so any other OpenRouter request-body field documented at <a href="https://openrouter.ai/docs" target="_blank" rel="noreferrer noopener">openrouter.ai/docs</a> works the same way.
 
-The shape mirrors what OpenRouter accepts in the chat completions request body. Hermes forwards the entire `extra_body` verbatim, so any other OpenRouter request-body field documented at <a href="https://openrouter.ai/docs" target="_blank" rel="noopener noreferrer">openrouter.ai/docs</a> works the same way.
-
-### Changing the Vision Model<a href="#changing-the-vision-model" class="hash-link" aria-label="Direct link to Changing the Vision Model" translate="no" title="Direct link to Changing the Vision Model">​</a>
+### <a href="#changing-the-vision-model" data-card="">Changing the Vision Model</a><span class="sr-only">Copy Anchor Link</span>
 
 To use GPT-4o instead of Gemini Flash for image analysis:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   vision:
-    model: "openai/gpt-4o"
-```
-
+    model: &quot;openai/gpt-4o&quot;</code></pre>
+</figure>
 
 Or via environment variable (in `~/.hermes/.env`):
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>AUXILIARY_VISION_MODEL=openai/gpt-4o</code></pre>
+</figure>
 
-``` prism-code
-AUXILIARY_VISION_MODEL=openai/gpt-4o
-```
-
-
-### Provider Options<a href="#provider-options" class="hash-link" aria-label="Direct link to Provider Options" translate="no" title="Direct link to Provider Options">​</a>
+### <a href="#provider-options" data-card="">Provider Options</a><span class="sr-only">Copy Anchor Link</span>
 
 These options apply to **auxiliary task configs** (`auxiliary:`, `compression:`) and primary fallback entries (`fallback_providers:` or legacy `fallback_model:`), not to your main `model.provider` setting.
+
 
 | Provider | Description | Requirements |
 |----|----|----|
@@ -1974,95 +1876,82 @@ These options apply to **auxiliary task configs** (`auxiliary:`, `compression:`)
 | `"xai-oauth"` | Force xAI Grok OAuth (browser login for SuperGrok or X Premium+ subscribers, no API key). Same OAuth token covers chat, TTS, image, video, and transcription. | `hermes model` → xAI Grok OAuth (SuperGrok / Premium+) |
 | `"main"` | Use your active custom/main endpoint. This can come from `OPENAI_BASE_URL` + `OPENAI_API_KEY` or from a custom endpoint saved via `hermes model` / `config.yaml`. Works with OpenAI, local models, or any OpenAI-compatible API. **Auxiliary tasks only — not valid for `model.provider`.** | Custom endpoint credentials + base URL |
 
+
 Direct API-key providers from the main provider catalog also work here when you want side tasks to bypass your default router. For example, `gmi` is valid once `GMI_API_KEY` is configured, and `fireworks` is valid once `FIREWORKS_API_KEY` is configured:
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   compression:
-    provider: "gmi"
-    model: "anthropic/claude-opus-4.6"
-```
-
+    provider: &quot;gmi&quot;
+    model: &quot;anthropic/claude-opus-4.6&quot;</code></pre>
+</figure>
 
 For GMI auxiliary routing, use the exact model ID returned by GMI's `/v1/models` endpoint. Fireworks model IDs use the provider's native slash form, for example `accounts/fireworks/models/glm-5p2`.
 
-### Common Setups<a href="#common-setups-1" class="hash-link" aria-label="Direct link to Common Setups" translate="no" title="Direct link to Common Setups">​</a>
+### <a href="#common-setups-1" data-card="">Common Setups</a><span class="sr-only">Copy Anchor Link</span>
 
 **Using a direct custom endpoint** (clearer than `provider: "main"` for local/self-hosted APIs):
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   vision:
-    base_url: "http://localhost:1234/v1"
-    api_key: "local-key"
-    model: "qwen2.5-vl"
-```
-
+    base_url: &quot;http://localhost:1234/v1&quot;
+    api_key: &quot;local-key&quot;
+    model: &quot;qwen2.5-vl&quot;</code></pre>
+</figure>
 
 `base_url` takes precedence over `provider`, so this is the most explicit way to route an auxiliary task to a specific endpoint. For direct endpoint overrides, Hermes uses the configured `api_key`; it does not reuse `OPENROUTER_API_KEY` for that custom endpoint. Without one, the main model's key is reused only when `base_url` has the main endpoint's exact origin (scheme, host and port). The main endpoint is the one the session is running on (after a `/model` switch, that one), paired with its own key, never with a key from a different endpoint. `OPENAI_API_KEY` is the last fallback and is sent only to OpenAI hosts (`*.openai.com`, `*.openai.azure.com`) or to the exact `OPENAI_BASE_URL` it is paired with; any other endpoint needs its own `api_key`.
 
 **Using OpenAI API key for vision:**
 
-
-``` prism-code
-# In ~/.hermes/.env:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># In ~/.hermes/.env:
 # OPENAI_BASE_URL=https://api.openai.com/v1
 # OPENAI_API_KEY=sk-...
 
 auxiliary:
   vision:
-    provider: "main"
-    model: "gpt-4o"       # or "gpt-4o-mini" for cheaper
-```
-
+    provider: &quot;main&quot;
+    model: &quot;gpt-4o&quot;       # or &quot;gpt-4o-mini&quot; for cheaper</code></pre>
+</figure>
 
 **Using OpenRouter for vision** (route to any model):
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   vision:
-    provider: "openrouter"
-    model: "openai/gpt-4o"      # or "google/gemini-3.5-flash-lite", etc.
-```
-
+    provider: &quot;openrouter&quot;
+    model: &quot;openai/gpt-4o&quot;      # or &quot;google/gemini-3.5-flash-lite&quot;, etc.</code></pre>
+</figure>
 
 **Using Codex OAuth** (ChatGPT Pro/Plus account — no API key needed):
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   vision:
-    provider: "codex"     # uses your ChatGPT OAuth token
-    model: "gpt-6-sol"    # no implicit default on the Codex route
-```
-
+    provider: &quot;codex&quot;     # uses your ChatGPT OAuth token
+    model: &quot;gpt-6-sol&quot;    # no implicit default on the Codex route</code></pre>
+</figure>
 
 **Using MiniMax OAuth** (browser login, no API key needed):
 
-
-``` prism-code
-model:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>model:
   default: MiniMax-M2.7
   provider: minimax-oauth
-  base_url: https://api.minimax.io/anthropic
-```
-
+  base_url: https://api.minimax.io/anthropic</code></pre>
+</figure>
 
 Run `hermes model` and select **MiniMax (OAuth)** to log in and set this automatically. For the China region, the base URL will be `https://api.minimaxi.com/anthropic`. See the [MiniMax OAuth guide](/docs/guides/minimax-oauth) for the full walkthrough.
 
 **Using a local/self-hosted model:**
 
-
-``` prism-code
-auxiliary:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>auxiliary:
   vision:
-    provider: "main"      # uses your active custom endpoint
-    model: "my-local-model"
-```
-
+    provider: &quot;main&quot;      # uses your active custom endpoint
+    model: &quot;my-local-model&quot;</code></pre>
+</figure>
 
 `provider: "main"` uses whatever provider Hermes uses for normal chat — whether that's a named custom provider (e.g. `beans`), a built-in provider like `openrouter`, or a legacy `OPENAI_BASE_URL` endpoint.
 
@@ -2073,9 +1962,10 @@ If you use Codex OAuth as your main model provider, vision works automatically �
 **Vision requires a multimodal model.** If you set `provider: "main"`, make sure your endpoint supports multimodal/vision — otherwise image analysis will fail.
 
 
-### Environment Variables (legacy)<a href="#environment-variables-legacy" class="hash-link" aria-label="Direct link to Environment Variables (legacy)" translate="no" title="Direct link to Environment Variables (legacy)">​</a>
+### <a href="#environment-variables-legacy" data-card="">Environment Variables (legacy)</a><span class="sr-only">Copy Anchor Link</span>
 
 Auxiliary models can also be configured via environment variables. However, `config.yaml` is the preferred method — it's easier to manage and supports all options including `base_url` and `api_key`.
+
 
 | Setting         | Environment Variable        |
 |-----------------|-----------------------------|
@@ -2084,58 +1974,62 @@ Auxiliary models can also be configured via environment variables. However, `con
 | Vision endpoint | `AUXILIARY_VISION_BASE_URL` |
 | Vision API key  | `AUXILIARY_VISION_API_KEY`  |
 
+
 Compression and fallback model settings are config.yaml-only. (`AUXILIARY_WEB_EXTRACT_*` variables are obsolete — web extraction no longer uses an auxiliary LLM.)
 
 
 Run `hermes config` to see your current auxiliary model settings. Overrides only show up when they differ from the defaults.
 
 
-## Reasoning Effort<a href="#reasoning-effort" class="hash-link" aria-label="Direct link to Reasoning Effort" translate="no" title="Direct link to Reasoning Effort">​</a>
+## <a href="#reasoning-effort" data-card="">Reasoning Effort</a><span class="sr-only">Copy Anchor Link</span>
 
 Control how much "thinking" the model does before responding:
 
-
-``` prism-code
-agent:
-  reasoning_effort: ""   # empty = medium. Options: none, minimal, low, medium, high, xhigh, max, ultra
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  reasoning_effort: &quot;&quot;   # empty = medium. Options: none, minimal, low, medium, high, xhigh, max, ultra</code></pre>
+</figure>
 
 When unset (default), reasoning effort defaults to "medium" — a balanced level that works well for most tasks. Setting a value overrides it — higher reasoning effort gives better results on complex tasks at the cost of more tokens and latency.
 
-### Answer length (`text_verbosity`)<a href="#answer-length-text_verbosity" class="hash-link" aria-label="Direct link to answer-length-text_verbosity" translate="no" title="Direct link to answer-length-text_verbosity">​</a>
+### <a href="#answer-length-text_verbosity" data-card="">Answer length (<code>text_verbosity</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 Responses-API models (OpenAI GPT-5 family and later, direct OpenAI, ChatGPT Codex and Azure routes) also accept a separate knob for how long the final natural-language answer is, independent of reasoning depth:
 
-
-``` prism-code
-agent:
-  text_verbosity: ""   # empty = not sent (provider default). Options: low, medium, high
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  text_verbosity: &quot;&quot;   # empty = not sent (provider default). Options: low, medium, high</code></pre>
+</figure>
 
 Hermes sends it as the top-level Responses `text: {verbosity: ...}` field only on Responses-family routes; it is never sent on `chat_completions`, Anthropic or xAI requests, and an empty or unknown value sends nothing. Structured-output (`text.format`) set through `request_overrides` is passed through unchanged.
 
-### OpenAI Daybreak (`daybreak`)<a href="#openai-daybreak-daybreak" class="hash-link" aria-label="Direct link to openai-daybreak-daybreak" translate="no" title="Direct link to openai-daybreak-daybreak">​</a>
+### <a href="#openai-daybreak-daybreak" data-card="">OpenAI Daybreak (<code>daybreak</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
-<a href="https://help.openai.com/en/articles/20001258-openai-daybreak-trusted-access-for-cyber-overview" target="_blank" rel="noopener noreferrer">Daybreak</a> is OpenAI's Trusted Access for Cyber program: approved accounts get fewer refusals for authorized security work on supported models. On the ChatGPT/Codex subscription (`openai-codex`), Hermes can request it:
+<a href="https://help.openai.com/en/articles/20001258-openai-daybreak-trusted-access-for-cyber-overview" target="_blank" rel="noreferrer noopener">Daybreak</a> is OpenAI's Trusted Access for Cyber program: approved accounts get fewer refusals for authorized security work on supported models. On the ChatGPT/Codex subscription (`openai-codex`), Hermes can request it:
 
-
-``` prism-code
-agent:
-  daybreak: false   # true = request Daybreak Blue on models your account is approved for
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  daybreak: false   # true = request Daybreak Blue on models your account is approved for</code></pre>
+</figure>
 
 In Desktop, open a model's options in the model menu: the **Daybreak** switch appears next to **Fast**, only on models your signed-in account's Codex catalog lists for Daybreak. Accounts without Daybreak never see it. The switch is agent-wide, like Codex's own toggle, and applies from the next turn.
 
 Every request checks the catalog again, so `access_programs.cyber: daybreak_blue` is sent only when the switch is on **and** that request's account and model are listed. Switching to an unlisted model, rotating to an account without access, or an unreadable catalog sends standard requests. It is not sent on API-key routes or the opt-in `codex_app_server` runtime, and only your own chat turns use it (Desktop, the TUI and the CLI). Messaging-platform chats, hosted rooms, A2A peers, third-party `--source tool` integrations, editor (ACP) clients, cron jobs and subagents use standard safeguards: OpenAI allows Daybreak no third-party or downstream access, and those chats can be other people. The setting grants no access: approval comes from OpenAI.
 
 
+Adaptive-thinking models (Claude 4.6+, Fable/Mythos-class) over OpenRouter
+
+
 These models use *adaptive* thinking and don't accept the usual `reasoning.effort` field — OpenRouter ignores it for them. Hermes transparently routes your `reasoning_effort` to OpenRouter's `verbosity` parameter instead (which maps to Anthropic's `output_config.effort`), so the same effort knob keeps working with the levels supported by the selected model. `none` (or unset) leaves the model on its own adaptive default. The native Anthropic provider already controls effort directly and is unaffected.
 
 
+OpenRouter models and supported effort levels
+
+
 For other models routed through OpenRouter, Hermes reads the live model catalog's reasoning metadata (`supported_parameters` + per-model `reasoning.supported_efforts`) to decide whether to send reasoning controls at all and to clamp your requested effort to the nearest level the route actually supports (always downward — e.g. `ultra` becomes `high` on a route that stops at `high`, never a silent escalation). New reasoning-capable vendors work automatically without waiting for a Hermes update; when the catalog is unreachable or a model isn't listed, Hermes falls back to its built-in model-family list and passes your effort through unchanged.
+
+
+`ultra` is clamped to the strongest level the route accepts
 
 
 `ultra` is a Hermes-internal ladder step: no provider wire accepts it, so every route clamps it to its strongest level (`max` on GPT-5.6 Codex and OpenAI-compatible routes, `xhigh` on older Codex models). The effort pickers and `/reasoning` status show this as `ultra (sends max on this route)` so the level you see is the level that is sent.
@@ -2143,33 +2037,29 @@ For other models routed through OpenRouter, Hermes reads the live model catalog'
 
 You can also change the reasoning effort at runtime with the `/reasoning` command:
 
-
-``` prism-code
-/reasoning                # Show current effort level and display state
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/reasoning                # Show current effort level and display state
 /reasoning high           # Set reasoning effort to high (this session only)
 /reasoning high --global  # Set effort and persist to config.yaml
 /reasoning none           # Disable reasoning (this session only)
 /reasoning show           # Show model thinking above each response
-/reasoning hide           # Hide model thinking
-```
-
+/reasoning hide           # Hide model thinking</code></pre>
+</figure>
 
 Effort changes are session-scoped by default; add `--global` to save the new level as your `agent.reasoning_effort` default.
 
-#### Per-Model Reasoning Overrides<a href="#per-model-reasoning-overrides" class="hash-link" aria-label="Direct link to Per-Model Reasoning Overrides" translate="no" title="Direct link to Per-Model Reasoning Overrides">​</a>
+#### <a href="#per-model-reasoning-overrides" data-card="">Per-Model Reasoning Overrides</a><span class="sr-only">Copy Anchor Link</span>
 
 You can set different reasoning effort levels for different models. This is useful when you want high reasoning for complex models but medium for faster ones:
 
-
-``` prism-code
-agent:
-  reasoning_effort: "medium"       # global default
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  reasoning_effort: &quot;medium&quot;       # global default
   reasoning_overrides:
-    "openrouter/anthropic/claude-opus-4.5": "xhigh"
-    "openai/gpt-5": "low"
-    "claude-sonnet-4.6": "high"    # bare model name also works
-```
-
+    &quot;openrouter/anthropic/claude-opus-4.5&quot;: &quot;xhigh&quot;
+    &quot;openai/gpt-5&quot;: &quot;low&quot;
+    &quot;claude-sonnet-4.6&quot;: &quot;high&quot;    # bare model name also works</code></pre>
+</figure>
 
 The key matching is **spelling-tolerant** — any reasonable spelling will match:
 
@@ -2178,22 +2068,20 @@ The key matching is **spelling-tolerant** — any reasonable spelling will match
 - A key prefixed with a named custom provider (`ollama-local/qwen3.6:27b-q4_k_m`) also applies when the request carries only the bare model id (`qwen3.6:27b-q4_k_m`), which is what fallback entries and `providers:` routes send
 - Exact matches take precedence over variants
 
-#### Custom reasoning tier names<a href="#custom-reasoning-tier-names" class="hash-link" aria-label="Direct link to Custom reasoning tier names" translate="no" title="Direct link to Custom reasoning tier names">​</a>
+#### <a href="#custom-reasoning-tier-names" data-card="">Custom reasoning tier names</a><span class="sr-only">Copy Anchor Link</span>
 
 Some OpenAI-compatible endpoints expose thinking tiers outside the standard ladder (a relay serving `fast`/`thinking` instead of `low`…`max`). A bare string outside the ladder is rejected with `Unknown reasoning_effort '<value>', using default (medium)` so a typo can never reach the wire. To request a provider's own tier name, use the explicit dict form — the `effort` value is sent verbatim as the top-level `reasoning_effort` field:
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   reasoning_effort:
     enabled: true
     effort: thinking            # sent as-is
   reasoning_overrides:
-    "my-relay/lumo-max":        # dict form works per model too
+    &quot;my-relay/lumo-max&quot;:        # dict form works per model too
       enabled: true
-      effort: fast
-```
-
+      effort: fast</code></pre>
+</figure>
 
 `enabled: false` in the dict form turns thinking off, the same as `reasoning_effort: none`.
 
@@ -2203,7 +2091,13 @@ The dict form is set by editing `config.yaml` directly: the `/reasoning` menus, 
 Model ids contain dots (`claude-opus-4.5`, `qwen3.6:27b`), which `hermes config set` treats as nesting separators. Escape them with a backslash to write the literal key — `hermes config set 'agent.reasoning_overrides.ollama-local/qwen3\.6:27b-q4_k_m' low` — or edit the YAML directly. See [Dots inside key names](/docs/reference/cli-commands#dots-inside-key-names).
 
 
+OpenAI Responses (`openai-api`, `openai-codex`)
+
+
 `reasoning_effort: none` is sent explicitly as `reasoning.effort: "none"` on models that accept it (GPT-5.x): omitting the field would leave the model's default effort on (GPT-5.6 defaults to `medium`). An unset effort is the only state that omits the field. Chat-era models on `api.openai.com` (`gpt-4o`, `gpt-4.1`, their `-mini` variants and fine-tunes) reject any `reasoning` parameter, so Hermes sends none for them regardless of the configured effort instead of failing with `400 Unsupported parameter: 'reasoning.effort'`. If a model rejects `none`, Hermes warns, drops the disable for the session and retries with the model's default.
+
+
+Local OpenAI-compatible endpoints
 
 
 A custom `base_url` (`http://localhost:11434/v1`, a vLLM, SGLang or router endpoint) receives the resolved effort — `agent.reasoning_effort` or the matching per-model override — as the standard top-level `reasoning_effort` request field, clamped to the values the OpenAI-compatible wire accepts (`none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max`). An unset effort is sent as `medium` here too, the same default the Nous Portal and OpenRouter routes apply — leaving the field off would hand the choice to the endpoint, and a hosted reasoning model's own default can be its ceiling (kimi-k3 defaults to `max`: about 3x the reasoning tokens and latency of `medium`). The field stays off for a model the catalog or `model_overrides` mark `supports_reasoning: false`, for a local Ollama model pulled without the `thinking` capability, and for the rest of a session after the endpoint answered `400` to the field. The nested `reasoning` object is reserved for endpoints known to accept it (Nous Portal, OpenRouter reasoning-capable models, GitHub Models) because arbitrary servers reject unknown fields with HTTP 400. If your server reads its thinking budget from a different field (Ollama's `think`, vLLM's `chat_template_kwargs`, a router-specific key), set it under the custom provider's [`extra_body`](/docs/integrations/providers#named-custom-providers), which is merged into every request routed there.
@@ -2218,16 +2112,15 @@ A custom `base_url` (`http://localhost:11434/v1`, a vLLM, SGLang or router endpo
 
 The override applies automatically everywhere: CLI startup, `hermes -p` one-shots, messaging gateway, Desktop/TUI, ACP sessions, cron jobs, `/model` mid-session switches (including a switch issued before the first message), session resume (`--resume`, `/resume`), `/new`, and fallback model activation.
 
-## Fast Mode<a href="#fast-mode" class="hash-link" aria-label="Direct link to Fast Mode" translate="no" title="Direct link to Fast Mode">​</a>
+## <a href="#fast-mode" data-card="">Fast Mode</a><span class="sr-only">Copy Anchor Link</span>
 
-Fast mode asks the provider for faster output at a premium price: OpenAI <a href="https://openai.com/api-priority-processing/" target="_blank" rel="noopener noreferrer">Priority Processing</a> (`service_tier: priority`) and Ultrafast (`service_tier: ultrafast`) on supported OpenAI models, xAI Priority Processing on Grok 4.6, and Anthropic <a href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noopener noreferrer">Fast Mode</a> (`speed: fast`, Opus 4.8 / Opus 5 / Opus 5.5 only). The `openai` and `openai-api` providers use the first-party OpenAI endpoint. It is **off by default**.
+Fast mode asks the provider for faster output at a premium price: OpenAI <a href="https://openai.com/api-priority-processing/" target="_blank" rel="noreferrer noopener">Priority Processing</a> (`service_tier: priority`) and Ultrafast (`service_tier: ultrafast`) on supported OpenAI models, xAI Priority Processing on Grok 4.6, and Anthropic <a href="https://platform.claude.com/docs/en/build-with-claude/fast-mode" target="_blank" rel="noreferrer noopener">Fast Mode</a> (`speed: fast`, Opus 4.8 / Opus 5 / Opus 5.5 only). The `openai` and `openai-api` providers use the first-party OpenAI endpoint. It is **off by default**.
 
-
-``` prism-code
-agent:
-  service_tier: ""          # "" / normal | fast | priority | ultrafast | auto | cold
-  fast_auto_seconds: 60     # window for auto / cold
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  service_tier: &quot;&quot;          # &quot;&quot; / normal | fast | priority | ultrafast | auto | cold
+  fast_auto_seconds: 60     # window for auto / cold</code></pre>
+</figure>
 
 
 | Mode | When fast params are sent | Use it for |
@@ -2236,6 +2129,7 @@ agent:
 | `fast` | Every request | Long interactive sessions where you always want speed |
 | `auto` | Requests in the first `fast_auto_seconds` of **every** turn | Snappy first reply; long tool loops fall back to standard pricing |
 | `cold` | Same window, but only on the **first turn** of a session (no prior history) | Fast onboarding reply, standard pricing afterwards |
+
 
 `/fast normal|fast|ultrafast|auto|cold` switches the mode for the session (`/fast ultra` is shorthand for `ultrafast`). On a ChatGPT/Codex subscription, Ultrafast is offered only when your account's Codex model catalog lists it for the current model; the backend otherwise accepts the request and serves standard speed. Add `--global` to persist to `config.yaml`. `/fast` alone shows the current mode.
 
@@ -2247,33 +2141,30 @@ Fast mode's speedup is in output tokens per second, so long answers gain the mos
 
 When an Anthropic organization has no fast-mode capacity for a model (the API answers a fast request with a fast-mode limit of 0), Hermes switches that model to standard speed for the rest of the session and retries the request.
 
-### Fast tiers behind a gateway or proxy<a href="#fast-tiers-behind-a-gateway-or-proxy" class="hash-link" aria-label="Direct link to Fast tiers behind a gateway or proxy" translate="no" title="Direct link to Fast tiers behind a gateway or proxy">​</a>
+### <a href="#fast-tiers-behind-a-gateway-or-proxy" data-card="">Fast tiers behind a gateway or proxy</a><span class="sr-only">Copy Anchor Link</span>
 
 The first-party-only rule is deliberate: a fast-tier parameter is a billing instruction, and Hermes only sends it to the endpoint whose price list it knows. If you run an OpenAI-compatible gateway, router, or proxy that exposes its own priority tier (its own `service_tier` value, or a differently named field), request it through that provider's `extra_body` instead of `agent.service_tier`. `extra_body` on a [named custom provider](/docs/integrations/providers#named-custom-providers) is merged into **every** chat-completions request routed to that endpoint, survives gateway turns and `/fast` changes, and is dropped again when you `/model` away from the provider:
 
-
-``` prism-code
-providers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>providers:
   my-gateway:
     api: https://gateway.example.com/v1
     key_env: MY_GATEWAY_KEY
     default_model: fast-lane-model
     extra_body:
-      service_tier: priority     # whatever tier value your gateway documents
-```
-
+      service_tier: priority     # whatever tier value your gateway documents</code></pre>
+</figure>
 
 Differences from `agent.service_tier`: the tier is always on for that provider (no `auto`/`cold` window), `/fast` does not toggle it, and Hermes does not validate the value — the gateway decides what it accepts and what it bills.
 
-## Tool-Use Enforcement<a href="#tool-use-enforcement" class="hash-link" aria-label="Direct link to Tool-Use Enforcement" translate="no" title="Direct link to Tool-Use Enforcement">​</a>
+## <a href="#tool-use-enforcement" data-card="">Tool-Use Enforcement</a><span class="sr-only">Copy Anchor Link</span>
 
 Some models occasionally describe intended actions as text instead of making tool calls ("I would run the tests..." instead of actually calling the terminal). Tool-use enforcement injects system prompt guidance that steers the model back to actually calling tools.
 
-
-``` prism-code
-agent:
-  tool_use_enforcement: "auto"   # "auto" | true | false | ["model-substring", ...]
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  tool_use_enforcement: &quot;auto&quot;   # &quot;auto&quot; | true | false | [&quot;model-substring&quot;, ...]</code></pre>
+</figure>
 
 
 | Value | Behavior |
@@ -2283,7 +2174,8 @@ agent:
 | `false` | Always disabled, regardless of model. |
 | `["gpt", "codex", "qwen", "llama"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive). |
 
-### What it injects<a href="#what-it-injects" class="hash-link" aria-label="Direct link to What it injects" translate="no" title="Direct link to What it injects">​</a>
+
+### <a href="#what-it-injects" data-card="">What it injects</a><span class="sr-only">Copy Anchor Link</span>
 
 When enabled, two layers of guidance may be added to the system prompt:
 
@@ -2293,26 +2185,23 @@ When enabled, two layers of guidance may be added to the system prompt:
 
 These are transparent to the user and only affect the system prompt. Models that already use tools reliably (like Claude) don't need this guidance, which is why `"auto"` excludes them.
 
-### When to turn it on<a href="#when-to-turn-it-on" class="hash-link" aria-label="Direct link to When to turn it on" translate="no" title="Direct link to When to turn it on">​</a>
+### <a href="#when-to-turn-it-on" data-card="">When to turn it on</a><span class="sr-only">Copy Anchor Link</span>
 
 If you're using a model not in the default auto list and notice it frequently describes what it *would* do instead of doing it, set `tool_use_enforcement: true` or add the model substring to the list:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  tool_use_enforcement: [&quot;gpt&quot;, &quot;codex&quot;, &quot;gemini&quot;, &quot;grok&quot;, &quot;my-custom-model&quot;]</code></pre>
+</figure>
 
-``` prism-code
-agent:
-  tool_use_enforcement: ["gpt", "codex", "gemini", "grok", "my-custom-model"]
-```
-
-
-## Execution-Discipline Guidance<a href="#execution-discipline-guidance" class="hash-link" aria-label="Direct link to Execution-Discipline Guidance" translate="no" title="Direct link to Execution-Discipline Guidance">​</a>
+## <a href="#execution-discipline-guidance" data-card="">Execution-Discipline Guidance</a><span class="sr-only">Copy Anchor Link</span>
 
 Separately from tool-use enforcement, Hermes injects an **execution-discipline** block for model families that share a set of agentic failure modes observed in eval traces: doing arithmetic in prose instead of code, skipping read-back verification after external writes, "repairing" malformed identifiers, claiming completeness despite count mismatches, and declaring "done" without verifying every acceptance criterion.
 
-
-``` prism-code
-agent:
-  execution_guidance: "auto"   # "auto" | true | false | ["model-substring", ...]
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  execution_guidance: &quot;auto&quot;   # &quot;auto&quot; | true | false | [&quot;model-substring&quot;, ...]</code></pre>
+</figure>
 
 
 | Value | Behavior |
@@ -2321,6 +2210,7 @@ agent:
 | `true` | Always enabled, regardless of model. |
 | `false` | Always disabled, regardless of model. |
 | `["deepseek", "my-custom-model"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive). |
+
 
 The injected block covers:
 
@@ -2333,7 +2223,7 @@ The injected block covers:
 
 The gate is independent of `tool_use_enforcement` — either can be on without the other. The guidance is chosen once at session start keyed on the model name, so the system prompt stays byte-stable (and prompt-cache-friendly) for the life of the conversation. Gemini/Gemma are excluded from the auto list because they receive the more specific Google operational guidance; Claude is excluded because it doesn't exhibit these failure modes — opt any model in with `true` or a substring list.
 
-## Tool-Loop Guardrails<a href="#tool-loop-guardrails" class="hash-link" aria-label="Direct link to Tool-Loop Guardrails" translate="no" title="Direct link to Tool-Loop Guardrails">​</a>
+## <a href="#tool-loop-guardrails" data-card="">Tool-Loop Guardrails</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes detects when the agent is stuck in an unproductive tool-calling loop — the same tool call failing repeatedly, the same tool failing over and over, or an idempotent call returning the same result with no progress. It first injects a **warning** into the tool result so the model self-corrects.
 
@@ -2341,9 +2231,8 @@ A repeated **identical** call (same tool, same arguments) past its `hard_stop_af
 
 The platform-aware default can be disabled for an unattended deployment, or hard stops can be explicitly enabled on every platform:
 
-
-``` prism-code
-tool_loop_guardrails:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tool_loop_guardrails:
   warnings_enabled: true       # inject warnings into tool results (default: true)
   hard_stop_enabled: false     # halt the turn at hard_stop_after.same_tool_failure (default: false)
   non_interactive_hard_stop_enabled: true  # default same_tool_failure halt for gateway/cron
@@ -2357,9 +2246,8 @@ tool_loop_guardrails:
     idempotent_no_progress: 5  # identical call, same result: steer, every platform
   loop_caps:
     max_web_searches: 50       # max web_search calls per turn (0 = unlimited)
-    max_subagents: 50          # max subagents spawned per turn (0 = unlimited)
-```
-
+    max_subagents: 50          # max subagents spawned per turn (0 = unlimited)</code></pre>
+</figure>
 
 `hard_stop_enabled` explicitly enables hard stops on every platform. When it remains `false`, `non_interactive_hard_stop_enabled` still enables them for unattended gateway/cron-style platforms while preserving warning-only behavior for CLI, TUI, Desktop, ACP, subagents, and `api_server` runs (supervised task loops with a live parent or client). Set `non_interactive_hard_stop_enabled: false` to opt an unattended deployment out. See also [Docker / unattended deployments](/docs/user-guide/docker).
 
@@ -2373,7 +2261,7 @@ Steers and hard stops are designed to catch **replays** — the same call, uncha
 - **Identical failures never feed the halt.** `same_tool_failure` counts *distinct* argument sets that failed on one tool, so repeats of one failing call (rate-limited retries included: a `429`/throttled result skips the warning but is steered past `hard_stop_after.exact_failure` like any identical failure) and a model following the steer with new arguments never end the turn.
 - **A halt ends the turn, not the session.** The `same_tool_failure` halt (and a per-turn loop cap below) replies with which guardrail fired and why; replying "continue" resumes with fresh per-turn counters.
 
-### Per-turn runaway-loop caps<a href="#per-turn-runaway-loop-caps" class="hash-link" aria-label="Direct link to Per-turn runaway-loop caps" translate="no" title="Direct link to Per-turn runaway-loop caps">​</a>
+### <a href="#per-turn-runaway-loop-caps" data-card="">Per-turn runaway-loop caps</a><span class="sr-only">Copy Anchor Link</span>
 
 Separate from the failure-based thresholds above, `loop_caps` sets hard ceilings on how many `web_search` calls and subagent spawns a single agent loop (turn) may make. The counters reset at the start of every turn, so a legitimate multi-turn session is never starved — but a single turn that spirals into an unbounded search or delegation loop is stopped. These are always on and fire regardless of `hard_stop_enabled`. A single turn issuing dozens of web searches or spawning dozens of subagents is already pathological, so the defaults are low. When a cap is reached, the offending tool call is blocked with an explanatory message and the turn stops cleanly instead of burning the rest of the budget. Set either value to `0` to disable that cap entirely.
 
@@ -2381,88 +2269,81 @@ A single `delegate_task` batch counts each task toward `max_subagents` (a batch 
 
 This mirrors Claude Code's per-session WebSearch and subagent caps (v2.1.212), which also default to 200 and reset on `/clear`.
 
-### Runtime anti-stall guards<a href="#runtime-anti-stall-guards" class="hash-link" aria-label="Direct link to Runtime anti-stall guards" translate="no" title="Direct link to Runtime anti-stall guards">​</a>
+### <a href="#runtime-anti-stall-guards" data-card="">Runtime anti-stall guards</a><span class="sr-only">Copy Anchor Link</span>
 
 Complementing the failure-based guardrails above, `agent.stall_guards` (default `true`) enables two conservative runtime guards against wasted turns. First, an **identical-call loop breaker**: when the same tool is called 3+ consecutive times with identical arguments *and* returns an identical result, a short one-line notice is appended to that tool result telling the model not to repeat the call — it never blocks the call, and legitimately-repeatable pollers (`process_manage`, `*_get_result`, `*_poll`) are exempt. Once the streak reaches `hard_stop_after.idempotent_no_progress` consecutive identical calls — for **any** tool, not just the read-only ones the `idempotent_no_progress` guardrail tracks — the notice becomes a steer (`identical_call_streak_steer`, `identical_cycle_steer` for a repeating batch) telling the model it has made that exact call N times with the same result and must change approach or answer; the turn continues on every surface. Second, a **continue-intent recovery**: when the model ends a turn with no tool calls but its short reply trails off announcing an action ("Let me now update the file…"), Hermes re-prompts it to act via the same bounded continuation mechanism used for intent-ack recovery (max 2 re-prompts per turn). Both are cache-safe (notices are added at result construction, never retroactively) and can be disabled together:
 
-
-``` prism-code
-agent:
-  stall_guards: false
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  stall_guards: false</code></pre>
+</figure>
 
 The same gate also enables **result-reference stubbing**: when a re-issued identical tool call returns a byte-identical fresh result, the duplicate payload enters context as a short reference stub pointing at the earlier result (tool name, `tool_call_id`, an args summary, and — if the first result was persisted to disk — its spillover path) instead of repeating the full output. The tool still executes every time, so polling semantics are preserved: a changed result always flows through whole. Results under 512 characters, error results, and multimodal results are never stubbed, and pollers *are* stubbed (an unchanged poll is exactly the case where the duplicate payload carries no information).
 
-### Turn liveness watchdog<a href="#turn-liveness-watchdog" class="hash-link" aria-label="Direct link to Turn liveness watchdog" translate="no" title="Direct link to Turn liveness watchdog">​</a>
+### <a href="#turn-liveness-watchdog" data-card="">Turn liveness watchdog</a><span class="sr-only">Copy Anchor Link</span>
 
 `agent.turn_liveness` bounds how long a conversation turn may make **no observable progress** before Hermes force-recovers it. The watchdog keys off the activity clock (the same signal that stamps API waits, stream tokens, and tool heartbeats — lease renewal never counts), so a turn that silently wedges mid-flight (observed as issue \#95548: no tool execution, no API call, no error, but the session stays "busy" indefinitely) is surfaced loudly, interrupted so it unwinds as a retriable interrupted turn, and — when the interrupt cannot unwind the wedge — its durable turn lease stops renewing so stale-turn cleanup can reclaim the session instead of it hanging until the process is killed.
 
-
-``` prism-code
-agent:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
   turn_liveness:
-    timeout_s: 600.0   # idle bound; <= 0 disables the watchdog
-    poll_s: 15.0        # sampling interval (seconds)
-```
-
+    timeout_s: 600.0   # idle bound; &lt;= 0 disables the watchdog
+    poll_s: 15.0        # sampling interval (seconds)</code></pre>
+</figure>
 
 Legitimately slow work is not penalized: streaming responses, tool heartbeats (every 30s while a tool runs), and approval waits all keep touching the clock, so only a turn making *zero* progress for the full bound fires the watchdog. Invalid values (a typo, `NaN`, `Inf`, non-positive `poll_s`) log a warning and fall back to the defaults — they never crash startup or silently disable the watchdog. A fired abort reports the stall as it begins recovery, and publishes the definitive aborted/lease-stopped outcome only once the interrupt has actually committed.
 
-## TTS Configuration<a href="#tts-configuration" class="hash-link" aria-label="Direct link to TTS Configuration" translate="no" title="Direct link to TTS Configuration">​</a>
+## <a href="#tts-configuration" data-card="">TTS Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-tts:
-  provider: "edge"              # "edge" | "elevenlabs" | "openai" | "minimax" | "mistral" | "gemini" | "xai" | "neutts" | "kittentts" | "piper" | "deepinfra"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tts:
+  provider: &quot;edge&quot;              # &quot;edge&quot; | &quot;elevenlabs&quot; | &quot;openai&quot; | &quot;minimax&quot; | &quot;mistral&quot; | &quot;gemini&quot; | &quot;xai&quot; | &quot;neutts&quot; | &quot;kittentts&quot; | &quot;piper&quot; | &quot;deepinfra&quot;
   speed: 1.0                    # Global speed multiplier (fallback for all providers)
   keep_warm_seconds: 60         # Keep a local engine loaded this long after the last speech toggle turns off (0 = unload at once)
   edge:
-    voice: "en-US-AriaNeural"   # 322 voices, 74 languages
+    voice: &quot;en-US-AriaNeural&quot;   # 322 voices, 74 languages
     speed: 1.0                  # Speed multiplier (converted to rate percentage, e.g. 1.5 → +50%)
   elevenlabs:
-    voice_id: "pNInz6obpgDQGcFmaJgB"
-    model_id: "eleven_multilingual_v2"
+    voice_id: &quot;pNInz6obpgDQGcFmaJgB&quot;
+    model_id: &quot;eleven_multilingual_v2&quot;
   openai:
-    model: "gpt-4o-mini-tts"
-    voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
+    model: &quot;gpt-4o-mini-tts&quot;
+    voice: &quot;alloy&quot;              # alloy, echo, fable, onyx, nova, shimmer
     speed: 1.0                  # Speed multiplier (clamped to 0.25–4.0 by the API)
-    base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
-    pcm_sample_rate: 24000      # Streaming PCM rate; overridden by the endpoint's X-Audio-Sample-Rate header
+    base_url: &quot;https://api.openai.com/v1&quot;  # Override for OpenAI-compatible TTS endpoints
+    pcm_sample_rate: 24000      # Streaming PCM rate; overridden by the endpoint&#39;s X-Audio-Sample-Rate header
   minimax:
     speed: 1.0                  # Speech speed multiplier
-    # base_url: ""              # Optional: override for OpenAI-compatible TTS endpoints
+    # base_url: &quot;&quot;              # Optional: override for OpenAI-compatible TTS endpoints
   mistral:
-    model: "voxtral-mini-tts-2603"
-    voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
+    model: &quot;voxtral-mini-tts-2603&quot;
+    voice_id: &quot;c69964a6-ab8b-4f8a-9465-ec0925096ec8&quot;  # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts"   # or gemini-3.1-flash-tts-preview
-    voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, etc.
+    model: &quot;gemini-2.5-flash-preview-tts&quot;   # or gemini-3.1-flash-tts-preview
+    voice: &quot;Kore&quot;               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, etc.
     audio_tags: false           # Hidden Gemini 3.1 TTS audio-tag insertion
-    persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
+    persona_prompt_file: &quot;&quot;      # Optional Markdown/text file with Gemini voice direction
   xai:
-    voice_id: "eve"             # xAI TTS voice
-    language: "en"              # ISO 639-1
+    voice_id: &quot;eve&quot;             # xAI TTS voice
+    language: &quot;en&quot;              # ISO 639-1
     sample_rate: 24000
     bit_rate: 128000            # MP3 bitrate
-    # base_url: "https://api.x.ai/v1"
+    # base_url: &quot;https://api.x.ai/v1&quot;
   neutts:
-    ref_audio: ''
-    ref_text: ''
+    ref_audio: &#39;&#39;
+    ref_text: &#39;&#39;
     model: neuphonic/neutts-air-q4-gguf
-    device: cpu
-```
-
+    device: cpu</code></pre>
+</figure>
 
 This controls both the `text_to_speech` tool and spoken replies in voice mode (`/voice tts` in the CLI or messaging gateway).
 
 **Speed fallback hierarchy:** provider-specific speed (e.g. `tts.edge.speed`) → global `tts.speed` → `1.0` default. Set the global `tts.speed` to apply a uniform speed across all providers, or override per-provider for fine-grained control.
 
-## Display Settings<a href="#display-settings" class="hash-link" aria-label="Direct link to Display Settings" translate="no" title="Direct link to Display Settings">​</a>
+## <a href="#display-settings" data-card="">Display Settings</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   tool_progress: all      # off | new | all | verbose
   tool_progress_command: false  # Enable /verbose slash command in messaging gateway
   focus_view: false       # CLI focus view (/verbose focus) — reduced output, display-only
@@ -2471,7 +2352,7 @@ display:
   suppress_warning_notifications: false  # Opt-in: hide automatic warning/diagnostic notices, incl. the silence-marker notice (see messaging guide)
   show_commentary: true   # Codex models: deliver commentary-channel progress narration as visible mid-turn updates
   skin: default           # Built-in or custom CLI skin (see user-guide/features/skins)
-  personality: ""         # Legacy cosmetic field still surfaced in some summaries
+  personality: &quot;&quot;         # Legacy cosmetic field still surfaced in some summaries
   compact: false          # Compact output mode (less whitespace)
   cli_multiline_shortcuts: true  # CLI: Ctrl+J, \ + Enter, and supported Shift+Enter insert newlines (false = legacy c-j submit fallback)
   resume_display: full    # full (show previous messages on resume) | minimal (one-liner only)
@@ -2480,9 +2361,9 @@ display:
   # Both bell flags also emit an OSC 9 desktop notification (Ghostty, iTerm2, Kitty, WezTerm raise an OS
   # notification; other terminals ignore it) and, inside Warp (TERM_PROGRAM=WarpTerminal with the CLI-agent
   # protocol advertised), a warp://cli-agent OSC 777 event (`stop` on completion, `permission_request` on
-  # blocking prompts) so Warp's tab status and notification mailbox track Hermes. No extra keys needed.
+  # blocking prompts) so Warp&#39;s tab status and notification mailbox track Hermes. No extra keys needed.
   program_status: true    # CLI + TUI: OSC 7501 Program Status reports (idle, working, blocked on approval/question/credential,
-                          # done, error) so terminals that track them show each Hermes tab's state; others ignore it
+                          # done, error) so terminals that track them show each Hermes tab&#39;s state; others ignore it
   program_resume: true    # CLI + TUI: OSC 7577 Program Resume reports (authenticated with OSC7577_TOKEN) so supporting
                           # terminals can restore the active Hermes session across restarts; cleared on explicit exit
   show_reasoning: true    # Show model reasoning/thinking above each response (default: true; toggle with /reasoning show|hide). On a gateway reply that was streamed, it follows the answer as its own message
@@ -2490,31 +2371,28 @@ display:
   show_cost: false        # Show estimated $ cost in the CLI status bar
   vim_mode: false         # CLI only: vi/vim keybindings in the input composer (Esc → NORMAL, i → INSERT). The live NORMAL/INSERT/REPLACE mode shows at the right of the status bar. Config-only, read at startup.
   timestamps: false       # When true, prefixes user and assistant labels with timestamps in the CLI / TUI transcript
-  timestamp_format: "%H:%M"  # strftime format for those timestamps (e.g. "%b-%d %H:%M" for month-day)
+  timestamp_format: &quot;%H:%M&quot;  # strftime format for those timestamps (e.g. &quot;%b-%d %H:%M&quot; for month-day)
   tool_preview_length: 0  # Max chars for tool call previews (0 = no limit, show full paths/commands)
   turn_summary: true      # CLI only: print a one-line post-turn accounting footer after each interactive turn
   spinner_token_flow: true # CLI only: append live cumulative turn tokens to the spinner timer
   runtime_footer:         # Gateway: append a runtime-context footer to final replies
     enabled: false
-    fields: ["model", "context_pct", "cwd"]
+    fields: [&quot;model&quot;, &quot;context_pct&quot;, &quot;cwd&quot;]
   status_bar:             # CLI/TUI: choose which status-bar fields are visible
     fields: []            # empty = show the default set; see below
   file_mutation_verifier: true    # Append an advisory footer when write_file/patch calls failed this turn
   credits_notices: true   # Nous credits status-bar notices (usage bands, grant-spent, depleted). false = silence them; /usage still works
   cli_rebuild_scrollback_on_redraw: false  # Classic CLI: also wipe terminal scrollback (CSI 3J) on /redraw / Ctrl+L / width-change resize recovery. Enable when a terminal/tmux stack stamps stale prompt chrome into scrollback on maximize/restore.
-  language: en            # UI language for static messages (approval prompts, some gateway replies). en | zh | zh-hant | ja | de | es | fr | tr | uk | af | ko | it | ga | pt | ru | hu
-```
+  language: en            # UI language for static messages (approval prompts, some gateway replies). en | zh | zh-hant | ja | de | es | fr | tr | uk | af | ko | it | ga | pt | ru | hu</code></pre>
+</figure>
 
-
-### Per-turn summary and spinner token flow<a href="#per-turn-summary-and-spinner-token-flow" class="hash-link" aria-label="Direct link to Per-turn summary and spinner token flow" translate="no" title="Direct link to Per-turn summary and spinner token flow">​</a>
+### <a href="#per-turn-summary-and-spinner-token-flow" data-card="">Per-turn summary and spinner token flow</a><span class="sr-only">Copy Anchor Link</span>
 
 `display.turn_summary` (default `true`) prints one dim accounting line after each **interactive CLI** turn, summarising what that turn actually did:
 
-
-``` prism-code
-⋯ 12.4s · edited 2 files +18 -3 · read 4 files · ran 3 commands
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>⋯ 12.4s · edited 2 files +18 -3 · read 4 files · ran 3 commands</code></pre>
+</figure>
 
 The tally is observed from the tool-progress feed the CLI already receives, so it costs nothing extra. Details:
 
@@ -2527,30 +2405,26 @@ The tally is observed from the tool-progress feed the CLI already receives, so i
 
 `display.spinner_token_flow` (default `true`) appends the running turn's cumulative output tokens to the CLI spinner's live timer:
 
-
-``` prism-code
-  ⚡ Reading cli.py  (  2.3s · ↓ 1.2k tok)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>  ⚡ Reading cli.py  (  2.3s · ↓ 1.2k tok)</code></pre>
+</figure>
 
 The count is per-turn (session totals are baselined at turn start) and updates as each API call in the turn reports usage. Nothing renders before the first usage report lands, so you never see a misleading `↓ 0 tok`.
 
 Both keys are display-only and CLI-only: they are suppressed in quiet mode, when `display.tool_progress` is `off`, in single-query/`-Q` batch runs, and in gateway/messaging surfaces (those use `display.runtime_footer` instead). Set either key to `false` to turn it off.
 
-### File-mutation verifier<a href="#file-mutation-verifier" class="hash-link" aria-label="Direct link to File-mutation verifier" translate="no" title="Direct link to File-mutation verifier">​</a>
+### <a href="#file-mutation-verifier" data-card="">File-mutation verifier</a><span class="sr-only">Copy Anchor Link</span>
 
 When `display.file_mutation_verifier` is `true` (default), Hermes appends a one-line advisory to the assistant's final response whenever a `write_file` or `patch` call failed during the turn and the target file was neither written successfully afterwards (under any spelling of its path) nor otherwise changed on disk before the turn ended. This catches the "batch of parallel patches, half silently fail, model summarises success" class of over-claim without requiring you to manually run `git status` after every edit.
 
 Example footer:
 
-
-``` prism-code
-⚠️ File-mutation verifier: 3 file edit(s) FAILED this turn despite any wording above that may suggest otherwise. Run `git status` or `read_file` to confirm what actually landed.
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>⚠️ File-mutation verifier: 3 file edit(s) FAILED this turn despite any wording above that may suggest otherwise. Run `git status` or `read_file` to confirm what actually landed.
   • concepts/automatic-organization.md — [patch] Could not find match for old_string
   • concepts/lora.md — [patch] Could not find match for old_string
-  • concepts/rag-pipeline.md — [patch] Could not find match for old_string
-```
-
+  • concepts/rag-pipeline.md — [patch] Could not find match for old_string</code></pre>
+</figure>
 
 Set `file_mutation_verifier: false` (or `HERMES_FILE_MUTATION_VERIFIER=0`) to suppress the footer. The verifier only fires when real failures are outstanding at turn end — a model that retries a failed patch and succeeds within the same turn will not trigger it for that file.
 
@@ -2562,17 +2436,15 @@ Set `file_mutation_verifier: false` (or `HERMES_FILE_MUTATION_VERIFIER=0`) to su
 
 Example footer when writes are blocked:
 
-
-``` prism-code
-⚠️ File-mutation verifier: 2 file edit(s) FAILED this turn despite any wording above that may suggest otherwise. Run `git status` or `read_file` to confirm what actually landed.
-  • ~/.hermes/cron/jobs.json — [patch] Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
-  • ~/.hermes/scripts/monitor.py — [write_file] Write denied: '…' is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>⚠️ File-mutation verifier: 2 file edit(s) FAILED this turn despite any wording above that may suggest otherwise. Run `git status` or `read_file` to confirm what actually landed.
+  • ~/.hermes/cron/jobs.json — [patch] Write denied: &#39;…&#39; is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)
+  • ~/.hermes/scripts/monitor.py — [write_file] Write denied: &#39;…&#39; is outside HERMES_WRITE_SAFE_ROOT (/path/to/project)</code></pre>
+</figure>
 
 If writes to Hermes state (cron jobs, skills, scripts under `~/.hermes/`) are failing, check whether `HERMES_WRITE_SAFE_ROOT` is set in your environment. For cron changes, use the `cronjob_manage` tool or `hermes cron edit` instead of patching `jobs.json` directly.
 
-### UI language for static messages<a href="#ui-language-for-static-messages" class="hash-link" aria-label="Direct link to UI language for static messages" translate="no" title="Direct link to UI language for static messages">​</a>
+### <a href="#ui-language-for-static-messages" data-card="">UI language for static messages</a><span class="sr-only">Copy Anchor Link</span>
 
 The `display.language` setting translates a small set of static user-facing messages — the CLI approval prompt, a handful of gateway slash-command replies (e.g. restart-drain notices, "approval expired", "goal cleared"). It does **not** translate agent responses, log lines, tool output, error tracebacks, or slash-command descriptions — those stay in English. If you want the agent itself to reply in another language, just tell it in your prompt or system message.
 
@@ -2582,11 +2454,10 @@ The list is **pluggable**: a [language pack](/docs/user-guide/features/language-
 
 You can also set this per-session with the `HERMES_LANGUAGE` env var, which overrides the config value.
 
-
-``` prism-code
-display:
-  language: zh   # CLI approval prompts appear in Chinese
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
+  language: zh   # CLI approval prompts appear in Chinese</code></pre>
+</figure>
 
 
 | Mode      | What you see                                   |
@@ -2596,13 +2467,14 @@ display:
 | `all`     | Every tool call with a short preview (default) |
 | `verbose` | Full args, results, and debug logs             |
 
+
 In the CLI, cycle through these modes with `/verbose`. To use `/verbose` in messaging platforms (Telegram, Discord, Slack, etc.), set `tool_progress_command: true` in the `display` section above. The command will then cycle the mode and save to config.
 
 Tool progress requires a gateway adapter that can display progress updates safely. Platforms without message editing support, including Signal, suppress tool-progress bubbles even if `/verbose` saves a non-`off` mode.
 
 `off` hides tool-call *chrome* only. Application state that has its own surface in the Desktop app and TUI — the task list (`todo_list`), subagent progress, clarify questions, and MCP consent cards — keeps flowing regardless of this setting.
 
-### Focus view (`/verbose focus`, CLI + TUI)<a href="#focus-view-verbose-focus-cli--tui" class="hash-link" aria-label="Direct link to focus-view-verbose-focus-cli--tui" translate="no" title="Direct link to focus-view-verbose-focus-cli--tui">​</a>
+### <a href="#focus-view-verbose-focus-cli--tui" data-card="">Focus view (<code>/verbose focus</code>, CLI + TUI)</a><span class="sr-only">Copy Anchor Link</span>
 
 `display.focus_view: true` enables **focus view** — a reduced-output display mode for when you want the answer, not the play-by-play. It is a thin layer over the same `tool_progress` machinery rather than a second suppression path:
 
@@ -2614,17 +2486,15 @@ Tool progress requires a gateway adapter that can display progress updates safel
 
 Focus view is **display-only**. It never edits conversation history, the system prompt, tool schemas, or any request payload — hidden detail is suppressed on screen, never discarded, and prompt caching is completely unaffected.
 
-### Status-bar field selection (CLI/TUI)<a href="#status-bar-field-selection-clitui" class="hash-link" aria-label="Direct link to Status-bar field selection (CLI/TUI)" translate="no" title="Direct link to Status-bar field selection (CLI/TUI)">​</a>
+### <a href="#status-bar-field-selection-clitui" data-card="">Status-bar field selection (CLI/TUI)</a><span class="sr-only">Copy Anchor Link</span>
 
 The interactive status bar at the bottom of the CLI/TUI shows the model, context usage, compression count, background-activity counters, timers, and mode badges. `display.status_bar.fields` chooses which of those are visible — useful for a minimal bar (just model + duration) or for surfacing the opt-in session token total:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   status_bar:
-    fields: ["model", "duration", "total_tokens"]   # visibility only; built-in order is preserved
-```
-
+    fields: [&quot;model&quot;, &quot;duration&quot;, &quot;total_tokens&quot;]   # visibility only; built-in order is preserved</code></pre>
+</figure>
 
 Supported fields: `model`, `context_detail` (used/total tokens), `context_pct` (percent + meter), `cache_hit` (prompt cache hit ratio — resets on model switch and compression), `cache_state` (`● live` while the provider's prompt cache is still warm, `○ cold` once it has expired or the next message must rewrite it after a compaction or model switch; follows the background keep-alives, hidden while the cache lifetime is unknown), `latency` (rolling mean API latency, last 10 calls), `tps` (rolling output tokens/sec, last 10 calls), `compressions`, `bg_tasks`, `bg_processes`, `bg_subagents`, `goal`, `git_branch` (⎇ current git branch of the working directory — opt-in only, never shown by default; detached HEAD shows the abbreviated commit), `duration`, `prompt_elapsed`, `idle_since`, `focus`, `yolo`, `stash`, `battery`, `title` (right-aligned session badge), and `total_tokens` (session Σ — opt-in only, never shown by default).
 
@@ -2638,20 +2508,19 @@ Notes:
 - The same key also filters the **Ink TUI** status rule (`hermes tui`), where `cache_hit`, `latency`, and `tps` render as width-budgeted tail segments (◎ / ◷ / ↑) on terminals ≥96/104/110 columns respectively, and `cache_state` from 76 columns. The Desktop status bar shows the same live/cold state as **Cache live** / **Cache cold**, and `/usage` prints it as a `Prompt cache:` line on every surface.
 - Display-only: no effect on prompt caching or request payloads. Changes take effect on the next session start.
 
-### Runtime-metadata footer (gateway only)<a href="#runtime-metadata-footer-gateway-only" class="hash-link" aria-label="Direct link to Runtime-metadata footer (gateway only)" translate="no" title="Direct link to Runtime-metadata footer (gateway only)">​</a>
+### <a href="#runtime-metadata-footer-gateway-only" data-card="">Runtime-metadata footer (gateway only)</a><span class="sr-only">Copy Anchor Link</span>
 
 When `display.runtime_footer.enabled: true`, Hermes appends a small runtime-context footer to the **final** message of each gateway turn. The current footer can show the model, context-window percentage, and current working directory. Off by default; opt in per-gateway if your team wants every reply to include this provenance.
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   runtime_footer:
     enabled: true
-    fields: ["model", "context_pct", "cwd"]   # order shown; drop any to hide
-```
-
+    fields: [&quot;model&quot;, &quot;context_pct&quot;, &quot;cwd&quot;]   # order shown; drop any to hide</code></pre>
+</figure>
 
 Supported fields:
+
 
 | Field | Renders | Example |
 |----|----|----|
@@ -2661,37 +2530,34 @@ Supported fields:
 | `served_model` | The model that actually answered, when it differs from the one you configured: the deployment a routing proxy reported in its `x-litellm-model-id` (or `x-litellm-model-api-base`) response header, or the fallback model Hermes switched to for the turn | `hermes-router → gpt-4o-2024-11-20` |
 | `cwd` | Home-relative working directory | `~` |
 
+
 The default field set is `["model", "context_pct", "cwd"]`. `latency` and `served_model` are opt-in — add them to `fields` to use them. `served_model` renders nothing when the served model is the configured one (or when the proxy sends no such header), so behind a routing proxy or an active fallback it is the field that makes the switch visible. Fields whose data is unavailable are skipped silently rather than rendering an empty slot.
 
 The `/footer` slash command toggles this at runtime in any session.
 
 Example footer appended to a Telegram/Discord/Slack reply:
 
-
-``` prism-code
-— claude-opus-4.7 · 12 tool calls · 2m 14s · $0.042
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>— claude-opus-4.7 · 12 tool calls · 2m 14s · $0.042</code></pre>
+</figure>
 
 Only the **final** message of a turn gets the footer; interim updates stay clean. When that final message would otherwise be the footer on its own (a streamed reply, whose text is already on screen, or a reply that is only a `MEDIA:` photo), the footer goes into the last photo's caption instead, on platforms with photo captions (Telegram), and only if it fits the caption limit (1,024 characters on Telegram). Otherwise it is sent as its own short message, as before.
 
-### Per-platform progress overrides<a href="#per-platform-progress-overrides" class="hash-link" aria-label="Direct link to Per-platform progress overrides" translate="no" title="Direct link to Per-platform progress overrides">​</a>
+### <a href="#per-platform-progress-overrides" data-card="">Per-platform progress overrides</a><span class="sr-only">Copy Anchor Link</span>
 
 Different platforms have different verbosity needs. Use `display.platforms` to set per-platform modes:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   tool_progress: all          # global default
   platforms:
     signal:
-      tool_progress: 'off'    # Signal cannot currently display tool-progress bubbles
+      tool_progress: &#39;off&#39;    # Signal cannot currently display tool-progress bubbles
     telegram:
       tool_progress: verbose  # detailed progress on Telegram
     slack:
-      tool_progress: 'off'    # quiet in shared Slack workspace
-```
-
+      tool_progress: &#39;off&#39;    # quiet in shared Slack workspace</code></pre>
+</figure>
 
 From the CLI, use the canonical path — `hermes config set display.platforms.telegram.streaming false`. The shorthand `hermes config set platforms.telegram.streaming false` is accepted too: because per-platform *display* settings (`streaming`, `show_reasoning`, `tool_progress`, …) are only ever read from `display.platforms`, `config set`/`get`/`unset` redirect that shorthand to the canonical key and print a note. Connection keys under the top-level `platforms.<name>` block (`token`, `enabled`, `reply_to_mode`, `extra`) are not redirected. Writing them under the nested prefix (`hermes config set gateway.platforms.telegram.enabled true`) is redirected to the top-level `platforms.telegram.enabled` with a note: the gateway reads both blocks, but the top-level one wins on shared keys, so a nested write would be silently shadowed by an existing top-level value.
 
@@ -2703,16 +2569,15 @@ Signal is listed as a valid platform key because the setting can be saved per pl
 
 `show_commentary` (default `true`) controls Codex Responses models' commentary channel — the polished progress narration these models produce alongside their private reasoning. When enabled, each completed commentary message is delivered as a visible mid-turn update (on the gateway this also requires `interim_assistant_messages`). Set it to `false` if the extra narration annoys you: commentary then falls back to the reasoning channel and is only shown when `show_reasoning` is enabled.
 
-## Privacy<a href="#privacy" class="hash-link" aria-label="Direct link to Privacy" translate="no" title="Direct link to Privacy">​</a>
+## <a href="#privacy" data-card="">Privacy</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-privacy:
-  redact_pii: false  # Strip PII from LLM context (gateway only)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>privacy:
+  redact_pii: false  # Strip PII from LLM context (gateway only)</code></pre>
+</figure>
 
 When `redact_pii` is `true`, the gateway redacts personally identifiable information from the system prompt before sending it to the LLM on supported platforms:
+
 
 | Field | Treatment |
 |----|----|
@@ -2722,62 +2587,60 @@ When `redact_pii` is `true`, the gateway redacts personally identifiable informa
 | Home channel IDs | Numeric portion hashed |
 | User names / usernames | **Not affected** (user-chosen, publicly visible) |
 
+
 **Platform support:** Redaction applies to WhatsApp, Signal, and Telegram. Discord and Slack are excluded because their mention systems (`<@user_id>`) require the real ID in the LLM context.
 
 Hashes are deterministic — the same user always maps to the same hash, so the model can still distinguish between users in group chats. Routing and delivery use the original values internally.
 
-### OpenAI Codex request identity<a href="#openai-codex-request-identity" class="hash-link" aria-label="Direct link to OpenAI Codex request identity" translate="no" title="Direct link to OpenAI Codex request identity">​</a>
+### <a href="#openai-codex-request-identity" data-card="">OpenAI Codex request identity</a><span class="sr-only">Copy Anchor Link</span>
 
 OpenAI requires third-party Codex harnesses to identify themselves. ChatGPT-authenticated requests to the official Codex endpoint automatically send `originator: hermes-agent` and `User-Agent: HermesAgent/<version>`. The existing ChatGPT account header is preserved. No additional prompt content or telemetry request is sent. Direct OpenAI API requests and custom proxy endpoints are unchanged.
 
-## Speech-to-Text (STT)<a href="#speech-to-text-stt" class="hash-link" aria-label="Direct link to Speech-to-Text (STT)" translate="no" title="Direct link to Speech-to-Text (STT)">​</a>
+## <a href="#speech-to-text-stt" data-card="">Speech-to-Text (STT)</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-stt:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>stt:
   enabled: true                # Auto-transcribe inbound voice messages (default: true)
-  echo_transcripts: true       # Post raw transcripts back to the chat as 🎙️ "..." (default: true)
-  provider: "local"            # "local" | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra" | ...
-  language: "en"               # Global hint; a nonempty provider language wins. Blank falls back to HERMES_LOCAL_STT_LANGUAGE, then auto-detect
-  streaming: false             # live partial text while you speak (openai, xai, elevenlabs); see Voice Mode > Live transcription
+  echo_transcripts: true       # Post raw transcripts back to the chat as 🎙️ &quot;...&quot; (default: true)
+  provider: &quot;local&quot;            # &quot;local&quot; | &quot;groq&quot; | &quot;openai&quot; | &quot;mistral&quot; | &quot;xai&quot; | &quot;elevenlabs&quot; | &quot;deepinfra&quot; | ...
+  language: &quot;en&quot;               # Global hint; a nonempty provider language wins. Blank falls back to HERMES_LOCAL_STT_LANGUAGE, then auto-detect
+  streaming: false             # live partial text while you speak (openai, xai, elevenlabs); see Voice Mode &gt; Live transcription
   cloud_trim_silence: true     # trim long pauses with ffmpeg before uploading to a cloud provider (default: true)
   cloud_trim_threshold_db: -40 # audio quieter than this counts as silence
   cloud_trim_keep_ms: 300      # how much of each pause survives the trim (keeps natural pacing)
-  # prompt: "Hermes, Teknium, Nous Research, kanban"   # Static vocabulary hint (see below)
+  # prompt: &quot;Hermes, Teknium, Nous Research, kanban&quot;   # Static vocabulary hint (see below)
   local:
-    model: "base"              # tiny, base, small, medium, large-v3, turbo
-    language: ""               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
-    initial_prompt: ""         # optional whisper prompt to bias vocabulary/script (e.g. Simplified Chinese)
+    model: &quot;base&quot;              # tiny, base, small, medium, large-v3, turbo
+    language: &quot;&quot;               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
+    initial_prompt: &quot;&quot;         # optional whisper prompt to bias vocabulary/script (e.g. Simplified Chinese)
     vad: true                  # Silero VAD filter (default on) — silence never reaches whisper; false = raw behavior (music/ambient)
     vad_min_silence_ms: 500    # min silence (ms) that splits speech chunks when vad is on
-    no_speech_prob_threshold: 0.6  # drop a segment only when no_speech_prob > this...
-    logprob_threshold: -1.0        # ...AND avg_logprob < this (both must hit — quiet real speech survives)
+    no_speech_prob_threshold: 0.6  # drop a segment only when no_speech_prob &gt; this...
+    logprob_threshold: -1.0        # ...AND avg_logprob &lt; this (both must hit — quiet real speech survives)
     unload_after_idle_seconds: 0   # 0=never unload (default); e.g. 300 = release the model after 5min idle
   groq:
-    language: ""               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
+    language: &quot;&quot;               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
   openai:
-    model: "whisper-1"         # whisper-1 | gpt-4o-mini-transcribe | gpt-4o-transcribe | gpt-transcribe
-    language: ""               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
+    model: &quot;whisper-1&quot;         # whisper-1 | gpt-4o-mini-transcribe | gpt-4o-transcribe | gpt-transcribe
+    language: &quot;&quot;               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
     timeout: 60                # seconds per transcription request; raise for self-hosted model cold starts
     max_retries: 1             # SDK transport retries (connection errors, 408/409/429/5xx); 0 = single attempt
   xai:
-    model: "grok-voice-transcribe-2.0"  # or grok-voice-transcribe-1.0; sent on every request
-    language: ""               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
-  # model: "whisper-1"         # Legacy fallback key still respected
-```
-
+    model: &quot;grok-voice-transcribe-2.0&quot;  # or grok-voice-transcribe-1.0; sent on every request
+    language: &quot;&quot;               # blank inherits stt.language, then HERMES_LOCAL_STT_LANGUAGE
+  # model: &quot;whisper-1&quot;         # Legacy fallback key still respected</code></pre>
+</figure>
 
 The shared language resolver checks `stt.<provider>.language`, then `stt.language`, then `HERMES_LOCAL_STT_LANGUAGE`, and uses the **first nonempty string**:
 
-
-``` prism-code
-stt.<provider>.language -> stt.language -> HERMES_LOCAL_STT_LANGUAGE -> no language hint
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>stt.&lt;provider&gt;.language -&gt; stt.language -&gt; HERMES_LOCAL_STT_LANGUAGE -&gt; no language hint</code></pre>
+</figure>
 
 A blank value means **continue to the next source**, not "force auto-detection". ElevenLabs also accepts `stt.elevenlabs.language_code` as a provider-specific alias. **The global default is `stt.language: "en"`**, so leaving only the provider language blank still resolves to English. To pin another language, set a provider or global language code such as `"zh"`, `"es"`, or `"uk"`.
 
 Without a request-level plugin hook override:
+
 
 | Provider language | Global language | `HERMES_LOCAL_STT_LANGUAGE` | Resolved hint |
 |-------------------|-----------------|-----------------------------|---------------|
@@ -2786,17 +2649,16 @@ Without a request-level plugin hook override:
 | `""`              | `""`            | `en`                        | `en`          |
 | `""`              | `""`            | unset                       | none          |
 
+
 For automatic language detection with **local faster-whisper**, use:
 
-
-``` prism-code
-stt:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>stt:
   provider: local
-  language: ""
+  language: &quot;&quot;
   local:
-    language: ""
-```
-
+    language: &quot;&quot;</code></pre>
+</figure>
 
 Also remove any `HERMES_LOCAL_STT_LANGUAGE` override from the process environment or `.env`. A nonempty provider setting or a `pre_transcription` hook can still select a language.
 
@@ -2822,31 +2684,28 @@ An explicitly selected `stt.provider` is honored strictly — if it's unavailabl
 
 Groq and OpenAI model overrides are environment-driven:
 
-
-``` prism-code
-STT_GROQ_MODEL=whisper-large-v3-turbo
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>STT_GROQ_MODEL=whisper-large-v3-turbo
 STT_OPENAI_MODEL=whisper-1
 STT_XAI_MODEL=grok-voice-transcribe-2.0
 GROQ_BASE_URL=https://api.groq.com/openai/v1
-STT_OPENAI_BASE_URL=https://api.openai.com/v1
-```
+STT_OPENAI_BASE_URL=https://api.openai.com/v1</code></pre>
+</figure>
 
-
-### Transcription prompt (vocabulary hints)<a href="#transcription-prompt-vocabulary-hints" class="hash-link" aria-label="Direct link to Transcription prompt (vocabulary hints)" translate="no" title="Direct link to Transcription prompt (vocabulary hints)">​</a>
+### <a href="#transcription-prompt-vocabulary-hints" data-card="">Transcription prompt (vocabulary hints)</a><span class="sr-only">Copy Anchor Link</span>
 
 `stt.prompt` is an optional static hint passed to prompt-capable STT backends. Use it for proper nouns, product names, and jargon that Whisper-family models otherwise mis-hear:
 
-
-``` prism-code
-stt:
-  provider: "local"
-  prompt: "Hermes, Teknium, Nous Research, kanban, Ollama"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>stt:
+  provider: &quot;local&quot;
+  prompt: &quot;Hermes, Teknium, Nous Research, kanban, Ollama&quot;</code></pre>
+</figure>
 
 **Composition.** The config value is the base. Plugins that register the [`pre_transcription`](/docs/user-guide/features/hooks#pre_transcription) hook mutate on top of it, last-writer-wins per field. Multiple plugins' hints compose deterministically: plugin discovery loads plugins in sorted order by plugin id, and each plugin's callbacks run in its own registration order, so the same set of plugins always produces the same final prompt. A hook returning an empty string for `prompt` clears the config prompt for that request. Hooks may also override `language` and `model`; `file_path` is read-only and any attempt to change it is logged and dropped. With no hook registered and no `stt.prompt` set, the outgoing request is identical to previous releases.
 
 **Provider support.**
+
 
 | Provider | Prompt parameter | Behavior |
 |----|----|----|
@@ -2861,61 +2720,59 @@ stt:
 | `stt.providers.<name>` with `type: command` | not supported | Logged at DEBUG, the request proceeds without the prompt |
 | Plugin-registered providers | `prompt` in the `transcribe(**extra)` kwargs | Only sent when a prompt is set, so providers that predate this key see unchanged calls |
 
+
 **Length.** Whisper-family models only condition on the final ~224 prompt tokens. For the whisper-family backends (`local`, `openai`, `groq`, `deepinfra`) Hermes enforces that cap client-side: an over-long final prompt is truncated to its tail with a logged warning — the request never errors because of prompt length. Other backends (`mistral`, plugin providers) receive the prompt unchanged and own their own validation. Keep hints short and specific either way.
+
+
+Prompts are uploaded with your audio
 
 
 The final prompt is sent to the configured STT provider alongside the audio file. Keep secrets and session-derived context out of `stt.prompt` and out of anything a `pre_transcription` hook returns, especially when the provider is a hosted API rather than local `faster-whisper`.
 
 
-## Voice Mode (CLI)<a href="#voice-mode-cli" class="hash-link" aria-label="Direct link to Voice Mode (CLI)" translate="no" title="Direct link to Voice Mode (CLI)">​</a>
+## <a href="#voice-mode-cli" data-card="">Voice Mode (CLI)</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-voice:
-  record_key: "ctrl+b"         # Push-to-talk key inside the CLI
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>voice:
+  record_key: &quot;ctrl+b&quot;         # Push-to-talk key inside the CLI
   max_recording_seconds: 120    # Hard stop for long recordings
   auto_tts: false               # Enable automatic spoken replies in gateway chats
-  auto_tts_mode: "all"          # "all" (legacy default) | "voice_only"
+  auto_tts_mode: &quot;all&quot;          # &quot;all&quot; (legacy default) | &quot;voice_only&quot;
   beep_enabled: true            # Play record start/stop beeps in CLI voice mode
   beep_volume: 0.3              # Beep amplitude (0.0-1.0); raise it on quiet systems / headphones
   silence_threshold: 200        # RMS threshold for speech detection
-  silence_duration: 3.0         # Seconds of silence before auto-stop
-```
-
+  silence_duration: 3.0         # Seconds of silence before auto-stop</code></pre>
+</figure>
 
 Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. See [Voice Mode](/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior.
 
 For gateway chats with no explicit per-chat `/voice` mode, `voice.auto_tts_mode` controls which replies receive audio when `voice.auto_tts` is enabled. The default, `all`, preserves the existing behavior: replies to both text and voice input include audio. Set it to `voice_only` to include audio only when the triggering message is voice input. Explicit `/voice off`, `/voice on`, and `/voice tts` choices still override the global default for that chat.
 
-## Streaming<a href="#streaming" class="hash-link" aria-label="Direct link to Streaming" translate="no" title="Direct link to Streaming">​</a>
+## <a href="#streaming" data-card="">Streaming</a><span class="sr-only">Copy Anchor Link</span>
 
 Stream tokens to the terminal or messaging platforms as they arrive, instead of waiting for the full response.
 
-### CLI Streaming<a href="#cli-streaming" class="hash-link" aria-label="Direct link to CLI Streaming" translate="no" title="Direct link to CLI Streaming">​</a>
+### <a href="#cli-streaming" data-card="">CLI Streaming</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   streaming: true         # Stream tokens to terminal in real-time
-  show_reasoning: true    # Also stream reasoning/thinking tokens (optional)
-```
-
+  show_reasoning: true    # Also stream reasoning/thinking tokens (optional)</code></pre>
+</figure>
 
 When enabled, responses appear token-by-token inside a streaming box. Tool calls are still captured silently. If the provider doesn't support streaming, it falls back to the normal display automatically.
 
-### Gateway Streaming (Telegram, Discord, Slack)<a href="#gateway-streaming-telegram-discord-slack" class="hash-link" aria-label="Direct link to Gateway Streaming (Telegram, Discord, Slack)" translate="no" title="Direct link to Gateway Streaming (Telegram, Discord, Slack)">​</a>
+### <a href="#gateway-streaming-telegram-discord-slack" data-card="">Gateway Streaming (Telegram, Discord, Slack)</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-streaming:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>streaming:
   enabled: true           # Enable progressive message editing (default: false)
-  transport: auto         # "auto" (default) | "edit" (progressive message editing) | "off"
+  transport: auto         # &quot;auto&quot; (default) | &quot;edit&quot; (progressive message editing) | &quot;off&quot;
   edit_interval: 0.8      # Seconds between message edits (default: 0.8)
   buffer_threshold: 24    # Characters before forcing an edit flush (default: 24)
-  cursor: " ▉"            # Cursor shown during streaming
-  fresh_final_after_seconds: 0    # Opt in to fresh final (Telegram) when preview is this old
-```
-
+  cursor: &quot; ▉&quot;            # Cursor shown during streaming
+  fresh_final_after_seconds: 0    # Opt in to fresh final (Telegram) when preview is this old</code></pre>
+</figure>
 
 When enabled, the bot sends a message on the first token, then progressively edits it as more tokens arrive. Platforms that don't support message editing (Signal, Email, Home Assistant) are auto-detected on the first attempt — streaming is gracefully disabled for that session with no flood of messages.
 
@@ -2926,18 +2783,19 @@ For separate natural mid-turn assistant updates without progressive token editin
 **Fresh final (Telegram):** Telegram's `editMessageText` preserves the original message timestamp, so a long-running streamed reply would keep the first-token timestamp even after completion. Set `fresh_final_after_seconds > 0` to opt in to delivering old previews as brand-new final messages with best-effort preview deletion. The default is `0`, which always finalizes streamed replies in place and avoids the brief duplicate-message/delete sequence on clients that show both operations.
 
 
+Per-platform streaming defaults
+
+
 The master `streaming.enabled` switch is `false` by default — nothing streams until you flip it. Once enabled, streaming is decided **per platform**: Telegram ships with `display.platforms.telegram.streaming: true` (streams) and Discord with `display.platforms.discord.streaming: false` (does not). So after enabling streaming, Telegram streams out of the box and Discord stays on whole-message replies until you change its toggle. You can adjust these per-platform switches from the dashboard's **Channels** toggles or directly in `~/.hermes/config.yaml`; those per-platform toggles are re-read on every message, so they apply without a restart. The `streaming:` block itself (`enabled`, `transport`, `edit_interval`, `buffer_threshold`, `cursor`, `fresh_final_after_seconds`) is captured once when the gateway starts: after changing any of those keys, restart the gateway for the change to take effect. Note that a per-platform switch can only narrow the master switch, never enable streaming on its own. Under `gateway.multiplex_profiles`, each served agent's turns use the `streaming:` block from that agent's own `config.yaml` (`hermes -p <profile> config set streaming.enabled true`), not the host agent's. A served agent with no `streaming:` block of its own gets the default (off): it no longer streams just because the host agent does.
 
 
-## Group Chat Session Isolation<a href="#group-chat-session-isolation" class="hash-link" aria-label="Direct link to Group Chat Session Isolation" translate="no" title="Direct link to Group Chat Session Isolation">​</a>
+## <a href="#group-chat-session-isolation" data-card="">Group Chat Session Isolation</a><span class="sr-only">Copy Anchor Link</span>
 
 Limit how many chat sessions can actively be open across CLI, TUI/dashboard, and messaging gateway:
 
-
-``` prism-code
-max_concurrent_sessions: null  # null/0 = unlimited; positive integer = active session cap
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>max_concurrent_sessions: null  # null/0 = unlimited; positive integer = active session cap</code></pre>
+</figure>
 
 A slot is taken when a session runs its **first turn**, not when a chat window is opened. Opening, resuming or reconnecting to a chat costs nothing until you send a message, so idle desktop tabs (and the background resumes a flaky websocket triggers) cannot starve the messaging gateway that shares this cap.
 
@@ -2951,11 +2809,9 @@ The cap is enforced with a local runtime lease file and is best-effort: Hermes f
 
 Control whether shared chats keep one conversation per room or one conversation per participant:
 
-
-``` prism-code
-group_sessions_per_user: true  # true = per-user isolation in groups/channels, false = one shared session per chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>group_sessions_per_user: true  # true = per-user isolation in groups/channels, false = one shared session per chat</code></pre>
+</figure>
 
 - `true` is the default and recommended setting. In Discord channels, Telegram groups, Slack channels, and similar shared contexts, each sender gets their own session when the platform provides a user ID.
 - `false` reverts to the old shared-room behavior. That can be useful if you explicitly want Hermes to treat a channel like one collaborative conversation, but it also means users share context, token costs, and interrupt state.
@@ -2964,18 +2820,16 @@ group_sessions_per_user: true  # true = per-user isolation in groups/channels, f
 
 For the behavior details and examples, see [Sessions](/docs/user-guide/sessions) and the [Discord guide](/docs/user-guide/messaging/discord).
 
-## Native Hosted-Room Discussion Limits<a href="#native-hosted-room-discussion-limits" class="hash-link" aria-label="Direct link to Native Hosted-Room Discussion Limits" translate="no" title="Direct link to Native Hosted-Room Discussion Limits">​</a>
+## <a href="#native-hosted-room-discussion-limits" data-card="">Native Hosted-Room Discussion Limits</a><span class="sr-only">Copy Anchor Link</span>
 
 Native server-hosted rooms share these Discussion ceilings across all members within each discussion. They apply to all native hosted rooms owned by the service, not Desktop renderer-driven or mirrored rooms.
 
-
-``` prism-code
-hosted_rooms:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hosted_rooms:
   discussion:
     max_rounds: 3      # Default maximum scheduling rounds per discussion
-    max_messages: 10   # Default total visible bot replies across all members
-```
-
+    max_messages: 10   # Default total visible bot replies across all members</code></pre>
+</figure>
 
 Both keys are optional; omitted keys retain the backward-compatible defaults of 3 rounds and 10 replies. Values must be positive integers: `0`, negative values, `null`, booleans, strings (including quoted numbers or `"unlimited"`), and floats are not accepted. An invalid value is ignored with a warning in the gateway log and the defaults apply, so a typo never takes group chat offline. For example, set `max_rounds: 6` and `max_messages: 30` for a larger, still bounded discussion budget (a 5-member room then gets past the 10-reply stop).
 
@@ -2985,18 +2839,16 @@ These are ceilings, not targets or a guarantee of task completion. Discussions c
 
 Rooms set to pick who answers automatically (Room settings, `routing: auto`) make one short JSON model call per unaddressed message through `auxiliary.group_router` (provider/model/timeout like every other auxiliary task; default timeout 20 s).
 
-## Unauthorized DM Behavior<a href="#unauthorized-dm-behavior" class="hash-link" aria-label="Direct link to Unauthorized DM Behavior" translate="no" title="Direct link to Unauthorized DM Behavior">​</a>
+## <a href="#unauthorized-dm-behavior" data-card="">Unauthorized DM Behavior</a><span class="sr-only">Copy Anchor Link</span>
 
 Control what Hermes does when an unknown user sends a direct message:
 
-
-``` prism-code
-unauthorized_dm_behavior: pair
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>unauthorized_dm_behavior: pair
 
 whatsapp:
-  unauthorized_dm_behavior: ignore
-```
-
+  unauthorized_dm_behavior: ignore</code></pre>
+</figure>
 
 - `pair` is the default for chat-style DM platforms. Hermes denies access, but replies with a one-time pairing code in DMs.
 
@@ -3004,18 +2856,15 @@ whatsapp:
 
 - `decline` sends one short, polite decline instead of a pairing code, then stays silent toward that sender for 24 hours. Override the default text:
 
-  <div class="language-yaml codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-  <div class="codeBlockContent_QJqH">
-
-  ``` prism-code
-  unauthorized_dm_behavior: decline
-  unauthorized_dm_decline_message: "Sorry, this assistant is private."
-  ```
-
+  <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+  <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+  <span class="sr-only">Copy Text</span>
   </div>
-
+  <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+  <pre class="min-w-full w-max *:flex *:flex-col"><code>unauthorized_dm_behavior: decline
+  unauthorized_dm_decline_message: &quot;Sorry, this assistant is private.&quot;</code></pre>
   </div>
+  </figure>
 
   `hermes gateway setup` offers this as "Politely decline unknown senders" when you leave the allowlist empty; it writes `platforms.<platform>.unauthorized_dm_behavior: decline`.
 
@@ -3023,13 +2872,12 @@ whatsapp:
 
 - Platform sections override the global default, so you can keep pairing enabled broadly while making one platform quieter.
 
-## Quick Commands<a href="#quick-commands" class="hash-link" aria-label="Direct link to Quick Commands" translate="no" title="Direct link to Quick Commands">​</a>
+## <a href="#quick-commands" data-card="">Quick Commands</a><span class="sr-only">Copy Anchor Link</span>
 
 Define custom commands that either run shell commands without invoking the LLM, or alias one slash command to another. Exec quick commands are zero-token and useful from messaging platforms (Telegram, Discord, etc.) for quick server checks or utility scripts.
 
-
-``` prism-code
-quick_commands:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>quick_commands:
   status:
     type: exec
     command: systemctl status hermes-agent
@@ -3044,9 +2892,8 @@ quick_commands:
     command: nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader
   restart:
     type: alias
-    target: /gateway restart
-```
-
+    target: /gateway restart</code></pre>
+</figure>
 
 Usage: type `/status`, `/disk`, `/update`, `/gpu`, or `/restart` in the CLI or any messaging platform. `exec` commands run locally on the host and return the output directly — no LLM call, no tokens consumed. `alias` commands rewrite to the configured slash command target.
 
@@ -3058,33 +2905,29 @@ Usage: type `/status`, `/disk`, `/update`, `/gpu`, or `/restart` in the CLI or a
 
 String-only prompt shortcuts are not valid quick commands. For reusable prompt workflows, create a skill or alias to an existing slash command.
 
-## Human Delay<a href="#human-delay" class="hash-link" aria-label="Direct link to Human Delay" translate="no" title="Direct link to Human Delay">​</a>
+## <a href="#human-delay" data-card="">Human Delay</a><span class="sr-only">Copy Anchor Link</span>
 
 Simulate human-like response pacing in messaging platforms:
 
-
-``` prism-code
-human_delay:
-  mode: "off"                  # off | natural | custom
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>human_delay:
+  mode: &quot;off&quot;                  # off | natural | custom
   min_ms: 800                  # Minimum delay (custom mode)
-  max_ms: 2500                 # Maximum delay (custom mode)
-```
-
+  max_ms: 2500                 # Maximum delay (custom mode)</code></pre>
+</figure>
 
 Each agent's own `config.yaml` is read, so multiplexed agents keep independent pacing; there is no process-environment override. In `custom` mode a non-integer, negative or inverted `min_ms`/`max_ms` pair is rejected with a warning naming the key and the `natural` range (800–2500 ms) is used instead.
 
-## Code Execution<a href="#code-execution" class="hash-link" aria-label="Direct link to Code Execution" translate="no" title="Direct link to Code Execution">​</a>
+## <a href="#code-execution" data-card="">Code Execution</a><span class="sr-only">Copy Anchor Link</span>
 
 Configure the `execute_code` tool:
 
-
-``` prism-code
-code_execution:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>code_execution:
   mode: project                # project (default) | strict
   timeout: 300                 # Max execution time in seconds
-  max_tool_calls: 50           # Max tool calls within code execution
-```
-
+  max_tool_calls: 50           # Max tool calls within code execution</code></pre>
+</figure>
 
 **`mode`** controls the working directory and Python interpreter for scripts:
 
@@ -3093,18 +2936,17 @@ code_execution:
 
 Environment scrubbing (strips `*_API_KEY`, `*_TOKEN`, `*_SECRET`, `*_PASSWORD`, `*_CREDENTIAL`, `*_PASSWD`, `*_AUTH`) and the tool whitelist apply identically in both modes — switching mode does not change the security posture.
 
-## Web Search Backends<a href="#web-search-backends" class="hash-link" aria-label="Direct link to Web Search Backends" translate="no" title="Direct link to Web Search Backends">​</a>
+## <a href="#web-search-backends" data-card="">Web Search Backends</a><span class="sr-only">Copy Anchor Link</span>
 
 The `web_search` and `web_extract` tools support five backend providers. Configure the backend in `config.yaml` or via `hermes tools`:
 
-
-``` prism-code
-web:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>web:
   backend: firecrawl    # firecrawl | searxng | parallel | tavily | perplexity | keenable | exa
 
   # Or use per-capability keys to mix providers (e.g. free search + paid extract):
-  search_backend: "searxng"
-  extract_backend: "firecrawl"
+  search_backend: &quot;searxng&quot;
+  extract_backend: &quot;firecrawl&quot;
 
   # Keyless free-tier fallback (default: true). With no backend configured
   # and no API keys present, web tools rotate across the Exa/Parallel/
@@ -3118,11 +2960,11 @@ web:
 
   # Pin Exa/Parallel to a tier (set by the hermes tools Free/Paid rows).
   # free = always the anonymous endpoint; paid = always the keyed SDK path;
-  # unset = auto (key present -> paid, otherwise free).
+  # unset = auto (key present -&gt; paid, otherwise free).
   provider_tier:
     parallel: free
-    exa: paid
-```
+    exa: paid</code></pre>
+</figure>
 
 
 | Backend | Env Var | Search | Extract |
@@ -3134,6 +2976,7 @@ web:
 | **Perplexity** | `PERPLEXITY_API_KEY` | ✔ | ✔ (query-relevant snippets) |
 | **Exa** | `EXA_API_KEY` (optional — keyless free tier) | ✔ | ✔ |
 
+
 **Backend selection:** The runtime always uses the stored `web.backend` selection (set via `hermes tools`; `nous` routes through the managed Tool Gateway). Only if no web backend has ever been selected is one auto-detected from available API keys: if only `SEARXNG_URL` is set, SearXNG is used; if only `EXA_API_KEY` is set, Exa; if only `TAVILY_API_KEY` is set, Tavily; if only `PERPLEXITY_API_KEY` is set, Perplexity; if only `PARALLEL_API_KEY` is set, Parallel; if only `KEENABLE_API_KEY` is set, Keenable. With **no selection and no credentials at all**, requests rotate round-robin across the keyless free-tier ring (Exa / Parallel / Firecrawl / Keenable) with automatic next-in-line failover on rate limits (and, for search, on vendor refusals) — see the [Web Search guide](/docs/user-guide/features/web-search) for details. Once a selection exists, adding a key to `.env` does not change the route. Selecting Tavily, Firecrawl, or Keenable in `hermes tools` also works without a key.
 
 **SearXNG** is a free, self-hosted, privacy-respecting metasearch engine that queries 70+ search engines. No API key needed — just set `SEARXNG_URL` to your instance (e.g., `http://localhost:8080`). SearXNG is search-only; `web_extract` requires a separate extract provider (set `web.extract_backend`). See the [Web Search setup guide](/docs/user-guide/features/web-search) for Docker setup instructions.
@@ -3144,36 +2987,34 @@ web:
 
 **Exa:** Set `EXA_API_KEY` in `~/.hermes/.env`. Supports `category` filtering (`company`, `research paper`, `news`, `people`, `personal site`, `pdf`) and domain/date filters.
 
-## Browser<a href="#browser" class="hash-link" aria-label="Direct link to Browser" translate="no" title="Direct link to Browser">​</a>
+## <a href="#browser" data-card="">Browser</a><span class="sr-only">Copy Anchor Link</span>
 
 Configure browser automation behavior. Every browser key lives under `browser:`; see the [Browser feature page](/docs/user-guide/features/browser) for how the browser sources (local Chromium, cloud providers, Lightpanda, `/browser connect`, real profile) fit together.
 
-
-``` prism-code
-browser:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>browser:
   inactivity_timeout: 120        # Seconds before an idle browser is closed
   command_timeout: 30            # Chromium launch timeout floor (seconds)
   headed: false                  # true = visible Chromium window (local); keeps the browser open between turns
-  engine: auto                   # auto (Chromium) | lightpanda ("chrome" is accepted as auto)
+  engine: auto                   # auto (Chromium) | lightpanda (&quot;chrome&quot; is accepted as auto)
   # Local Chromium launched by Hermes
-  executable_path: ""            # Chromium binary override; "" = the packaged Chromium
-  user_data_dir: ""              # Persistent profile shared by every session; "" = fresh profile per session
-  chromium_args: []              # Extra Chromium command-line flags, e.g. ["--lang=de-DE"]
-                                 # (--disable-features entries are merged with Hermes' own into one switch)
+  executable_path: &quot;&quot;            # Chromium binary override; &quot;&quot; = the packaged Chromium
+  user_data_dir: &quot;&quot;              # Persistent profile shared by every session; &quot;&quot; = fresh profile per session
+  chromium_args: []              # Extra Chromium command-line flags, e.g. [&quot;--lang=de-DE&quot;]
+                                 # (--disable-features entries are merged with Hermes&#39; own into one switch)
   # Cloud browser selection (written by `hermes tools` → Browser Automation)
-  cloud_provider: local          # local | browserbase | browser-use | firecrawl | nous | <provider plugin>; unset = autodetect from credentials
+  cloud_provider: local          # local | browserbase | browser-use | firecrawl | nous | &lt;provider plugin&gt;; unset = autodetect from credentials
   auto_local_for_private_urls: true  # With a cloud provider, open LAN/localhost URLs in a local Chromium
                                      # (ignores allow_private_urls; false = refuse them instead)
   allow_private_urls: false      # Legacy alias of security.allow_private_urls (guards cloud/CDP browsers, not the local Chromium)
   # Optional CDP override — when set, the browser tools attach to your own
   # Chromium-family browser (as /browser connect does) instead of launching one.
-  cdp_url: ""
+  cdp_url: &quot;&quot;
   use_real_profile: false        # Browse on a managed copy of your real browser profile (opt-in)
   # Dialog supervisor — how native JS dialogs (alert / confirm / prompt / beforeunload) are handled
   dialog_policy: must_respond    # must_respond | auto_dismiss | auto_accept
-  dialog_timeout_s: 300          # Safety auto-dismiss under must_respond (seconds)
-```
-
+  dialog_timeout_s: 300          # Safety auto-dismiss under must_respond (seconds)</code></pre>
+</figure>
 
 **Executable resolution.** Hermes launches the first Chromium it finds: `browser.executable_path` → the Chromium installed by Hermes's package manager (`hermes pm install chromium`) → `/etc/hermes/chromium-executable-path` (official Docker image) → a system `chromium` / `chromium-browser` on `PATH` (Termux and platforms without a packaged build). With none, the browser tool reports a hint instead of failing silently.
 
@@ -3189,15 +3030,13 @@ See the [browser feature page](/docs/user-guide/features/browser#browser_dialog)
 
 **Removed keys (migrated automatically).** `browser.backend` is gone — `browser_exec` is the only browser path. An old `backend: off` (quoted or not) is removed with a one-time notice to disable the `browser` toolset instead, shown by `hermes update` or, when Hermes migrated the config as it started, as a warning at the start of the first session. Any other value is removed with a note naming it and what replaced it (`camofox`: the Camofox plugin, `local`: the packaged Chromium browser_exec launches, a cloud name: `browser.cloud_provider`). `snapshot_threshold`, `record_sessions`, `allow_unsafe_evaluate` and `restrict_evaluate` belonged to the removed built-in browser tools and no longer have an effect. The `browser.camofox.*` keys are read by the Camofox plugin (`hermes plugins install camofox`), not by core. The old `AGENT_BROWSER_*` environment variables are no longer read; on update their values are copied from the agent's `.env` into the matching keys when those keys are unset (`AGENT_BROWSER_EXECUTABLE_PATH` → `executable_path`, `AGENT_BROWSER_PROFILE` → `user_data_dir`, `AGENT_BROWSER_ARGS` → `chromium_args`, `AGENT_BROWSER_HEADED` → `headed`, `AGENT_BROWSER_ENGINE` → `engine`). `engine: auto` and `headed: false` count as unset, because the environment variable overrode them before. A relative `AGENT_BROWSER_PROFILE` was resolved against the working directory, so it is written as that absolute path (the working directory of the process that migrated the config), with a notice, shown the same way, naming the path it pinned so you can check your browser logins are there.
 
-## Timezone<a href="#timezone" class="hash-link" aria-label="Direct link to Timezone" translate="no" title="Direct link to Timezone">​</a>
+## <a href="#timezone" data-card="">Timezone</a><span class="sr-only">Copy Anchor Link</span>
 
 Override the server-local timezone with an IANA timezone string. Affects cron scheduling and the time injected into the system prompt. It does not change log files: every line in `~/.hermes/logs/` is stamped in the machine's local time, which is what `hermes logs --since` compares against.
 
-
-``` prism-code
-timezone: "America/New_York"   # IANA timezone (default: "" = server-local time)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>timezone: &quot;America/New_York&quot;   # IANA timezone (default: &quot;&quot; = server-local time)</code></pre>
+</figure>
 
 Supported values: any IANA timezone identifier (e.g. `America/New_York`, `Europe/London`, `Asia/Kolkata`, `UTC`). Leave empty or omit for server-local time.
 
@@ -3205,63 +3044,57 @@ Supported values: any IANA timezone identifier (e.g. `America/New_York`, `Europe
 
 The agent clock, cron schedules and time-aware tools follow this zone on every OS. Code run through `execute_code` also inherits it as `TZ` on Linux and macOS; on Windows those children keep the OS-configured zone instead (the Windows C runtime only parses POSIX-form `TZ` strings, and an IANA name there produces a wrong UTC offset), so set the Windows zone itself when child scripts must render local time in this zone.
 
-## Discord<a href="#discord" class="hash-link" aria-label="Direct link to Discord" translate="no" title="Direct link to Discord">​</a>
+## <a href="#discord" data-card="">Discord</a><span class="sr-only">Copy Anchor Link</span>
 
 Configure Discord-specific behavior for the messaging gateway:
 
-
-``` prism-code
-discord:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>discord:
   require_mention: true          # Require @mention to respond in server channels
-  free_response_channels: ""     # Comma-separated channel IDs where bot responds without @mention
+  free_response_channels: &quot;&quot;     # Comma-separated channel IDs where bot responds without @mention
   auto_thread: true              # Auto-create threads on @mention in channels
-  free_response_auto_thread: false  # Free-response channels also auto-thread (default: reply inline)
-```
-
+  free_response_auto_thread: false  # Free-response channels also auto-thread (default: reply inline)</code></pre>
+</figure>
 
 - `require_mention` — when `true` (default), the bot only responds in server channels when mentioned with `@BotName`. DMs always work without mention.
 - `free_response_channels` — comma-separated list of channel IDs where the bot responds to every message without requiring a mention.
 - `auto_thread` — when `true` (default), mentions in channels automatically create a thread for the conversation, keeping channels clean (similar to Slack threading).
 - `free_response_auto_thread` — when `true`, channels in `free_response_channels` also auto-create a thread per top-level message. Default `false`: free-response channels reply inline. Requires `auto_thread: true`.
 
-## Security<a href="#security" class="hash-link" aria-label="Direct link to Security" translate="no" title="Direct link to Security">​</a>
+## <a href="#security" data-card="">Security</a><span class="sr-only">Copy Anchor Link</span>
 
 Secret redaction and the website blocklist:
 
-
-``` prism-code
-security:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>security:
   redact_secrets: true           # Redact API key patterns in tool output and logs (on by default)
   redact_phone_numbers: true     # Mask E.164 phone numbers in replies sent to chats (on by default)
   website_blocklist:             # See Website Blocklist section below
     enabled: false
     domains: []
-    shared_files: []
-```
-
+    shared_files: []</code></pre>
+</figure>
 
 - `redact_secrets` — when `true`, automatically detects and redacts patterns that look like API keys, tokens, and passwords in tool output before it enters the conversation context and logs. **On by default**. Set to `false` explicitly only when you need raw credential-like strings for debugging or redactor development. Reading a secret-bearing file (`.env`-style files, shell rc/profile files, credential stores such as `~/.aws/credentials`, `~/.aws/config`, `.netrc` (`_netrc`), `.pgpass`, `.npmrc`, `.pypirc` and `.git-credentials`, the Hermes `config.yaml` under `HERMES_HOME` and its `backups/config/` copies) with `read_file`, `search_files` or a terminal `cat`/`grep` also masks credential-shaped assignments (`SOME_API_TOKEN: …`) and the password field of those credential stores with a non-reusable `«redacted-secret»` marker, whatever the value looks like; ordinary source and project config files keep only the vendor-prefix patterns so fixtures such as `MAX_TOKENS: 100` are never mangled.
 - `redact_phone_numbers` — when `true` (default), phone numbers in E.164 form (`+15551234567`) are masked (`+155****4567`) in the agent's replies and in everything the gateway sends to a chat platform, even with `redact_secrets: false`. Set it to `false` on a trusted single-operator setup whose assistant must show exact phone numbers (a contact list, a call log). Only E.164 numbers are affected: API keys, bot tokens, bearer tokens, passwords and every other secret pattern stay masked in chat, and logs and tool output keep masking phone numbers. Any value other than `true` or `false` keeps them masked and logs a warning.
 
 Earlier releases also had `tirith_*` keys for a bundled command scanner; it was removed and upgrading drops those keys. Content-level command checks are described in [Content-Level Command Checks](/docs/user-guide/security#content-level-command-checks).
 
-## Website Blocklist<a href="#website-blocklist" class="hash-link" aria-label="Direct link to Website Blocklist" translate="no" title="Direct link to Website Blocklist">​</a>
+## <a href="#website-blocklist" data-card="">Website Blocklist</a><span class="sr-only">Copy Anchor Link</span>
 
 Block specific domains from being accessed by the agent's web and browser tools:
 
-
-``` prism-code
-security:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>security:
   website_blocklist:
     enabled: false               # Enable URL blocking (default: false)
     domains:                     # List of blocked domain patterns
-      - "*.internal.company.com"
-      - "admin.example.com"
-      - "*.local"
+      - &quot;*.internal.company.com&quot;
+      - &quot;admin.example.com&quot;
+      - &quot;*.local&quot;
     shared_files:                # Load additional rules from external files
-      - "/etc/hermes/blocked-sites.txt"
-```
-
+      - &quot;/etc/hermes/blocked-sites.txt&quot;</code></pre>
+</figure>
 
 When enabled, any URL matching a blocked domain pattern is rejected before the web or browser tool executes. This applies to `web_extract`, browser navigation, `vision_analyze` and `video_analyze` URLs, and skills hub downloads. A `web_extract` redirect to a blocked host is caught after the provider has fetched it: the page is withheld from the agent, but the blocked host still saw the request. `web_search` takes a query rather than a URL and does not filter its result list. Other URL fetches (kanban URL attachments, cron URL monitors, gateway media downloads) only apply the private-address SSRF check, not this blocklist.
 
@@ -3275,15 +3108,14 @@ Shared files contain one domain rule per line (blank lines and `#` comments are 
 
 The policy is cached for 30 seconds, so config changes take effect quickly without restart.
 
-## Smart Approvals<a href="#smart-approvals" class="hash-link" aria-label="Direct link to Smart Approvals" translate="no" title="Direct link to Smart Approvals">​</a>
+## <a href="#smart-approvals" data-card="">Smart Approvals</a><span class="sr-only">Copy Anchor Link</span>
 
 Control how Hermes handles potentially dangerous commands:
 
-
-``` prism-code
-approvals:
-  mode: smart   # smart | manual | off
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
+  mode: smart   # smart | manual | off</code></pre>
+</figure>
 
 
 | Mode | Behavior |
@@ -3292,87 +3124,79 @@ approvals:
 | `manual` | Prompt the user before executing any flagged command. In the CLI, shows an interactive approval dialog. In messaging, queues a pending approval request. |
 | `off` | Skip all approval checks. Equivalent to `HERMES_YOLO_MODE=true`. **Use with caution.** |
 
+
 Smart mode is particularly useful for reducing approval fatigue — it lets the agent work more autonomously on safe operations while still catching genuinely destructive commands.
 
 
 Setting `approvals.mode: off` disables all safety checks for terminal commands. Only use this in trusted, sandboxed environments.
 
 
-### Denial circuit breaker<a href="#denial-circuit-breaker" class="hash-link" aria-label="Direct link to Denial circuit breaker" translate="no" title="Direct link to Denial circuit breaker">​</a>
+### <a href="#denial-circuit-breaker" data-card="">Denial circuit breaker</a><span class="sr-only">Copy Anchor Link</span>
 
 `approvals.denial_breaker_threshold` (default `3`) guards against the agent retrying variations of a command the smart-approval reviewer keeps denying — each retry burns another guardian LLM call. After that many consecutive denials in a session, the deny message escalates to a hard-stop instruction telling the agent to stop, report the blocked operation, and ask you to run it manually or `/approve`. Any approval resets the count; set `0` to disable:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
+  denial_breaker_threshold: 3   # 0 disables the breaker</code></pre>
+</figure>
 
-``` prism-code
-approvals:
-  denial_breaker_threshold: 3   # 0 disables the breaker
-```
-
-
-### Deny rules<a href="#deny-rules" class="hash-link" aria-label="Direct link to Deny rules" translate="no" title="Direct link to Deny rules">​</a>
+### <a href="#deny-rules" data-card="">Deny rules</a><span class="sr-only">Copy Anchor Link</span>
 
 `approvals.deny` is a list of glob patterns that block matching terminal commands unconditionally — even under `--yolo`, `/yolo`, or `mode: off`. It's the user-editable counterpart to the built-in hardline blocklist:
 
-
-``` prism-code
-approvals:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
   deny:
-    - "git push --force*"
-    - "*curl*|*sh*"
-```
-
+    - &quot;git push --force*&quot;
+    - &quot;*curl*|*sh*&quot;</code></pre>
+</figure>
 
 Patterns are case-insensitive fnmatch globs and must be quoted in YAML (a bare leading `*` is a parse error). See [Security — User-Defined Deny Rules](/docs/user-guide/security#user-defined-deny-rules-approvalsdeny) for details.
 
-### Custom smart-approval policy<a href="#custom-smart-approval-policy" class="hash-link" aria-label="Direct link to Custom smart-approval policy" translate="no" title="Direct link to Custom smart-approval policy">​</a>
+### <a href="#custom-smart-approval-policy" data-card="">Custom smart-approval policy</a><span class="sr-only">Copy Anchor Link</span>
 
 `approvals.smart_policy` lets you append your own rules to the smart-approval reviewer's instructions. When set, the text is added to the guardian LLM's system prompt (the trusted channel — never alongside the untrusted command text), so you can tighten or relax its judgment for your environment without editing code:
 
-
-``` prism-code
-approvals:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>approvals:
   smart_policy: |
     Always ESCALATE commands that modify anything under /etc.
-    APPROVE docker compose restarts in ~/deploys — they are routine here.
-```
+    APPROVE docker compose restarts in ~/deploys — they are routine here.</code></pre>
+</figure>
 
-
-## Checkpoints<a href="#checkpoints" class="hash-link" aria-label="Direct link to Checkpoints" translate="no" title="Direct link to Checkpoints">​</a>
+## <a href="#checkpoints" data-card="">Checkpoints</a><span class="sr-only">Copy Anchor Link</span>
 
 Automatic filesystem snapshots before destructive file operations. See the [Checkpoints & Rollback](/docs/user-guide/checkpoints-and-rollback) for details.
 
-
-``` prism-code
-checkpoints:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>checkpoints:
   enabled: false                 # Enable automatic checkpoints (also: hermes chat --checkpoints). Default: false (opt-in).
-  max_snapshots: 20              # Max checkpoints to keep per directory (default: 20)
-```
+  max_snapshots: 20              # Max checkpoints to keep per directory (default: 20)</code></pre>
+</figure>
 
-
-## Delegation<a href="#delegation" class="hash-link" aria-label="Direct link to Delegation" translate="no" title="Direct link to Delegation">​</a>
+## <a href="#delegation" data-card="">Delegation</a><span class="sr-only">Copy Anchor Link</span>
 
 Configure subagent behavior for the delegate tool:
 
-
-``` prism-code
-delegation:
-  backend: default                          # Delegation strategy routing each task: "default" = the keys below, or a plugin backend (model_map, profile_routes, ...)
-  # backends:                               # Each plugin backend's own settings, keyed by its backend name
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>delegation:
+  backend: default                          # Delegation strategy routing each task: &quot;default&quot; = the keys below, or a plugin backend (model_map, profile_routes, ...)
+  # backends:                               # Each plugin backend&#39;s own settings, keyed by its backend name
   #   model_map:
   #     options: [...]
-  # model: "google/gemini-3-flash-preview"  # Override model (empty = inherit parent)
-  # provider: "openrouter"                  # Override provider (empty = inherit parent)
-  # base_url: "http://localhost:1234/v1"    # Direct OpenAI-compatible endpoint (takes precedence over provider)
-  # api_key: "local-key"                    # API key for base_url (omitted = the parent agent's key, or the named provider's own key)
-  # api_mode: ""                            # Wire protocol for base_url: "chat_completions", "codex_responses", or "anthropic_messages". Empty = auto-detect from URL (e.g. /anthropic suffix → anthropic_messages). Set explicitly for non-standard endpoints the heuristic can't detect.
-  compression_threshold_tokens: 0          # Optional absolute cap on a subagent's compaction trigger (>= 16000); 0 = off, children use the ratio threshold
+  # model: &quot;google/gemini-3-flash-preview&quot;  # Override model (empty = inherit parent)
+  # provider: &quot;openrouter&quot;                  # Override provider (empty = inherit parent)
+  # base_url: &quot;http://localhost:1234/v1&quot;    # Direct OpenAI-compatible endpoint (takes precedence over provider)
+  # api_key: &quot;local-key&quot;                    # API key for base_url (omitted = the parent agent&#39;s key, or the named provider&#39;s own key)
+  # api_mode: &quot;&quot;                            # Wire protocol for base_url: &quot;chat_completions&quot;, &quot;codex_responses&quot;, or &quot;anthropic_messages&quot;. Empty = auto-detect from URL (e.g. /anthropic suffix → anthropic_messages). Set explicitly for non-standard endpoints the heuristic can&#39;t detect.
+  compression_threshold_tokens: 0          # Optional absolute cap on a subagent&#39;s compaction trigger (&gt;= 16000); 0 = off, children use the ratio threshold
   # request_overrides:                      # Per-child request settings sent on every subagent API call (all resolution branches).
-  #   extra_body:                           # Merged into the request's extra_body — e.g. OpenRouter routing hints:
+  #   extra_body:                           # Merged into the request&#39;s extra_body — e.g. OpenRouter routing hints:
   #     provider:
   #       sort: throughput
   max_iterations: null                      # Tool-calling turns per child; null = unlimited (default), same values as agent.max_turns, a positive int caps.
   max_concurrent_children: 10               # Parallel children per batch and concurrent background units (floor 1, no ceiling).
-  prefix_stagger_seconds: 0                 # Prompt-cache warm-up for batches: siblings start when the first child's response starts streaming; N (max 60) only caps that wait, it is not a fixed stagger. 0 = off.
+  prefix_stagger_seconds: 0                 # Prompt-cache warm-up for batches: siblings start when the first child&#39;s response starts streaming; N (max 60) only caps that wait, it is not a fixed stagger. 0 = off.
   worktree_isolation: false                 # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.
   max_spawn_depth: 1                        # Delegation tree depth cap (floor 1, no ceiling). 1 = flat (default): parent spawns leaves that cannot delegate. 2 = orchestrator children can spawn leaf grandchildren. 3 = three levels.
   orchestrator_enabled: true                # Global kill switch. When false, every child is a leaf regardless of max_spawn_depth.
@@ -3380,10 +3204,9 @@ delegation:
   resumable_ttl_hours: 48                   # A child stopped by a restart, crash or provider failure stays continuable (delegate_task action=continue) this long, and its worktree is kept from the startup sweep.
   max_resumable: 32                         # Per profile, how many such children keep their worktree pinned; the oldest beyond it loses its pin (the record stays).
   auto_resume: false                        # Opt-in: the gateway resumes children stopped by a limit (at its reset) or a restart/crash, at most twice each, silently (no completion while it waits; see delegate_task list), until you stop it, /stop or /new. Spends tokens unattended. Off = you continue them.
-  auto_resume_deadline_minutes: 360         # With auto_resume: give up this long after a child's first stop and send the parent one failure.
-  gateway_mode: auto                        # Gateway sessions: auto | inline | background. auto = join children inside the turn (one answer) on a messaging chat whose display.interim_assistant_messages is off. See Subagent Delegation → Messaging chats without interim messages.
-```
-
+  auto_resume_deadline_minutes: 360         # With auto_resume: give up this long after a child&#39;s first stop and send the parent one failure.
+  gateway_mode: auto                        # Gateway sessions: auto | inline | background. auto = join children inside the turn (one answer) on a messaging chat whose display.interim_assistant_messages is off. See Subagent Delegation → Messaging chats without interim messages.</code></pre>
+</figure>
 
 **Delegation strategy (`backend`):** `delegation.backend` picks the strategy plugin that decides each subagent's route. `default` follows the keys below (or the parent's route when they are empty). Plugin strategies such as `model_map` (a named model per task) and `profile_routes` (a Hermes agent per task) read their settings from `delegation.backends.<backend name>`. A backend whose plugin is missing or disabled fails closed: `delegate_task` returns a tool error naming it and the fix (`/delegation default`, or `hermes config set delegation.backend default`) instead of running children on another route. A backend route without its own `fallback_providers` uses `delegation.fallback_providers`. See [Subagent Delegation → Delegation strategies](/docs/user-guide/features/delegation#delegation-strategies-delegationbackend).
 
@@ -3395,18 +3218,16 @@ delegation:
 
 **Per-child request settings (`request_overrides`):** `delegation.request_overrides` is a dict of request settings sent on every subagent API call. Top-level keys are API kwargs (e.g. `service_tier`); an `extra_body` sub-dict is merged into the request's `extra_body`. It is honored on **all three** resolution branches — direct `base_url`, named `provider`, and pure inherit — so the key always takes effect. Precedence: explicit `request_overrides` values merge **over** any runtime- or parent-derived overrides — top-level explicit keys win, and `extra_body` is deep-merged one level so runtime `extra_body` keys (e.g. a provider's `thinking: {type: disabled}` personality) survive unless your key redefines them. The canonical use case is OpenRouter routing hints for delegation children:
 
-
-``` prism-code
-delegation:
-  model: "deepseek/deepseek-v4-flash-0731"
-  base_url: "https://openrouter.ai/api/v1"
-  api_key: "sk-or-..."
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>delegation:
+  model: &quot;deepseek/deepseek-v4-flash-0731&quot;
+  base_url: &quot;https://openrouter.ai/api/v1&quot;
+  api_key: &quot;sk-or-...&quot;
   request_overrides:
     extra_body:
       provider:
-        sort: throughput   # route children to the fastest OpenRouter provider
-```
-
+        sort: throughput   # route children to the fastest OpenRouter provider</code></pre>
+</figure>
 
 **Wire protocol (`api_mode`):** Hermes auto-detects the wire protocol from `delegation.base_url` (e.g. paths ending in `/anthropic` → `anthropic_messages`; Codex / native Anthropic / Kimi-coding hostnames keep their existing detection). For endpoints the heuristic can't classify — for example Azure AI Foundry, MiniMax, Zhipu GLM, or LiteLLM proxies fronting an Anthropic-shaped backend — set `delegation.api_mode` explicitly to one of `chat_completions`, `codex_responses`, or `anthropic_messages`. Leave it empty (the default) to keep auto-detection.
 
@@ -3422,22 +3243,21 @@ The delegation provider uses the same credential resolution as CLI/gateway start
 
 **Prompt-cache warm-up for batches:** siblings in one `tasks` batch send the same tools and system-prompt scaffold; only the first user message differs (it carries each task's `context` and goal). Started together, each child's first request misses the provider's prompt cache and pays the full prefix. With `prefix_stagger_seconds: N` the first child starts at once and the siblings on its provider/model wait until its first response starts streaming (by then its request has written the cache), until it finishes, or N seconds, whichever comes first. N is a cap on that one wait, not a spacing between children: siblings normally start about one time-to-first-token after the leader, whatever N is. The cost is roughly one time-to-first-token added to the batch; routes Hermes does not prompt-cache (most non-Anthropic models) and siblings routed to a different model start without waiting. The leader is always the batch's first task: when task 0 is on an uncached or different route, the batch is not gated even if later tasks share a cached route, and a one-task unit (e.g. under `independent_completions`) never waits. Off (`0`) by default.
 
-## Clarify<a href="#clarify" class="hash-link" aria-label="Direct link to Clarify" translate="no" title="Direct link to Clarify">​</a>
+## <a href="#clarify" data-card="">Clarify</a><span class="sr-only">Copy Anchor Link</span>
 
 Configure how long Hermes waits for a response to a clarifying question. One value covers every surface — the classic CLI modal, the TUI/Desktop card, and the messaging gateway. The canonical key is `agent.clarify_timeout` (default `90` seconds; `0` or less = unlimited); a legacy top-level `clarify.timeout` is still honored if explicitly set:
 
-
-``` prism-code
-agent:
-  clarify_timeout: 90          # Seconds to wait for user clarification response (0 or less = unlimited)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  clarify_timeout: 90          # Seconds to wait for user clarification response (0 or less = unlimited)</code></pre>
+</figure>
 
 When the timeout expires, the agent unblocks with `"outcome": "timed_out"` (answers the user already locked are kept) and continues on its own. On a messaging platform, sending any other message instead of an answer cancels the question at once, and the agent carries on with that message. A clarify prompt is never cut by the generic per-tool deadline (`timeouts.tools.sequential_call`); only `agent.clarify_timeout` bounds the wait.
 
-## Context Files (SOUL.md, AGENTS.md)<a href="#context-files-soulmd-agentsmd" class="hash-link" aria-label="Direct link to Context Files (SOUL.md, AGENTS.md)" translate="no" title="Direct link to Context Files (SOUL.md, AGENTS.md)">​</a>
+## <a href="#context-files-soulmd-agentsmd" data-card="">Context Files (SOUL.md, AGENTS.md)</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes uses two different context scopes:
+
 
 | File | Purpose | Scope |
 |----|----|----|
@@ -3447,6 +3267,7 @@ Hermes uses two different context scopes:
 | `CLAUDE.md` | Claude Code context files (also detected) | Working directory only |
 | `.cursorrules` | Cursor IDE rules (also detected) | Working directory only |
 | `.cursor/rules/*.mdc` | Cursor rule files (also detected) | Working directory only |
+
 
 - **SOUL.md** is the agent's primary identity. It occupies slot \#1 in the system prompt, completely replacing the built-in default identity. Edit it to fully customize who the agent is.
 - If SOUL.md is missing, empty, or cannot be loaded, Hermes falls back to a built-in default identity.
@@ -3460,7 +3281,8 @@ See also:
 - [Personality & SOUL.md](/docs/user-guide/features/personality)
 - [Context Files](/docs/user-guide/features/context-files)
 
-## Working Directory<a href="#working-directory" class="hash-link" aria-label="Direct link to Working Directory" translate="no" title="Direct link to Working Directory">​</a>
+## <a href="#working-directory" data-card="">Working Directory</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Context | Default |
 |----|----|
@@ -3468,63 +3290,56 @@ See also:
 | **Messaging gateway** | `terminal.cwd` from `~/.hermes/config.yaml`; if unset, home directory `~` |
 | **Docker / Singularity / Modal / SSH** | User's home directory inside the container or remote machine |
 
+
 Override the working directory:
 
-
-``` prism-code
-# In ~/.hermes/config.yaml:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># In ~/.hermes/config.yaml:
 terminal:
-  cwd: /home/myuser/projects
-```
-
+  cwd: /home/myuser/projects</code></pre>
+</figure>
 
 `MESSAGING_CWD` and direct `TERMINAL_CWD` entries in `~/.hermes/.env` are legacy compatibility fallbacks. New configurations should use `terminal.cwd`.
 
-## Network<a href="#network" class="hash-link" aria-label="Direct link to Network" translate="no" title="Direct link to Network">​</a>
+## <a href="#network" data-card="">Network</a><span class="sr-only">Copy Anchor Link</span>
 
 Connectivity workarounds for outbound HTTP:
 
-
-``` prism-code
-network:
-  force_ipv4: false   # Force IPv4 for outbound connections (default: false)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>network:
+  force_ipv4: false   # Force IPv4 for outbound connections (default: false)</code></pre>
+</figure>
 
 `force_ipv4` — on servers with broken or unreachable IPv6, Python resolves AAAA records first and can hang for the full TCP timeout before falling back to IPv4. Hermes already races IPv6 and IPv4 for every outbound connection it makes (Happy Eyeballs, RFC 8305: the IPv4 attempt starts 250 ms after IPv6 and whichever connects first wins), so an advertised-but-blackholed IPv6 route costs about a quarter second per connection instead of the full timeout. This covers the gateway's WebSocket dials (relay connector, platform adapters) as well as HTTP. Set this to `true` only when you want to skip IPv6 entirely and connect over IPv4 directly. `hermes doctor` runs an `IPv6 route` check that detects a dead IPv6 path and points at this setting.
 
-## Onboarding<a href="#onboarding" class="hash-link" aria-label="Direct link to Onboarding" translate="no" title="Direct link to Onboarding">​</a>
+## <a href="#onboarding" data-card="">Onboarding</a><span class="sr-only">Copy Anchor Link</span>
 
 First-touch onboarding hints and the first-message offer:
 
-
-``` prism-code
-onboarding:
-  profile_build: "ask"   # "ask" (default) | "off"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>onboarding:
+  profile_build: &quot;ask&quot;   # &quot;ask&quot; (default) | &quot;off&quot;
   seen: {}               # internal latch — leave empty
   run: null              # desktop first-run onboarding: null (fresh install) | true | false
-  step: null             # internal setup-guide progress: preferences | model | null
-```
-
+  step: null             # internal setup-guide progress: preferences | model | null</code></pre>
+</figure>
 
 - `profile_build` — controls the offer on the first message ever, in the TUI, the desktop app and messaging direct messages (never in a group chat). `"ask"` (default) offers to build a user profile; the offer is **opt-in and consent-gated** — the agent asks before any lookup, never reads connected accounts silently, and saves confirmed facts to user memory. `"off"` stops only the offer; the agent still gives a plain intro. The offer fires at most once per agent.
 - `seen` — internal state. Hermes latches each shown hint here so it never fires again; the first-message offer is also recorded here once shown. Don't hand-edit it — wipe the whole `onboarding` section if you want to re-see all hints.
 - `run` — whether the desktop app opens first-run setup on the next launch: the sessionless guide with **Redesigned interface** enabled, or the classic onboarding chat otherwise. Unset means only on a fresh install (no sessions and no agents yet). Hermes writes `true` when onboarding starts and `false` when it is finished or skipped. It always lives in the default agent's `config.yaml`, whichever agent the app runs. Set `false` to suppress automatic setup; managed installs can pin it to `false` to prevent manual reruns too.
 - `step` — internal resume position for the sessionless guide. Finishing or skipping clears it. Leave it to the app rather than editing it manually.
 
-## Webapp<a href="#webapp" class="hash-link" aria-label="Direct link to Webapp" translate="no" title="Direct link to Webapp">​</a>
+## <a href="#webapp" data-card="">Webapp</a><span class="sr-only">Copy Anchor Link</span>
 
 The gateway can serve the [Desktop workspace in a browser](/docs/user-guide/desktop#use-the-desktop-workspace-from-a-browser) on its own HTTP/WebSocket listener. Running `hermes webapp` turns it on automatically; if you edit `config.yaml` directly, restart the gateway (`hermes gateway restart`) for changes to apply.
 
-
-``` prism-code
-webapp:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>webapp:
   enabled: false     # true: the gateway serves the Webapp (set automatically by `hermes webapp`)
   host: 127.0.0.1    # 127.0.0.1, ::1, localhost, 0.0.0.0, ::, or one IP of this machine (remote binds require sign-in)
   port: 9120         # fixed port so browser URLs stay stable across gateway restarts
-  public_url: ""     # external https:// URL served by a reverse proxy or tunnel (always requires sign-in)
-```
-
+  public_url: &quot;&quot;     # external https:// URL served by a reverse proxy or tunnel (always requires sign-in)</code></pre>
+</figure>
 
 - `enabled` — turns the Webapp listener on or off. `hermes webapp` sets this to `true` automatically; manual edits take effect after `hermes gateway restart`.
 - `host` — controls which network interface the gateway binds:
@@ -3537,30 +3352,40 @@ webapp:
 
 Sign-in turns on whenever `host` is non-loopback or `public_url` is set. Behind the gate, `hermes webapp` opens the Webapp's address directly (one-use launch links are only for unauthenticated loopback binds). Local native clients (CLI, TUI, and Desktop app) connect over the gateway's local socket and do not go through browser sign-in.
 
+### <a href="#native-clients-listener-port" data-card="">Native clients' listener port</a><span class="sr-only">Copy Anchor Link</span>
+
+With the Webapp off (or when its listener cannot start), the gateway serves the CLI, TUI and Desktop on a private listener on `127.0.0.1` with an ephemeral port. To reach it through an SSH `PermitOpen` rule or an OS sandbox that allows only known loopback ports (macOS `sandbox-exec`, a network namespace with a port allowlist), pin that port:
+
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
+  api_port: 8098     # absent, null, 0, &quot;0&quot; or &quot;&quot; = ephemeral (default); 1-65535 pins the private listener</code></pre>
+</figure>
+
+The pinned port has to be free: a port another process holds fails the start, like any other bind. Use a port other than `webapp.port`, which is unaffected. A value that is not a port (non-numeric text, an unexpanded `${VAR}`, `false`, a fraction, a number outside 1-65535) stops the gateway's start with an error naming `gateway.api_port` (exit status 78, which the generated service units do not restart). The value is checked before `--replace` stops a running gateway. Restart the gateway after changing it.
+
 These settings are always read from the config of the gateway serving the agent: the default agent's `config.yaml` for multiplexed agents, or a standalone agent's own `config.yaml`.
 
-## Dashboard<a href="#dashboard" class="hash-link" aria-label="Direct link to Dashboard" translate="no" title="Direct link to Dashboard">​</a>
+## <a href="#dashboard" data-card="">Dashboard</a><span class="sr-only">Copy Anchor Link</span>
 
 Configuration for the deprecated [web dashboard](/docs/user-guide/features/web-dashboard) and shared authentication provider settings used by the gateway [Webapp](#webapp). For full Webapp sign-in setup (`hermes webapp register`, `hermes webapp password`, OAuth, OIDC, and `dashboard.trusted_proxies`), see [Webapp Authentication](/docs/user-guide/features/webapp-auth); this is the `config.yaml` shape.
 
-
-``` prism-code
-dashboard:
-  theme: "default"            # "default" | "midnight" | "ember" | "mono" | "cyberpunk" | "rose"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>dashboard:
+  theme: &quot;default&quot;            # &quot;default&quot; | &quot;midnight&quot; | &quot;ember&quot; | &quot;mono&quot; | &quot;cyberpunk&quot; | &quot;rose&quot;
   show_token_analytics: false # Re-enable the (local-estimate-only) token/cost analytics surfaces
-  public_url: ""              # Legacy dashboard-only public URL (env: HERMES_DASHBOARD_PUBLIC_URL); Webapp uses webapp.public_url
+  public_url: &quot;&quot;              # Legacy dashboard-only public URL (env: HERMES_DASHBOARD_PUBLIC_URL); Webapp uses webapp.public_url
   trusted_proxies: []         # Proxy IPs/CIDRs allowed to supply X-Forwarded-* headers (shared with Webapp)
   oauth:                      # Portal / self-hosted OIDC gate (or run `hermes webapp register`)
-    client_id: ""             # agent:{instance_id} — Portal provisions this
-    portal_url: ""            # blank → plugin default (production Portal)
+    client_id: &quot;&quot;             # agent:{instance_id} — Portal provisions this
+    portal_url: &quot;&quot;            # blank → plugin default (production Portal)
   basic_auth:                 # Self-hosted username/password gate (set with `hermes webapp password`)
-    username: ""              # blank → plugin no-op
-    password_hash: ""         # scrypt$... (preferred — no plaintext at rest)
-    password: ""              # plaintext fallback (hashed in-memory at load)
-    secret: ""                # token-signing key; blank → random per-process
+    username: &quot;&quot;              # blank → plugin no-op
+    password_hash: &quot;&quot;         # scrypt$... (preferred — no plaintext at rest)
+    password: &quot;&quot;              # plaintext fallback (hashed in-memory at load)
+    secret: &quot;&quot;                # token-signing key; blank → random per-process
     session_ttl_seconds: 0    # 0 → plugin default (12h)
   drain_auth:                 # Drain-control service-credential gate (dashboard_auth/drain plugin)
-    scope: "drain"            # capability label on the verified principal
+    scope: &quot;drain&quot;            # capability label on the verified principal
     min_secret_chars: 43      # entropy bar (url-safe-b64 chars; 43 ≈ 256 bits)
   ws_ping_interval: 20.0      # Non-loopback WebSocket keepalive ping interval (seconds); null or 0 = off
   ws_ping_timeout: 20.0       # Non-loopback WebSocket keepalive pong timeout (seconds); null or 0 = off
@@ -3568,9 +3393,8 @@ dashboard:
   ssh_isolated_idle_grace_s: 900.0 # Desktop-over-SSH backend exits after this long with no client and no running turn
   ws_orphan_activity_stale_s: 600.0 # Activity idle bound before a detached RUNNING turn is interrupted (seconds)
   startup_orphan_sweep: true  # Close session rows orphaned by a dead gateway process at boot
-  sessions: gateway           # gateway (default) | legacy: who runs a standalone serve/dashboard's chats
-```
-
+  sessions: gateway           # gateway (default) | legacy: who runs a standalone serve/dashboard&#39;s chats</code></pre>
+</figure>
 
 - `theme` — dashboard visual theme.
 - `sessions` — `gateway` (the default, also when the key is absent or empty) hands each chat a standalone `hermes serve` / `hermes dashboard` receives to the gateway for the same agent, starting that gateway when none runs. That gateway also runs the agent's scheduled jobs and messaging platforms, and keeps running after the dashboard exits when it has such work. `legacy` (or `false` / `off` / `no`) keeps the old behavior, where serve runs the chat in its own process and starts no gateway; any other value also reads as `legacy`. Read once when serve starts. See [Dashboard chats run in the gateway](/docs/user-guide/features/web-dashboard#dashboard-chats-run-in-the-gateway-dashboardsessions).
@@ -3585,137 +3409,23 @@ dashboard:
 - `startup_orphan_sweep` (default `true`) — the WS-orphan reap timer above is in-process, so a gateway restart (update, crash, systemd) before it fires leaves the session row open forever — phantom "active" work in `/resume` and dashboards. On every gateway boot — both the stdio TUI (`entry.main`) and the desktop/dashboard WebSocket sidecar (`handle_ws`) — rows with source `tui` / `desktop` / `subagent` / `unknown` (a row the token-accounting guard had to materialize itself) whose start time **and** newest message are both older than the session TTL (`HERMES_TUI_SESSION_TTL_S`, default 6 hours) are closed with `end_reason: startup_orphan_reap`. Messaging-platform sessions (Telegram, Discord, …) are never touched, live in-memory sessions (a client that already resumed) are excluded, and swept sessions remain resumable.
 
 
-- <a href="#directory-structure" class="table-of-contents__link toc-highlight">Directory Structure</a>
-- <a href="#managing-configuration" class="table-of-contents__link toc-highlight">Managing Configuration</a>
-- <a href="#configuration-precedence" class="table-of-contents__link toc-highlight">Configuration Precedence</a>
-  - <a href="#credentials-written-by-hermes" class="table-of-contents__link toc-highlight">Credentials written by Hermes</a>
-- <a href="#runtime-limits" class="table-of-contents__link toc-highlight">Runtime Limits</a>
-- <a href="#database-settings" class="table-of-contents__link toc-highlight">Database Settings</a>
-- <a href="#environment-variable-substitution" class="table-of-contents__link toc-highlight">Environment Variable Substitution</a>
-  - <a href="#provider-timeouts" class="table-of-contents__link toc-highlight">Provider Timeouts</a>
-- <a href="#update-behavior" class="table-of-contents__link toc-highlight">Update Behavior</a>
-  - <a href="#background-checks" class="table-of-contents__link toc-highlight">Background checks</a>
-  - <a href="#ssh-authentication" class="table-of-contents__link toc-highlight">SSH authentication</a>
-- <a href="#terminal-backend-configuration" class="table-of-contents__link toc-highlight">Terminal Backend Configuration</a>
-  - <a href="#backend-overview" class="table-of-contents__link toc-highlight">Backend Overview</a>
-  - <a href="#local-backend" class="table-of-contents__link toc-highlight">Local Backend</a>
-  - <a href="#docker-backend" class="table-of-contents__link toc-highlight">Docker Backend</a>
-  - <a href="#ssh-backend" class="table-of-contents__link toc-highlight">SSH Backend</a>
-  - <a href="#modal-backend" class="table-of-contents__link toc-highlight">Modal Backend</a>
-  - <a href="#daytona-backend" class="table-of-contents__link toc-highlight">Daytona Backend</a>
-  - <a href="#vercel-sandbox-backend" class="table-of-contents__link toc-highlight">Vercel Sandbox Backend</a>
-  - <a href="#singularityapptainer-backend" class="table-of-contents__link toc-highlight">Singularity/Apptainer Backend</a>
-  - <a href="#sprites-backend" class="table-of-contents__link toc-highlight">Sprites Backend</a>
-  - <a href="#common-terminal-backend-issues" class="table-of-contents__link toc-highlight">Common Terminal Backend Issues</a>
-  - <a href="#remote-to-host-state-sync-on-teardown" class="table-of-contents__link toc-highlight">Remote-to-Host State Sync on Teardown</a>
-  - <a href="#docker-volume-mounts" class="table-of-contents__link toc-highlight">Docker Volume Mounts</a>
-  - <a href="#docker-credential-forwarding" class="table-of-contents__link toc-highlight">Docker Credential Forwarding</a>
-  - <a href="#running-the-container-as-your-host-user" class="table-of-contents__link toc-highlight">Running the Container as Your Host User</a>
-  - <a href="#snap-packaged-docker-apparmor" class="table-of-contents__link toc-highlight">Snap-packaged Docker (AppArmor)</a>
-  - <a href="#optional-mount-the-launch-directory-into-workspace" class="table-of-contents__link toc-highlight">Optional: Mount the Launch Directory into <code>/workspace</code></a>
-  - <a href="#persistent-shell" class="table-of-contents__link toc-highlight">Persistent Shell</a>
-- <a href="#skill-settings" class="table-of-contents__link toc-highlight">Skill Settings</a>
-  - <a href="#auto-loading-skills-every-session" class="table-of-contents__link toc-highlight">Auto-loading skills every session</a>
-  - <a href="#skill-index-description-width" class="table-of-contents__link toc-highlight">Skill index description width</a>
-  - <a href="#guard-on-agent-created-skill-writes" class="table-of-contents__link toc-highlight">Guard on agent-created skill writes</a>
-  - <a href="#write-approval-for-skill-writes" class="table-of-contents__link toc-highlight">Write approval for skill writes</a>
-- <a href="#memory-configuration" class="table-of-contents__link toc-highlight">Memory Configuration</a>
-- <a href="#context-file-truncation" class="table-of-contents__link toc-highlight">Context File Truncation</a>
-- <a href="#file-read-safety" class="table-of-contents__link toc-highlight">File Read Safety</a>
-- <a href="#tool-output-truncation-limits" class="table-of-contents__link toc-highlight">Tool Output Truncation Limits</a>
-  - <a href="#tool-result-spillover-budget" class="table-of-contents__link toc-highlight">Tool-Result Spillover Budget</a>
-- <a href="#global-toolset-disable" class="table-of-contents__link toc-highlight">Global Toolset Disable</a>
-- <a href="#git-worktree-isolation" class="table-of-contents__link toc-highlight">Git Worktree Isolation</a>
-- <a href="#context-compression" class="table-of-contents__link toc-highlight">Context Compression</a>
-  - <a href="#full-reference" class="table-of-contents__link toc-highlight">Full reference</a>
-  - <a href="#common-setups" class="table-of-contents__link toc-highlight">Common setups</a>
-  - <a href="#how-the-three-knobs-interact" class="table-of-contents__link toc-highlight">How the three knobs interact</a>
-  - <a href="#stream-progress-timeout" class="table-of-contents__link toc-highlight">Stream progress timeout</a>
-- <a href="#gateway-turn-lease-timeout" class="table-of-contents__link toc-highlight">Gateway Turn Lease Timeout</a>
-- <a href="#gateway-sessiondb-loop-guard" class="table-of-contents__link toc-highlight">Gateway SessionDB Loop Guard</a>
-- <a href="#gateway-restart-drain" class="table-of-contents__link toc-highlight">Gateway Restart Drain</a>
-- <a href="#session-stall-watchdog" class="table-of-contents__link toc-highlight">Session Stall Watchdog</a>
-- <a href="#reconnect-attention-escalation" class="table-of-contents__link toc-highlight">Reconnect Attention Escalation</a>
-- <a href="#gateway-agent-cache" class="table-of-contents__link toc-highlight">Gateway Agent Cache</a>
-- <a href="#context-engine" class="table-of-contents__link toc-highlight">Context Engine</a>
-- <a href="#iteration-budget" class="table-of-contents__link toc-highlight">Iteration Budget</a>
-- <a href="#wall-clock-run-budget" class="table-of-contents__link toc-highlight">Wall-Clock Run Budget</a>
-- <a href="#verify-on-stop-coding-verification" class="table-of-contents__link toc-highlight">Verify-on-Stop (coding verification)</a>
-- <a href="#standing-goals-goal" class="table-of-contents__link toc-highlight">Standing Goals (<code>/goal</code>)</a>
-  - <a href="#api-timeouts" class="table-of-contents__link toc-highlight">API Timeouts</a>
-  - <a href="#disabling-api-streaming" class="table-of-contents__link toc-highlight">Disabling API streaming</a>
-- <a href="#context-pressure-warnings" class="table-of-contents__link toc-highlight">Context Pressure Warnings</a>
-- <a href="#credential-pool-strategies" class="table-of-contents__link toc-highlight">Credential Pool Strategies</a>
-- <a href="#prompt-caching" class="table-of-contents__link toc-highlight">Prompt caching</a>
-  - <a href="#keeping-the-prompt-cache-warm" class="table-of-contents__link toc-highlight">Keeping the prompt cache warm</a>
-- <a href="#auxiliary-models" class="table-of-contents__link toc-highlight">Auxiliary Models</a>
-  - <a href="#configuring-auxiliary-models-interactively" class="table-of-contents__link toc-highlight">Configuring auxiliary models interactively</a>
-  - <a href="#stream-only-endpoints" class="table-of-contents__link toc-highlight">Stream-only endpoints</a>
-  - <a href="#video-tutorial" class="table-of-contents__link toc-highlight">Video Tutorial</a>
-  - <a href="#the-universal-config-pattern" class="table-of-contents__link toc-highlight">The universal config pattern</a>
-  - <a href="#full-auxiliary-config-reference" class="table-of-contents__link toc-highlight">Full auxiliary config reference</a>
-  - <a href="#per-task-fallback-chain-for-auxiliary-tasks" class="table-of-contents__link toc-highlight">Per-task fallback chain for auxiliary tasks</a>
-  - <a href="#native-vision-embed-budgets-top-level-vision" class="table-of-contents__link toc-highlight">Native vision embed budgets (top-level <code>vision:</code>)</a>
-  - <a href="#limiting-auxiliary-concurrency" class="table-of-contents__link toc-highlight">Limiting auxiliary concurrency</a>
-  - <a href="#openrouter-routing--pareto-code-for-auxiliary-tasks" class="table-of-contents__link toc-highlight">OpenRouter routing &amp; Pareto Code for auxiliary tasks</a>
-  - <a href="#changing-the-vision-model" class="table-of-contents__link toc-highlight">Changing the Vision Model</a>
-  - <a href="#provider-options" class="table-of-contents__link toc-highlight">Provider Options</a>
-  - <a href="#common-setups-1" class="table-of-contents__link toc-highlight">Common Setups</a>
-  - <a href="#environment-variables-legacy" class="table-of-contents__link toc-highlight">Environment Variables (legacy)</a>
-- <a href="#reasoning-effort" class="table-of-contents__link toc-highlight">Reasoning Effort</a>
-  - <a href="#answer-length-text_verbosity" class="table-of-contents__link toc-highlight">Answer length (<code>text_verbosity</code>)</a>
-  - <a href="#openai-daybreak-daybreak" class="table-of-contents__link toc-highlight">OpenAI Daybreak (<code>daybreak</code>)</a>
-- <a href="#fast-mode" class="table-of-contents__link toc-highlight">Fast Mode</a>
-  - <a href="#fast-tiers-behind-a-gateway-or-proxy" class="table-of-contents__link toc-highlight">Fast tiers behind a gateway or proxy</a>
-- <a href="#tool-use-enforcement" class="table-of-contents__link toc-highlight">Tool-Use Enforcement</a>
-  - <a href="#what-it-injects" class="table-of-contents__link toc-highlight">What it injects</a>
-  - <a href="#when-to-turn-it-on" class="table-of-contents__link toc-highlight">When to turn it on</a>
-- <a href="#execution-discipline-guidance" class="table-of-contents__link toc-highlight">Execution-Discipline Guidance</a>
-- <a href="#tool-loop-guardrails" class="table-of-contents__link toc-highlight">Tool-Loop Guardrails</a>
-  - <a href="#per-turn-runaway-loop-caps" class="table-of-contents__link toc-highlight">Per-turn runaway-loop caps</a>
-  - <a href="#runtime-anti-stall-guards" class="table-of-contents__link toc-highlight">Runtime anti-stall guards</a>
-  - <a href="#turn-liveness-watchdog" class="table-of-contents__link toc-highlight">Turn liveness watchdog</a>
-- <a href="#tts-configuration" class="table-of-contents__link toc-highlight">TTS Configuration</a>
-- <a href="#display-settings" class="table-of-contents__link toc-highlight">Display Settings</a>
-  - <a href="#per-turn-summary-and-spinner-token-flow" class="table-of-contents__link toc-highlight">Per-turn summary and spinner token flow</a>
-  - <a href="#file-mutation-verifier" class="table-of-contents__link toc-highlight">File-mutation verifier</a>
-  - <a href="#ui-language-for-static-messages" class="table-of-contents__link toc-highlight">UI language for static messages</a>
-  - <a href="#focus-view-verbose-focus-cli--tui" class="table-of-contents__link toc-highlight">Focus view (<code>/verbose focus</code>, CLI + TUI)</a>
-  - <a href="#status-bar-field-selection-clitui" class="table-of-contents__link toc-highlight">Status-bar field selection (CLI/TUI)</a>
-  - <a href="#runtime-metadata-footer-gateway-only" class="table-of-contents__link toc-highlight">Runtime-metadata footer (gateway only)</a>
-  - <a href="#per-platform-progress-overrides" class="table-of-contents__link toc-highlight">Per-platform progress overrides</a>
-- <a href="#privacy" class="table-of-contents__link toc-highlight">Privacy</a>
-  - <a href="#openai-codex-request-identity" class="table-of-contents__link toc-highlight">OpenAI Codex request identity</a>
-- <a href="#speech-to-text-stt" class="table-of-contents__link toc-highlight">Speech-to-Text (STT)</a>
-  - <a href="#transcription-prompt-vocabulary-hints" class="table-of-contents__link toc-highlight">Transcription prompt (vocabulary hints)</a>
-- <a href="#voice-mode-cli" class="table-of-contents__link toc-highlight">Voice Mode (CLI)</a>
-- <a href="#streaming" class="table-of-contents__link toc-highlight">Streaming</a>
-  - <a href="#cli-streaming" class="table-of-contents__link toc-highlight">CLI Streaming</a>
-  - <a href="#gateway-streaming-telegram-discord-slack" class="table-of-contents__link toc-highlight">Gateway Streaming (Telegram, Discord, Slack)</a>
-- <a href="#group-chat-session-isolation" class="table-of-contents__link toc-highlight">Group Chat Session Isolation</a>
-- <a href="#native-hosted-room-discussion-limits" class="table-of-contents__link toc-highlight">Native Hosted-Room Discussion Limits</a>
-- <a href="#unauthorized-dm-behavior" class="table-of-contents__link toc-highlight">Unauthorized DM Behavior</a>
-- <a href="#quick-commands" class="table-of-contents__link toc-highlight">Quick Commands</a>
-- <a href="#human-delay" class="table-of-contents__link toc-highlight">Human Delay</a>
-- <a href="#code-execution" class="table-of-contents__link toc-highlight">Code Execution</a>
-- <a href="#web-search-backends" class="table-of-contents__link toc-highlight">Web Search Backends</a>
-- <a href="#browser" class="table-of-contents__link toc-highlight">Browser</a>
-- <a href="#timezone" class="table-of-contents__link toc-highlight">Timezone</a>
-- <a href="#discord" class="table-of-contents__link toc-highlight">Discord</a>
-- <a href="#security" class="table-of-contents__link toc-highlight">Security</a>
-- <a href="#website-blocklist" class="table-of-contents__link toc-highlight">Website Blocklist</a>
-- <a href="#smart-approvals" class="table-of-contents__link toc-highlight">Smart Approvals</a>
-  - <a href="#denial-circuit-breaker" class="table-of-contents__link toc-highlight">Denial circuit breaker</a>
-  - <a href="#deny-rules" class="table-of-contents__link toc-highlight">Deny rules</a>
-  - <a href="#custom-smart-approval-policy" class="table-of-contents__link toc-highlight">Custom smart-approval policy</a>
-- <a href="#checkpoints" class="table-of-contents__link toc-highlight">Checkpoints</a>
-- <a href="#delegation" class="table-of-contents__link toc-highlight">Delegation</a>
-- <a href="#clarify" class="table-of-contents__link toc-highlight">Clarify</a>
-- <a href="#context-files-soulmd-agentsmd" class="table-of-contents__link toc-highlight">Context Files (SOUL.md, AGENTS.md)</a>
-- <a href="#working-directory" class="table-of-contents__link toc-highlight">Working Directory</a>
-- <a href="#network" class="table-of-contents__link toc-highlight">Network</a>
-- <a href="#onboarding" class="table-of-contents__link toc-highlight">Onboarding</a>
-- <a href="#webapp" class="table-of-contents__link toc-highlight">Webapp</a>
-- <a href="#dashboard" class="table-of-contents__link toc-highlight">Dashboard</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/configuration.mdx" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/switching-to-source" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Switching to a Source Install
+
+
+Previous Page
+
+<a href="/docs/user-guide/which-file-does-what" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Which File Does What?
+
+
+Next Page
 
 

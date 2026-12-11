@@ -42,7 +42,7 @@ Repo: https://github.com/NousResearch/hermes-agent
 - [Managed Scope](https://hermesagent.com/docs/user-guide/managed-scope): Administrator-pinned, user-immutable config and secrets via a system-level managed directory
 - [Connecting Desktop to Many Hermes Instances](https://hermesagent.com/docs/user-guide/multi-connection-desktop)
 - [Running Many Gateways at Once](https://hermesagent.com/docs/user-guide/multi-profile-gateways)
-- [Agent Distributions: Share a Whole Agent {#profile-distributions-share-a-whole-agent}](https://hermesagent.com/docs/user-guide/profile-distributions)
+- [Agent Distributions: Share a Whole Agent](https://hermesagent.com/docs/user-guide/profile-distributions)
 - [Remote Config](https://hermesagent.com/docs/user-guide/remote-config): Serve each agent's config from the config plane instead of config.yaml
 - [Secrets](https://hermesagent.com/docs/user-guide/secrets)
 - [Bitwarden Secrets Manager](https://hermesagent.com/docs/user-guide/secrets/bitwarden)
@@ -242,7 +242,7 @@ Repo: https://github.com/NousResearch/hermes-agent
 - [Gateway Monitoring](https://hermesagent.com/docs/developer-guide/gateway-monitoring): Health export, structured diagnostics, fleet queries and how to extend the monitoring plane
 - [Gateway Session Lifecycle](https://hermesagent.com/docs/developer-guide/gateway-session-lifecycle): SessionSource, SessionEntry, SessionStore, session-key rules and multi-user isolation in the gateway
 - [Gateway over SSH: client contract](https://hermesagent.com/docs/developer-guide/gateway-ssh-clients): How an SSH-tunnel client (Desktop or mobile SSH mode) reaches the gateway with hermes gateway attach and hermes gateway tickets
-- [Hosted rooms across local agent owners {#hosted-rooms-across-local-profile-owners}](https://hermesagent.com/docs/developer-guide/hosted-profile-owners)
+- [Hosted rooms across local agent owners](https://hermesagent.com/docs/developer-guide/hosted-profile-owners)
 - [Image Generation Provider Plugins](https://hermesagent.com/docs/developer-guide/image-gen-provider-plugin): How to build an image-generation backend plugin for Hermes Agent
 - [macOS bundle updates](https://hermesagent.com/docs/developer-guide/macos-bundle-updates)
 - [Memory Provider Plugins](https://hermesagent.com/docs/developer-guide/memory-provider-plugin): How to build a memory provider plugin for Hermes Agent

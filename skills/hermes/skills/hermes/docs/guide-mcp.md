@@ -2,11 +2,7 @@
 
 
 
-On this page
-
-
-# Use MCP with Hermes
-
+# <a href="#use-mcp-with-hermes" data-card="">Use MCP with Hermes</a><span class="sr-only">Copy Anchor Link</span>
 
 Python dependency commands on this page use a [PM-prepared source checkout](/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -14,7 +10,7 @@ This guide shows how to actually use MCP with Hermes Agent in day-to-day workflo
 
 If the feature page explains what MCP is, this guide is about how to get value from it quickly and safely.
 
-## When should you use MCP?<a href="#when-should-you-use-mcp" class="hash-link" aria-label="Direct link to When should you use MCP?" translate="no" title="Direct link to When should you use MCP?">​</a>
+## <a href="#when-should-you-use-mcp" data-card="">When should you use MCP?</a><span class="sr-only">Copy Anchor Link</span>
 
 Use MCP when:
 
@@ -29,7 +25,7 @@ Do not use MCP when:
 - the server exposes a huge dangerous tool surface and you are not prepared to filter it
 - you only need one very narrow integration and a native tool would be simpler and safer
 
-## Mental model<a href="#mental-model" class="hash-link" aria-label="Direct link to Mental model" translate="no" title="Direct link to Mental model">​</a>
+## <a href="#mental-model" data-card="">Mental model</a><span class="sr-only">Copy Anchor Link</span>
 
 Think of MCP as an adapter layer:
 
@@ -41,55 +37,47 @@ Think of MCP as an adapter layer:
 
 That last part matters. Good MCP usage is not just “connect everything.” It is “connect the right thing, with the smallest useful surface.”
 
-## Step 1: install MCP support<a href="#step-1-install-mcp-support" class="hash-link" aria-label="Direct link to Step 1: install MCP support" translate="no" title="Direct link to Step 1: install MCP support">​</a>
+## <a href="#step-1-install-mcp-support" data-card="">Step 1: install MCP support</a><span class="sr-only">Copy Anchor Link</span>
 
 If you installed Hermes with the standard install script, MCP support is already included. PM selects the declared `all` extra.
 
 If you installed without extras and need to add MCP separately:
 
-
-``` prism-code
-cd ~/.hermes/hermes-agent
-python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cd ~/.hermes/hermes-agent
+python -c &quot;import pm; pm.sync_venv([&#39;mcp&#39;], explicit=True)&quot;</code></pre>
+</figure>
 
 For npm-based servers, make sure Node.js and `npx` are available.
 
 For many Python MCP servers, `uvx` is a nice default.
 
-## Step 2: add one server first<a href="#step-2-add-one-server-first" class="hash-link" aria-label="Direct link to Step 2: add one server first" translate="no" title="Direct link to Step 2: add one server first">​</a>
+## <a href="#step-2-add-one-server-first" data-card="">Step 2: add one server first</a><span class="sr-only">Copy Anchor Link</span>
 
 Start with a single, safe server.
 
 Example: filesystem access to one project directory only.
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   project_fs:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/my-project"]
-```
-
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/home/user/my-project&quot;]</code></pre>
+</figure>
 
 Then start Hermes:
 
-
-``` prism-code
-hermes chat
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes chat</code></pre>
+</figure>
 
 Now ask something concrete:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Inspect this project and summarize the repo layout.</code></pre>
+</figure>
 
-``` prism-code
-Inspect this project and summarize the repo layout.
-```
-
-
-## Step 3: verify MCP loaded<a href="#step-3-verify-mcp-loaded" class="hash-link" aria-label="Direct link to Step 3: verify MCP loaded" translate="no" title="Direct link to Step 3: verify MCP loaded">​</a>
+## <a href="#step-3-verify-mcp-loaded" data-card="">Step 3: verify MCP loaded</a><span class="sr-only">Copy Anchor Link</span>
 
 You can verify MCP in a few ways:
 
@@ -101,34 +89,30 @@ You can verify MCP in a few ways:
 
 A practical test prompt:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Tell me which MCP-backed tools are available right now.</code></pre>
+</figure>
 
-``` prism-code
-Tell me which MCP-backed tools are available right now.
-```
-
-
-## Step 4: start filtering immediately<a href="#step-4-start-filtering-immediately" class="hash-link" aria-label="Direct link to Step 4: start filtering immediately" translate="no" title="Direct link to Step 4: start filtering immediately">​</a>
+## <a href="#step-4-start-filtering-immediately" data-card="">Step 4: start filtering immediately</a><span class="sr-only">Copy Anchor Link</span>
 
 Do not wait until later if the server exposes a lot of tools.
 
-### Example: whitelist only what you want<a href="#example-whitelist-only-what-you-want" class="hash-link" aria-label="Direct link to Example: whitelist only what you want" translate="no" title="Direct link to Example: whitelist only what you want">​</a>
+### <a href="#example-whitelist-only-what-you-want" data-card="">Example: whitelist only what you want</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
-      include: [list_issues, create_issue, search_code]
-```
-
+      include: [list_issues, create_issue, search_code]</code></pre>
+</figure>
 
 This is usually the best default for sensitive systems.
 
-## WSL2: bridge Hermes in WSL to Windows Chrome<a href="#wsl2-bridge-hermes-in-wsl-to-windows-chrome" class="hash-link" aria-label="Direct link to WSL2: bridge Hermes in WSL to Windows Chrome" translate="no" title="Direct link to WSL2: bridge Hermes in WSL to Windows Chrome">​</a>
+## <a href="#wsl2-bridge-hermes-in-wsl-to-windows-chrome" data-card="">WSL2: bridge Hermes in WSL to Windows Chrome</a><span class="sr-only">Copy Anchor Link</span>
 
 This is the practical setup when:
 
@@ -145,57 +129,47 @@ In this setup, Hermes does **not** connect to Chrome directly. Instead:
 
 Mental model:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Hermes (WSL) -&gt; MCP stdio bridge -&gt; Windows Chrome</code></pre>
+</figure>
 
-``` prism-code
-Hermes (WSL) -> MCP stdio bridge -> Windows Chrome
-```
-
-
-### Why this mode is useful<a href="#why-this-mode-is-useful" class="hash-link" aria-label="Direct link to Why this mode is useful" translate="no" title="Direct link to Why this mode is useful">​</a>
+### <a href="#why-this-mode-is-useful" data-card="">Why this mode is useful</a><span class="sr-only">Copy Anchor Link</span>
 
 - you keep your real Windows browser profile, cookies, and logins
 - Hermes stays in its supported Unix environment (WSL2)
 - browser control is exposed as MCP tools instead of relying on Hermes core browser transport
 
-### Recommended server<a href="#recommended-server" class="hash-link" aria-label="Direct link to Recommended server" translate="no" title="Direct link to Recommended server">​</a>
+### <a href="#recommended-server" data-card="">Recommended server</a><span class="sr-only">Copy Anchor Link</span>
 
 Use `chrome-devtools-mcp`.
 
 If your Windows Chrome already has live remote debugging enabled from `chrome://inspect/#remote-debugging`, add it like this from WSL:
 
-
-``` prism-code
-hermes mcp add chrome-devtools-win --command cmd.exe --args /c npx -y chrome-devtools-mcp@latest --autoConnect --no-usage-statistics
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp add chrome-devtools-win --command cmd.exe --args /c npx -y chrome-devtools-mcp@latest --autoConnect --no-usage-statistics</code></pre>
+</figure>
 
 After saving the server:
 
-
-``` prism-code
-hermes mcp test chrome-devtools-win
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp test chrome-devtools-win</code></pre>
+</figure>
 
 Then start a fresh Hermes session or run:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/reload mcp</code></pre>
+</figure>
 
-``` prism-code
-/reload mcp
-```
-
-
-### Typical prompt<a href="#typical-prompt" class="hash-link" aria-label="Direct link to Typical prompt" translate="no" title="Direct link to Typical prompt">​</a>
+### <a href="#typical-prompt" data-card="">Typical prompt</a><span class="sr-only">Copy Anchor Link</span>
 
 Once loaded, Hermes can use the MCP-prefixed browser tools directly. For example:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>调用 MCP 工具 mcp_chrome_devtools_win_list_pages，列出当前浏览器标签页。</code></pre>
+</figure>
 
-``` prism-code
-调用 MCP 工具 mcp_chrome_devtools_win_list_pages，列出当前浏览器标签页。
-```
-
-
-### When `/browser connect` is the wrong tool<a href="#when-browser-connect-is-the-wrong-tool" class="hash-link" aria-label="Direct link to when-browser-connect-is-the-wrong-tool" translate="no" title="Direct link to when-browser-connect-is-the-wrong-tool">​</a>
+### <a href="#when-browser-connect-is-the-wrong-tool" data-card="">When <code>/browser connect</code> is the wrong tool</a><span class="sr-only">Copy Anchor Link</span>
 
 If Hermes runs in WSL and Chrome runs on Windows, `/browser connect` may fail even though Chrome is open and debuggable.
 
@@ -207,40 +181,36 @@ Common reasons:
 
 In those cases, keep `/browser connect` for same-environment setups and use MCP for WSL-to-Windows browser bridging.
 
-### Known pitfalls<a href="#known-pitfalls" class="hash-link" aria-label="Direct link to Known pitfalls" translate="no" title="Direct link to Known pitfalls">​</a>
+### <a href="#known-pitfalls" data-card="">Known pitfalls</a><span class="sr-only">Copy Anchor Link</span>
 
 - Start Hermes from a Windows-mounted path like `/mnt/c/Users/<you>` or `/mnt/c/workspace/...` when using Windows stdio executables through MCP.
 - If you start Hermes from `/root` or `/home/...`, Windows may emit a `UNC` current-directory warning before the MCP server starts.
 - If `chrome-devtools-mcp --autoConnect` times out while enumerating pages, reduce background/frozen tabs in Chrome and retry.
 
-### Example: blacklist dangerous actions<a href="#example-blacklist-dangerous-actions" class="hash-link" aria-label="Direct link to Example: blacklist dangerous actions" translate="no" title="Direct link to Example: blacklist dangerous actions">​</a>
+### <a href="#example-blacklist-dangerous-actions" data-card="">Example: blacklist dangerous actions</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   stripe:
-    url: "https://mcp.stripe.com"
+    url: &quot;https://mcp.stripe.com&quot;
     headers:
-      Authorization: "Bearer ***"
+      Authorization: &quot;Bearer ***&quot;
     tools:
-      exclude: [delete_customer, refund_payment]
-```
+      exclude: [delete_customer, refund_payment]</code></pre>
+</figure>
 
+### <a href="#example-disable-utility-wrappers-too" data-card="">Example: disable utility wrappers too</a><span class="sr-only">Copy Anchor Link</span>
 
-### Example: disable utility wrappers too<a href="#example-disable-utility-wrappers-too" class="hash-link" aria-label="Direct link to Example: disable utility wrappers too" translate="no" title="Direct link to Example: disable utility wrappers too">​</a>
-
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   docs:
-    url: "https://mcp.docs.example.com"
+    url: &quot;https://mcp.docs.example.com&quot;
     tools:
       prompts: false
-      resources: false
-```
+      resources: false</code></pre>
+</figure>
 
-
-## What does filtering actually affect?<a href="#what-does-filtering-actually-affect" class="hash-link" aria-label="Direct link to What does filtering actually affect?" translate="no" title="Direct link to What does filtering actually affect?">​</a>
+## <a href="#what-does-filtering-actually-affect" data-card="">What does filtering actually affect?</a><span class="sr-only">Copy Anchor Link</span>
 
 There are two categories of MCP-exposed functionality in Hermes:
 
@@ -256,7 +226,7 @@ There are two categories of MCP-exposed functionality in Hermes:
   - `tools.resources`
   - `tools.prompts`
 
-### Utility wrappers you may see<a href="#utility-wrappers-you-may-see" class="hash-link" aria-label="Direct link to Utility wrappers you may see" translate="no" title="Direct link to Utility wrappers you may see">​</a>
+### <a href="#utility-wrappers-you-may-see" data-card="">Utility wrappers you may see</a><span class="sr-only">Copy Anchor Link</span>
 
 Resources:
 
@@ -275,59 +245,51 @@ These wrappers only appear if:
 
 So Hermes will not pretend a server has resources/prompts if it does not.
 
-## Common patterns<a href="#common-patterns" class="hash-link" aria-label="Direct link to Common patterns" translate="no" title="Direct link to Common patterns">​</a>
+## <a href="#common-patterns" data-card="">Common patterns</a><span class="sr-only">Copy Anchor Link</span>
 
-### Pattern 1: local project assistant<a href="#pattern-1-local-project-assistant" class="hash-link" aria-label="Direct link to Pattern 1: local project assistant" translate="no" title="Direct link to Pattern 1: local project assistant">​</a>
+### <a href="#pattern-1-local-project-assistant" data-card="">Pattern 1: local project assistant</a><span class="sr-only">Copy Anchor Link</span>
 
 Use MCP for a repo-local filesystem or git server when you want Hermes to reason over a bounded workspace.
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   fs:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/project"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/home/user/project&quot;]
 
   git:
-    command: "uvx"
-    args: ["mcp-server-git", "--repository", "/home/user/project"]
-```
-
+    command: &quot;uvx&quot;
+    args: [&quot;mcp-server-git&quot;, &quot;--repository&quot;, &quot;/home/user/project&quot;]</code></pre>
+</figure>
 
 Good prompts:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Review the project structure and identify where configuration lives.</code></pre>
+</figure>
 
-``` prism-code
-Review the project structure and identify where configuration lives.
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Check the local git state and summarize what changed recently.</code></pre>
+</figure>
 
+### <a href="#pattern-2-repo-native-work-record-with-open-scaffold" data-card="">Pattern 2: repo-native work record with Open Scaffold</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-Check the local git state and summarize what changed recently.
-```
-
-
-### Pattern 2: repo-native work record with Open Scaffold<a href="#pattern-2-repo-native-work-record-with-open-scaffold" class="hash-link" aria-label="Direct link to Pattern 2: repo-native work record with Open Scaffold" translate="no" title="Direct link to Pattern 2: repo-native work record with Open Scaffold">​</a>
-
-Use <a href="https://github.com/graphanov/open-scaffold" target="_blank" rel="noopener noreferrer">Open Scaffold</a> when you want Hermes to read a repository's durable AI-work record: mission, plans, evidence notes, handoff packets, and review/gate results. Hermes remains the agent; Open Scaffold remains the repo-local record.
+Use <a href="https://github.com/graphanov/open-scaffold" target="_blank" rel="noreferrer noopener">Open Scaffold</a> when you want Hermes to read a repository's durable AI-work record: mission, plans, evidence notes, handoff packets, and review/gate results. Hermes remains the agent; Open Scaffold remains the repo-local record.
 
 Add the server for one scaffolded repository:
 
-
-``` prism-code
-hermes mcp add open_scaffold --command npx --args -y open-scaffold@latest mcp serve --repo /absolute/path/to/repo
-hermes mcp test open_scaffold
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp add open_scaffold --command npx --args -y open-scaffold@latest mcp serve --repo /absolute/path/to/repo
+hermes mcp test open_scaffold</code></pre>
+</figure>
 
 Then keep the exposed surface read-oriented. Choose `select` in the `hermes mcp add` prompt, or edit `config.yaml` afterward:
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   open_scaffold:
-    command: "npx"
-    args: ["-y", "open-scaffold@latest", "mcp", "serve", "--repo", "/absolute/path/to/repo"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;open-scaffold@latest&quot;, &quot;mcp&quot;, &quot;serve&quot;, &quot;--repo&quot;, &quot;/absolute/path/to/repo&quot;]
     tools:
       include:
         - list_plans
@@ -341,22 +303,18 @@ mcp_servers:
         - get_handoff
         - analyze_loop
         - gate_loop
-      prompts: false
-```
-
+      prompts: false</code></pre>
+</figure>
 
 Good prompts:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Use the Open Scaffold MCP tools to compile the current handoff packet and tell me the next legal action.</code></pre>
+</figure>
 
-``` prism-code
-Use the Open Scaffold MCP tools to compile the current handoff packet and tell me the next legal action.
-```
-
-
-``` prism-code
-Inspect the active plans and evidence notes, then say whether this repo is ready for human review or needs another attempt.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Inspect the active plans and evidence notes, then say whether this repo is ready for human review or needs another attempt.</code></pre>
+</figure>
 
 Boundary notes:
 
@@ -365,191 +323,163 @@ Boundary notes:
 - Open Scaffold records and gates work; it does not authorize Hermes to merge, publish, deploy, or spawn runtimes.
 - Pin `open-scaffold@<version>` instead of `@latest` if you need reproducible tool schemas.
 
-### Pattern 3: GitHub triage assistant<a href="#pattern-3-github-triage-assistant" class="hash-link" aria-label="Direct link to Pattern 3: GitHub triage assistant" translate="no" title="Direct link to Pattern 3: GitHub triage assistant">​</a>
+### <a href="#pattern-3-github-triage-assistant" data-card="">Pattern 3: GitHub triage assistant</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
       include: [list_issues, create_issue, update_issue, search_code]
       prompts: false
-      resources: false
-```
-
+      resources: false</code></pre>
+</figure>
 
 Good prompts:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>List open issues about MCP, cluster them by theme, and draft a high-quality issue for the most common bug.</code></pre>
+</figure>
 
-``` prism-code
-List open issues about MCP, cluster them by theme, and draft a high-quality issue for the most common bug.
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Search the repo for uses of _discover_and_register_server and explain how MCP tools are registered.</code></pre>
+</figure>
 
+### <a href="#pattern-4-internal-api-assistant" data-card="">Pattern 4: internal API assistant</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-Search the repo for uses of _discover_and_register_server and explain how MCP tools are registered.
-```
-
-
-### Pattern 4: internal API assistant<a href="#pattern-4-internal-api-assistant" class="hash-link" aria-label="Direct link to Pattern 4: internal API assistant" translate="no" title="Direct link to Pattern 4: internal API assistant">​</a>
-
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   internal_api:
-    url: "https://mcp.internal.example.com"
+    url: &quot;https://mcp.internal.example.com&quot;
     headers:
-      Authorization: "Bearer ***"
+      Authorization: &quot;Bearer ***&quot;
     tools:
       include: [list_customers, get_customer, list_invoices]
       resources: false
-      prompts: false
-```
-
+      prompts: false</code></pre>
+</figure>
 
 Good prompts:
 
-
-``` prism-code
-Look up customer ACME Corp and summarize recent invoice activity.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Look up customer ACME Corp and summarize recent invoice activity.</code></pre>
+</figure>
 
 This is the sort of place where a strict whitelist is far better than an exclude list.
 
-### Pattern 4: documentation / knowledge servers<a href="#pattern-4-documentation--knowledge-servers" class="hash-link" aria-label="Direct link to Pattern 4: documentation / knowledge servers" translate="no" title="Direct link to Pattern 4: documentation / knowledge servers">​</a>
+### <a href="#pattern-4-documentation--knowledge-servers" data-card="">Pattern 4: documentation / knowledge servers</a><span class="sr-only">Copy Anchor Link</span>
 
 Some MCP servers expose prompts or resources that are more like shared knowledge assets than direct actions.
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   docs:
-    url: "https://mcp.docs.example.com"
+    url: &quot;https://mcp.docs.example.com&quot;
     tools:
       prompts: true
-      resources: true
-```
-
+      resources: true</code></pre>
+</figure>
 
 Good prompts:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>List available MCP resources from the docs server, then read the onboarding guide and summarize it.</code></pre>
+</figure>
 
-``` prism-code
-List available MCP resources from the docs server, then read the onboarding guide and summarize it.
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>List prompts exposed by the docs server and tell me which ones would help with incident response.</code></pre>
+</figure>
 
-
-``` prism-code
-List prompts exposed by the docs server and tell me which ones would help with incident response.
-```
-
-
-## Tutorial: end-to-end setup with filtering<a href="#tutorial-end-to-end-setup-with-filtering" class="hash-link" aria-label="Direct link to Tutorial: end-to-end setup with filtering" translate="no" title="Direct link to Tutorial: end-to-end setup with filtering">​</a>
+## <a href="#tutorial-end-to-end-setup-with-filtering" data-card="">Tutorial: end-to-end setup with filtering</a><span class="sr-only">Copy Anchor Link</span>
 
 Here is a practical progression.
 
-### Phase 1: add GitHub MCP with a tight whitelist<a href="#phase-1-add-github-mcp-with-a-tight-whitelist" class="hash-link" aria-label="Direct link to Phase 1: add GitHub MCP with a tight whitelist" translate="no" title="Direct link to Phase 1: add GitHub MCP with a tight whitelist">​</a>
+### <a href="#phase-1-add-github-mcp-with-a-tight-whitelist" data-card="">Phase 1: add GitHub MCP with a tight whitelist</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
       include: [list_issues, create_issue, search_code]
       prompts: false
-      resources: false
-```
-
+      resources: false</code></pre>
+</figure>
 
 Start Hermes and ask:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Search the codebase for references to MCP and summarize the main integration points.</code></pre>
+</figure>
 
-``` prism-code
-Search the codebase for references to MCP and summarize the main integration points.
-```
-
-
-### Phase 2: expand only when needed<a href="#phase-2-expand-only-when-needed" class="hash-link" aria-label="Direct link to Phase 2: expand only when needed" translate="no" title="Direct link to Phase 2: expand only when needed">​</a>
+### <a href="#phase-2-expand-only-when-needed" data-card="">Phase 2: expand only when needed</a><span class="sr-only">Copy Anchor Link</span>
 
 If you later need issue updates too:
 
-
-``` prism-code
-tools:
-  include: [list_issues, create_issue, update_issue, search_code]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tools:
+  include: [list_issues, create_issue, update_issue, search_code]</code></pre>
+</figure>
 
 Then reload:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/reload mcp</code></pre>
+</figure>
 
-``` prism-code
-/reload mcp
-```
+### <a href="#phase-3-add-a-second-server-with-different-policy" data-card="">Phase 3: add a second server with different policy</a><span class="sr-only">Copy Anchor Link</span>
 
-
-### Phase 3: add a second server with different policy<a href="#phase-3-add-a-second-server-with-different-policy" class="hash-link" aria-label="Direct link to Phase 3: add a second server with different policy" translate="no" title="Direct link to Phase 3: add a second server with different policy">​</a>
-
-
-``` prism-code
-mcp_servers:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mcp_servers:
   github:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-github"]
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-github&quot;]
     env:
-      GITHUB_PERSONAL_ACCESS_TOKEN: "***"
+      GITHUB_PERSONAL_ACCESS_TOKEN: &quot;***&quot;
     tools:
       include: [list_issues, create_issue, update_issue, search_code]
       prompts: false
       resources: false
 
   filesystem:
-    command: "npx"
-    args: ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/project"]
-```
-
+    command: &quot;npx&quot;
+    args: [&quot;-y&quot;, &quot;@modelcontextprotocol/server-filesystem&quot;, &quot;/home/user/project&quot;]</code></pre>
+</figure>
 
 Now Hermes can combine them:
 
-
-``` prism-code
-Inspect the local project files, then create a GitHub issue summarizing the bug you find.
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Inspect the local project files, then create a GitHub issue summarizing the bug you find.</code></pre>
+</figure>
 
 That is where MCP gets powerful: multi-system workflows without changing Hermes core.
 
-## Safe usage recommendations<a href="#safe-usage-recommendations" class="hash-link" aria-label="Direct link to Safe usage recommendations" translate="no" title="Direct link to Safe usage recommendations">​</a>
+## <a href="#safe-usage-recommendations" data-card="">Safe usage recommendations</a><span class="sr-only">Copy Anchor Link</span>
 
-### Prefer allowlists for dangerous systems<a href="#prefer-allowlists-for-dangerous-systems" class="hash-link" aria-label="Direct link to Prefer allowlists for dangerous systems" translate="no" title="Direct link to Prefer allowlists for dangerous systems">​</a>
+### <a href="#prefer-allowlists-for-dangerous-systems" data-card="">Prefer allowlists for dangerous systems</a><span class="sr-only">Copy Anchor Link</span>
 
 For anything financial, customer-facing, or destructive:
 
 - use `tools.include`
 - start with the smallest set possible
 
-### Disable unused utilities<a href="#disable-unused-utilities" class="hash-link" aria-label="Direct link to Disable unused utilities" translate="no" title="Direct link to Disable unused utilities">​</a>
+### <a href="#disable-unused-utilities" data-card="">Disable unused utilities</a><span class="sr-only">Copy Anchor Link</span>
 
 If you do not want the model browsing server-provided resources/prompts, turn them off:
 
-
-``` prism-code
-tools:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tools:
   resources: false
-  prompts: false
-```
+  prompts: false</code></pre>
+</figure>
 
-
-### Keep servers scoped narrowly<a href="#keep-servers-scoped-narrowly" class="hash-link" aria-label="Direct link to Keep servers scoped narrowly" translate="no" title="Direct link to Keep servers scoped narrowly">​</a>
+### <a href="#keep-servers-scoped-narrowly" data-card="">Keep servers scoped narrowly</a><span class="sr-only">Copy Anchor Link</span>
 
 Examples:
 
@@ -557,13 +487,11 @@ Examples:
 - git server pointed at one repo
 - internal API server with read-heavy tool exposure by default
 
-### Reload after config changes<a href="#reload-after-config-changes" class="hash-link" aria-label="Direct link to Reload after config changes" translate="no" title="Direct link to Reload after config changes">​</a>
+### <a href="#reload-after-config-changes" data-card="">Reload after config changes</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-/reload mcp
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/reload mcp</code></pre>
+</figure>
 
 Do this after changing:
 
@@ -572,9 +500,9 @@ Do this after changing:
 - resources/prompts toggles
 - auth headers / env
 
-## Troubleshooting by symptom<a href="#troubleshooting-by-symptom" class="hash-link" aria-label="Direct link to Troubleshooting by symptom" translate="no" title="Direct link to Troubleshooting by symptom">​</a>
+## <a href="#troubleshooting-by-symptom" data-card="">Troubleshooting by symptom</a><span class="sr-only">Copy Anchor Link</span>
 
-### "The server connects but the tools I expected are missing"<a href="#the-server-connects-but-the-tools-i-expected-are-missing" class="hash-link" aria-label="Direct link to &quot;The server connects but the tools I expected are missing&quot;" translate="no" title="Direct link to &quot;The server connects but the tools I expected are missing&quot;">​</a>
+### <a href="#the-server-connects-but-the-tools-i-expected-are-missing" data-card="">"The server connects but the tools I expected are missing"</a><span class="sr-only">Copy Anchor Link</span>
 
 Possible causes:
 
@@ -583,7 +511,7 @@ Possible causes:
 - utility wrappers disabled via `resources: false` or `prompts: false`
 - server does not actually support resources/prompts
 
-### "The server is configured but nothing loads"<a href="#the-server-is-configured-but-nothing-loads" class="hash-link" aria-label="Direct link to &quot;The server is configured but nothing loads&quot;" translate="no" title="Direct link to &quot;The server is configured but nothing loads&quot;">​</a>
+### <a href="#the-server-is-configured-but-nothing-loads" data-card="">"The server is configured but nothing loads"</a><span class="sr-only">Copy Anchor Link</span>
 
 Check:
 
@@ -592,23 +520,21 @@ Check:
 - HTTP endpoint is reachable
 - auth env or headers are correct
 
-### "Why do I see fewer tools than the MCP server advertises?"<a href="#why-do-i-see-fewer-tools-than-the-mcp-server-advertises" class="hash-link" aria-label="Direct link to &quot;Why do I see fewer tools than the MCP server advertises?&quot;" translate="no" title="Direct link to &quot;Why do I see fewer tools than the MCP server advertises?&quot;">​</a>
+### <a href="#why-do-i-see-fewer-tools-than-the-mcp-server-advertises" data-card="">"Why do I see fewer tools than the MCP server advertises?"</a><span class="sr-only">Copy Anchor Link</span>
 
 Because Hermes now respects your per-server policy and capability-aware registration. That is expected, and usually desirable.
 
-### "How do I remove an MCP server without deleting the config?"<a href="#how-do-i-remove-an-mcp-server-without-deleting-the-config" class="hash-link" aria-label="Direct link to &quot;How do I remove an MCP server without deleting the config?&quot;" translate="no" title="Direct link to &quot;How do I remove an MCP server without deleting the config?&quot;">​</a>
+### <a href="#how-do-i-remove-an-mcp-server-without-deleting-the-config" data-card="">"How do I remove an MCP server without deleting the config?"</a><span class="sr-only">Copy Anchor Link</span>
 
 Use:
 
-
-``` prism-code
-enabled: false
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>enabled: false</code></pre>
+</figure>
 
 That keeps the config around but prevents connection and registration.
 
-## Recommended first MCP setups<a href="#recommended-first-mcp-setups" class="hash-link" aria-label="Direct link to Recommended first MCP setups" translate="no" title="Direct link to Recommended first MCP setups">​</a>
+## <a href="#recommended-first-mcp-setups" data-card="">Recommended first MCP setups</a><span class="sr-only">Copy Anchor Link</span>
 
 Good first servers for most users:
 
@@ -623,51 +549,30 @@ Not-great first servers:
 - giant business systems with lots of destructive actions and no filtering
 - anything you do not understand well enough to constrain
 
-## Related docs<a href="#related-docs" class="hash-link" aria-label="Direct link to Related docs" translate="no" title="Direct link to Related docs">​</a>
+## <a href="#related-docs" data-card="">Related docs</a><span class="sr-only">Copy Anchor Link</span>
 
 - [MCP (Model Context Protocol)](/docs/user-guide/features/mcp)
 - [FAQ](/docs/reference/faq)
 - [Slash Commands](/docs/reference/slash-commands)
 
 
-- <a href="#when-should-you-use-mcp" class="table-of-contents__link toc-highlight">When should you use MCP?</a>
-- <a href="#mental-model" class="table-of-contents__link toc-highlight">Mental model</a>
-- <a href="#step-1-install-mcp-support" class="table-of-contents__link toc-highlight">Step 1: install MCP support</a>
-- <a href="#step-2-add-one-server-first" class="table-of-contents__link toc-highlight">Step 2: add one server first</a>
-- <a href="#step-3-verify-mcp-loaded" class="table-of-contents__link toc-highlight">Step 3: verify MCP loaded</a>
-- <a href="#step-4-start-filtering-immediately" class="table-of-contents__link toc-highlight">Step 4: start filtering immediately</a>
-  - <a href="#example-whitelist-only-what-you-want" class="table-of-contents__link toc-highlight">Example: whitelist only what you want</a>
-- <a href="#wsl2-bridge-hermes-in-wsl-to-windows-chrome" class="table-of-contents__link toc-highlight">WSL2: bridge Hermes in WSL to Windows Chrome</a>
-  - <a href="#why-this-mode-is-useful" class="table-of-contents__link toc-highlight">Why this mode is useful</a>
-  - <a href="#recommended-server" class="table-of-contents__link toc-highlight">Recommended server</a>
-  - <a href="#typical-prompt" class="table-of-contents__link toc-highlight">Typical prompt</a>
-  - <a href="#when-browser-connect-is-the-wrong-tool" class="table-of-contents__link toc-highlight">When <code>/browser connect</code> is the wrong tool</a>
-  - <a href="#known-pitfalls" class="table-of-contents__link toc-highlight">Known pitfalls</a>
-  - <a href="#example-blacklist-dangerous-actions" class="table-of-contents__link toc-highlight">Example: blacklist dangerous actions</a>
-  - <a href="#example-disable-utility-wrappers-too" class="table-of-contents__link toc-highlight">Example: disable utility wrappers too</a>
-- <a href="#what-does-filtering-actually-affect" class="table-of-contents__link toc-highlight">What does filtering actually affect?</a>
-  - <a href="#utility-wrappers-you-may-see" class="table-of-contents__link toc-highlight">Utility wrappers you may see</a>
-- <a href="#common-patterns" class="table-of-contents__link toc-highlight">Common patterns</a>
-  - <a href="#pattern-1-local-project-assistant" class="table-of-contents__link toc-highlight">Pattern 1: local project assistant</a>
-  - <a href="#pattern-2-repo-native-work-record-with-open-scaffold" class="table-of-contents__link toc-highlight">Pattern 2: repo-native work record with Open Scaffold</a>
-  - <a href="#pattern-3-github-triage-assistant" class="table-of-contents__link toc-highlight">Pattern 3: GitHub triage assistant</a>
-  - <a href="#pattern-4-internal-api-assistant" class="table-of-contents__link toc-highlight">Pattern 4: internal API assistant</a>
-  - <a href="#pattern-4-documentation--knowledge-servers" class="table-of-contents__link toc-highlight">Pattern 4: documentation / knowledge servers</a>
-- <a href="#tutorial-end-to-end-setup-with-filtering" class="table-of-contents__link toc-highlight">Tutorial: end-to-end setup with filtering</a>
-  - <a href="#phase-1-add-github-mcp-with-a-tight-whitelist" class="table-of-contents__link toc-highlight">Phase 1: add GitHub MCP with a tight whitelist</a>
-  - <a href="#phase-2-expand-only-when-needed" class="table-of-contents__link toc-highlight">Phase 2: expand only when needed</a>
-  - <a href="#phase-3-add-a-second-server-with-different-policy" class="table-of-contents__link toc-highlight">Phase 3: add a second server with different policy</a>
-- <a href="#safe-usage-recommendations" class="table-of-contents__link toc-highlight">Safe usage recommendations</a>
-  - <a href="#prefer-allowlists-for-dangerous-systems" class="table-of-contents__link toc-highlight">Prefer allowlists for dangerous systems</a>
-  - <a href="#disable-unused-utilities" class="table-of-contents__link toc-highlight">Disable unused utilities</a>
-  - <a href="#keep-servers-scoped-narrowly" class="table-of-contents__link toc-highlight">Keep servers scoped narrowly</a>
-  - <a href="#reload-after-config-changes" class="table-of-contents__link toc-highlight">Reload after config changes</a>
-- <a href="#troubleshooting-by-symptom" class="table-of-contents__link toc-highlight">Troubleshooting by symptom</a>
-  - <a href="#the-server-connects-but-the-tools-i-expected-are-missing" class="table-of-contents__link toc-highlight">"The server connects but the tools I expected are missing"</a>
-  - <a href="#the-server-is-configured-but-nothing-loads" class="table-of-contents__link toc-highlight">"The server is configured but nothing loads"</a>
-  - <a href="#why-do-i-see-fewer-tools-than-the-mcp-server-advertises" class="table-of-contents__link toc-highlight">"Why do I see fewer tools than the MCP server advertises?"</a>
-  - <a href="#how-do-i-remove-an-mcp-server-without-deleting-the-config" class="table-of-contents__link toc-highlight">"How do I remove an MCP server without deleting the config?"</a>
-- <a href="#recommended-first-mcp-setups" class="table-of-contents__link toc-highlight">Recommended first MCP setups</a>
-- <a href="#related-docs" class="table-of-contents__link toc-highlight">Related docs</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/use-mcp-with-hermes.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/guides/python-library" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Using Hermes as a Python Library
+
+
+Previous Page
+
+<a href="/docs/guides/manage-hermes-cloud-with-mcp" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Manage Hermes Cloud with MCP
+
+
+Next Page
 
 

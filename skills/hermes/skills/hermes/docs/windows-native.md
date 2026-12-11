@@ -2,38 +2,34 @@
 
 
 
-On this page
-
-
-# Windows (Native) Guide
-
+# <a href="#windows-native-guide" data-card="">Windows (Native) Guide</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes runs natively on Windows 10 and Windows 11 — no WSL, no Cygwin, no Docker. This page is the deep dive: what works natively, what's WSL-only, what the installer actually does, and the Windows-specific knobs you might need to touch.
 
-If you just want to install, the one-liner on the [landing page](/docs/) or [Installation page](/docs/getting-started/installation#windows-native) is all you need. Come back here when something surprises you.
+If you just want to install, the one-liner on the [landing page](/docs) or [Installation page](/docs/getting-started/installation#windows-native) is all you need. Come back here when something surprises you.
+
+
+Want WSL instead?
 
 
 If you prefer a POSIX environment for `fork` semantics or Linux-style file watchers, see the **[Windows (WSL2) Guide](/docs/user-guide/windows-wsl-quickstart)**. Both coexist cleanly: native data lives under `%LOCALAPPDATA%\hermes`, WSL data lives under `~/.hermes`.
 
 
-## Quick install<a href="#quick-install" class="hash-link" aria-label="Direct link to Quick install" translate="no" title="Direct link to Quick install">​</a>
+## <a href="#quick-install" data-card="">Quick install</a><span class="sr-only">Copy Anchor Link</span>
 
 Open **PowerShell** (or Windows Terminal) and run:
 
-
-``` prism-code
-iex (irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>iex (irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1)</code></pre>
+</figure>
 
 No admin rights required. The installer goes to `%LOCALAPPDATA%\hermes\` and adds `hermes` to your **User PATH** — open a new terminal after it finishes.
 
 **Installer options** use a scriptblock:
 
-
-``` prism-code
-& ([scriptblock]::Create((irm https://hermesagent.com/install.ps1))) -NonInteractive -Channel main
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>&amp; ([scriptblock]::Create((irm https://hermesagent.com/install.ps1))) -NonInteractive -Channel main</code></pre>
+</figure>
 
 
 | Parameter | Purpose |
@@ -50,9 +46,10 @@ No admin rights required. The installer goes to `%LOCALAPPDATA%\hermes\` and add
 | `-Manifest` / `-ProtocolVersion` | Inspect the stage protocol used by the bootstrap GUI. |
 | `-Stage NAME -Json` | Run one stage and emit its result frame. |
 
+
 The current script does not accept `-NoVenv` or `-Tag`. `-SkipSetup` is still accepted as a deprecated alias for `-NonInteractive` so older install wrappers keep binding. To diagnose an unexpected short Windows path, use `-ShowResolvedPaths` first.
 
-### MSIX / App Installer and Microsoft Store<a href="#msix--app-installer-and-microsoft-store" class="hash-link" aria-label="Direct link to MSIX / App Installer and Microsoft Store" translate="no" title="Direct link to MSIX / App Installer and Microsoft Store">​</a>
+### <a href="#msix--app-installer-and-microsoft-store" data-card="">MSIX / App Installer and Microsoft Store</a><span class="sr-only">Copy Anchor Link</span>
 
 The bundled desktop is separate from the source script. Both the Microsoft Store package and the sideload `.appinstaller` MSIX bundle (x64 and ARM64) require **Windows 11 22H2 or later (`10.0.22621.0`)**. Windows 10 source-script support does not extend to MSIX packages: on Windows 10 or Windows 11 earlier than 22H2, use the [Windows source installer (`install.ps1`)](#quick-install) above or [WSL2](/docs/user-guide/windows-wsl-quickstart).
 
@@ -66,18 +63,16 @@ The Microsoft Store variant uses its Partner Center package identity and Store u
 
 `Hermes-Setup.exe` is a different, bootstrap installer. It provisions a source checkout through the scripts. Do not confuse it with the self-contained MSIX package. See [Updating & Uninstalling](/docs/getting-started/updating).
 
-### Dependency bootstrap<a href="#dependency-bootstrap" class="hash-link" aria-label="Direct link to Dependency bootstrap" translate="no" title="Direct link to Dependency bootstrap">​</a>
+### <a href="#dependency-bootstrap" data-card="">Dependency bootstrap</a><span class="sr-only">Copy Anchor Link</span>
 
 PM owns managed tools. Feature code asks PM for the package it needs (`pm.ensure("<package>")`, e.g. `cua-driver` for Computer Use) instead of re-running the installer. Already installed tools are reused from PM's recorded state; a missing optional tool is fetched on demand only when [`security.allow_lazy_installs`](/docs/reference/package-management#lazy-install-policy) permits it. `install.ps1` has no `-Ensure` mode.
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes pm doctor
+hermes pm install</code></pre>
+</figure>
 
-``` prism-code
-hermes pm doctor
-hermes pm install
-```
-
-
-## What the source installer does<a href="#what-the-source-installer-does" class="hash-link" aria-label="Direct link to What the source installer does" translate="no" title="Direct link to What the source installer does">​</a>
+## <a href="#what-the-source-installer-does" data-card="">What the source installer does</a><span class="sr-only">Copy Anchor Link</span>
 
 1.  Locate Git, or stage the verified Git for Windows pin when Git is absent.
 2.  Clone the selected repository branch and apply an optional commit pin.
@@ -91,12 +86,16 @@ hermes pm install
 The runtime launcher executes PM's store Python and selects the dependency environment before imports. PM can publish a new writable environment without replacing libraries already loaded by a running process. There is no tiered pip fallback to silently reduce the installed feature set.
 
 
+Skip provider hunting on Windows
+
+
 On Windows, per-tool API key setup (Firecrawl, FAL, Browser Use, OpenAI TTS) is the highest-friction part of getting a useful agent. A [Nous Portal](/docs/user-guide/features/tool-gateway) subscription covers the model **and** all of those tools through one OAuth login. After the installer finishes, run `hermes setup --portal` to wire everything up.
 
 
-## Feature matrix<a href="#feature-matrix" class="hash-link" aria-label="Direct link to Feature matrix" translate="no" title="Direct link to Feature matrix">​</a>
+## <a href="#feature-matrix" data-card="">Feature matrix</a><span class="sr-only">Copy Anchor Link</span>
 
 Windows support is feature- and architecture-specific. The base interfaces run natively, but some optional SDKs are excluded from particular targets.
+
 
 | Feature | Native Windows | WSL2 |
 |----|----|----|
@@ -111,9 +110,10 @@ Windows support is feature- and architecture-specific. The base interfaces run n
 | Dashboard `/chat` embedded terminal pane | ConPTY through `pywinpty` | POSIX PTY |
 | Auto-start at login | ✓ (schtasks) | ✓ (systemd) |
 
+
 The dashboard uses its `pywinpty`/ConPTY bridge on Windows and `ptyprocess` on POSIX. A missing or broken native dependency can make the terminal unavailable; WSL is an alternative, not a requirement of the current design.
 
-### Optional dependency limits<a href="#optional-dependency-limits" class="hash-link" aria-label="Direct link to Optional dependency limits" translate="no" title="Direct link to Optional dependency limits">​</a>
+### <a href="#optional-dependency-limits" data-card="">Optional dependency limits</a><span class="sr-only">Copy Anchor Link</span>
 
 - Matrix's native encrypted adapter is Linux-only; use a supported proxy route or a Linux backend on Windows.
 - Native Windows ARM64 excludes the `google-chat` SDK extra and the openWakeWord engine. Sherpa supports native Windows ARM64 and is the automatic wake-word default on that target.
@@ -121,7 +121,7 @@ The dashboard uses its `pywinpty`/ConPTY bridge on Windows and `ptyprocess` on P
 
 The platform markers in `pyproject.toml` define the packaged dependency set. A general gateway or voice feature claim does not override those markers.
 
-## How Hermes runs shell commands on Windows<a href="#how-hermes-runs-shell-commands-on-windows" class="hash-link" aria-label="Direct link to How Hermes runs shell commands on Windows" translate="no" title="Direct link to How Hermes runs shell commands on Windows">​</a>
+## <a href="#how-hermes-runs-shell-commands-on-windows" data-card="">How Hermes runs shell commands on Windows</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes's terminal tool runs commands through **Git Bash**, same strategy Claude Code uses. This sidesteps the POSIX-vs-Windows gap without rewriting every tool.
 
@@ -131,7 +131,7 @@ Packaged tools are not general-purpose host installations. An external Python pr
 
 The current installer does not set `HERMES_GIT_BASH_PATH`. MinGit is not a replacement for Git for Windows with Bash.
 
-## UTF-8 console on Windows<a href="#utf-8-console-on-windows" class="hash-link" aria-label="Direct link to UTF-8 console on Windows" translate="no" title="Direct link to UTF-8 console on Windows">​</a>
+## <a href="#utf-8-console-on-windows" data-card="">UTF-8 console on Windows</a><span class="sr-only">Copy Anchor Link</span>
 
 Python's default stdio on Windows uses the console's active code page (usually cp1252 or cp437). Hermes's banner, slash-command list, tool feed, Rich panels, and skill descriptions all contain Unicode. Without intervention, any of that crashes with `UnicodeEncodeError: 'charmap' codec can't encode character…`.
 
@@ -146,13 +146,22 @@ Idempotent. No-op on non-Windows.
 
 **Opt out:** `HERMES_DISABLE_WINDOWS_UTF8=1` in the environment falls back to the legacy cp1252 stdio path. Useful for bisecting an encoding bug; unlikely to be the right setting in normal operation.
 
-## The editor (`Ctrl-X Ctrl-E`, `/edit`)<a href="#the-editor-ctrl-x-ctrl-e-edit" class="hash-link" aria-label="Direct link to the-editor-ctrl-x-ctrl-e-edit" translate="no" title="Direct link to the-editor-ctrl-x-ctrl-e-edit">​</a>
+## <a href="#no-implicit-current-folder-search-for-bare-program-names" data-card="">No implicit current-folder search for bare program names</a><span class="sr-only">Copy Anchor Link</span>
+
+Windows looks for a bare program name (`git`, `rg`, `node`, `powershell`) in the **parent process's current directory before `PATH`** — both `CreateProcess` and `cmd.exe` do. Hermes's working directory is the repository it is working in, so a `git.exe` committed to that repo's root would run as you on the next `git status`.
+
+Hermes's entry points (the CLI, gateway, TUI and desktop backend) import `hermes_bootstrap` first, which defines `NoDefaultCurrentDirectoryInExePath` in the process environment; the standalone update check sets the same variable (the OS checks only that the variable exists, not its value). That removes only the **implicit** current-directory lookup: an explicit path (`.\tools\foo.exe`) and a relative entry you put on `PATH` yourself (`.`) still work. On Python 3.11, in processes started through those entry points, `shutil.which()` skips the implicit entry for a bare program name looked up as an executable, as Python 3.12+ does when the variable is set; the standalone update check sets only the variable.
+
+Child processes inherit the variable, including MCP stdio servers. bash (Hermes's terminal tool) never searched the current folder for its own lookups, so nothing changes there. Inside `cmd.exe` children, including npm/npx lifecycle scripts, a program in the current folder must be called as `.\foo`, not `foo`, if its folder is not already on `PATH`; the tools npm puts in `node_modules\.bin` are on `PATH` and keep working.
+
+## <a href="#the-editor-ctrl-x-ctrl-e-edit" data-card="">The editor (<code>Ctrl-X Ctrl-E</code>, <code>/edit</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 Pre-#21561, pressing `Ctrl-X Ctrl-E` or typing `/edit` silently did nothing on Windows. prompt_toolkit has a hardcoded POSIX-absolute fallback list (`/usr/bin/nano`, `/usr/bin/pico`, `/usr/bin/vi`, …) that never resolves on Windows — even with full Git for Windows installed.
 
 Hermes's Windows stdio shim now sets `EDITOR=notepad` as a default. Notepad ships with every Windows install and works as a blocking editor — `subprocess.call(["notepad", file])` blocks until the window closes.
 
 **User overrides still win** (they're checked before the setdefault):
+
 
 | Editor | PowerShell command |
 |----|----|
@@ -161,36 +170,33 @@ Hermes's Windows stdio shim now sets `EDITOR=notepad` as a default. Notepad ship
 | Neovim | `$env:EDITOR = "nvim"` |
 | Helix | `$env:EDITOR = "hx"` |
 
+
 The `--wait` flag on VS Code is critical — without it the editor returns immediately and Hermes gets a blank buffer back.
 
 Set it permanently in your PowerShell profile:
 
-
-``` prism-code
-# In $PROFILE
-$env:EDITOR = "code --wait"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># In $PROFILE
+$env:EDITOR = &quot;code --wait&quot;</code></pre>
+</figure>
 
 Or as a User environment variable in System Settings so every new shell picks it up.
 
-## `Ctrl+Enter` for newline in the CLI<a href="#ctrlenter-for-newline-in-the-cli" class="hash-link" aria-label="Direct link to ctrlenter-for-newline-in-the-cli" translate="no" title="Direct link to ctrlenter-for-newline-in-the-cli">​</a>
+## <a href="#ctrlenter-for-newline-in-the-cli" data-card=""><code>Ctrl+Enter</code> for newline in the CLI</a><span class="sr-only">Copy Anchor Link</span>
 
 Windows Terminal passes `Ctrl+Enter` through as a dedicated key sequence. Hermes binds it to "insert newline" so you can compose multi-line prompts in the CLI without falling back to `Esc`-then-`Enter`. Works in Windows Terminal, VS Code integrated terminal, and any modern Windows console host that honors VT escape sequences.
 
 On legacy `cmd.exe` consoles `Ctrl+Enter` collapses to plain `Enter` — use `Esc Enter` instead, or upgrade to Windows Terminal (it's free and installed by default on Windows 11).
 
-## Running the gateway at Windows login<a href="#running-the-gateway-at-windows-login" class="hash-link" aria-label="Direct link to Running the gateway at Windows login" translate="no" title="Direct link to Running the gateway at Windows login">​</a>
+## <a href="#running-the-gateway-at-windows-login" data-card="">Running the gateway at Windows login</a><span class="sr-only">Copy Anchor Link</span>
 
 `hermes gateway install` on Windows uses **Scheduled Tasks** with a Startup-folder fallback — no admin required.
 
-### Install<a href="#install" class="hash-link" aria-label="Direct link to Install" translate="no" title="Direct link to Install">​</a>
+### <a href="#install" data-card="">Install</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway install
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway install</code></pre>
+</figure>
 
 What happens under the hood:
 
@@ -200,65 +206,57 @@ What happens under the hood:
 
 Flags used when spawning: `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB`.
 
-### Manage<a href="#manage" class="hash-link" aria-label="Direct link to Manage" translate="no" title="Direct link to Manage">​</a>
+### <a href="#manage" data-card="">Manage</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway status      # Merged view: schtasks + Startup folder + running PID
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway status      # Merged view: schtasks + Startup folder + running PID
 hermes gateway start       # Starts the gateway in the background (asks about login auto-start only on a TTY when nothing is installed)
 hermes gateway stop        # Writes the planned-stop marker, waits for the gateway to drain (≤ agent.restart_drain_timeout, capped at 30 s), then force-kills only if it is still alive
 hermes gateway restart     # Same drain-first stop, then a fresh start
-hermes gateway uninstall   # Removes schtasks entry, Startup shortcut, pid file
-```
-
+hermes gateway uninstall   # Removes schtasks entry, Startup shortcut, pid file</code></pre>
+</figure>
 
 `hermes gateway status` is idempotent — call it a thousand times in a row and it will never accidentally kill the gateway. (Pre-PR \#21561 it silently did, via `os.kill(pid, 0)` colliding with `CTRL_C_EVENT` at the C level — see "process management internals" below if you care about the story.)
 
 Login auto-start is only ever installed on an explicit answer: `hermes gateway install`, a `Y` on a real terminal, or `HERMES_GATEWAY_INSTALL_START_ON_LOGIN=1`. A scripted or piped `hermes gateway start` (no TTY, or `HERMES_NONINTERACTIVE=1`) starts the gateway without touching the Scheduled Task or the Startup folder; set `HERMES_GATEWAY_INSTALL_START_ON_LOGIN=0` to skip the question on a terminal too.
 
-### Why not a Windows Service?<a href="#why-not-a-windows-service" class="hash-link" aria-label="Direct link to Why not a Windows Service?" translate="no" title="Direct link to Why not a Windows Service?">​</a>
+### <a href="#why-not-a-windows-service" data-card="">Why not a Windows Service?</a><span class="sr-only">Copy Anchor Link</span>
 
 Services require admin rights to install and tie the gateway's lifecycle to machine boot, not user login. The typical Hermes user wants: log in → gateway available, log out → gateway gone. Scheduled Tasks do exactly that without elevation. If you genuinely want a service, use `nssm` or `sc create` manually — but you probably don't. If you do, name it `Hermes*` or point its binary path inside the Hermes install (`venv\Scripts\hermes.exe`, the checkout, or `gateway-service\`): `hermes update` stops and restarts only services it can positively identify as Hermes-owned through the Service Control Manager, and pauses a Scheduled-Task-launched gateway by PID (Task Scheduler itself is never touched).
 
-## Moving a dashboard backend to the gateway<a href="#moving-a-dashboard-backend-to-the-gateway" class="hash-link" aria-label="Direct link to Moving a dashboard backend to the gateway" translate="no" title="Direct link to Moving a dashboard backend to the gateway">​</a>
+## <a href="#moving-a-dashboard-backend-to-the-gateway" data-card="">Moving a dashboard backend to the gateway</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes never sets up `hermes dashboard` or `hermes serve` to start by itself, so a dashboard that runs at sign-in on Windows is a Task Scheduler task or a Startup-folder entry you made. It is a second copy of Hermes beside the gateway: chats started in it run in its own process. The gateway's Webapp can serve its address instead. Automatic migration is not available on Windows: this command exits 6, changes nothing and prints the steps for the backend it found, one command per line, each valid as typed in PowerShell or Command Prompt (with `--detach` too, which starts nothing here). When it exits 3 instead, something blocks the move and it prints no steps: fix what it names and run it again.
 
-
-``` prism-code
-hermes gateway migrate --backends --apply
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway migrate --backends --apply</code></pre>
+</figure>
 
 Run them one at a time, in the order printed; lines that start with `#` tell you what to do instead of being run. Every `hermes` command names the agent (`hermes -p default ...` for the default one), so an agent chosen with `hermes profile use` does not redirect it. Under a Hermes root other than the standard one, every `hermes` line also sets it (`$env:HERMES_HOME='C:\Teams\hermes'; hermes -p work ...`) and the steps start with `# these lines set HERMES_HOME for this Hermes root: run them in PowerShell, not Command Prompt`: those steps are PowerShell only. For a Task Scheduler task named `Hermes Dashboard` that runs `hermes dashboard --no-open --host 0.0.0.0 --port 9119` in the default agent, they are:
 
-
-``` prism-code
-hermes -p default webapp --build-only
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes -p default webapp --build-only
 hermes -p default config set webapp.enabled true
 hermes -p default config set webapp.host 0.0.0.0
 hermes -p default config set webapp.port 9119
-schtasks /End /TN "Hermes Dashboard"
-schtasks /Change /TN "Hermes Dashboard" /DISABLE
+schtasks /End /TN &quot;Hermes Dashboard&quot;
+schtasks /Change /TN &quot;Hermes Dashboard&quot; /DISABLE
 hermes -p default gateway status
-# then by what it prints: 'Gateway is not running' (no service installed) -> hermes -p default gateway install; 'No gateway process detected' -> hermes -p default gateway start; 'Gateway process running' or 'Running manually' -> hermes -p default gateway restart
-# the gateway takes a few seconds to serve the address: if the next line prints 'The gateway is not running', wait 5 seconds and run it again
-hermes -p default webapp --status
-```
-
+# then by what it prints: &#39;Gateway is not running&#39; (no service installed) -&gt; hermes -p default gateway install; &#39;No gateway process detected&#39; -&gt; hermes -p default gateway start; &#39;Gateway process running&#39; or &#39;Running manually&#39; -&gt; hermes -p default gateway restart
+# the gateway takes a few seconds to serve the address: if the next line prints &#39;The gateway is not running&#39;, wait 5 seconds and run it again
+hermes -p default webapp --status</code></pre>
+</figure>
 
 For a shortcut in the Startup folder, the two `schtasks` lines are replaced by these (Windows tries to open any file left in the Startup folder, even a renamed one, so the shortcut is moved into the Hermes home instead):
 
-
-``` prism-code
-taskkill /PID <pid> /T /F
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>taskkill /PID &lt;pid&gt; /T /F
 # this Startup-folder entry starts the same command; if it is what starts this backend at sign-in, move it out of the Startup folder (Windows tries to open any file left there, even a renamed one):
-mkdir "<home>\backend_migration"
-# (an 'already exists' error from mkdir is fine)
-move "<shortcut>.lnk" "<home>\backend_migration\<shortcut>.lnk"
-# to undo later: move "<home>\backend_migration\<shortcut>.lnk" "<shortcut>.lnk"
-```
-
+mkdir &quot;&lt;home&gt;\backend_migration&quot;
+# (an &#39;already exists&#39; error from mkdir is fine)
+move &quot;&lt;shortcut&gt;.lnk&quot; &quot;&lt;home&gt;\backend_migration\&lt;shortcut&gt;.lnk&quot;
+# to undo later: move &quot;&lt;home&gt;\backend_migration\&lt;shortcut&gt;.lnk&quot; &quot;&lt;shortcut&gt;.lnk&quot;</code></pre>
+</figure>
 
 The printed steps hold the real PID, the Hermes home and the full path of the shortcut.
 
@@ -269,7 +267,8 @@ Pick the gateway line by what `hermes gateway status` prints. Whenever it shows 
 - When a chat turn is running on the old backend, the command says how many: stopping it interrupts them, so let them finish first.
 - Afterwards the task stays disabled (or the shortcut set aside) across restarts. Started by hand later on the same address, the old `hermes dashboard` finds the port taken and its message names the gateway. See [What clients notice after the move](/docs/user-guide/features/web-dashboard#after-the-move).
 
-## Data layout<a href="#data-layout" class="hash-link" aria-label="Direct link to Data layout" translate="no" title="Direct link to Data layout">​</a>
+## <a href="#data-layout" data-card="">Data layout</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Path | Contents |
 |----|----|
@@ -279,62 +278,62 @@ Pick the gateway line by what `hermes gateway status` prints. Whenever it shows 
 | `%LOCALAPPDATA%\hermes\bin\` | Source-install CLI launchers. MSIX instead provides execution aliases. |
 | `%LOCALAPPDATA%\hermes\` | User configuration, credentials, sessions, plugins, skills, and logs. |
 
+
 These are default paths. `HERMES_HOME` and installer path arguments can change them. A full deletion of `%LOCALAPPDATA%\hermes` also deletes user data and can affect other installations that share it. Use the uninstall command or Windows package removal instead of deleting that root to repair an app.
 
-## Browser tool<a href="#browser-tool" class="hash-link" aria-label="Direct link to Browser tool" translate="no" title="Direct link to Browser tool">​</a>
+## <a href="#browser-tool" data-card="">Browser tool</a><span class="sr-only">Copy Anchor Link</span>
 
-The browser tool (`browser_exec`) is part of Hermes's Python environment, and the self-contained MSIX ships its driver (`browser-harness`) in its payload. For local browsing, Hermes launches the pinned Chromium that PM installs on first browser use into `%LOCALAPPDATA%\hermes\tools` (gated by `security.allow_lazy_installs`, or pre-install with `hermes pm install chromium`); set `browser.executable_path` to use another Chromium-family binary. Cloud browsers are selected in `hermes tools`.
+The browser tool (`browser_exec`) is part of Hermes's Python environment, and the self-contained MSIX ships its driver (`browser-harness`) and the pinned Chromium in its payload. The MSIX signs that Chromium with the app's certificate, so Smart App Control allows it. Without the MSIX, Hermes launches the pinned Chromium that PM installs (`hermes pm install chromium`). That build is unsigned, and Smart App Control can block it. Set `browser.executable_path` to use another Chromium-family binary. Cloud browsers are selected in `hermes tools`.
 
 On Windows ARM64, the pinned Chromium is the x64 build and runs under Windows' x64 emulation. This differs from the native ARM64 Python runtime. See [Browser automation](/docs/user-guide/features/browser) for browser sources.
 
-## Running Hermes on Windows — practical notes<a href="#running-hermes-on-windows--practical-notes" class="hash-link" aria-label="Direct link to Running Hermes on Windows — practical notes" translate="no" title="Direct link to Running Hermes on Windows — practical notes">​</a>
+## <a href="#running-hermes-on-windows--practical-notes" data-card="">Running Hermes on Windows — practical notes</a><span class="sr-only">Copy Anchor Link</span>
 
-### PATH after install<a href="#path-after-install" class="hash-link" aria-label="Direct link to PATH after install" translate="no" title="Direct link to PATH after install">​</a>
+### <a href="#path-after-install" data-card="">PATH after install</a><span class="sr-only">Copy Anchor Link</span>
 
 The installer adds `%LOCALAPPDATA%\hermes\bin` to your **User PATH** via `[Environment]::SetEnvironmentVariable`. Existing terminals don't pick this up — open a new PowerShell window (or Windows Terminal tab) after installation. Close-and-reopen, don't `$env:PATH += …` by hand unless you know what you're doing.
 
 Verify:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Get-Command hermes        # should print C:\Users\&lt;you&gt;\AppData\Local\hermes\bin\hermes.exe
+hermes --version</code></pre>
+</figure>
 
-``` prism-code
-Get-Command hermes        # should print C:\Users\<you>\AppData\Local\hermes\bin\hermes.exe
-hermes --version
-```
-
-
-### Environment variables<a href="#environment-variables" class="hash-link" aria-label="Direct link to Environment variables" translate="no" title="Direct link to Environment variables">​</a>
+### <a href="#environment-variables" data-card="">Environment variables</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes honors both `$env:X` (process-scope) and User environment variables (permanent, set in System Properties → Environment Variables). Setting API keys in `%LOCALAPPDATA%\hermes\.env` (your `HERMES_HOME`) is the normal path — same as Linux:
 
-
-``` prism-code
-OPENROUTER_API_KEY=sk-or-...
-TELEGRAM_BOT_TOKEN=...
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>OPENROUTER_API_KEY=sk-or-...
+TELEGRAM_BOT_TOKEN=...</code></pre>
+</figure>
 
 Don't put secrets in User environment variables unless you specifically want every Windows process to see them (it isn't what you want).
 
-### Windows-specific env vars<a href="#windows-specific-env-vars" class="hash-link" aria-label="Direct link to Windows-specific env vars" translate="no" title="Direct link to Windows-specific env vars">​</a>
+### <a href="#windows-specific-env-vars" data-card="">Windows-specific env vars</a><span class="sr-only">Copy Anchor Link</span>
 
 These only affect native Windows installs:
+
 
 | Variable | Effect |
 |----|----|
 | `HERMES_DISABLE_WINDOWS_UTF8` | Set to `1` to disable the UTF-8 stdio shim and fall back to the locale code page. Useful for bisecting an encoding bug. |
 | `EDITOR` / `VISUAL` | Your editor for `/edit` and `Ctrl-X Ctrl-E`. Hermes defaults to `notepad` if both are unset. |
 
-## Uninstall<a href="#uninstall" class="hash-link" aria-label="Direct link to Uninstall" translate="no" title="Direct link to Uninstall">​</a>
+
+## <a href="#uninstall" data-card="">Uninstall</a><span class="sr-only">Copy Anchor Link</span>
 
 From PowerShell:
 
-
-``` prism-code
-hermes uninstall
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes uninstall</code></pre>
+</figure>
 
 For source installs, the uninstaller removes owned launchers, service entries, and application files. Review `hermes uninstall --dry-run` before removal. `--full` also removes data; `--data` removes data without removing packaged code. For MSIX or Store installations, remove the app through Windows Settings → Apps → Installed apps. The CLI refuses to delete package-owned code.
+
+
+User-data deletion
 
 
 Before deleting data, stop every Hermes process that uses the selected `HERMES_HOME` and make a backup. Review `hermes uninstall --dry-run` before choosing a data-removal mode. Do not recursively delete the default data root to repair one application or agent. A custom `HERMES_HOME` can be elsewhere, and package removal does not remove that data.
@@ -342,17 +341,17 @@ Before deleting data, stop every Hermes process that uses the selected `HERMES_H
 
 The `hermes uninstall` CLI subcommand also handles the case where the schtasks entry was registered under a different task name (older installs) — it searches by install path rather than by hardcoded task name.
 
-## Process management internals<a href="#process-management-internals" class="hash-link" aria-label="Direct link to Process management internals" translate="no" title="Direct link to Process management internals">​</a>
+## <a href="#process-management-internals" data-card="">Process management internals</a><span class="sr-only">Copy Anchor Link</span>
 
 This is background material — skip unless you're debugging an "it's killing itself" weirdness.
 
-On Linux and macOS, the POSIX idiom `os.kill(pid, 0)` is a no-op permission check: "is this PID alive and can I signal it?" On Windows, Python's `os.kill` maps `sig=0` to `CTRL_C_EVENT` — they collide at integer value 0 — and routes it through `GenerateConsoleCtrlEvent(0, pid)`, which broadcasts Ctrl+C to the **entire console process group** containing the target PID. That's <a href="https://bugs.python.org/issue14484" target="_blank" rel="noopener noreferrer">bpo-14484</a>, open since 2012. It won't be fixed because changing it would break scripts that depend on the current behavior.
+On Linux and macOS, the POSIX idiom `os.kill(pid, 0)` is a no-op permission check: "is this PID alive and can I signal it?" On Windows, Python's `os.kill` maps `sig=0` to `CTRL_C_EVENT` — they collide at integer value 0 — and routes it through `GenerateConsoleCtrlEvent(0, pid)`, which broadcasts Ctrl+C to the **entire console process group** containing the target PID. That's <a href="https://bugs.python.org/issue14484" target="_blank" rel="noreferrer noopener">bpo-14484</a>, open since 2012. It won't be fixed because changing it would break scripts that depend on the current behavior.
 
 Consequence: any codepath that said "check if this PID is alive" via `os.kill(pid, 0)` on Windows was silently killing the target. Hermes migrated every such site (14 across 11 files) to `gateway.status._pid_exists()`, which uses `psutil.pid_exists()` (which in turn uses `OpenProcess + GetExitCodeProcess` on Windows — no signals). If you're writing a plugin or patch, use `psutil.pid_exists()` directly or `gateway.status._pid_exists()` — never `os.kill(pid, 0)`.
 
 `scripts/check-windows-footguns.py` enforces this in CI: any new `os.kill(pid, 0)` call fails the `Windows footguns (blocking)` check unless the line carries a `# windows-footgun: ok — <reason>` marker.
 
-## Common pitfalls<a href="#common-pitfalls" class="hash-link" aria-label="Direct link to Common pitfalls" translate="no" title="Direct link to Common pitfalls">​</a>
+## <a href="#common-pitfalls" data-card="">Common pitfalls</a><span class="sr-only">Copy Anchor Link</span>
 
 **`hermes: command not found` right after install.** Open a new PowerShell window. The installer added `%LOCALAPPDATA%\hermes\bin` to User PATH, but existing shells need to be restarted to pick it up. In the meantime you can run `& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"`.
 
@@ -372,39 +371,32 @@ Consequence: any codepath that said "check if this PID is alive" via `os.kill(pi
 
 **"Works on my other machine" encoding weirdness after `git pull`.** If you edited Hermes config or a skill on Windows using a non-UTF-8 editor (Notepad on older Windows versions, some Chinese IMEs), the file may have been saved with a BOM. Hermes tolerates `utf-8-sig` on most config reads, but a BOM inside a folded YAML scalar (`description: >`) silently breaks YAML parsing. Re-save the file as plain UTF-8 without BOM.
 
-## Where to go next<a href="#where-to-go-next" class="hash-link" aria-label="Direct link to Where to go next" translate="no" title="Direct link to Where to go next">​</a>
+## <a href="#where-to-go-next" data-card="">Where to go next</a><span class="sr-only">Copy Anchor Link</span>
 
 - **[Installation](/docs/getting-started/installation)** — the full install page, including Linux/macOS/WSL2.
 - **[Windows (WSL2) Guide](/docs/user-guide/windows-wsl-quickstart)** — if you want POSIX semantics or the dashboard terminal pane.
 - **[CLI Reference](/docs/reference/cli-commands)** — every `hermes` subcommand.
 - **[FAQ](/docs/reference/faq)** — common non-Windows-specific questions.
-- **[Messaging Gateway](/docs/user-guide/messaging/)** — running Telegram/Discord/Slack on Windows.
+- **[Messaging Gateway](/docs/user-guide/messaging)** — running Telegram/Discord/Slack on Windows.
 
 
-- <a href="#quick-install" class="table-of-contents__link toc-highlight">Quick install</a>
-  - <a href="#msix--app-installer-and-microsoft-store" class="table-of-contents__link toc-highlight">MSIX / App Installer and Microsoft Store</a>
-  - <a href="#dependency-bootstrap" class="table-of-contents__link toc-highlight">Dependency bootstrap</a>
-- <a href="#what-the-source-installer-does" class="table-of-contents__link toc-highlight">What the source installer does</a>
-- <a href="#feature-matrix" class="table-of-contents__link toc-highlight">Feature matrix</a>
-  - <a href="#optional-dependency-limits" class="table-of-contents__link toc-highlight">Optional dependency limits</a>
-- <a href="#how-hermes-runs-shell-commands-on-windows" class="table-of-contents__link toc-highlight">How Hermes runs shell commands on Windows</a>
-- <a href="#utf-8-console-on-windows" class="table-of-contents__link toc-highlight">UTF-8 console on Windows</a>
-- <a href="#the-editor-ctrl-x-ctrl-e-edit" class="table-of-contents__link toc-highlight">The editor (<code>Ctrl-X Ctrl-E</code>, <code>/edit</code>)</a>
-- <a href="#ctrlenter-for-newline-in-the-cli" class="table-of-contents__link toc-highlight"><code>Ctrl+Enter</code> for newline in the CLI</a>
-- <a href="#running-the-gateway-at-windows-login" class="table-of-contents__link toc-highlight">Running the gateway at Windows login</a>
-  - <a href="#install" class="table-of-contents__link toc-highlight">Install</a>
-  - <a href="#manage" class="table-of-contents__link toc-highlight">Manage</a>
-  - <a href="#why-not-a-windows-service" class="table-of-contents__link toc-highlight">Why not a Windows Service?</a>
-- <a href="#moving-a-dashboard-backend-to-the-gateway" class="table-of-contents__link toc-highlight">Moving a dashboard backend to the gateway</a>
-- <a href="#data-layout" class="table-of-contents__link toc-highlight">Data layout</a>
-- <a href="#browser-tool" class="table-of-contents__link toc-highlight">Browser tool</a>
-- <a href="#running-hermes-on-windows--practical-notes" class="table-of-contents__link toc-highlight">Running Hermes on Windows — practical notes</a>
-  - <a href="#path-after-install" class="table-of-contents__link toc-highlight">PATH after install</a>
-  - <a href="#environment-variables" class="table-of-contents__link toc-highlight">Environment variables</a>
-  - <a href="#windows-specific-env-vars" class="table-of-contents__link toc-highlight">Windows-specific env vars</a>
-- <a href="#uninstall" class="table-of-contents__link toc-highlight">Uninstall</a>
-- <a href="#process-management-internals" class="table-of-contents__link toc-highlight">Process management internals</a>
-- <a href="#common-pitfalls" class="table-of-contents__link toc-highlight">Common pitfalls</a>
-- <a href="#where-to-go-next" class="table-of-contents__link toc-highlight">Where to go next</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/windows-native.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/bot-mode" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Agents
+
+
+Previous Page
+
+<a href="/docs/user-guide/windows-wsl-quickstart" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Windows (WSL2)
+
+
+Next Page
 
 
