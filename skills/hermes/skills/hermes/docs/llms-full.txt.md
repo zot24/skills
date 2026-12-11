@@ -3117,6 +3117,13 @@ exits with code `3`. Your accepted input stays queued. Resume the printed sessio
 interactively, inspect the unknown turn, and use `/discard <admission_id>` to
 acknowledge it before continuing. Do not resend the queued input.
 
+A one-shot run (`hermes chat -q` without a terminal, `-Q`, `hermes -z`) that has to start the gateway
+itself starts a sessions-only one, like the dashboard does: it runs your query but does not connect the
+agent's messaging platforms or run scheduled jobs, and it exits on its own once idle. A gateway that is
+already running is used as it is, an installed gateway service is started as the full gateway, and
+starting the full gateway later (the service, `hermes gateway run`, Hermes Desktop, `hermes webapp`)
+replaces the sessions-only one.
+
 <img className="docs-terminal-figure" src="/docs/img/docs/cli-layout.svg" alt="Stylized preview of the Hermes CLI layout showing the banner, conversation area, and fixed input prompt." />
 <p className="docs-figure-caption">The Hermes CLI banner, conversation stream, and fixed input prompt rendered as a stable docs figure instead of fragile text art.</p>
 
@@ -3149,6 +3156,8 @@ Added multiply; pytest isn't installed here, so I ran the tests directly: 2 pass
 - The welcome banner is the same in both layouts.
 
 Set `display.cli_layout: classic` to keep the boxed reasoning and answer panels and the status bar above the input.
+
+In both layouts the answer's prose wraps between words at the window width, so a word is never cut in half at the edge. Code blocks, indented code, tables and links are printed whole, so copying them with the mouse gives the original line; copying a wrapped paragraph includes its line breaks, and `/copy` copies the answer as written. (With `display.final_response_markdown: render`, and for the classic layout's boxed answer when streaming is off, the markdown renderer wraps the answer itself and may split a long link.) Answers already on screen keep the wrapping they were printed with; if you make the window narrower, the terminal re-cuts those older rows. Set `display.answer_wrap: terminal` to print every answer line whole and let the terminal wrap it instead (whole-line mouse copy, but breaks can land inside a word).
 
 The welcome banner shows your model, terminal backend, working directory, available tools, and installed skills at a glance.
 
@@ -12952,10 +12961,17 @@ spending a model call on every unchanged check. New output, the process exiting,
 action on that process resets the count.
 
 This applies where a completion can reach the agent: the interactive CLI (including interactive
-`hermes chat -q`), the TUI and desktop app, and messaging chats. Non-interactive `hermes chat -q`,
-one-shot `hermes -z`, cron jobs, Kanban workers, stateless API requests and delegated subagents keep the
-previous behaviour because they cannot receive a later completion, as does any agent with
-`display.background_process_notifications: off` (completions never start an agent turn there). Checking
+`hermes chat -q`), the TUI and desktop app, messaging chats, and one-shot runs (non-interactive
+`hermes chat -q`, `hermes -z`). A one-shot run delivers the completion itself: when the model gives its
+final answer while a `notify_on_complete` process it started is still running, the turn waits for that
+process (bounded by `terminal.oneshot_completion_wait_seconds` and `--run-budget`), hands the model the
+exit code and output, and continues, so the result is never lost when the run exits. That allowance is
+one deadline for the turn, not a fresh wait each time the model ends its answer again, and a one-shot
+run sends no `heartbeat_seconds` updates. Cron jobs, Kanban
+workers, stateless API requests and delegated subagents keep the previous behaviour because they cannot
+receive a later completion, as does any agent with
+`display.background_process_notifications: off` (completions never start an agent turn there); there a
+second unchanged `poll` gets a note pointing at a blocking `wait` instead. Checking
 a process whose completion goes to someone else (another session's process, or a subagent's process
 that was not handed off) also stays plain polling. Admin-managed settings and `${VAR}` values count.
 To keep plain polling everywhere, set:
@@ -21049,6 +21065,12 @@ matters.
   board (sends `project_id: ""`) without touching the project directory,
   and `No binding` in Settings does the same on save. The selector only
   appears when at least one Project exists.
+  In the desktop app the selector lists **every agent's** Projects,
+  grouped under each agent (Projects belong to one agent; boards are
+  shared by all of them). The board records the owning agent
+  (`project_profile`), so a task added while any agent is active still
+  resolves the Project, and its repo, in that agent. Boards bound before
+  the owner was recorded keep resolving in the agent that adds the task.
 - **Archive** — only shown on non-`default` boards. Confirms, then moves
   the board dir to `boards/_archived/`.
 
@@ -28924,6 +28946,39 @@ standalone profiles); run `hermes gateway status` as that account for them. Inst
 unit, or `uninstall --decline`, does not record `gateway.service_install_choice` in that
 account's config either.
 
+The command also skips these writes into that account's tree, with a note for each:
+`stop` writes no planned-stop marker: the `ExecStop=` hook of units installed by current Hermes
+writes it as the service's account (`hermes gateway install --system --force`, run with that unit's
+`HERMES_HOME` as the note prints it, adds the hook to an older unit). `restart --all` writes no restart marker, so that gateway comes back without its online
+notice to home channels; there is no manual equivalent. A stale `gateway.pid` there is left for the
+gateway to replace when it starts; when systemd names the account, the note shows the
+`sudo -u <user> -- rm -- <file>` command to remove it sooner. A `--system` install does not
+publish the launcher into a checkout that account can change: one where any directory or link the
+path to `/.hermes/bin` passes through (followed as the kernel follows it, `..` included)
+is the account's, or is a directory it can write. Sticky-bit protection applies to existing entries
+during traversal, not to the directory where the launcher files or missing directories would be
+created. The note names
+the command that publishes it as that account,
+`sudo -u <user> -- <python> -I /hermes_cli/_launchers.py /.hermes/bin`, and the
+install stops when no launcher is there yet. A checkout only root controls is published into the
+real directories that were checked, and stays root's. A directory it creates there is made
+`0700` and then opened to `0755` through its own descriptor, whatever the umask; an existing one the
+service account cannot enter stops the install with the `chmod` for the account's class. This is a check, not a confinement: it and the
+publication are separate steps, so a change made between them is not seen. If stopping such a unit fails or times out, `stop`,
+`stop --all` and `restart --all` exit with an error and leave the gateway to systemd; there is no
+safe manual stop from the command. Whose home it is comes from `systemctl show` (`User=`, with
+drop-ins; empty means root), asked once per unit per command. When systemd gives no complete answer, or the unit uses
+`DynamicUser=`, all of this, including the config checks above, applies to any service home other
+than your own. A home whose link points elsewhere than when it was first checked is no longer
+confirmed to be yours, and stays so for the rest of the command.
+
+An installed system unit without `User=` is compared and refreshed as root's only when its
+`[Service]` section holds nothing but keys Hermes writes, with `PrivateUsers=` and `DynamicUser=`
+absent or set to `0`, `no`, `false` or `off` (any case). Another key (`ProtectSystem=`, ...), any other
+`PrivateUsers=` or `DynamicUser=` value, or a `User=` line Hermes cannot read leaves the
+unit untouched: `install --system` exits 1. Use the printed repair instructions: the forced reinstall
+needs the intended account and, for a non-default unit, the same service home.
+
 ### Stack dump on demand (`SIGUSR2`)
 
 On Linux and macOS, `kill -USR2 <gateway pid>` appends a dump of every thread's
@@ -32858,16 +32913,42 @@ with `!approve` / `!deny` — the form that works inside threads.
 
 ### Slash replies are ephemeral
 
-Replies to a native slash command (e.g. `/status`, `/help`) are delivered
-**ephemerally** — "Only visible to you" — so command output never spams the
-channel. The "Running /cmd…" placeholder is replaced with the real reply; long
-replies are chunked into follow-up ephemeral messages. Slack caps the reply
-flow at 5 posts, so extremely long output is closed with an explicit
-truncation notice rather than silently dropped. If the primary ephemeral path
-fails, Hermes retries via a second ephemeral API path — a slash reply is never
-posted publicly to the channel as a fallback. (Commands typed as regular
-messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible
-messages instead.)
+Live text replies to a native slash command (e.g. `/status`, `/help`) are
+delivered **ephemerally** — "Only visible to you" — so command output never
+spams the channel. The "Running /cmd…" placeholder is replaced with the real
+reply; long replies are chunked into follow-up ephemeral messages. Slack allows
+5 posts per command's response URL: a reply that does not fit in the posts left
+is closed with an explicit truncation notice rather than silently dropped, and
+replies after those posts go through `chat.postEphemeral`. If the response URL
+fails, Hermes sends the reply through `chat.postEphemeral` — a slash reply is
+never posted publicly to the channel as a fallback. In a channel this covers
+the replies Hermes delivers while the command runs, such as `/plan`'s
+acknowledgement and its answer, also when the answer is slow or other commands
+overlap, and a command that arrives while the gateway starts up and waits in
+memory until it is ready. Each command that waits in the session queue behind
+other turns uses its own private lane while the gateway runs, for the text its
+turn sends and for its answer, also when the queue runs it before the command's
+own handler resumes. A queued command the queue picks up before its lane data
+is recorded, in the brief moment right after it is queued, answers in the
+channel instead. A `/steer` that
+runs as its own queued turn answers privately to its sender; text steered into
+a turn that is already running is answered in that turn's lane, or in the
+channel when it runs after that turn as a turn of its own. When a gateway
+restart interrupts a channel slash command, also one the session queue is
+running in its private lane, the gateway's restart recovery does not resume it
+or redeliver its reply; run it again. A message that runs right after such a
+command in the same turn is not recovered after an unclean restart either;
+resend it. If the gateway cannot clear an earlier turn's restart record, a
+channel slash command that starts its own turn is not started and you are
+asked to resend it.
+Not covered, and they may post in the channel: a command still waiting in the
+session queue when the gateway restarted, a reply the session queue replays
+after a restart, a command Hermes runs again after the conversation ran out of
+room and could not be compressed, and files, streamed replies and interactive
+prompts the command sends. In a DM, which is already private, only a first
+reply within two minutes replaces the placeholder. (Commands typed as regular
+messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible messages
+instead.)
 
 ### Clarify prompts (one-tap buttons)
 
@@ -62905,6 +62986,8 @@ interface PluginContext {
   socket: (path: string, onMessage: (data: unknown) => void) => () => void
   /** Gateway event stream by type (`'*'` = all). Tracked: removed on unload/reload/disable. */
   onEvent: (type: string, listener: (event: GatewayEvent) => void) => () => void
+  /** Answer your own Python half's `ctx.request_client(...)` (see "Answering your Python half"). */
+  onRequest: (name: string, handler: (request: PluginRequest) => unknown) => () => void
   /** Any other cleanup to run on unload/reload/disable (store subscriptions, injected DOM). */
   onDispose: (fn: () => void) => void
   /** Scoped timers and DOM listeners — cleared with the plugin. Each returns a disposer. */
@@ -63809,6 +63892,22 @@ next navigation.
 frame and its realm; nothing is registered app-side for it (the Webapp routes
 guest shells through one shared listener that holds frames only weakly).
 
+*Web apps that need their own origin — `siteOrigin`.* Some hosted web apps
+(editors, whiteboards) read their own `localStorage`/IndexedDB on boot and crash
+in an opaque origin. `<SandboxedFrame src="https://app.example.com" siteOrigin />`
+lets an **`https:` page on another origin than the app's** keep that origin:
+the frame gets `allow-same-origin` added to its tokens. That pair is only an
+escape when the frame is same-origin with its parent; a cross-origin site still
+reaches nothing of the app's (the isolation every ordinary cross-origin iframe
+has), while popups, top navigation and modals stay shut. The site gets its own
+cookies and storage, partitioned under the app by the browser. `siteOrigin` is
+ignored for `data:`, `http:` and an `src` on the app's own origin. The check is
+made on `src`: a site that later navigates its frame onto the app's origin is
+blanked when that page loads, but scripts on it can run before then, so give
+`siteOrigin` only to a site you trust as much as your plugin. Older hosts
+ignore the prop; check `typeof sdk.frameSandboxFor === 'function'` when your
+embed cannot run without it.
+
 Migration for **rss-reader** (#115972): replace the stubbed `/preview` → 501 →
 `host.openWorkspace('rss-browser')` → empty `RssBrowserFrame` → `ctx.os.openExternal`
 chain with `<SandboxedFrame src={article.url} title={article.title} />` inside
@@ -64112,15 +64211,26 @@ host.state.awaitingResponse // ReadableAtom<boolean>  true until the first assis
 host.state.busy             // ReadableAtom<boolean>  focused chat is working after a send
 host.state.busyBySession    // ReadableAtom<Record<string, boolean>>  runtime id → mid-turn
 host.state.focusedSessionId // ReadableAtom<string | null>  (runtime id of the FOCUSED session — tile-aware; prefer for session.* RPC)
-host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — prefer over `profile` for per-bot/profile readouts)
+host.state.focusedSessionProfile // ReadableAtom<string>  (owner profile of the focused chat — same value as `profile`)
 host.state.focusedStoredSessionId // ReadableAtom<string | null>  (durable id — navigation / session-list matching)
 host.state.focusedUsage     // ReadableAtom<UsageStats | null>  (live streamed usage of the focused session, no RPC needed)
 host.state.cwd              // ReadableAtom<string>
 host.state.gateway          // ReadableAtom<string>  socket state ('idle' | 'connecting' | 'open' | …)
 host.state.model            // ReadableAtom<string>
-host.state.profile          // ReadableAtom<string>
+host.state.profile          // ReadableAtom<string>  the agent the plugin is used for (see below)
+host.state.gatewayProfile   // ReadableAtom<string>  the agent the window's gateway socket is homed on
 host.state.viewport         // ReadableAtom<{ width, height, narrow }>
 ```
+
+`profile` names the agent the plugin is being used for: the owner of the focused
+chat, or a draft's agent, else the window's own agent. It follows focus live, and
+`ctx.rest` / `ctx.socket` go to that same agent's backend. It is not the socket's
+home. One backend serves every agent, so opening another agent's chat leaves the
+socket where it was. A plugin that fences work to the socket reads
+`gatewayProfile` with `connectionId` and `gateway`. Your plugin's desktop half is
+app-level, so the app runs one copy of it whichever agent is on screen. When an
+agent has a different version installed, the Plugins page says so and offers
+"Use vX in the app".
 
 `viewport.narrow` is true below the 640px sidebar dock point, in both shells. The redesign
 turns its own sidebar and page panels into sheets below 1024px; that is shell chrome, not
@@ -65097,6 +65207,52 @@ imported only when the plugin is in the `plugins.enabled` allow-list in
 `config.yaml` (and not in `plugins.disabled`). Project plugins (`./.hermes/`)
 never auto-import Python. This is a security boundary, not an oversight
 (GHSA-mcfc-hp25-cjv7).
+
+#### Answering your Python half — `ctx.onRequest`
+
+A plugin TOOL sometimes needs its desktop half to act and report back (drive an
+embedded editor, read a pane the plugin draws). The Python half calls
+`ctx.request_client(session_id, name, payload, timeout=60)` (see "Asking your
+desktop half" in [Build a Hermes Plugin](https://hermesagent.com/docs/developer-guide/plugins)); the backend
+asks the windows viewing that chat **one at a time** with a `plugin.request`
+for **your** plugin, and each routes it to the handler you registered:
+
+```javascript
+register(ctx) {
+  if (typeof ctx.onRequest !== 'function') return // older host
+  ctx.onRequest('canvas.run', async request => {
+    // request: { payload, sessionId, windowShowsSession, windowServesProfile, signal, decline }
+    if (!request.windowShowsSession) return request.decline()
+    return await runOnMyCanvas(request.payload, request.signal) // JSON → the Python call's return value
+  })
+}
+```
+
+- Only your own Python half reaches your handlers: the backend stamps the
+  sender's plugin id and the app looks handlers up under the id it loaded you
+  with.
+- The returned (or resolved) value must be JSON-encodable; it is what
+  `request_client` returns. A throw answers the call with
+  `PluginClientRequestError(reason="failed")` carrying the message.
+- One call runs your handler in at most one window: a window that returns
+  `request.decline()` (or has no handler for the name: the desktop half is off
+  there) passes it to the next. A terminal running `hermes chat` always
+  declines. Once every window declined, the Python side gets
+  `reason="unanswered"` at once instead of waiting out its deadline. A window
+  that disconnects AFTER receiving the request may still be running it, so the
+  call is not passed on: it ends `reason="unanswered"`.
+- `windowServesProfile` is true when the chat belongs to the (connection,
+  profile) your `ctx.rest` calls go to; `windowShowsSession` is true only when
+  it does AND this window shows the chat. Decline a request whose
+  `windowServesProfile` is false, so a background profile's chat never acts on
+  the foreground profile's data.
+- `signal` aborts when the Python side stops waiting (the turn was stopped or
+  the deadline passed), or when this window switches to another profile or
+  gateway (`ctx.rest` would then reach the new one); its answer is no longer
+  read, so stop the work and check `signal.aborted` before each `ctx.rest` write.
+- No answer at all (no window attached, every one declined, the turn stopped,
+  the deadline passed) is `reason="unanswered"` on the Python side. The request
+  is never replayed to a window that reconnects.
 
 #### Pushing events to your desktop half
 
@@ -67118,6 +67274,28 @@ session that was mid-turn when the drain timeout fired. Reasons:
 - `"restart_interrupted"` — crash recovery of a marked, unreplied turn (from `recover_interrupted_turns`)
 
 All three reasons are in `_AUTO_RESUME_REASONS` and eligible for startup auto-resume.
+
+A turn whose adapter reports `reply_is_private(event)` gets neither marker, and its final is
+not ledgered. Today that is a Slack native slash command in a channel. Its private lane (the
+command's `response_url`) does not survive the process, while the ledger sweep and auto-resume
+deliver through the public lane. Such a turn is not recovered through these paths after a
+restart; the user runs the command again. The check judges the turn running now: an in-band
+follow-up run in the opener's task, and for the outer final of a queued chain its last turn.
+A follow-up with no event of its own (a late `/steer`, interrupt text) is judged by the event the
+runner resolves for it (`_follow_up_turn_event`), the one its processing hook binds.
+A private turn starts only once no marker stands for its session (`_private_turn_may_start`):
+in-band, the opener's marker is cleared first; a fresh turn clears a stale stored one. If every
+clear write fails, an in-band follow-up goes back to the queue head and the opener keeps its
+token; a fresh turn does not start and replies with the history-unavailable notice. A private
+follow-up also goes back to the queue once a shutdown is under way after a public opener, which
+may already be marked. A normal follow-up run in-band after a private turn gets no marker: until
+its own input is stored the transcript's unanswered tail is the private turn's input, so it is
+not recovered after an unclean restart. From the in-band hand-off on, the shutdown resume mark
+takes the same verdict as the marker. These are the paths covered: the active-turn marker, the
+shutdown resume mark and the delivery ledger. Native session-queue admissions replayed at boot
+do not consult this check. A row the session drain runs is judged by its invocation's owner in
+`_admission_raw` (its event is rebuilt with no `raw_message`); a row recovered after a restart has
+none and is judged public.
 
 ### Auto-Resume on Next Access
 
@@ -74530,6 +74708,41 @@ listens for the event frame of type `plugin.<plugin_id>.pane.changed`:
   `x-canonical-namespaces` in the OpenRPC document): params are an open object with an optional
   `session_id`, and the result is whatever JSON your handler returns.
 
+### Asking your desktop half
+
+The reverse direction: a tool (or any code running for a session) asks the desktop half of the
+same plugin to act and waits for its answer. `ctx.request_client(session_id, name, payload=None, *,
+timeout=60)` sends a `plugin.request` server request to the windows viewing `session_id`, one at a
+time until one answers, so the handler runs in at most one window; the desktop half answers it with `ctx.onRequest(name, handler)`
+([Desktop Plugin SDK](https://hermesagent.com/docs/developer-guide/desktop-plugin-sdk#plugin-requests)).
+
+```python
+from hermes_cli.plugin_rpc import PluginClientRequestError
+
+def canvas_tool(args, *, session_id=None, **_):
+    try:
+        result = ctx.request_client(session_id, "canvas.run", {"script": args["script"]}, timeout=120)
+    except PluginClientRequestError as exc:
+        return json.dumps({"error": str(exc), "reason": exc.reason})
+    return json.dumps(result)
+```
+
+- It returns the JSON value the handler returned, or raises `PluginClientRequestError`:
+  `reason == "unanswered"` when no window answered (none attached, every attached one declined or has
+  the desktop half off, the turn was stopped, or `timeout` passed; once every viewer declined it raises
+  at once) and `reason == "failed"` when the handler threw (the message is its error). There is no
+  fallback value. Under `plugins.isolation: host` the same class and `reason` reach your code.
+- It blocks the calling thread; call it from a tool handler or a worker thread, never from the gateway
+  loop. A stop (Ctrl+C, the Stop button) ends the wait at once. `timeout` is in seconds, at most 600.
+- `name` is a bare dotted name like `register_rpc`'s, `payload` any JSON value. Your plugin id is
+  stamped on the request, so it reaches only your own desktop half.
+- The session is looked up like `emit_to_session`'s (the conversation id or its agent's current id), on
+  a gateway that owns sessions; with no window to ask (a `hermes chat` terminal declines, cron, a
+  `dashboard.turn_isolation` compute child) the call raises `reason == "unanswered"` at once.
+- The request is never replayed to a window that reconnects, so one call never runs the handler twice.
+- The payload and the answer travel as plain JSON, `plugins.isolation: host` included: a dict whose keys
+  look like the host wire's own tags (`__record__`) arrives unchanged.
+
 **Security.** A plugin method gets the same gate as a plugin slash command on that gateway: the connection
 needs the `session:control` capability, and a call that names a `session_id` must pass that session's
 authorization (the right agent, the owner of a local session, a superseded conversation is read-only).
@@ -75990,6 +76203,7 @@ with a name allows that one name only.
 | `tools.skill_usage` | `read_skill_name` | plugins/index.md § Read the skill catalog |
 | `gateway.session_context` | `get_session_env` | plugins/index.md § platform plugins: read session identity through the task-local context |
 | `agent.redact` | `redact_sensitive_text` | plugin-llm-access.md § From the plugin's frontend: a plugin RPC method (`force=True` where secrets must never leave) |
+| `hermes_cli.plugin_rpc` | `PluginClientRequestError` | developer-guide/plugins/index.md § Asking your desktop half (ctx.request_client) |
 | `hermes_cli.plugin_session` | `session_client` | user-guide/features/plugins.md § Plugin code inside the gateway: which client created the session |
 | `hermes_cli.plugin_session` | `turn_client` | user-guide/features/plugins.md § Plugin code inside the gateway: which client sent the turn and who is attached |
 | `hermes_cli.plugin_session` | `turn_origin` | user-guide/features/plugins.md § Plugin code inside the gateway: which client sent the turn and who is attached |
@@ -77937,7 +78151,7 @@ session/agent names, paths and setting values never leave.
 | `hermes.desktop.action_use` | action (the app's built-in command/keybinding ids plus a few named buttons; plugin commands and numbered slot shortcuts are `other`, collapsed in the app before anything is kept), via (`click`/`shortcut`/`palette`/`menu`/`state`), count bucket | Which buttons and commands people press, and how: aggregated in the app per agent and reported once per finished day (no per-press rows). The row lands in the period of the day it describes, not the day it was sent; each day is recorded once per agent however many windows or backend restarts report it, and a day older than 8 days is dropped. |
 | `hermes.desktop.mode_use` | mode (`sessions`/`bots`), active-minutes bucket, messages-sent bucket, agent-count bucket | How Desktop time splits between the Agents view and regular Sessions. One row per mode used that day, in that day's period (same once-per-agent-per-day latch as `action_use`); active time sums gaps between interactions of up to 5 minutes. |
 | `hermes.desktop.friction` | kind (`notice_dismissed`, `error_toast`, `renderer_crash`, `backend_disconnect`, `slow_frame`), detail (notice id, error category, crash reason, drop reason, frame-duration bucket) | What gets in the way. Error toasts carry only their code-defined category; renderer crashes are recorded by the app shell only when the crashed window's own agent collects, and reported by a window of that agent after it comes back; slow frames are long frames while the window is visible, capped per day. |
-| `hermes.desktop.long_frames.sum` | frame bucket (`50ms_to_100ms`, `100ms_to_250ms`, `250ms_to_1s`, `1s_to_5s`, `gte_5s`, or `none`), visible-minutes bucket | How often the Desktop window stutters. Every long animation frame (50 ms or more, as the browser reports them) while the window is visible is counted in the app per agent and reported once per finished day on its own call, so a backend that predates it still takes the day's other reports (same once-per-agent-per-day latch as `action_use`, kept separately). The value is the day's frame count in that bucket, never capped; each row carries the day's visible time so a rate is computable, and a visible day with no long frames reports one `none` row. |
+| `hermes.desktop.long_frames.sum` | frame bucket (`50ms_to_100ms`, `100ms_to_250ms`, `250ms_to_1s`, `1s_to_5s`, `gte_5s`, or `none`), visible-minutes bucket, desktop OS (`windows`, `macos`, `linux`; left off when the app cannot tell) | How often the Desktop window stutters. Every long animation frame (50 ms or more, as the browser reports them) while the window is visible is counted in the app per agent and reported once per finished day on its own call, so a backend that predates it still takes the day's other reports (same once-per-agent-per-day latch as `action_use`, kept separately). The value is the day's frame count in that bucket, never capped; each row carries the day's visible time so a rate is computable, and a visible day with no long frames reports one `none` row. The desktop OS is the one the window ran on, read in the app: the package's OS family is the backend's, which differs when the app drives a remote, SSH or cloud backend. It is the same three values the OS family already takes, so it adds no new kind of data. |
 | `hermes.desktop.connections` | saved-connection count buckets (total including the local one, SSH, remote URL, Hermes Cloud), distinct-backends bucket (saved connections that report the same backend install count once), connections-used bucket, used yes/no per type (`local`, `ssh`, `remote`, `cloud`), primary connection type, launch mode (`primary`/`last_used`), remote sign-in (`token`/`oauth`/`mixed`/`none`), Cloud source (`synced`/`manual`/`mixed`/`none`), access headers yes/no | How many machines a Desktop connects to and of which type, and which types it actually used that day (a connection counts as used when the user interacted with the app while bound to it with collection on; a window left open but untouched does not). Kept in the app as ONE record per Desktop (not per agent), so a Desktop on three machines is counted once. Each finished day is pinned to the first opted-in agent it is sent through and retried only there (a pin outlives that agent turning off; the day then expires), so a lost reply never reaches a second backend (that agent's per-day latch, kept separately from `action_use`, absorbs the retry). The saved counts describe the whole Desktop's saved connections and are read when the day is reported. A day keeps only the use and outcomes agents contributed while their collection was on; an agent reading or turning collection off, being renamed then turned off, or being deleted removes its part, and outcomes noted while the bound agent is off, undecided or unreadable are dropped. Never a connection label, host, URL, user, key path or id. |
 | `hermes.desktop.connection_switch` | connection type, trigger (`launch` = the saved connection restored at app start, `switch` = the user picked another), outcome (`ok`, `failed_dial`, `failed_sign_in`, `failed_activate`, `timed_out`), count bucket | Whether connecting to each type of machine works. The outcome names the stage that failed: `failed_dial` = opening the connection (an SSH or token sign-in rejection lands here, as does a launch restore the app gave up on because the machine was reported down), `failed_sign_in` = the sign-in check only OAuth remote and Cloud connections run, `failed_activate` = connected but never became the active machine, `timed_out` = any stage ran out of time. Counted in the app per finished day with `hermes.desktop.connections` and sent with it; a pick the user abandons or a newer pick supersedes is not counted. |
 | `hermes.desktop.dislike` | signal (`quick_close`, `cancelled`, `setting_off_default`, `rage_click`, `undo`, `feature_disabled`), target, setting, direction | Signals that a feature is unwanted: a pane closed within 5s of opening, a dialog/flow backed out of, a setting moved to or away from its default (the key only; the backend compares the saved value to the default itself), three clicks on one control within a second, an undo, a shipped feature switched off. Capped per signal per day. |
@@ -90926,8 +91140,13 @@ transport, like the native app. The serving Webapp retains the SSH terminal acro
 disconnects; its selected machine and agent remain the attachment scope. The shell uses the
 remote SSH login environment, not a same-named agent on the Webapp host. Removing or
 re-pointing the saved connection ends its terminals. The remote `serve --isolated` does not
-need Webapp enabled. For an HTTP machine connection, the remote must itself provide the
-Webapp host-terminal service; a plain `serve` or gateway listener does not expose host shells.
+need Webapp enabled.
+
+A `hermes serve` backend and the gateway's own listener also serve their host terminal, to the
+same callers the listener already authorizes: signed-in callers behind the sign-in gate, or local
+callers on a loopback bind. An unauthenticated `--insecure` bind opens none. Native Desktop uses this
+for terminals on URL and Cloud machines (see
+[Agents across machines](https://hermesagent.com/docs/user-guide/multi-connection-desktop#agents-across-gateways)).
 
 The bundle's npm dependencies install into `.build/webapp-workspace` in the checkout, separately from
 the native Desktop, and reinstall only when the lockfile changes. With lazy installs disabled, a plain
@@ -106426,6 +106645,19 @@ The union roster is what multi-machine surfaces (and the built-in
   remote primary, **This device** is kept connected too when Hermes is
   installed here, so its local gateway starts with Desktop. Terminals and
   running work on a machine keep going when you pick another one.
+- **Terminals run on the machine you pick.** A new terminal opens on the
+  machine in front (the remote one when a remote is active); the chevron
+  beside **+** in the terminal rail, or a right-click on **+**, opens one on
+  This device or any other saved machine. Every tab on another machine carries
+  that machine's name, and once tabs run on more than one machine This device
+  tabs are named too. A tab keeps its machine for good. On an SSH machine the
+  shell is a login shell over that SSH connection. On a URL or Cloud machine it
+  is that gateway's own host terminal: the shell runs as the remote gateway's
+  user under its `terminal` settings, opened with a one-use ticket that the
+  connection's own sign-in mints and the socket presents outside its URL. A
+  remote whose Hermes predates host terminals says so in the tab instead of
+  opening a shell here. Removing a machine closes its terminals and ends their
+  shells on it first.
 - Opening an agent dials **its own machine** — chats, sessions, and memory
   live on the machine that owns the agent, exactly as if you were using
   that instance directly.
