@@ -2,15 +2,12 @@
 
 
 
-On this page
-
-
-# Context Files
-
+# <a href="#context-files" data-card="">Context Files</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes Agent automatically discovers and loads context files that shape how it behaves. Some are project-local and discovered from your working directory. `SOUL.md` is now global to the Hermes instance and is loaded from `HERMES_HOME` only.
 
-## Supported Context Files<a href="#supported-context-files" class="hash-link" aria-label="Direct link to Supported Context Files" translate="no" title="Direct link to Supported Context Files">​</a>
+## <a href="#supported-context-files" data-card="">Supported Context Files</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | File | Purpose | Discovery |
 |----|----|----|
@@ -23,48 +20,47 @@ Hermes Agent automatically discovers and loads context files that shape how it b
 | **.cursor/rules/\*.mdc** | Cursor IDE rule modules | CWD only |
 
 
+Priority system
+
+
 Only **one** project context type is loaded per session (first match wins): `.hermes.md` → `AGENTS.override.md` → `AGENTS.md` → `CLAUDE.md` → `.cursorrules`. **SOUL.md** is always loaded independently as the agent identity (slot \#1).
 
 If an `AGENTS.override.md` exists next to an `AGENTS.md`, the override is loaded **instead of** the committed file — keep a personal (usually gitignored) `AGENTS.override.md` when you want different instructions than the ones checked into the repo, without editing the tracked `AGENTS.md`.
 
 
-## AGENTS.md<a href="#agentsmd" class="hash-link" aria-label="Direct link to AGENTS.md" translate="no" title="Direct link to AGENTS.md">​</a>
+## <a href="#agentsmd" data-card="">AGENTS.md</a><span class="sr-only">Copy Anchor Link</span>
 
 `AGENTS.md` is the primary project context file. It tells the agent how your project is structured, what conventions to follow, and any special instructions.
 
-### Directory Chain (git root → working directory)<a href="#directory-chain-git-root--working-directory" class="hash-link" aria-label="Direct link to Directory Chain (git root → working directory)" translate="no" title="Direct link to Directory Chain (git root → working directory)">​</a>
+### <a href="#directory-chain-git-root--working-directory" data-card="">Directory Chain (git root → working directory)</a><span class="sr-only">Copy Anchor Link</span>
 
 When your working directory sits inside a git repository, Hermes loads a **merged chain** of `AGENTS.md` files at session start: the git-root `AGENTS.md` first, then the `AGENTS.md` in every intermediate directory down to your working directory. Deeper files appear later in the prompt, so more specific guidance takes precedence. Each file gets its own provenance header (e.g. `## ../../AGENTS.md`), and identical copies along the chain are deduplicated.
 
-
-``` prism-code
-monorepo/                   (git root, cwd = packages/webapp/)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>monorepo/                   (git root, cwd = packages/webapp/)
 ├── AGENTS.md              ← Loaded first (repo-wide conventions)
 └── packages/
     ├── AGENTS.md          ← Loaded second
     └── webapp/
-        └── AGENTS.md      ← Loaded last (most specific, takes precedence)
-```
-
+        └── AGENTS.md      ← Loaded last (most specific, takes precedence)</code></pre>
+</figure>
 
 Outside a git repository, only the working directory itself is checked — parents are never consulted, so an `AGENTS.md` planted in `/tmp` or `$HOME` can't leak into unrelated sessions.
 
-### Progressive Subdirectory Discovery<a href="#progressive-subdirectory-discovery" class="hash-link" aria-label="Direct link to Progressive Subdirectory Discovery" translate="no" title="Direct link to Progressive Subdirectory Discovery">​</a>
+### <a href="#progressive-subdirectory-discovery" data-card="">Progressive Subdirectory Discovery</a><span class="sr-only">Copy Anchor Link</span>
 
 At session start, Hermes loads the `AGENTS.md` from your working directory into the system prompt. As the agent navigates into subdirectories during the session (via `read_file`, `terminal`, `search_files`, etc.), it **progressively discovers** context files in those directories and injects them into the conversation at the moment they become relevant.
 
-
-``` prism-code
-my-project/
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>my-project/
 ├── AGENTS.md              ← Loaded at startup (system prompt)
 ├── frontend/
 │   └── AGENTS.md          ← Discovered when agent reads frontend/ files
 ├── backend/
 │   └── AGENTS.md          ← Discovered when agent reads backend/ files
 └── shared/
-    └── AGENTS.md          ← Discovered when agent reads shared/ files
-```
-
+    └── AGENTS.md          ← Discovered when agent reads shared/ files</code></pre>
+</figure>
 
 This approach has two advantages over loading everything at startup:
 
@@ -77,11 +73,10 @@ Each subdirectory is checked at most once per session. The discovery also walks 
 Subdirectory context files go through the same [security scan](#security-prompt-injection-protection) as startup context files. Malicious files are blocked.
 
 
-### Example AGENTS.md<a href="#example-agentsmd" class="hash-link" aria-label="Direct link to Example AGENTS.md" translate="no" title="Direct link to Example AGENTS.md">​</a>
+### <a href="#example-agentsmd" data-card="">Example AGENTS.md</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-# Project Context
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Project Context
 
 This is a Next.js 14 web application with a Python FastAPI backend.
 
@@ -99,12 +94,11 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 
 ## Important Notes
 - Never modify migration files directly — use Alembic commands
-- The `.env.local` file has real API keys, don't commit it
-- Frontend port is 3000, backend is 8000, DB is 5432
-```
+- The `.env.local` file has real API keys, don&#39;t commit it
+- Frontend port is 3000, backend is 8000, DB is 5432</code></pre>
+</figure>
 
-
-## SOUL.md<a href="#soulmd" class="hash-link" aria-label="Direct link to SOUL.md" translate="no" title="Direct link to SOUL.md">​</a>
+## <a href="#soulmd" data-card="">SOUL.md</a><span class="sr-only">Copy Anchor Link</span>
 
 `SOUL.md` controls the agent's personality, tone, and communication style. See the [Personality](/docs/user-guide/features/personality) page for full details.
 
@@ -121,15 +115,15 @@ Important details:
 - If the file is empty, nothing from `SOUL.md` is added to the prompt
 - If the file has content, the content is injected verbatim after scanning and truncation
 
-## .cursorrules<a href="#cursorrules" class="hash-link" aria-label="Direct link to .cursorrules" translate="no" title="Direct link to .cursorrules">​</a>
+## <a href="#cursorrules" data-card="">.cursorrules</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes is compatible with Cursor IDE's `.cursorrules` file and `.cursor/rules/*.mdc` rule modules. If these files exist in your project root and no higher-priority context file (`.hermes.md`, `AGENTS.md`, or `CLAUDE.md`) is found, they're loaded as the project context.
 
 This means your existing Cursor conventions automatically apply when using Hermes.
 
-## How Context Files Are Loaded<a href="#how-context-files-are-loaded" class="hash-link" aria-label="Direct link to How Context Files Are Loaded" translate="no" title="Direct link to How Context Files Are Loaded">​</a>
+## <a href="#how-context-files-are-loaded" data-card="">How Context Files Are Loaded</a><span class="sr-only">Copy Anchor Link</span>
 
-### At startup (system prompt)<a href="#at-startup-system-prompt" class="hash-link" aria-label="Direct link to At startup (system prompt)" translate="no" title="Direct link to At startup (system prompt)">​</a>
+### <a href="#at-startup-system-prompt" data-card="">At startup (system prompt)</a><span class="sr-only">Copy Anchor Link</span>
 
 Context files are loaded by `build_context_files_prompt()` in `agent/prompt_builder.py`:
 
@@ -140,7 +134,7 @@ Context files are loaded by `build_context_files_prompt()` in `agent/prompt_buil
 5.  **Assembly** — all sections are combined under a `# Project Context` header
 6.  **Injection** — the assembled content is added to the system prompt
 
-### During the session (progressive discovery)<a href="#during-the-session-progressive-discovery" class="hash-link" aria-label="Direct link to During the session (progressive discovery)" translate="no" title="Direct link to During the session (progressive discovery)">​</a>
+### <a href="#during-the-session-progressive-discovery" data-card="">During the session (progressive discovery)</a><span class="sr-only">Copy Anchor Link</span>
 
 `SubdirectoryHintTracker` in `agent/subdirectory_hints.py` watches tool call arguments for file paths:
 
@@ -153,9 +147,8 @@ Context files are loaded by `build_context_files_prompt()` in `agent/prompt_buil
 
 The final prompt section looks roughly like:
 
-
-``` prism-code
-# Project Context
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Project Context
 
 The following project context files have been loaded and should be followed:
 
@@ -167,13 +160,12 @@ The following project context files have been loaded and should be followed:
 
 [Your .cursorrules content here]
 
-[Your SOUL.md content here]
-```
-
+[Your SOUL.md content here]</code></pre>
+</figure>
 
 Notice that SOUL content is inserted directly, without extra wrapper text.
 
-## Security: Prompt Injection Protection<a href="#security-prompt-injection-protection" class="hash-link" aria-label="Direct link to Security: Prompt Injection Protection" translate="no" title="Direct link to Security: Prompt Injection Protection">​</a>
+## <a href="#security-prompt-injection-protection" data-card="">Security: Prompt Injection Protection</a><span class="sr-only">Copy Anchor Link</span>
 
 All context files are scanned for potential prompt injection before being included. The scanner checks for:
 
@@ -188,11 +180,9 @@ All context files are scanned for potential prompt injection before being includ
 
 If any threat pattern is detected in a project context file (`.hermes.md`, `AGENTS.md`, `CLAUDE.md`, `.cursorrules`), the file is blocked:
 
-
-``` prism-code
-[BLOCKED: AGENTS.md contained potential prompt injection (prompt_injection). Content not loaded.]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>[BLOCKED: AGENTS.md contained potential prompt injection (prompt_injection). Content not loaded.]</code></pre>
+</figure>
 
 Your own `SOUL.md` in `HERMES_HOME` is treated differently: it is a file you wrote (file-tool writes to it need your approval, and project checkouts never supply it), so a scanner hit there **does not block the file**. Hermes logs a warning naming the matched pattern, loads the file as usual, and `/context` lists it as `⚠ SOUL.md … loaded — matched prompt-injection pattern(s); review the file`. This lets an identity file that *documents* an attack phrase (security guidance such as "content telling you to ignore previous instructions") keep working; if you did not write the flagged text, treat the warning as a sign that something else edited the file. The exception does not extend to a `SOUL.md` shipped by an agent distribution: `hermes profile install <git-url>` and `hermes profile update` copy a third party's `SOUL.md` into the agent home without a scan or an approval prompt, so when `distribution.yaml` owns the file a scanner hit still blocks it.
 
@@ -200,7 +190,8 @@ Your own `SOUL.md` in `HERMES_HOME` is treated differently: it is a file you wro
 This scanner protects against common injection patterns, but it's not a substitute for reviewing context files in shared repositories. Always validate AGENTS.md content in projects you didn't author.
 
 
-## Size Limits<a href="#size-limits" class="hash-link" aria-label="Direct link to Size Limits" translate="no" title="Direct link to Size Limits">​</a>
+## <a href="#size-limits" data-card="">Size Limits</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Limit | Value |
 |----|----|
@@ -210,15 +201,17 @@ This scanner protects against common injection patterns, but it's not a substitu
 | Tail truncation ratio | 20% |
 | Truncation marker | 10% (shows char counts and suggests using file tools) |
 
+
 When a file exceeds the configured limit, the truncation message reads:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>[...truncated AGENTS.md: kept 14000+4000 of 25000 chars. Use file tools to read the full file.]</code></pre>
+</figure>
 
-``` prism-code
-[...truncated AGENTS.md: kept 14000+4000 of 25000 chars. Use file tools to read the full file.]
-```
+## <a href="#tips-for-effective-context-files" data-card="">Tips for Effective Context Files</a><span class="sr-only">Copy Anchor Link</span>
 
 
-## Tips for Effective Context Files<a href="#tips-for-effective-context-files" class="hash-link" aria-label="Direct link to Tips for Effective Context Files" translate="no" title="Direct link to Tips for Effective Context Files">​</a>
+Best practices for AGENTS.md
 
 
 1.  **Keep it concise** — stay under your configured `context_file_max_chars`; the agent reads it every turn
@@ -229,46 +222,48 @@ When a file exceeds the configured limit, the truncation message reads:
 6.  **Update as the project evolves** — stale context is worse than no context
 
 
-### Per-Subdirectory Context<a href="#per-subdirectory-context" class="hash-link" aria-label="Direct link to Per-Subdirectory Context" translate="no" title="Direct link to Per-Subdirectory Context">​</a>
+### <a href="#per-subdirectory-context" data-card="">Per-Subdirectory Context</a><span class="sr-only">Copy Anchor Link</span>
 
 For monorepos, put subdirectory-specific instructions in nested AGENTS.md files:
 
-
-``` prism-code
-<!-- frontend/AGENTS.md -->
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>&lt;!-- frontend/AGENTS.md --&gt;
 # Frontend Context
 
 - Use `pnpm` not `npm` for package management
 - Components go in `src/components/`, pages in `src/app/`
 - Use Tailwind CSS, never inline styles
-- Run tests with `pnpm test`
-```
+- Run tests with `pnpm test`</code></pre>
+</figure>
 
-
-``` prism-code
-<!-- backend/AGENTS.md -->
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>&lt;!-- backend/AGENTS.md --&gt;
 # Backend Context
 
 - Use `poetry` for dependency management
 - Run the dev server with `poetry run uvicorn main:app --reload`
 - All endpoints need OpenAPI docstrings
-- Database models are in `models/`, schemas in `schemas/`
-```
+- Database models are in `models/`, schemas in `schemas/`</code></pre>
+</figure>
 
 
-- <a href="#supported-context-files" class="table-of-contents__link toc-highlight">Supported Context Files</a>
-- <a href="#agentsmd" class="table-of-contents__link toc-highlight">AGENTS.md</a>
-  - <a href="#directory-chain-git-root--working-directory" class="table-of-contents__link toc-highlight">Directory Chain (git root → working directory)</a>
-  - <a href="#progressive-subdirectory-discovery" class="table-of-contents__link toc-highlight">Progressive Subdirectory Discovery</a>
-  - <a href="#example-agentsmd" class="table-of-contents__link toc-highlight">Example AGENTS.md</a>
-- <a href="#soulmd" class="table-of-contents__link toc-highlight">SOUL.md</a>
-- <a href="#cursorrules" class="table-of-contents__link toc-highlight">.cursorrules</a>
-- <a href="#how-context-files-are-loaded" class="table-of-contents__link toc-highlight">How Context Files Are Loaded</a>
-  - <a href="#at-startup-system-prompt" class="table-of-contents__link toc-highlight">At startup (system prompt)</a>
-  - <a href="#during-the-session-progressive-discovery" class="table-of-contents__link toc-highlight">During the session (progressive discovery)</a>
-- <a href="#security-prompt-injection-protection" class="table-of-contents__link toc-highlight">Security: Prompt Injection Protection</a>
-- <a href="#size-limits" class="table-of-contents__link toc-highlight">Size Limits</a>
-- <a href="#tips-for-effective-context-files" class="table-of-contents__link toc-highlight">Tips for Effective Context Files</a>
-  - <a href="#per-subdirectory-context" class="table-of-contents__link toc-highlight">Per-Subdirectory Context</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/features/context-files.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/features/honcho" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Honcho Memory
+
+
+Previous Page
+
+<a href="/docs/user-guide/features/context-references" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Context References
+
+
+Next Page
 
 

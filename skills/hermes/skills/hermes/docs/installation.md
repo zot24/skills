@@ -2,23 +2,22 @@
 
 
 
-On this page
-
-
-# Installation
-
+# <a href="#installation" data-card="">Installation</a><span class="sr-only">Copy Anchor Link</span>
 
 Get Hermes Agent up and running in under two minutes!
+
+
+Platform Support
 
 
 For the full platform support matrix (which OSes, distribution methods, and platform-gated features are supported), see **[Platform Support](/docs/getting-started/platform-support)**.
 
 
-## Quick Install<a href="#quick-install" class="hash-link" aria-label="Direct link to Quick Install" translate="no" title="Direct link to Quick Install">​</a>
+## <a href="#quick-install" data-card="">Quick Install</a><span class="sr-only">Copy Anchor Link</span>
 
-### Desktop packages on macOS, Windows, and Linux<a href="#desktop-packages-on-macos-windows-and-linux" class="hash-link" aria-label="Direct link to Desktop packages on macOS, Windows, and Linux" translate="no" title="Direct link to Desktop packages on macOS, Windows, and Linux">​</a>
+### <a href="#desktop-packages-on-macos-windows-and-linux" data-card="">Desktop packages on macOS, Windows, and Linux</a><span class="sr-only">Copy Anchor Link</span>
 
-Download the macOS or Windows package from the <a href="https://hermesagent.com/" target="_blank" rel="noopener noreferrer">Hermes website</a>. Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. Until one does, install Hermes on Linux with [`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with `scripts/build-bundle.sh` (see the <a href="https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md" target="_blank" rel="noopener noreferrer">desktop build guide</a>). A local build is a one-off commit build: its CLI command is `hermes-<short-sha>`, and it does not update itself.
+Download the macOS or Windows package from the <a href="https://hermesagent.com/" target="_blank" rel="noreferrer noopener">Hermes website</a>. Linux AppImages are built on canary and opt-in `--with linux` stable releases, but no download page lists them yet. Until one does, install Hermes on Linux with [`install.sh`](#linux--macos--wsl2), or build an AppImage yourself with `scripts/build-bundle.sh` (see the <a href="https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/BUILDING.md" target="_blank" rel="noreferrer noopener">desktop build guide</a>). A local build is a one-off commit build: its CLI command is `hermes-<short-sha>`, and it does not update itself.
 
 - **Windows (Windows 11 22H2 / `10.0.22621.0` or later, x64 or ARM64):** install from the Microsoft Store, or download the `.appinstaller` file and open it with Windows App Installer to install the signed MSIX bundle and register its update source. Microsoft Store packages have separate Store ownership.
 - **macOS (macOS 13 Ventura or later, Apple Silicon `arm64`):** open the DMG, then copy `Hermes Agent.app` to Applications. The ZIP artifact carries the signed app used by the in-app updater.
@@ -31,46 +30,43 @@ A `Hermes-Setup` bootstrap installer is different: it downloads a source install
 There is no separate remote-only Desktop download. To use Desktop with a Hermes backend on another machine, install one of the packages above and connect it from **Settings → Machines**; see [Connecting to a remote backend](/docs/user-guide/desktop#connecting-to-a-remote-backend).
 
 
+Desktop bundle OS requirements and fallbacks
+
+
 - **macOS Desktop Bundle:** requires **macOS 13 Ventura or later on Apple Silicon (`arm64`)**. Intel (x86_64) Macs and macOS 12 Monterey or earlier are not supported by the desktop bundle — use the [CLI / source installer (`install.sh`)](#linux--macos--wsl2) below.
 - **Windows Desktop Bundle (Microsoft Store & `.appinstaller` MSIX):** requires **Windows 11 22H2 or later (`10.0.22621.0`)**, x64 or ARM64. On Windows 10 or Windows 11 earlier than 22H2, use the [Windows source installer (`install.ps1`)](#windows-native) below or [WSL2](/docs/user-guide/windows-wsl-quickstart).
 - **Linux Desktop AppImage:** requires **Ubuntu 22.04 / Debian 12 (`glibc 2.35+`)** on `x86_64` (CUDA/ROCm local engines need `glibc 2.38+`) or **Ubuntu 24.04 / Debian 13 (`glibc 2.39+`)** on `arm64`, with FUSE (`libfuse2` / FUSE 3) or `--appimage-extract-and-run`. Under `--appimage-extract-and-run` the app runs from a temporary extraction that is deleted when it quits (unless `NO_CLEANUP` is set), so CLI links and the background gateway stop working then. Older glibc systems, musl distros, and headless servers use [`install.sh`](#linux--macos--wsl2) below.
 
 
-### Without Hermes Desktop:<a href="#without-hermes-desktop" class="hash-link" aria-label="Direct link to Without Hermes Desktop:" translate="no" title="Direct link to Without Hermes Desktop:">​</a>
+### <a href="#without-hermes-desktop" data-card="">Without Hermes Desktop:</a><span class="sr-only">Copy Anchor Link</span>
 
 For a command-line only install without Hermes Desktop, run:
 
-#### Linux / macOS / WSL2<a href="#linux--macos--wsl2" class="hash-link" aria-label="Direct link to Linux / macOS / WSL2" translate="no" title="Direct link to Linux / macOS / WSL2">​</a>
+#### <a href="#linux--macos--wsl2" data-card="">Linux / macOS / WSL2</a><span class="sr-only">Copy Anchor Link</span>
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>curl -fsSL https://hermesagent.com/install.sh | bash</code></pre>
+</figure>
 
-``` prism-code
-curl -fsSL https://hermesagent.com/install.sh | bash
-```
-
-
-#### Windows (native)<a href="#windows-native" class="hash-link" aria-label="Direct link to Windows (native)" translate="no" title="Direct link to Windows (native)">​</a>
+#### <a href="#windows-native" data-card="">Windows (native)</a><span class="sr-only">Copy Anchor Link</span>
 
 Run in powershell:
 
-
-``` prism-code
-iex (irm https://hermesagent.com/install.ps1) 
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>iex (irm https://hermesagent.com/install.ps1) </code></pre>
+</figure>
 
 If you want to install & run Hermes Desktop after a command-line only install, simply run
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes desktop</code></pre>
+</figure>
 
-``` prism-code
-hermes desktop
-```
-
-
-### Android / Termux<a href="#android--termux" class="hash-link" aria-label="Direct link to Android / Termux" translate="no" title="Direct link to Android / Termux">​</a>
+### <a href="#android--termux" data-card="">Android / Termux</a><span class="sr-only">Copy Anchor Link</span>
 
 Use the [Termux APT package](/docs/getting-started/termux) on aarch64 Android devices. Configure its signed repository before running `pkg install hermes-agent`. The desktop/server scripts are not the Termux installation path.
 
-### What the source installer does<a href="#what-the-source-installer-does" class="hash-link" aria-label="Direct link to What the source installer does" translate="no" title="Direct link to What the source installer does">​</a>
+### <a href="#what-the-source-installer-does" data-card="">What the source installer does</a><span class="sr-only">Copy Anchor Link</span>
 
 The scripts clone the source, bootstrap uv, and delegate dependency preparation to PM. PM provides pinned Python, Node.js, npm, pnpm, ripgrep, and FFmpeg. The source installation selects the `all` Python extra, not every optional extra. PM also installs the browser and computer-use tools by default: a pinned Chromium (Chrome for Testing) that Hermes launches for local browsing, and `cua-driver` (the computer-use driver, on macOS, Windows and glibc Linux). If a download fails, the install still completes and prints the command to retry. The browser driver behind `browser_exec` (browser-harness, the engine of the Browser Use CLI) is a regular Python dependency, so every install, the Desktop app included, already has it. Where PM has no Chromium build (Android/Termux, musl Linux), Hermes uses a system `chromium` on `PATH` instead. Other optional tools use their feature-specific installation paths.
 
@@ -82,7 +78,8 @@ The scripts create a launcher and prepare the data directory. Interactive runs a
 
 On a terminal the scripts show one status line per step and write the output of git, uv and the builds to `logs/install.log` under the Hermes data directory; a failed step prints its last lines and the log path. CI (`CI` or `GITHUB_ACTIONS` set), redirected output, `--verbose` / `-Verbose` or `HERMES_INSTALL_VERBOSE=1` stream everything instead.
 
-#### Install layout<a href="#install-layout" class="hash-link" aria-label="Direct link to Install layout" translate="no" title="Direct link to Install layout">​</a>
+#### <a href="#install-layout" data-card="">Install layout</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Method | Code | CLI entry point | Default user data |
 |----|----|----|----|
@@ -93,43 +90,45 @@ On a terminal the scripts show one status line per step and write the output of 
 | Docker | `/opt/hermes/` | Image entrypoint and `hermes` shim | Mounted `/opt/data/` |
 | Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.hermes/` |
 
+
 `HERMES_HOME` selects user data. The POSIX script's `--dir` selects its source checkout independently. Windows provides `-HermesHome` and `-InstallDir`. Running the POSIX script as root does not select an automatic FHS layout: it uses root's home unless you provide an explicit source path.
 
 PM's tool store and per-install Python generations have separate lifetimes. See [Package management](/docs/reference/package-management) for their locations. Do not remove the data root to repair an application installation.
 
-### After Installation<a href="#after-installation" class="hash-link" aria-label="Direct link to After Installation" translate="no" title="Direct link to After Installation">​</a>
+### <a href="#after-installation" data-card="">After Installation</a><span class="sr-only">Copy Anchor Link</span>
 
 Reload your shell and start chatting:
 
-
-``` prism-code
-source ~/.bashrc   # or: source ~/.zshrc
-hermes             # Start chatting!
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>source ~/.bashrc   # or: source ~/.zshrc
+hermes             # Start chatting!</code></pre>
+</figure>
 
 To reconfigure individual settings later, use the dedicated commands:
 
-
-``` prism-code
-hermes model          # Choose your LLM provider and model
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes model          # Choose your LLM provider and model
 hermes tools          # Configure which tools are enabled
 hermes gateway setup  # Set up messaging platforms
 hermes config set     # Set individual config values
 hermes config get     # Inspect individual config values
-hermes setup          # Or run the full setup wizard to configure everything at once
-```
+hermes setup          # Or run the full setup wizard to configure everything at once</code></pre>
+</figure>
+
+
+Fastest path: Nous Portal
 
 
 One subscription covers 300+ models plus the [Tool Gateway](/docs/user-guide/features/tool-gateway) (web search, image generation, TTS, cloud browser). Skip the per-tool key juggling:
 
-
-``` prism-code
-hermes setup --portal
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes setup --portal</code></pre>
+</figure>
 
 That logs you in, sets Nous as your provider, and turns on the Tool Gateway in one command.
+
+
+Already running Hermes on another machine?
 
 
 You don't need to rebuild your setup from scratch. Restore a full backup with `hermes import` (see [Exporting Hermes to another machine](/docs/reference/faq#exporting-hermes-to-another-machine)), or bring over a single agent with `hermes profile import` (see [Moving a single agent to another machine](/docs/reference/faq#moving-a-single-profile-to-another-machine)). Note that an agent export excludes credentials by design, so an export alone is not a full backup — [`hermes backup` vs `hermes profile export`](/docs/reference/faq#hermes-backup-vs-hermes-profile-export) explains which to use.
@@ -137,7 +136,7 @@ You don't need to rebuild your setup from scratch. Restore a full backup with `h
 
 ------------------------------------------------------------------------
 
-## Prerequisites<a href="#prerequisites" class="hash-link" aria-label="Direct link to Prerequisites" translate="no" title="Direct link to Prerequisites">​</a>
+## <a href="#prerequisites" data-card="">Prerequisites</a><span class="sr-only">Copy Anchor Link</span>
 
 For the POSIX source script, provide Git, curl, tar, and SHA-256 utilities. Windows can bootstrap its pinned Git for Windows archive when Git is absent. The script always downloads its verified uv pin; a uv already on your PATH is never used.
 
@@ -148,18 +147,21 @@ Source builds can require a native compiler and platform development libraries. 
 On glibc Linux, the managed Node.js links `libatomic.so.1`, which minimal Debian, Ubuntu and RHEL-family images do not ship. When the library is missing, the installer and `hermes update` install the distro package (`libatomic1` on apt and zypper, `libatomic` on dnf/yum and apk, `gcc-libs` on pacman). They run the package manager directly as root, or as `sudo -n` otherwise. An interactive run asks for your sudo password once, before installing dependencies. `--non-interactive` runs never prompt. If the install cannot run, the error names the exact command for the package manager it found.
 
 
+Nix users
+
+
 Nix is **no longer an explicitly supported install path** (best-effort only). If you already use Nix (on NixOS, macOS, or Linux), there's a dedicated setup path with a Nix flake, declarative NixOS module, and optional container mode. See the **[Nix & NixOS Setup](/docs/getting-started/nix-setup)** guide.
 
 
 ------------------------------------------------------------------------
 
-## Manual / Developer Installation<a href="#manual--developer-installation" class="hash-link" aria-label="Direct link to Manual / Developer Installation" translate="no" title="Direct link to Manual / Developer Installation">​</a>
+## <a href="#manual--developer-installation" data-card="">Manual / Developer Installation</a><span class="sr-only">Copy Anchor Link</span>
 
 For a source checkout, start with the [PM developer workflow](/docs/reference/package-management#developer-workflow). It covers activation, daily commands, dependency refresh, and current bootstrap limits. [Development Setup](/docs/developer-guide/contributing#development-setup) covers the separate test environment and checks.
 
 ------------------------------------------------------------------------
 
-## Non-Sudo / System Service User Installs<a href="#non-sudo--system-service-user-installs" class="hash-link" aria-label="Direct link to Non-Sudo / System Service User Installs" translate="no" title="Direct link to Non-Sudo / System Service User Installs">​</a>
+## <a href="#non-sudo--system-service-user-installs" data-card="">Non-Sudo / System Service User Installs</a><span class="sr-only">Copy Anchor Link</span>
 
 Run the source installer as the intended service user. Its home, tool store, configuration, and launcher must belong to that user.
 
@@ -167,53 +169,45 @@ Run the source installer as the intended service user. Its home, tool store, con
 
 2.  As the service user, run the regular installer:
 
-    <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    curl -fsSL https://hermesagent.com/install.sh | bash
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>curl -fsSL https://hermesagent.com/install.sh | bash</code></pre>
     </div>
+    </figure>
 
 3.  Add the actual launcher directory to the service user's shell environment:
 
-    <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    export PATH="$HOME/.local/bin:$PATH"
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>export PATH=&quot;$HOME/.local/bin:$PATH&quot;</code></pre>
     </div>
+    </figure>
 
 4.  Run `hermes doctor` from that account. Use the installed wrapper, not a hardcoded `venv/bin/hermes` path.
 
 5.  For a Linux user service that must survive logout, enable lingering as an administrator:
 
-    <div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    sudo loginctl enable-linger SERVICE_USER
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>sudo loginctl enable-linger SERVICE_USER</code></pre>
     </div>
+    </figure>
 
-The current source installer does not run Playwright's `--with-deps` step. Apart from Node.js's `libatomic` (see Prerequisites), it does not install system packages. PM manages tool binaries; the administrator supplies system libraries. A service user without sudo gets the exact `libatomic` command to ask an administrator to run. See [Browser automation](/docs/user-guide/features/browser) and [Messaging Gateway](/docs/user-guide/messaging/).
+The current source installer does not run Playwright's `--with-deps` step. Apart from Node.js's `libatomic` (see Prerequisites), it does not install system packages. PM manages tool binaries; the administrator supplies system libraries. A service user without sudo gets the exact `libatomic` command to ask an administrator to run. See [Browser automation](/docs/user-guide/features/browser) and [Messaging Gateway](/docs/user-guide/messaging).
 
 ------------------------------------------------------------------------
 
-## Troubleshooting<a href="#troubleshooting" class="hash-link" aria-label="Direct link to Troubleshooting" translate="no" title="Direct link to Troubleshooting">​</a>
+## <a href="#troubleshooting" data-card="">Troubleshooting</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Problem | Solution |
 |----|----|
@@ -221,9 +215,10 @@ The current source installer does not run Playwright's `--with-deps` step. Apart
 | `API key not set` | Run `hermes model` to configure your provider, or `hermes config set OPENROUTER_API_KEY your_key` |
 | Missing config after update | Run `hermes config check` then `hermes config migrate` |
 
+
 For more diagnostics, run `hermes doctor` — it will tell you exactly what's missing and how to fix it.
 
-### Symlinked home directories and external storage<a href="#symlinked-home-directories-and-external-storage" class="hash-link" aria-label="Direct link to Symlinked home directories and external storage" translate="no" title="Direct link to Symlinked home directories and external storage">​</a>
+### <a href="#symlinked-home-directories-and-external-storage" data-card="">Symlinked home directories and external storage</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes supports a symlinked `HERMES_HOME` and symlinked home subdirectories, including `hooks`, `skills`, `sessions`, and `logs`. During home initialization, existing directory links are preserved, and permissions on linked directories (and descendants such as `logs/curator`) are left to their owner.
 
@@ -231,22 +226,28 @@ If a link target is missing, inaccessible, or not a directory, initialization st
 
 `hermes doctor` reports these failures as storage problems, not invalid YAML. Keep your existing `config.yaml`; running `hermes setup` is not the repair for an unavailable directory. This is a directory-availability check, not a mount monitor: an existing directory cannot establish that the intended volume is mounted.
 
-## Install method auto-detection<a href="#install-method-auto-detection" class="hash-link" aria-label="Direct link to Install method auto-detection" translate="no" title="Direct link to Install method auto-detection">​</a>
+## <a href="#install-method-auto-detection" data-card="">Install method auto-detection</a><span class="sr-only">Copy Anchor Link</span>
 
 The update owner depends on the running installation, not only its data home. Source checkouts use the managed Git update path. Desktop bundles, Docker, Nix, and Termux packages retain their package owner's update mechanism. `hermes doctor` reports installation provenance. See [Updating & Uninstalling](/docs/getting-started/updating) before changing package-owned files.
 
 
-- <a href="#quick-install" class="table-of-contents__link toc-highlight">Quick Install</a>
-  - <a href="#desktop-packages-on-macos-windows-and-linux" class="table-of-contents__link toc-highlight">Desktop packages on macOS, Windows, and Linux</a>
-  - <a href="#without-hermes-desktop" class="table-of-contents__link toc-highlight">Without Hermes Desktop:</a>
-  - <a href="#android--termux" class="table-of-contents__link toc-highlight">Android / Termux</a>
-  - <a href="#what-the-source-installer-does" class="table-of-contents__link toc-highlight">What the source installer does</a>
-  - <a href="#after-installation" class="table-of-contents__link toc-highlight">After Installation</a>
-- <a href="#prerequisites" class="table-of-contents__link toc-highlight">Prerequisites</a>
-- <a href="#manual--developer-installation" class="table-of-contents__link toc-highlight">Manual / Developer Installation</a>
-- <a href="#non-sudo--system-service-user-installs" class="table-of-contents__link toc-highlight">Non-Sudo / System Service User Installs</a>
-- <a href="#troubleshooting" class="table-of-contents__link toc-highlight">Troubleshooting</a>
-  - <a href="#symlinked-home-directories-and-external-storage" class="table-of-contents__link toc-highlight">Symlinked home directories and external storage</a>
-- <a href="#install-method-auto-detection" class="table-of-contents__link toc-highlight">Install method auto-detection</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/getting-started/installation.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/getting-started/quickstart" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Hermes Agent Quickstart
+
+
+Previous Page
+
+<a href="/docs/getting-started/platform-support" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Platform Support
+
+
+Next Page
 
 

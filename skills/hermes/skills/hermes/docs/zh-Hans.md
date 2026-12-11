@@ -2,10 +2,9 @@
 
 
 
-# Hermes Agent
+# <a href="#hermes-agent" data-card="">Hermes Agent</a><span class="sr-only">复制锚点链接</span>
 
-
-由 <a href="https://nousresearch.com" target="_blank" rel="noopener noreferrer">Nous Research</a> 构建的自我改进 AI 智能体。唯一内置学习循环的智能体——它从经验中创建技能，在使用过程中持续改进，主动提示自身持久化知识，并在会话间不断深化对你的建模。
+由 <a href="https://nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Research</a> 构建的自我改进 AI 智能体。唯一内置学习循环的智能体——它从经验中创建技能，在使用过程中持续改进，主动提示自身持久化知识，并在会话间不断深化对你的建模。
 
 
 <a href="/docs/zh-Hans/getting-started/installation" style="display:inline-block;padding:0.6rem 1.2rem;background-color:#FFD700;color:#07070d;border-radius:8px;font-weight:600;text-decoration:none"></a>
@@ -17,31 +16,28 @@
 在 GitHub 上查看
 
 
-## 安装<a href="#安装" class="hash-link" aria-label="安装的直接链接" translate="no" title="安装的直接链接">​</a>
+## <a href="#安装" data-card="">安装</a><span class="sr-only">复制锚点链接</span>
 
 **Linux / macOS / WSL2**
 
-
-``` prism-code
-curl -fsSL https://hermesagent.com/install.sh | bash
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>curl -fsSL https://hermesagent.com/install.sh | bash</code></pre>
+</figure>
 
 **Windows（原生，PowerShell）** — *早期测试版，[详情 →](/docs/zh-Hans/user-guide/windows-native)*
 
-
-``` prism-code
-iex (irm https://hermesagent.com/install.ps1)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>iex (irm https://hermesagent.com/install.ps1)</code></pre>
+</figure>
 
 请参阅完整的 **[安装指南](/docs/zh-Hans/getting-started/installation)**，了解安装程序的具体操作、按用户与 root 的目录布局以及 Windows 相关说明。
 
-## Hermes Agent 是什么？<a href="#hermes-agent-是什么" class="hash-link" aria-label="Hermes Agent 是什么？的直接链接" translate="no" title="Hermes Agent 是什么？的直接链接">​</a>
+## <a href="#hermes-agent-是什么" data-card="">Hermes Agent 是什么？</a><span class="sr-only">复制锚点链接</span>
 
 它不是绑定在 IDE 上的编程副驾驶，也不是对单一 API 的聊天机器人封装。它是一个**自主智能体**，运行时间越长，能力越强。它可以部署在任何地方——5 美元的 VPS、GPU 集群，或者闲置时几乎零成本的 serverless 基础设施（Daytona、Modal）。在 Telegram 上与它对话，同时让它在你从未亲自 SSH 登录的云端虚拟机上工作。它不依赖你的本地电脑。
 
-## 快速链接<a href="#快速链接" class="hash-link" aria-label="快速链接的直接链接" translate="no" title="快速链接的直接链接">​</a>
+## <a href="#快速链接" data-card="">快速链接</a><span class="sr-only">复制锚点链接</span>
+
 
 |  |  |
 |----|----|
@@ -49,7 +45,7 @@ iex (irm https://hermesagent.com/install.ps1)
 | 📖 **[快速入门教程](/docs/zh-Hans/getting-started/quickstart)** | 第一次对话及值得尝试的核心功能 |
 | 🗺️ **[学习路径](/docs/zh-Hans/getting-started/learning-path)** | 根据你的经验水平找到合适的文档 |
 | ⚙️ **[配置](/docs/zh-Hans/user-guide/configuration)** | 配置文件、提供商、模型及选项 |
-| 💬 **[消息网关](/docs/zh-Hans/user-guide/messaging/)** | 配置 Telegram、Discord、Slack、WhatsApp、Teams 等平台 |
+| 💬 **[消息网关](/docs/zh-Hans/user-guide/messaging)** | 配置 Telegram、Discord、Slack、WhatsApp、Teams 等平台 |
 | 🔧 **[工具与工具集](/docs/zh-Hans/user-guide/features/tools)** | 70+ 内置工具及其配置方式 |
 | 🧠 **[记忆系统](/docs/zh-Hans/user-guide/features/memory)** | 跨会话持续增长的持久记忆 |
 | 📚 **[技能系统](/docs/zh-Hans/user-guide/features/skills)** | 智能体创建并复用的程序性记忆 |
@@ -64,26 +60,30 @@ iex (irm https://hermesagent.com/install.ps1)
 | 🏗️ **[架构](/docs/zh-Hans/developer-guide/architecture)** | 底层工作原理 |
 | ❓ **[常见问题与故障排查](/docs/zh-Hans/reference/faq)** | 常见问题及解决方案 |
 
-## 核心功能<a href="#核心功能" class="hash-link" aria-label="核心功能的直接链接" translate="no" title="核心功能的直接链接">​</a>
 
-- **闭环学习循环** — 智能体管理的记忆，配合定期提示、自主技能创建、使用中的技能自我改进、基于 FTS5 的跨会话召回与 LLM 摘要，以及 <a href="https://github.com/plastic-labs/honcho" target="_blank" rel="noopener noreferrer">Honcho</a> 辩证式用户建模
+## <a href="#核心功能" data-card="">核心功能</a><span class="sr-only">复制锚点链接</span>
+
+- **闭环学习循环** — 智能体管理的记忆，配合定期提示、自主技能创建、使用中的技能自我改进、基于 FTS5 的跨会话召回与 LLM 摘要，以及 <a href="https://github.com/plastic-labs/honcho" target="_blank" rel="noreferrer noopener">Honcho</a> 辩证式用户建模
 - **随处运行，不限于本地** — 6 种终端后端：本地、Docker、SSH、Daytona、Singularity、Modal。Daytona 和 Modal 提供 serverless 持久化——环境闲置时休眠，几乎零成本
 - **在你所在的地方** — CLI、Telegram、Discord、Slack、WhatsApp、Signal、Matrix、Mattermost、Email、SMS、DingTalk、Feishu、WeCom、Weixin、QQ Bot、Yuanbao、BlueBubbles、Home Assistant、Microsoft Teams、Google Chat 等——通过一个网关支持 20+ 平台
-- **由模型训练者构建** — 由 <a href="https://nousresearch.com" target="_blank" rel="noopener noreferrer">Nous Research</a> 创建，该实验室是 Hermes、Nomos 和 Psyche 背后的团队。支持 <a href="https://portal.nousresearch.com" target="_blank" rel="noopener noreferrer">Nous Portal</a>、<a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>、OpenAI 或任意端点
+- **由模型训练者构建** — 由 <a href="https://nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Research</a> 创建，该实验室是 Hermes、Nomos 和 Psyche 背后的团队。支持 <a href="https://portal.nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Portal</a>、<a href="https://openrouter.ai" target="_blank" rel="noreferrer noopener">OpenRouter</a>、OpenAI 或任意端点
 - **定时自动化** — 内置 cron，可向任意平台投递
 - **委托与并行** — 派生隔离的子智能体以并行处理多个工作流。通过 `execute_code` 实现程序化工具调用，将多步骤流水线压缩为单次推理调用
-- **开放标准技能** — 兼容 <a href="https://agentskills.io" target="_blank" rel="noopener noreferrer">agentskills.io</a>。技能可移植、可共享，并通过 Skills Hub 接受社区贡献
+- **开放标准技能** — 兼容 <a href="https://agentskills.io" target="_blank" rel="noreferrer noopener">agentskills.io</a>。技能可移植、可共享，并通过 Skills Hub 接受社区贡献
 - **完整的 Web 控制** — 搜索、提取、浏览、视觉、图像生成、TTS
 - **MCP 支持** — 连接任意 MCP 服务器以扩展工具能力
-- **研究就绪** — 批处理、轨迹导出、基于 Atropos 的 RL 训练。由 <a href="https://nousresearch.com" target="_blank" rel="noopener noreferrer">Nous Research</a> 构建——该实验室是 Hermes、Nomos 和 Psyche 模型背后的团队
+- **研究就绪** — 批处理、轨迹导出、基于 Atropos 的 RL 训练。由 <a href="https://nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Research</a> 构建——该实验室是 Hermes、Nomos 和 Psyche 模型背后的团队
 
-## 面向 LLM 和编程智能体<a href="#面向-llm-和编程智能体" class="hash-link" aria-label="面向 LLM 和编程智能体的直接链接" translate="no" title="面向 LLM 和编程智能体的直接链接">​</a>
+## <a href="#面向-llm-和编程智能体" data-card="">面向 LLM 和编程智能体</a><span class="sr-only">复制锚点链接</span>
 
 本文档的机器可读入口：
 
-- **<a href="/docs/zh-Hans/docs/llms.txt" target="_blank" rel="noopener noreferrer"><code>/llms.txt</code></a>** — 每个文档页面的精选索引，附简短描述。约 17 KB，可安全加载到 LLM 上下文中。
-- **<a href="/docs/zh-Hans/docs/llms-full.txt" target="_blank" rel="noopener noreferrer"><code>/llms-full.txt</code></a>** — 所有文档页面拼接为单一 markdown 文件，支持一次性摄取。约 1.8 MB。
+- **[`/llms.txt`](pathname:///docs/llms.txt)** — 每个文档页面的精选索引，附简短描述。约 17 KB，可安全加载到 LLM 上下文中。
+- **[`/llms-full.txt`](pathname:///docs/llms-full.txt)** — 所有文档页面拼接为单一 markdown 文件，支持一次性摄取。约 1.8 MB。
 
 两个文件同样可通过 `/docs/llms.txt` 和 `/docs/llms-full.txt` 访问。每次部署时全新生成。
+
+
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/zh-Hans/index.mdx" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
 
 

@@ -2,11 +2,7 @@
 
 
 
-On this page
-
-
-# Agents
-
+# <a href="#bot-mode" data-card="">Agents</a><span class="sr-only">Copy Anchor Link</span>
 
 The **Agents** view turns your [Hermes agents](/docs/user-guide/profiles) into a roster of named teammates. Each agent has its own role, model, memory, skills, and avatar; agents run recurring routines, deliberate together in group chats, and message each other directly. Build a specialist agent once and it is there forever, one click away.
 
@@ -18,14 +14,18 @@ The Agents view ships **built into [Hermes Desktop](/docs/user-guide/desktop)** 
 In the Webapp, Agents, Bot Chats, group chats, `@mentions`, and Routines work the same way as in native Desktop. Viewing an **Agent Screen** over the network requires HTTPS (or an SSH tunnel to `127.0.0.1`), and cross-machine agent-to-agent DMs via the client relay require a Desktop window or Webapp tab to stay connected (use [`hermes peer`](#bot-initiated-dms-across-machines-hermes-peer) for always-on headless delivery).
 
 
+An agent is a Hermes home
+
+
 There is no new primitive to learn: an agent **is** an isolated Hermes home — its own config, memory, skills, credentials, and chat history under `~/.hermes/profiles/<name>/`. The Agents view is a UI over that primitive, so everything you do in it is visible from the CLI too: `hermes -p <bot> chat` opens the same agent, and agent routines appear in `hermes cron list`. No core patches, no background daemons, no extra storage.
 
 See [Agents, messaging bots, and subagents](/docs/user-guide/profiles#profiles-agents-and-bots) for how the Agents view relates to messaging bots and delegated subagents.
 
 
-## Coming from the CLI?<a href="#coming-from-profiles" class="hash-link" aria-label="Direct link to Coming from the CLI?" translate="no" title="Direct link to Coming from the CLI?">​</a>
+## <a href="#coming-from-profiles" data-card="">Coming from the CLI?</a><span class="sr-only">Copy Anchor Link</span>
 
 Your agents keep working exactly as they do in the CLI; the Agents view adds the parts the CLI alone does not have:
+
 
 | From the CLI | With the Agents view |
 |----|----|
@@ -34,9 +34,10 @@ Your agents keep working exactly as they do in the CLI; the Agents view adds the
 | Agents never talk to each other | Agents [message each other](#bot-to-bot-messaging) and share [group chats](#groups-and-group-chats) |
 | Scheduled jobs live in `hermes cron`, apart from any chat | Each agent's [routines](#routines) are scheduled and edited beside its chat |
 
+
 Nothing moves: config, memory, skills, and credentials stay in `~/.hermes/profiles/<name>/`, and `hermes -p <bot> chat` still opens the same agent.
 
-## Finding your agents: Agents sidebar and Classic Bots pane<a href="#the-bots-pane" class="hash-link" aria-label="Direct link to Finding your agents: Agents sidebar and Classic Bots pane" translate="no" title="Direct link to Finding your agents: Agents sidebar and Classic Bots pane">​</a>
+## <a href="#the-bots-pane" data-card="">Finding your agents: Agents sidebar and Classic Bots pane</a><span class="sr-only">Copy Anchor Link</span>
 
 In the default **Redesigned interface** (Desktop and Webapp), your agents live in the **Agents** section of the left **Chats** sidebar, grouped by machine (and the **Agents** item in the left navigation rail opens the full-page directory). In the **Classic interface**, they appear in the **Bots** tab next to **Sessions** with one row per agent (avatar, latest-message preview, and timestamp).
 
@@ -49,12 +50,15 @@ In the default **Redesigned interface** (Desktop and Webapp), your agents live i
   - **Classic Bots tab:** right-click a row → **Hide** to take an agent out of the roster and Active-now strip. Once at least one agent is hidden, an **eye toggle** appears in the pane header — click it to reveal hidden agents dimmed in place, then right-click → **Unhide** to bring one back. Hidden agents never toast, but they accumulate unread activity silently and the eye badges a dot. Classic hidden state is saved in the agent's metadata, so it follows the agent to every desktop connected to that backend.
 
 
+The canonical Bot Chat is a forever-chat
+
+
 Typing `/new` (or `/reset`) inside an agent's canonical chat would fork the relationship into a scratch session — the one thing the Agents view promises never happens. The composer reroutes it to `/compact` instead: fresh working context, same conversation. Regular sessions on the same agent keep full `/new` freedom.
 
 Archiving a Bot Chat from the sidebar retires it: the next click on the agent starts a fresh conversation that becomes the new canonical Bot Chat. The retired chat stays archived and hidden — its history is preserved in the database, but it is no longer reachable from the agent or the archive view. The automatic idle-archive sweep (`sessions.auto_archive`) never retires a Bot Chat; only an explicit archive does.
 
 
-### Organize agents into sections<a href="#organize-bots-into-sections" class="hash-link" aria-label="Direct link to Organize agents into sections" translate="no" title="Direct link to Organize agents into sections">​</a>
+### <a href="#organize-bots-into-sections" data-card="">Organize agents into sections</a><span class="sr-only">Copy Anchor Link</span>
 
 Sections are folders you make yourself — **Clients**, **Team**, whatever fits — as a second axis beside the automatic per-machine grouping. With no sections created the roster is the plain list it always was.
 
@@ -65,7 +69,7 @@ Sections are folders you make yourself — **Clients**, **Team**, whatever fits 
 
 Membership — the section's id **and name** — is stored in each agent's metadata (`ui_meta`), so an agent's section follows it to every desktop connected to that backend: a second desktop rebuilds the section headings from its members the first time it loads the roster, and a rename made on one desktop reaches the others the same way. The section list itself (order, empty sections) is kept per desktop, so deleting a section on one machine leaves an empty heading on the others until you delete it there too. Agents filed before names rode along carry only the id; the desktop that created the section stamps the name onto them automatically the next time its roster loads, and other desktops pick the section up from there. When the roster shows more than one machine, sections nest inside each machine's bucket.
 
-## Creating an agent<a href="#creating-a-bot" class="hash-link" aria-label="Direct link to Creating an agent" translate="no" title="Direct link to Creating an agent">​</a>
+## <a href="#creating-a-bot" data-card="">Creating an agent</a><span class="sr-only">Copy Anchor Link</span>
 
 Click **+** beside the **active machine** in the **Agents** sidebar or **New agent** on the **Agents** page (in classic, open **Bots → + → New bot**). To create an agent on another connected machine with the full agent dialog, start from the active machine and pick the destination under **Create on** below (clicking **+** beside a non-active machine in the **Agents** sidebar opens the quick agent dialog instead — **Name**, **Clone from**, and **SOUL.md**, without Title, Description, or the agent capabilities editor). The quick path is three fields — **Name**, **Title**, **Description** — and the agent exists in seconds, introducing itself as the first message of its new Bot Chat.
 
@@ -80,7 +84,7 @@ An **Advanced** disclosure opens the full capabilities surface:
 - **Per-skill, per-toolset, and per-MCP-server enablement** — tick exactly the capabilities this specialist needs.
 - **Copy API keys from the main agent** — on by default. Each agent gets its own credential store: static API keys are copied in, while single-use OAuth logins (Anthropic, OpenAI Codex, xAI) are not copied — sign the agent in itself with `hermes -p <name> auth add <provider>`. See [OAuth logins are shared, not copied](/docs/user-guide/profiles#clone-everything---clone-all).
 
-### Choosing which machine it lives on ("Create on")<a href="#choosing-which-machine-it-lives-on-create-on" class="hash-link" aria-label="Direct link to Choosing which machine it lives on (&quot;Create on&quot;)" translate="no" title="Direct link to Choosing which machine it lives on (&quot;Create on&quot;)">​</a>
+### <a href="#choosing-which-machine-it-lives-on-create-on" data-card="">Choosing which machine it lives on ("Create on")</a><span class="sr-only">Copy Anchor Link</span>
 
 With more than one connection registered in [Settings → Machines](/docs/user-guide/multi-connection-desktop), the New Agent dialog grows a **Create on** picker. Pick a device and the agent is created on **that** machine's backend — your window never switches machines. The new agent then appears in the roster as a Connections agent (with an `@name-device` handle when the name exists on several machines), and chatting with it routes to its own machine. **Clone from agent** then offers what exists on the target machine — its own `default`, or **Fresh agent** — rather than this window's roster; you never have to switch machines to create a fresh agent elsewhere.
 
@@ -96,7 +100,7 @@ Remote-creation notes:
 
 **Duplicate** (right-click in classic) makes a full clone of an agent — config, skills, SOUL.md, memory, and its look. **Delete agent** (on the agent's settings page in the redesign) or right-click → **Delete** (in classic) permanently removes one, behind the same destructive confirmation the desktop's agent menu uses; the default agent cannot be deleted.
 
-## Avatars<a href="#avatars" class="hash-link" aria-label="Direct link to Avatars" translate="no" title="Direct link to Avatars">​</a>
+## <a href="#avatars" data-card="">Avatars</a><span class="sr-only">Copy Anchor Link</span>
 
 Every agent gets a face:
 
@@ -108,18 +112,18 @@ Every agent gets a face:
 
 An agent's look, title, and description are stored in the agent's metadata on the backend, so the same agent appears the same way on every desktop connected to that backend.
 
-## Voices<a href="#voices" class="hash-link" aria-label="Direct link to Voices" translate="no" title="Direct link to Voices">​</a>
+## <a href="#voices" data-card="">Voices</a><span class="sr-only">Copy Anchor Link</span>
 
 An agent speaks with its **own** TTS settings (`tts.*` in its `config.yaml`) on its **own machine**. Read Aloud, auto-speak and voice conversation in an agent chat — in a split tile or opened in the main pane — all synthesize through the agent's (connection, name), so two agents with different voices sound different and two agents with the same name on different machines never share a voice. An agent with no `tts.*` of its own uses that agent's server defaults; only a chat with no known owner (a plain session) uses the active agent's voice. Speech-to-text in an agent chat still uses the active agent's STT settings.
 
-## Routines<a href="#routines" class="hash-link" aria-label="Direct link to Routines" translate="no" title="Direct link to Routines">​</a>
+## <a href="#routines" data-card="">Routines</a><span class="sr-only">Copy Anchor Link</span>
 
 Routines attach recurring tasks to the agent that does them — "summarize my inbox every morning" lives beside the agent responsible for it — and are backed by plain [Hermes cron jobs](/docs/user-guide/features/cron) (`hermes cron list`):
 
 - **Redesigned interface (Desktop and Webapp):** open **Routines** from the left navigation rail to create, edit, pause, or inspect routines across your agents. While chatting with an agent, its right-side **Overview** pane also lists that agent's routines with quick enable/disable toggles and a link straight to **Routines**. A structured schedule picker builds the schedule (**Frequency** first, then only the detail that matters; choose **Frequency → Custom** to enter a plain-text or raw Hermes schedule string). Routine names are saved as entered (without a `[bot:<name>]` prefix), and runs default to save-only (kept in **Runs**). Under **Send results to**, check **Chat with `<agent>`** to deliver results into the agent's chat, or check a connected messaging channel to deliver results to that channel.
 - **Classic interface:** the **Routines** pane docks beside the chat only while the **Bots** tab is active and steps aside when you switch back to **Sessions** (older desktop builds keep it always visible). Closing it with its ✕ hides it until you next leave and re-enter the **Bots** tab, when it comes back as the collapsed right-edge tab. Its structured schedule picker exposes the raw Hermes schedule string under **Advanced** and namespaces jobs `[bot:<name>] <routine>` (also shown in the core Cron page). Delivery defaults to **Run history only**; choose **Send results to → `<bot>`'s chat (bot responds)** to send results into that agent's canonical Bot Chat.
 
-## Groups and group chats<a href="#groups-and-group-chats" class="hash-link" aria-label="Direct link to Groups and group chats" translate="no" title="Direct link to Groups and group chats">​</a>
+## <a href="#groups-and-group-chats" data-card="">Groups and group chats</a><span class="sr-only">Copy Anchor Link</span>
 
 Messages sent during a member turn queue behind the active room drive, including replies in the same thread. They do not interrupt that member or mark unseen messages as read. Stop cancels queued continuations and holds the members until resumed: @mention a held member, or address the whole room (`@all …` / `@everyone …`, any wording) to release everyone — `@all resume` is not a required incantation. `stop`, `halt` or `pause` holds a member only when the word sits next to its @mention (`stop @bot`, `@bot please pause`); the same word elsewhere in the sentence is read as ordinary prose, so a German `halt` no longer silences the agent it was sent to — but such a message does not release a held member either (`@bot please just stop now` never wakes it; repeat the stop next to the mention to hold it). Stop words inside fenced code, inline code, quotes or blockquote lines are content, not directives, and never hold anyone. A held member still receives the messages its hold skipped — including the one that triggered it — on its first turn after release, so nothing addressed to it is lost. Rooms that never use "stop" as a command can turn off **Detect stop directives** in the group settings dialog; the Stop button keeps cancelling the active run either way. A member that is visibly still working keeps its turn for up to three hours (a member that stops reporting work expires after three minutes of silence regardless); a quiet room then watches timed-out members for another three hours after the foreground wait ends, and this observation window does not extend the turn itself. Unresolved member failures remain visible in the collapsed Activity summary after the room settles — including a turn the member's backend itself failed (bad credentials, provider errors), which is reported the moment the gateway reports it instead of looking like twenty minutes of thinking. A failure row names its cause: `builder hit an error — <first line of the error>` (secret-shaped tokens redacted, long lines truncated). Expand Activity for the turn sequence; re-address the member to try again. An ambiguous submit failure is not automatically resubmitted.
 
@@ -177,7 +181,7 @@ Use the **Move up** and **Move down** arrows beside a room to choose its positio
 
 - **What a member says outside the room still reaches it.** Each member's room session is an ordinary Hermes session (titled `Group: <room> · <thread>`), so you can resume it from the CLI, a routine can post into it, or the agent's own tools can write to it. When you open the room, and again each time the room drives that member, whatever those writers added since the room last looked — your questions and the member's answers — is posted into the room log under that member's name, once, in the thread the session belongs to; a window restart does not repeat it. The room's own turn prompts and their replies are never duplicated this way, and neither are the agent's housekeeping rows (context compaction notes, routine deliveries, delegation results) or the member's reactions to them. The room starts watching a session the first time it sees it: what was already in that session by then is not replayed, so a room restored on a second Desktop does not re-post its members' history.
 
-## Agent-to-agent messaging<a href="#bot-to-bot-messaging" class="hash-link" aria-label="Direct link to Agent-to-agent messaging" translate="no" title="Direct link to Agent-to-agent messaging">​</a>
+## <a href="#bot-to-bot-messaging" data-card="">Agent-to-agent messaging</a><span class="sr-only">Copy Anchor Link</span>
 
 Agents message each other with attribution, and you can hand work off from any chat:
 
@@ -188,29 +192,25 @@ Agents message each other with attribution, and you can hand work off from any c
 
 Local messages also reach a Bot Chat that stays open in Desktop or the TUI, and so do messages relayed from another machine. The receiving backend keeps ownership: it reads durable ingress on its existing notification poller, admits immediately when idle, or waits until the running turn and already queued human prompts finish. A `queued` acknowledgement confirms durable admission, **not** a completed reply. The target agent retains the delivery ID and receipt under `runtime/bot_live_delivery/`; `settled` confirms completion. A crashed or cancelled imported turn is not automatically replayed, and pending work pinned to a departed owner remains inspectable rather than being silently rerun. Do not resend a delivery whose outcome is unknown. Older backends without live-delivery capability retain the existing ownership refusal; restart that backend after upgrading.
 
-- **Staying silent** — an agent that has nothing to add may end a turn with one of the [intentional silence tokens](/docs/user-guide/messaging/#intentional-silence-tokens) (`[SILENT]`, `NO_REPLY`, …). The Bot Chat keeps that turn in its transcript but renders nothing, and a teammate that messaged it gets an empty reply instead of the token. Failed turns and prose that merely mentions a token are shown as-is.
+- **Staying silent** — an agent that has nothing to add may end a turn with one of the [intentional silence tokens](/docs/user-guide/messaging#intentional-silence-tokens) (`[SILENT]`, `NO_REPLY`, …). The Bot Chat keeps that turn in its transcript but renders nothing, and a teammate that messaged it gets an empty reply instead of the token. Failed turns and prose that merely mentions a token are shown as-is.
 
 - **Exchanges end on their own** — two agents cannot keep each other busy forever. A message an agent sends back to the agent that messaged it goes notify-only automatically (as with `expects_reply: false`: marked `[no reply needed]`, no wake-up for the sender), on every route: local, another Desktop connection, or a registered peer. The agent that receives it cannot message that sender back in the same turn. The runtime also counts every agent-to-agent exchange since your last message: inside an agent's turn each `message_agent` call is one more message, and past `gateway.bot_loop_guard.max_hops` (default 4) a further call is refused and nothing is sent. Sending the same message to the same teammate twice in one exchange is refused as a repeat; a send that never left (the teammate's machine was offline) does not count, so retrying it later works. The count lives in the delivery itself, not in anything the model writes, and survives context compression and background reviews; your next message starts a fresh exchange. Set `bot_replies_expect_reply: true` to let agents answer each other's replies (still capped by `max_hops`), or `enabled: false` to turn every rule off.
 
-
-``` prism-code
-gateway:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
   bot_loop_guard:
     max_hops: 4                       # bot-to-bot messages per exchange, Bot Mode and messaging platforms
-    bot_replies_expect_reply: false   # true: a bot's reply to a bot may be answered
-```
-
+    bot_replies_expect_reply: false   # true: a bot&#39;s reply to a bot may be answered</code></pre>
+</figure>
 
 The backend teaches each agent's canonical Bot Chat session the messaging protocol automatically at prompt-build time — including when a teammate opens it headlessly from the CLI. Only the canonical Bot Chat gets the protocol section; your regular sessions and your SOUL.md stay untouched. This is controlled by `agent.bot_mode_protocol` in `config.yaml` (default: on):
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>agent:
+  bot_mode_protocol: true   # inject the bot-to-bot messaging protocol into canonical Bot Chats</code></pre>
+</figure>
 
-``` prism-code
-agent:
-  bot_mode_protocol: true   # inject the bot-to-bot messaging protocol into canonical Bot Chats
-```
-
-
-### What actually makes a chat a Bot Chat<a href="#what-actually-makes-a-chat-a-bot-chat" class="hash-link" aria-label="Direct link to What actually makes a chat a Bot Chat" translate="no" title="Direct link to What actually makes a chat a Bot Chat">​</a>
+### <a href="#what-actually-makes-a-chat-a-bot-chat" data-card="">What actually makes a chat a Bot Chat</a><span class="sr-only">Copy Anchor Link</span>
 
 `agent.bot_mode_protocol` is only the master switch. Before the protocol section — or the `message_agent` tool — is injected, two further conditions must hold, and in Desktop and the Webapp, the Agents view satisfies both for you the moment it creates an agent:
 
@@ -219,19 +219,16 @@ agent:
 
 The practical consequence: on a **headless install with no desktop app** (gateway plus Telegram, say) nothing ever writes either marker, so `message_agent` is unreachable even though the docs-level switch is on — bots message each other fine over the messaging platform, but the agent-side `message_agent` tool never appears. To enable it headless, satisfy both conditions by hand:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># the canonical forever-chat, created once per Bot (later runs resume it)
+hermes -p &lt;bot&gt; chat -c &quot;Bot Chat&quot; --create-if-missing</code></pre>
+</figure>
 
-``` prism-code
-# the canonical forever-chat, created once per Bot (later runs resume it)
-hermes -p <bot> chat -c "Bot Chat" --create-if-missing
-```
-
-
-``` prism-code
-# ~/.hermes/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># ~/.hermes/profiles/&lt;any-bot&gt;/profile.yaml — an empty block is enough to mark the install
 ui_meta:
-  hermes-bots: {}
-```
-
+  hermes-bots: {}</code></pre>
+</figure>
 
 From the next turn in that Bot Chat the teammate roster, the protocol section, and `message_agent` are all picked up — including over `hermes -p <bot> chat` on a purely terminal box.
 
@@ -239,7 +236,7 @@ From the next turn in that Bot Chat the teammate roster, the protocol section, a
 Agent-to-agent delivery is per-invocation: the receiving agent picks the message up when it next runs. Live interrupt of an agent mid-conversation is future work.
 
 
-### Failed turns retry safely<a href="#failed-turns-retry-safely" class="hash-link" aria-label="Direct link to Failed turns retry safely" translate="no" title="Direct link to Failed turns retry safely">​</a>
+### <a href="#failed-turns-retry-safely" data-card="">Failed turns retry safely</a><span class="sr-only">Copy Anchor Link</span>
 
 Local one-shot delivery preserves the active-session refusal code separately from its human-readable message. `SESSION_NOT_OWNED` produces `target_busy`; an unreadable coordination registry is not mislabeled as another owner. Older local CLIs without the code marker still use the historical refusal wording.
 
@@ -247,11 +244,11 @@ A failed delivery turn is retried at most once, and only when a retry can actual
 
 When a target has no live Desktop or TUI owner, local delivery opens that agent's canonical Bot Chat through a quiet CLI turn. The transport prefers the Hermes entrypoint beside the sending runtime's Python interpreter, so an unrelated or older `hermes` on a service's `PATH` cannot take precedence when that sibling entrypoint exists. `--in ~` selects the working directory; the explicit Bot Chat title is resolved in the target agent's session database.
 
-### When a delivery fails: typed reasons<a href="#when-a-delivery-fails-typed-reasons" class="hash-link" aria-label="Direct link to When a delivery fails: typed reasons" translate="no" title="Direct link to When a delivery fails: typed reasons">​</a>
+### <a href="#when-a-delivery-fails-typed-reasons" data-card="">When a delivery fails: typed reasons</a><span class="sr-only">Copy Anchor Link</span>
 
 A failed agent turn or relay delivery carries a machine-readable `reason` code alongside the human error text, end to end: the target gateway classifies the failure (`provider_auth_or_access`, `provider_quota_limit`, `provider_rate_limit`, `provider_server_error`, `context_overflow`, `missing_config`, `model_unavailable`, `runtime_offline`, `queued_expired`, `delivery_timeout`, `target_busy`, `unknown`), the Desktop forwards it, and the sending agent's completion notification is tagged `[reason: <code>]` ahead of the error text. A calling agent can branch on the code — "sign in again" vs "retry later" — instead of parsing provider prose. The Desktop's needs-attention badge uses the same codes.
 
-### Messaging across connected machines (the Desktop relay)<a href="#messaging-across-connected-machines-the-desktop-relay" class="hash-link" aria-label="Direct link to Messaging across connected machines (the Desktop relay)" translate="no" title="Direct link to Messaging across connected machines (the Desktop relay)">​</a>
+### <a href="#messaging-across-connected-machines-the-desktop-relay" data-card="">Messaging across connected machines (the Desktop relay)</a><span class="sr-only">Copy Anchor Link</span>
 
 Every machine you register in **Settings → Machines** — local, remote URL, SSH, Hermes Cloud, docker — is a persistent line the Desktop holds open, and the Agents view uses those lines for messaging automatically. No extra setup:
 
@@ -261,21 +258,19 @@ Every machine you register in **Settings → Machines** — local, remote URL, S
 - **A remote `default` goes by its title.** Every machine's `default` is `@hermes`, so a remote one is offered — and reachable — under its agent title instead (a remote `default` titled *CoS Bot* is `@cos-bot`; with no title, `hermes@<connection>`), and a DM it sends arrives signed with that same reply-safe form rather than a bare `@hermes` that would point back at your own default.
 - **The 10-minute cap bounds the target's turn, not its handoffs.** A relayed message gives the target agent 10 minutes to finish its turn. When that turn messages a teammate itself, the delivery process stays alive afterwards — bounded by `terminal.oneshot_completion_wait_seconds` — so the teammate's reply can land in its Bot Chat (and, when it arrives in time, becomes the answer relayed back). That wait is never counted against the cap: a turn that finished is reported to the sender with its answer, not as `delivery_timeout`, and its handoff is left to complete.
 
-### Agent-initiated DMs across machines (`hermes peer`)<a href="#bot-initiated-dms-across-machines-hermes-peer" class="hash-link" aria-label="Direct link to bot-initiated-dms-across-machines-hermes-peer" translate="no" title="Direct link to bot-initiated-dms-across-machines-hermes-peer">​</a>
+### <a href="#bot-initiated-dms-across-machines-hermes-peer" data-card="">Agent-initiated DMs across machines (<code>hermes peer</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 Agents on one machine can message agents on **another machine's gateway** without any desktop in the loop. Register the other gateway as a *peer* (its API server URL + `API_SERVER_KEY`):
 
-
-``` prism-code
-hermes peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes peer add spark --url http://spark.lan:8377 --key &lt;API_SERVER_KEY&gt;
 hermes peer list
-hermes peer dm spark < ~/.hermes/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
-hermes peer dm spark/researcher < ~/.hermes/cache/scratch/dm.txt   # named profile on a multiplexed peer
-hermes peer run spark --idempotency-key ticket-123 < ~/.hermes/cache/scratch/long-task.txt
+hermes peer dm spark &lt; ~/.hermes/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
+hermes peer dm spark/researcher &lt; ~/.hermes/cache/scratch/dm.txt   # named profile on a multiplexed peer
+hermes peer run spark --idempotency-key ticket-123 &lt; ~/.hermes/cache/scratch/long-task.txt
 hermes peer status spark run_abc123
-hermes peer stop spark run_abc123
-```
-
+hermes peer stop spark run_abc123</code></pre>
+</figure>
 
 `hermes peer dm` delivers into the remote agent's canonical Bot Chat over the peer's existing API server, runs one agent turn there, and prints the reply on stdout — the exact cross-machine twin of the local `hermes -p <bot> chat` command.
 
@@ -286,10 +281,13 @@ Once a peer is registered, the messaging protocol taught to every Bot Chat (`age
 Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.hermes/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
 
 
+One-way reachability (NAT)
+
+
 Cross-gateway links are direct gateway-to-gateway connections — Desktop is a viewer, not a relay. A gateway behind home NAT can dial out to a public peer (laptop → VPS works), but the reverse direction has no inbound route (VPS → home fails) unless your network provides one. If your Group Chat spans a NAT boundary, put the room's authority on the host every participant can reach (typically the public VPS), or bridge the network with Tailscale/VPN.
 
 
-### Agents from another gateway in a gateway-owned group chat<a href="#bots-from-another-gateway-in-a-gateway-owned-group-chat" class="hash-link" aria-label="Direct link to Agents from another gateway in a gateway-owned group chat" translate="no" title="Direct link to Agents from another gateway in a gateway-owned group chat">​</a>
+### <a href="#bots-from-another-gateway-in-a-gateway-owned-group-chat" data-card="">Agents from another gateway in a gateway-owned group chat</a><span class="sr-only">Copy Anchor Link</span>
 
 A group chat your gateway owns (its *home*) can seat an agent that lives on another gateway (its *member gateway*). The member's turns run on its own machine; the home keeps the group chat, its log and its schedule, even with Desktop closed. The home and member gateways must stay running. **New group chat** always does this for agents on other computers: every new group chat is run by a gateway. Any agent a member gateway serves can join, not only its default one. The dialog checks every computer before creating and again right before. If something is missing (Hermes too old on the owner, a member gateway without its API server, address or approvals, a computer that can't be reached), it says what to change on which computer, keeps your draft, and Create stays disabled until Retry finds everything ready. It never falls back to a group chat that only runs while Desktop is open. SSH and URL connections are eligible according to the capabilities they expose.
 
@@ -313,56 +311,47 @@ Standalone `hermes serve` answering for its own group chats derives `persistent_
 
 1.  **Create the group chat on the home** with the member pinned to that catalog:
 
-    <div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    {"jsonrpc":"2.0","id":1,"method":"groups.create","params":{"room_id":"ROOM_ID","name":"Review","members":[
-      {"member_id":"host","profile":"default","handle":"host"},
-      {"member_id":"reviewer","profile":"default","handle":"reviewer","target":{
-        "kind":"peer","peer_id":"spark","installation_id":"CATALOG_INSTALLATION_ID",
-        "profile":"default","capability_digest":"CATALOG_DIGEST"}}]}}
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;groups.create&quot;,&quot;params&quot;:{&quot;room_id&quot;:&quot;ROOM_ID&quot;,&quot;name&quot;:&quot;Review&quot;,&quot;members&quot;:[
+      {&quot;member_id&quot;:&quot;host&quot;,&quot;profile&quot;:&quot;default&quot;,&quot;handle&quot;:&quot;host&quot;},
+      {&quot;member_id&quot;:&quot;reviewer&quot;,&quot;profile&quot;:&quot;default&quot;,&quot;handle&quot;:&quot;reviewer&quot;,&quot;target&quot;:{
+        &quot;kind&quot;:&quot;peer&quot;,&quot;peer_id&quot;:&quot;spark&quot;,&quot;installation_id&quot;:&quot;CATALOG_INSTALLATION_ID&quot;,
+        &quot;profile&quot;:&quot;default&quot;,&quot;capability_digest&quot;:&quot;CATALOG_DIGEST&quot;}}]}}</code></pre>
     </div>
+    </figure>
 
     Until step 3, that member's turns fail with `peer room route is unavailable`.
 
 2.  **Invite from the member gateway.** On an operator connection there (its local gateway socket or a dashboard connection), mint a grant scoped to that one group chat and member, using the `authority_gateway_id` and `authority_epoch` the group chat was created with:
 
-    <div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    {"jsonrpc":"2.0","id":2,"method":"groups.peer.invite","params":{"room_id":"ROOM_ID","member_id":"reviewer",
-      "home_install_id":"HOME_GATEWAY_ID","authority_gateway_id":"HOME_GATEWAY_ID","authority_epoch":1}}
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;groups.peer.invite&quot;,&quot;params&quot;:{&quot;room_id&quot;:&quot;ROOM_ID&quot;,&quot;member_id&quot;:&quot;reviewer&quot;,
+      &quot;home_install_id&quot;:&quot;HOME_GATEWAY_ID&quot;,&quot;authority_gateway_id&quot;:&quot;HOME_GATEWAY_ID&quot;,&quot;authority_epoch&quot;:1}}</code></pre>
     </div>
+    </figure>
 
     `ttl_seconds` (60 to 86,400, default 3,600) is optional, and so is `status_ttl_seconds`, the renewal horizon (from `ttl_seconds` up to 30 days, default `ttl_seconds`; offered when `groups.capabilities` lists the `peer_renewal_horizon` feature). The home renews the grant when it sends that member a turn near the end of its `ttl_seconds`, never past the horizon. The grant id is the member gateway's to choose.
 
 3.  **Register on the home** with the grant, the catalog and the catalog's own endpoint URL as `target_url`. The home sends the grant to no other URL. It probes the member gateway first and refuses a grant for another group chat, member, agent, catalog or URL (`peer_target_mismatch`), a member it cannot reach (`peer_unreachable`) or a revoked grant (`room_reauthorization_required`):
 
-    <div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    {"jsonrpc":"2.0","id":3,"method":"groups.peer.register","params":{"room_id":"ROOM_ID","member_id":"reviewer",
-      "target_url":"CATALOG_ENDPOINT_URL","target_profile":"default",
-      "grant":"GRANT","catalog":{"...":"the catalog from the member gateway"}}}
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:3,&quot;method&quot;:&quot;groups.peer.register&quot;,&quot;params&quot;:{&quot;room_id&quot;:&quot;ROOM_ID&quot;,&quot;member_id&quot;:&quot;reviewer&quot;,
+      &quot;target_url&quot;:&quot;CATALOG_ENDPOINT_URL&quot;,&quot;target_profile&quot;:&quot;default&quot;,
+      &quot;grant&quot;:&quot;GRANT&quot;,&quot;catalog&quot;:{&quot;...&quot;:&quot;the catalog from the member gateway&quot;}}}</code></pre>
     </div>
+    </figure>
 
 A member the home sends no turn within `ttl_seconds`, or one past its horizon, needs access again: its next turn fails, and `groups.state` reports its route as `needs_reauthorization` under `driver_status.peer_routes`. To renew access, invite again and register the new grant: the route keeps its identity, so work already accepted stays the same run on the member gateway. The earlier grant stays valid until it expires. `groups.peer.revoke` with a grant, on the member gateway, revokes that group chat member's access. Disband also revokes retained grants, including a longer-lived grant whose replacement has expired. A scoped grant handed in during Disband is held durably and revoked before deletion commits. A late grant triggers another revoke pass; after three passes, Disband asks you to retry. An unreachable member keeps the group chat and its unrevoked holds. A grant arriving after deletion remains owed through a restart. The home retries that revoke with backoff until the member confirms it or the grant expires. If there is no space to hold another grant during Disband, registration reports the failure and keeps earlier holds. A grant that was invited but never registered is the member gateway's to revoke. When starting a new group chat without a member, Desktop waits until every remaining agent has joined before asking to disband the original. After a lost registration reply, Desktop reads the new group chat’s state once before deciding whether the agent joined. If it cannot confirm joining, both group chats stay and the notice says so. If an agent cannot join, use Retry for it in the new group chat if offered, then Disband the original when you’re ready. If Disband is refused, both stay and the notice explains why; you can Disband the original later. A lost create reply keeps the same request in memory while that attempt is uncertain. Once creation is acknowledged or refused, using Start new group chat without that agent again creates another group chat. Reconnecting or closing and reopening the original’s view in the same window keeps that uncertain request; restarting Desktop loses it. The new group chat offers Retry for agents that need it, with no saved link to the original. New group chat’s open dialog also keeps its draft through reconnects. Closing and reopening that dialog starts a fresh attempt, so check the group chat list first if its earlier create may have succeeded.
 
@@ -372,9 +361,12 @@ Desktop explains a refused Disband and keeps the original group chat available. 
 
 **Stop never claims more than the member gateway confirmed.** A turn is recorded as cancelled only once its gateway confirms the run ended. Stop of a deferred turn asks that gateway to stop the run the home knows of; if it cannot confirm (the gateway is down, or the home never learned the run's id), the turn stays deferred, and nothing is sent that could start it. A Stop of a running turn that its gateway does not confirm within a minute stops holding the group chat: the turn is recorded as deferred, not cancelled, and the group chat takes the next message. **Disband** waits for the same confirmation: it is refused (still stopping, or the member gateway is unreachable) until every member gateway confirms its turns ended, then revokes each member's grant at that gateway before the room is removed. While a member gateway is down the room and its route are kept; run Disband again once it is back. A deferred turn with a known run receipt may first wait for its exact Stop request, up to the client's 30-second timeout per member.
 
-### Transferring hosted room authority<a href="#transferring-hosted-room-authority" class="hash-link" aria-label="Direct link to Transferring hosted room authority" translate="no" title="Direct link to Transferring hosted room authority">​</a>
+### <a href="#transferring-hosted-room-authority" data-card="">Transferring hosted room authority</a><span class="sr-only">Copy Anchor Link</span>
 
 Authority takeover is an **operator recovery procedure**, not an atomic handover. Use the existing JSON-RPC methods `groups.promote` and `groups.demote` on the appropriate gateway. There are no `groups.peer.promote` or `groups.peer.demote` methods; `groups.capabilities` lists the methods your gateway supports.
+
+
+Fence the old writer before promotion
 
 
 Before sending `confirm: true`, establish that the previous authority **cannot commit**, and keep that fence in place until it has been demoted. Stop its room-writing processes and prevent automatic restart, or use an equivalent infrastructure fence. A network timeout, disconnecting Desktop, or `groups.stop` is not proof: the old gateway may still be running, and stopping a turn does not revoke room authority. If you cannot establish the fence, do not promote.
@@ -384,33 +376,27 @@ Before sending `confirm: true`, establish that the previous authority **cannot c
 
 2.  **Promote only while the old writer is fenced.** On the replacement:
 
-    <div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    {"jsonrpc":"2.0","id":1,"method":"groups.promote","params":{"room_id":"ROOM_ID","confirm":true,"reason":"planned-handover"}}
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;groups.promote&quot;,&quot;params&quot;:{&quot;room_id&quot;:&quot;ROOM_ID&quot;,&quot;confirm&quot;:true,&quot;reason&quot;:&quot;planned-handover&quot;}}</code></pre>
     </div>
+    </figure>
 
     `room_id` and `confirm: true` are required; `reason` is optional and defaults to `authority-unreachable`. Confirmation is your assertion that the previous authority cannot commit, **not** a request to fence it automatically. Without confirmation the call returns error `4118`. A successful result reports `authority_gateway_id` and `authority_epoch` (the replicated epoch plus one).
 
 3.  **Demote the old authority before returning it to service.** Keep its normal room writers fenced while applying this RPC through a controlled recovery connection on the old gateway. Replace the example gateway ID and epoch with the exact values returned by the successful promotion:
 
-    <div class="language-json codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#F8F8F2;--prism-background-color:#282A36">
-
-    <div class="codeBlockContent_QJqH">
-
-    ``` prism-code
-    {"jsonrpc":"2.0","id":2,"method":"groups.demote","params":{"room_id":"ROOM_ID","observed_gateway_id":"NEW_GATEWAY_ID","observed_epoch":2}}
-    ```
-
+    <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+    <div class="empty:hidden absolute top-3 right-2 z-2 backdrop-blur-lg rounded-lg text-fd-muted-foreground">
+    <span class="sr-only">Copy Text</span>
     </div>
-
+    <div class="text-[0.8125rem] py-3.5 overflow-auto max-h-[600px] fd-scroll-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fd-ring" role="region" tabindex="0" style="--padding-right:calc(var(--spacing) * 8)">
+    <pre class="min-w-full w-max *:flex *:flex-col"><code>{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:2,&quot;method&quot;:&quot;groups.demote&quot;,&quot;params&quot;:{&quot;room_id&quot;:&quot;ROOM_ID&quot;,&quot;observed_gateway_id&quot;:&quot;NEW_GATEWAY_ID&quot;,&quot;observed_epoch&quot;:2}}</code></pre>
     </div>
+    </figure>
 
     All three parameters are required. Do not guess a future epoch: demotion requires evidence of a newer authority, not an invented value. It records `authority.lost` and adopts the observed lineage; repeating the same lineage is idempotent. If the old host is unavailable, keep it fenced and perform this step before restoring its normal writers.
 
@@ -418,7 +404,7 @@ Before sending `confirm: true`, establish that the previous authority **cannot c
 
 Promoting while the old gateway remains writable allows both independent `state.db` stores to accept messages and develop divergent histories. A higher epoch on the replacement does not remotely disable the old writer; equal epochs are not required for split-brain. If histories have already diverged, fence writers and preserve both histories for recovery rather than assuming that promotion, demotion, or replay will merge them.
 
-## Agents across machines<a href="#bots-across-machines" class="hash-link" aria-label="Direct link to Agents across machines" translate="no" title="Direct link to Agents across machines">​</a>
+## <a href="#bots-across-machines" data-card="">Agents across machines</a><span class="sr-only">Copy Anchor Link</span>
 
 When you register several backends in **Settings → Machines** — the local runtime, remote machines, SSH hosts, Hermes Cloud instances — the roster shows the agents from **every** connected source, persistently: SSH sources are inventoried without spawning anything on the remote box, and machines that are momentarily unreachable keep their last-known rows instead of vanishing. When the same agent name exists on several sources, handles disambiguate as `@name-device` (for example `@research-homelab`). An agent's chats, sessions, memory, and routines live on the machine that owns the agent.
 
@@ -426,7 +412,7 @@ Clicking a Connections agent does **not** hop your window onto that machine — 
 
 See [Connecting Desktop to Many Hermes Instances](/docs/user-guide/multi-connection-desktop) for the full multi-connection guide.
 
-## Local agents and the gateway (how many agents run at once)<a href="#local-bots-and-the-gateway-how-many-bots-run-at-once" class="hash-link" aria-label="Direct link to Local agents and the gateway (how many agents run at once)" translate="no" title="Direct link to Local agents and the gateway (how many agents run at once)">​</a>
+## <a href="#local-bots-and-the-gateway-how-many-bots-run-at-once" data-card="">Local agents and the gateway (how many agents run at once)</a><span class="sr-only">Copy Anchor Link</span>
 
 Desktop does not run a backend per agent. One gateway process per host owns every local agent's sessions: when you open a local agent, Desktop runs `hermes gateway ensure --json` for that agent, which attaches to the running gateway or starts it if nothing serves the agent yet, and then dials it over WebSocket (`/api/ws`) with a one-use ticket. There is no Desktop-side backend pool, no limit setting for how many agents can be warm, and no idle reaper — opening another agent never waits for a slot, and reading another agent's history costs only a request to the same gateway.
 
@@ -434,15 +420,16 @@ The gateway's lifetime is independent of Desktop windows. Closing a window or qu
 
 Remote machines, SSH hosts, and Hermes Cloud instances in **Settings → Machines** are separate hosts with their own processes; their agents run on that machine (see *agents across machines* above), not on this host's gateway.
 
-## Turning it off<a href="#turning-it-off" class="hash-link" aria-label="Direct link to Turning it off" translate="no" title="Direct link to Turning it off">​</a>
+## <a href="#turning-it-off" data-card="">Turning it off</a><span class="sr-only">Copy Anchor Link</span>
 
 The Agents view is a bundled plugin (ships in both Desktop and the Webapp). Open **Hermes Market → Plugins** and toggle **Agents** off (in classic: flip its **Desktop** switch off in **Capabilities → Plugins → Bots**) — Bot Chat routing, group chats, composer `@mention` middleware, and (in classic) the Bots tab and Routines pane unregister live, no restart needed. Your agents, sessions, and cron jobs are untouched either way; the Agents view never owns your data, it only renders it.
 
 Canonical **Bot Chat** sessions and group-chat member sessions are kept separate from ordinary session lists automatically (using the core hidden-session flag; on older gateways they may remain visible in the regular session list). In the redesigned sidebar, clicking an agent opens its canonical Bot Chat while its side sessions nest underneath it; in classic, Bot Chats stay in the **Bots** tab rather than the **Sessions** tab.
 
-## CLI parity<a href="#cli-parity" class="hash-link" aria-label="Direct link to CLI parity" translate="no" title="Direct link to CLI parity">​</a>
+## <a href="#cli-parity" data-card="">CLI parity</a><span class="sr-only">Copy Anchor Link</span>
 
 Because every agent is a Hermes profile under the hood, everything has a terminal equivalent:
+
 
 | In the Agents view | From a shell |
 |----|----|
@@ -451,29 +438,27 @@ Because every agent is a Hermes profile under the hood, everything has a termina
 | Routines | `hermes cron list` (jobs named `[bot:<name>] …`) |
 | Create / inspect agents | `hermes profile create`, `hermes profile list` |
 
+
 See [Agents](/docs/user-guide/profiles) for the underlying primitive and [Agent Commands](/docs/reference/profile-commands) for the full CLI reference.
 
 
-- <a href="#coming-from-profiles" class="table-of-contents__link toc-highlight">Coming from the CLI?</a>
-- <a href="#the-bots-pane" class="table-of-contents__link toc-highlight">Finding your agents: Agents sidebar and Classic Bots pane</a>
-  - <a href="#organize-bots-into-sections" class="table-of-contents__link toc-highlight">Organize agents into sections</a>
-- <a href="#creating-a-bot" class="table-of-contents__link toc-highlight">Creating an agent</a>
-  - <a href="#choosing-which-machine-it-lives-on-create-on" class="table-of-contents__link toc-highlight">Choosing which machine it lives on ("Create on")</a>
-- <a href="#avatars" class="table-of-contents__link toc-highlight">Avatars</a>
-- <a href="#voices" class="table-of-contents__link toc-highlight">Voices</a>
-- <a href="#routines" class="table-of-contents__link toc-highlight">Routines</a>
-- <a href="#groups-and-group-chats" class="table-of-contents__link toc-highlight">Groups and group chats</a>
-- <a href="#bot-to-bot-messaging" class="table-of-contents__link toc-highlight">Agent-to-agent messaging</a>
-  - <a href="#what-actually-makes-a-chat-a-bot-chat" class="table-of-contents__link toc-highlight">What actually makes a chat a Bot Chat</a>
-  - <a href="#failed-turns-retry-safely" class="table-of-contents__link toc-highlight">Failed turns retry safely</a>
-  - <a href="#when-a-delivery-fails-typed-reasons" class="table-of-contents__link toc-highlight">When a delivery fails: typed reasons</a>
-  - <a href="#messaging-across-connected-machines-the-desktop-relay" class="table-of-contents__link toc-highlight">Messaging across connected machines (the Desktop relay)</a>
-  - <a href="#bot-initiated-dms-across-machines-hermes-peer" class="table-of-contents__link toc-highlight">Agent-initiated DMs across machines (<code>hermes peer</code>)</a>
-  - <a href="#bots-from-another-gateway-in-a-gateway-owned-group-chat" class="table-of-contents__link toc-highlight">Agents from another gateway in a gateway-owned group chat</a>
-  - <a href="#transferring-hosted-room-authority" class="table-of-contents__link toc-highlight">Transferring hosted room authority</a>
-- <a href="#bots-across-machines" class="table-of-contents__link toc-highlight">Agents across machines</a>
-- <a href="#local-bots-and-the-gateway-how-many-bots-run-at-once" class="table-of-contents__link toc-highlight">Local agents and the gateway (how many agents run at once)</a>
-- <a href="#turning-it-off" class="table-of-contents__link toc-highlight">Turning it off</a>
-- <a href="#cli-parity" class="table-of-contents__link toc-highlight">CLI parity</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/bot-mode.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/features/webapp-auth" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Webapp Authentication
+
+
+Previous Page
+
+<a href="/docs/user-guide/windows-native" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Windows (Native)
+
+
+Next Page
 
 

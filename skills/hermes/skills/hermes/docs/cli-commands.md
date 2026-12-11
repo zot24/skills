@@ -2,11 +2,7 @@
 
 
 
-On this page
-
-
-# CLI Commands Reference
-
+# <a href="#cli-commands-reference" data-card="">CLI Commands Reference</a><span class="sr-only">Copy Anchor Link</span>
 
 Python dependency commands on this page use a [PM-prepared source checkout](/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -14,15 +10,14 @@ This page covers the **terminal commands** you run from your shell.
 
 For in-chat slash commands, see [Slash Commands Reference](/docs/reference/slash-commands).
 
-## Global entrypoint<a href="#global-entrypoint" class="hash-link" aria-label="Direct link to Global entrypoint" translate="no" title="Direct link to Global entrypoint">​</a>
+## <a href="#global-entrypoint" data-card="">Global entrypoint</a><span class="sr-only">Copy Anchor Link</span>
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes [global-options] &lt;command&gt; [subcommand/options]</code></pre>
+</figure>
 
-``` prism-code
-hermes [global-options] <command> [subcommand/options]
-```
+### <a href="#global-options" data-card="">Global options</a><span class="sr-only">Copy Anchor Link</span>
 
-
-### Global options<a href="#global-options" class="hash-link" aria-label="Direct link to Global options" translate="no" title="Direct link to Global options">​</a>
 
 | Option | Description |
 |----|----|
@@ -40,11 +35,13 @@ hermes [global-options] <command> [subcommand/options]
 | `--cli` | Force the classic prompt_toolkit REPL. Use this to override `display.interface: tui` for a single invocation. |
 | `--dev` | With `--tui`: run the TypeScript sources directly via `tsx` instead of the prebuilt bundle (for TUI contributors). |
 
-### `hermes-agent` (legacy single-query runner)<a href="#hermes-agent-legacy-single-query-runner" class="hash-link" aria-label="Direct link to hermes-agent-legacy-single-query-runner" translate="no" title="Direct link to hermes-agent-legacy-single-query-runner">​</a>
+
+### <a href="#hermes-agent-legacy-single-query-runner" data-card=""><code>hermes-agent</code> (legacy single-query runner)</a><span class="sr-only">Copy Anchor Link</span>
 
 The install also ships `hermes-agent`, a minimal runner that sends one query and exits: `hermes-agent --query "summarize README.md"` (or `hermes-agent "summarize README.md"`). `hermes-agent --help` lists its options (`--model`, `--base-url`, `--max-turns`, `--enabled-toolsets`, `--disabled-toolsets`, `--list-tools`, `--save-trajectories`, …) and `hermes-agent --version` prints the version; neither starts the agent. Run with no query, it prints the same help and exits. For anything else use `hermes` (`hermes -z <prompt>` is the scripted one-shot).
 
-## Top-level commands<a href="#top-level-commands" class="hash-link" aria-label="Direct link to Top-level commands" translate="no" title="Direct link to Top-level commands">​</a>
+## <a href="#top-level-commands" data-card="">Top-level commands</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Command | Purpose |
 |----|----|
@@ -118,15 +115,15 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes update` | Update to the latest stable release (or the selected channel) and reinstall dependencies. `--check` previews without installing; `--backup` takes a pre-pull `HERMES_HOME` snapshot. |
 | `hermes uninstall` | Remove Hermes from the system. |
 
-## `hermes chat`<a href="#hermes-chat" class="hash-link" aria-label="Direct link to hermes-chat" translate="no" title="Direct link to hermes-chat">​</a>
 
+## <a href="#hermes-chat" data-card=""><code>hermes chat</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes chat [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes chat [options]</code></pre>
+</figure>
 
 Common options:
+
 
 | Option | Description |
 |----|----|
@@ -153,35 +150,33 @@ Common options:
 | `--source <tag>` | Session source tag for filtering (default: `cli`; one-shot runs default to `oneshot`, which pickers hide). Use `tool` for third-party integrations that should not appear in user session lists. An explicit `--source` is always stored as given, even for a one-shot run launched from inside a TUI or Desktop session. |
 | `--max-turns <N>` | Maximum tool-calling iterations per conversation turn (default: unlimited, or `agent.max_turns` in config). |
 
+
 Examples:
 
-
-``` prism-code
-hermes
-hermes chat -q "Summarize the latest PRs"          # seeds an interactive session
-hermes chat --oneshot -q "Summarize the latest PRs"  # answer and exit
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes
+hermes chat -q &quot;Summarize the latest PRs&quot;          # seeds an interactive session
+hermes chat --oneshot -q &quot;Summarize the latest PRs&quot;  # answer and exit
 hermes chat --provider openrouter --model anthropic/claude-sonnet-4.6
 hermes chat --toolsets web,terminal,skills
-hermes chat --quiet -q "Return only JSON"
-hermes chat -q "Inspect this repository" --format stream-json
-hermes chat --worktree -q "Review this repo and open a PR"
-hermes chat --ignore-user-config --ignore-rules -q "Repro without my personal setup"
-hermes chat --safe-mode --model gpt-4.1 -q "Is this bug mine or Hermes'?"
-hermes chat --safe-mode --provider custom --base-url http://127.0.0.1:8000/v1 --model local -q "Isolate against a local server"
-```
+hermes chat --quiet -q &quot;Return only JSON&quot;
+hermes chat -q &quot;Inspect this repository&quot; --format stream-json
+hermes chat --worktree -q &quot;Review this repo and open a PR&quot;
+hermes chat --ignore-user-config --ignore-rules -q &quot;Repro without my personal setup&quot;
+hermes chat --safe-mode --model gpt-4.1 -q &quot;Is this bug mine or Hermes&#39;?&quot;
+hermes chat --safe-mode --provider custom --base-url http://127.0.0.1:8000/v1 --model local -q &quot;Isolate against a local server&quot;</code></pre>
+</figure>
 
-
-### `--format stream-json` — structured JSONL output<a href="#--format-stream-json--structured-jsonl-output" class="hash-link" aria-label="Direct link to --format-stream-json--structured-jsonl-output" translate="no" title="Direct link to --format-stream-json--structured-jsonl-output">​</a>
+### <a href="#--format-stream-json--structured-jsonl-output" data-card=""><code>--format stream-json</code> — structured JSONL output</a><span class="sr-only">Copy Anchor Link</span>
 
 Use `--format stream-json` when a program needs to consume progress without scraping terminal output. It requires `-q` / `--query` (or `--query-file`), implies quiet non-interactive CLI mode, and rejects an explicit `--tui` request. Every stdout line is one JSON object; diagnostics and the `session_id:` line stay on stderr.
 
-
-``` prism-code
-hermes chat -q "Summarize this repository" --format stream-json
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes chat -q &quot;Summarize this repository&quot; --format stream-json</code></pre>
+</figure>
 
 Every event carries `timestamp` (Unix epoch milliseconds).
+
 
 | Event `type` | Fields |
 |----|----|
@@ -191,31 +186,31 @@ Every event carries `timestamp` (Unix epoch milliseconds).
 | `tool_result` | `name`, `output` (capped at 5000 chars), `duration_ms`, `is_error` |
 | `result` | `session_id`, `exit_code`, `text`, `tokens` (`input`, `output`, `total`, `cache_read`, `cache_write`), `duration_ms`; `error` when the turn failed; `replay_gap: true` when the run fell behind the gateway's stream and re-attached, so its `text` events stopped early (`text` here is still the whole reply) |
 
+
 Once a conversation starts, its terminal record is always `result` — including `exit_code: 130` when it is interrupted with Ctrl-C. Treat that record as the completion signal; the process exit code matches its `exit_code`.
 
-#### Exit codes for one-shot runs<a href="#exit-codes-for-one-shot-runs" class="hash-link" aria-label="Direct link to Exit codes for one-shot runs" translate="no" title="Direct link to Exit codes for one-shot runs">​</a>
+#### <a href="#exit-codes-for-one-shot-runs" data-card="">Exit codes for one-shot runs</a><span class="sr-only">Copy Anchor Link</span>
 
 When chat answers and exits (`-Q`, `chat --oneshot`, or a query with non-TTY stdio) the process exit code reports the turn's outcome, on both the quiet and the non-quiet path: `0` the turn completed; `1` it failed, stopped partway (`partial`), hit the iteration budget, or never ran (credentials / agent init failed); `130` it was interrupted. A Kanban dispatcher-spawned worker (`HERMES_KANBAN_TASK` set) whose turn failed only because the provider was rate-limited, overloaded, returning 5xx, timing out, or the account hit a billing/quota wall, exits `75` (`EX_TEMPFAIL`) so the dispatcher requeues the task without counting a failure. With `--format stream-json` the terminal `result` record carries the same `exit_code`.
 
-#### Delegation in finite chat runs<a href="#delegation-in-finite-chat-runs" class="hash-link" aria-label="Direct link to Delegation in finite chat runs" translate="no" title="Direct link to Delegation in finite chat runs">​</a>
+#### <a href="#delegation-in-finite-chat-runs" data-card="">Delegation in finite chat runs</a><span class="sr-only">Copy Anchor Link</span>
 
 When chat answers and exits, `delegate_task` waits for its children and returns their results in the same turn instead of running them in the background. Details and limits: [Delegation: finite chat runs](/docs/user-guide/features/delegation#finite-chat-runs).
 
-### `hermes -z <prompt>` — scripted one-shot<a href="#hermes--z-prompt--scripted-one-shot" class="hash-link" aria-label="Direct link to hermes--z-prompt--scripted-one-shot" translate="no" title="Direct link to hermes--z-prompt--scripted-one-shot">​</a>
+### <a href="#hermes--z-prompt--scripted-one-shot" data-card=""><code>hermes -z &lt;prompt&gt;</code> — scripted one-shot</a><span class="sr-only">Copy Anchor Link</span>
 
 For programmatic callers (shell scripts, CI, cron, parent processes piping in a prompt), `hermes -z` is the purest one-shot entry point: **single prompt in, final response text out, nothing else on stdout or stderr.** No banner, no spinner, no tool previews, no `Session:` line — just the agent's final reply as plain text.
 
-
-``` prism-code
-hermes -z "What's the capital of France?"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes -z &quot;What&#39;s the capital of France?&quot;
 # → Paris.
 
 # Parent scripts can cleanly capture the response:
-answer=$(hermes -z "summarize this" < /path/to/file.txt)
-```
-
+answer=$(hermes -z &quot;summarize this&quot; &lt; /path/to/file.txt)</code></pre>
+</figure>
 
 Per-run overrides (no mutation to `~/.hermes/config.yaml`):
+
 
 | Flag | Equivalent env var | Purpose |
 |----|----|----|
@@ -224,38 +219,33 @@ Per-run overrides (no mutation to `~/.hermes/config.yaml`):
 | `--usage-file <path>` | *(none)* | Write a JSON usage report after the run (see below) |
 
 
-``` prism-code
-hermes -z "…" --provider openrouter --model openai/gpt-5.5
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes -z &quot;…&quot; --provider openrouter --model openai/gpt-5.5
 # or:
-HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
-```
-
+HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z &quot;…&quot;</code></pre>
+</figure>
 
 Same agent, same tools, same skills — just strips every interactive / cosmetic layer. If you need tool output in the transcript too, use `hermes chat --oneshot -q` instead; `-z` is explicitly for "I only want the final answer".
 
 Exit codes: `0` the turn completed; `2` it failed or stopped partway (`partial`, iteration budget, `completed: false`) — even when an explanation was printed; `130` it was interrupted; `1` a completed turn produced no text at all; `2` also for usage errors (bad flags) before the run starts. These codes intentionally differ from `chat -q`/`-Q` above (which exit `1` for failed/partial/budget and `0` for a completed turn with no text): `-z` reserves `1` for "answered nothing". Judge the run by the exit code (or the `--usage-file` flags), not by whether stdout is non-empty.
 
-#### `--usage-file` — JSON usage report for pipelines<a href="#--usage-file--json-usage-report-for-pipelines" class="hash-link" aria-label="Direct link to --usage-file--json-usage-report-for-pipelines" translate="no" title="Direct link to --usage-file--json-usage-report-for-pipelines">​</a>
+#### <a href="#--usage-file--json-usage-report-for-pipelines" data-card=""><code>--usage-file</code> — JSON usage report for pipelines</a><span class="sr-only">Copy Anchor Link</span>
 
 `hermes -z "…" --usage-file /path/report.json` writes a machine-readable usage report after the run: `estimated_cost_usd`, `input_tokens` / `output_tokens` / `cache_read_tokens` / `cache_write_tokens` / `reasoning_tokens` / `total_tokens`, `api_calls`, `model`, `provider`, `session_id`, `service_tier`, the `completed` / `failed` / `partial` / `interrupted` flags and `turn_exit_reason` (why `completed` is false, e.g. `max_iterations_reached(3/3)`). Those top-level counters cover the **main agent loop** only. Auxiliary LLM calls made on the same run (title generation, vision, context compression, background review, …) are reported separately under `auxiliary` — the same totals plus a per-task `by_task` map — and `total_including_auxiliary` (`estimated_cost_usd`, `total_tokens`, `api_calls`) is the grand total to bill on. The report is written **even when the run fails**, so batch pipelines can always account for spend. It has no effect outside `-z`/`--oneshot`, and a broken usage write never masks the run's own outcome.
 
-
-``` prism-code
-hermes -z "summarize this repo" --usage-file ~/.hermes/cache/scratch/usage.json
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes -z &quot;summarize this repo&quot; --usage-file ~/.hermes/cache/scratch/usage.json
 jq .total_including_auxiliary.estimated_cost_usd ~/.hermes/cache/scratch/usage.json
-jq .auxiliary.by_task ~/.hermes/cache/scratch/usage.json      # what did title generation / vision cost?
-```
+jq .auxiliary.by_task ~/.hermes/cache/scratch/usage.json      # what did title generation / vision cost?</code></pre>
+</figure>
 
-
-## `hermes model`<a href="#hermes-model" class="hash-link" aria-label="Direct link to hermes-model" translate="no" title="Direct link to hermes-model">​</a>
+## <a href="#hermes-model" data-card=""><code>hermes model</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Interactive provider + model selector. **This is the command for adding new providers, setting up API keys, and running OAuth flows.** Run it from your terminal — not from inside an active Hermes chat session.
 
-
-``` prism-code
-hermes model
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes model</code></pre>
+</figure>
 
 Use this when you want to:
 
@@ -267,6 +257,9 @@ Use this when you want to:
 - save the new default into config
 
 
+hermes model vs /model — know the difference
+
+
 **`hermes model`** (run from your terminal, outside any Hermes session) is the **full provider setup wizard**. It can add new providers, run OAuth flows, prompt for API keys, and configure endpoints.
 
 **`/model`** (typed inside an active Hermes chat session) can only **switch between providers and models you've already set up**. It cannot add new providers, run OAuth, or prompt for API keys.
@@ -274,28 +267,28 @@ Use this when you want to:
 **If you need to add a new provider:** Exit your Hermes session first (`Ctrl+C` or `/quit`), then run `hermes model` from your terminal prompt.
 
 
-### `/model` slash command (mid-session)<a href="#model-slash-command-mid-session" class="hash-link" aria-label="Direct link to model-slash-command-mid-session" translate="no" title="Direct link to model-slash-command-mid-session">​</a>
+### <a href="#model-slash-command-mid-session" data-card=""><code>/model</code> slash command (mid-session)</a><span class="sr-only">Copy Anchor Link</span>
 
 Switch between already-configured models without leaving a session:
 
-
-``` prism-code
-/model                              # Show current model and available options
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/model                              # Show current model and available options
 /model claude-sonnet-4              # Switch model (auto-detects provider)
 /model zai:glm-5                    # Switch provider and model
 /model custom:qwen-2.5              # Use model on your custom endpoint
 /model custom                       # Auto-detect model from custom endpoint
 /model custom:local:qwen-2.5        # Use a named custom provider
-/model openrouter:anthropic/claude-sonnet-4  # Switch back to cloud
-```
-
+/model openrouter:anthropic/claude-sonnet-4  # Switch back to cloud</code></pre>
+</figure>
 
 By default, `/model` changes apply **to the current session only**. Add `--global` to persist the change to `config.yaml` (or set `model.persist_switch_by_default: true` to make every switch persist):
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/model claude-sonnet-4 --global     # Switch and save as new default</code></pre>
+</figure>
 
-``` prism-code
-/model claude-sonnet-4 --global     # Switch and save as new default
-```
+
+What if I only see OpenRouter models?
 
 
 If you've only configured OpenRouter, `/model` will only show OpenRouter models. To add another provider (Anthropic, DeepSeek, etc.), exit your session and run `hermes model` from the terminal.
@@ -303,15 +296,14 @@ If you've only configured OpenRouter, `/model` will only show OpenRouter models.
 
 On a `--global` switch, provider and base URL changes are persisted to `config.yaml` alongside the model. When switching away from a custom endpoint, the stale base URL is cleared to prevent it leaking into other providers.
 
-## `hermes gateway`<a href="#hermes-gateway" class="hash-link" aria-label="Direct link to hermes-gateway" translate="no" title="Direct link to hermes-gateway">​</a>
+## <a href="#hermes-gateway" data-card=""><code>hermes gateway</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway &lt;subcommand&gt;</code></pre>
+</figure>
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -331,7 +323,9 @@ Subcommands:
 | `migrate-legacy` | Remove legacy `hermes.service` units left over from pre-rename installs. Agent units (`hermes-gateway-<profile>.service`) and unrelated services are never touched. Flags: `--dry-run`, `-y`/`--yes`. |
 | `enroll` | Experimental: enroll this gateway with a relay connector and save relay credentials for connector-backed platforms. See [Hermes Relay](/docs/user-guide/messaging/relay). |
 
+
 Options:
+
 
 | Option | Description |
 |----|----|
@@ -341,15 +335,19 @@ Options:
 | `--no-supervise` | On `run`: inside the s6-overlay Docker image, opt out of auto-supervision and use pre-s6 foreground semantics — gateway runs as the container's main process with no auto-restart. No-op outside the s6 image. Equivalent to setting `HERMES_GATEWAY_NO_SUPERVISE=1`. |
 | `--external-supervisor` | On `run`: declare that a wrapper-provided process manager owns the foreground gateway. Use this when `sudo`, `env -i`, or another wrapper strips launchd/systemd's native environment marker. In-chat restarts and updates exit back to that manager instead of spawning a detached replacement. |
 
+
 `--external-supervisor` is a restart-policy contract: an in-chat restart, `hermes gateway restart`, or service-restart update exits with status `75` (the CLI then waits for the supervisor's fresh PID instead of running a foreground gateway of its own), so the wrapper's supervisor must relaunch the gateway after that nonzero exit. For systemd, use `Restart=on-failure` or `Restart=always` and do not include `75` in `RestartPreventExitStatus`; for launchd, configure `KeepAlive` to relaunch after unsuccessful exits. Without that policy, a requested restart leaves the gateway stopped.
 
 `hermes gateway enroll` accepts `--token`, `--connector-url`, `--gateway-id`, and `--wake-url`. It exchanges the enrollment token with the connector and writes the resulting `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`, optional `GATEWAY_RELAY_URL`, and (when `--wake-url` is given) `GATEWAY_RELAY_WAKE_URL` values to the active agent's `.env`.
 
 
+WSL users
+
+
 Use `hermes gateway run` instead of `hermes gateway start` — WSL's systemd support is unreliable. Wrap it in tmux for persistence: `tmux new -s hermes 'hermes gateway run'`. See [WSL FAQ](/docs/reference/faq#wsl-gateway-keeps-disconnecting-or-hermes-gateway-start-fails) for details.
 
 
-### Local runtime discovery and startup<a href="#local-runtime-discovery-and-startup" class="hash-link" aria-label="Direct link to Local runtime discovery and startup" translate="no" title="Direct link to Local runtime discovery and startup">​</a>
+### <a href="#local-runtime-discovery-and-startup" data-card="">Local runtime discovery and startup</a><span class="sr-only">Copy Anchor Link</span>
 
 `hermes gateway ensure [--json] [--timeout 60]` discovers or starts the active agent's session runtime and prints one JSON object (`state`, `reason_code`, and an `endpoint` only once authenticated discovery reports compatible readiness; never tickets or credentials). It waits for an existing or starting owner instead of replacing it and never installs a service. Exit `0` means ready; any other code is a refusal or a deadline, never permission to start a replacement. Service identity checks, the home-permission policy behind `unsafe_control_permissions`, and every exit code: [Gateway internals: `hermes gateway ensure`](/docs/developer-guide/gateway-internals#hermes-gateway-ensure).
 
@@ -357,17 +355,16 @@ Use `hermes gateway run` instead of `hermes gateway start` — WSL's systemd sup
 
 `hermes gateway tickets (--probe | --serve) [--json]` is for a client that reaches the gateway over SSH and calls its HTTP API through a forwarded port. `--probe` prints one JSON line (`protocol`, the ticket `purposes` it mints, `windows_service_session`) and touches no gateway. `--serve` prints a hello line with the running gateway's endpoint, then answers each stdin line `{"id": ..., "purpose": "native-http"}` with one stdout line holding a single-use ticket, until stdin closes. A line may add `"profile": "<name>"` for another agent the same gateway serves. `{"id": ..., "purpose": "interactive"}` gets the WebSocket's ticket for a socket that reaches every agent the gateway serves. It never starts a gateway, and tickets go to stdout only, never to a log. The line protocol and the client rules: [Gateway over SSH: client contract](/docs/developer-guide/gateway-ssh-clients).
 
-## `hermes lsp`<a href="#hermes-lsp" class="hash-link" aria-label="Direct link to hermes-lsp" translate="no" title="Direct link to hermes-lsp">​</a>
+## <a href="#hermes-lsp" data-card=""><code>hermes lsp</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes lsp <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes lsp &lt;subcommand&gt;</code></pre>
+</figure>
 
 Manage the Language Server Protocol integration. LSP runs real language servers (pyright, gopls, rust-analyzer, …) in the background and feeds their diagnostics into the post-write check used by `write_file` and `patch`. Gated on git workspace detection — LSP only runs when the cwd or edited file is inside a git worktree.
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -378,15 +375,14 @@ Subcommands:
 | `restart` | Tear down running clients so the next edit re-spawns. |
 | `which <id>` | Print the resolved binary path for one server. |
 
+
 See [LSP — Semantic Diagnostics](/docs/user-guide/features/lsp) for the full guide, supported languages, and configuration knobs.
 
-## `hermes setup`<a href="#hermes-setup" class="hash-link" aria-label="Direct link to hermes-setup" translate="no" title="Direct link to hermes-setup">​</a>
+## <a href="#hermes-setup" data-card=""><code>hermes setup</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]</code></pre>
+</figure>
 
 **Easiest path:** `hermes setup --portal` — OAuth into Nous Portal and opt into the [Tool Gateway](/docs/user-guide/features/tool-gateway) in one shot.
 
@@ -398,6 +394,7 @@ hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--res
 
 Jump into one section instead of the full wizard:
 
+
 | Section    | Description                         |
 |------------|-------------------------------------|
 | `model`    | Provider and model setup.           |
@@ -406,7 +403,9 @@ Jump into one section instead of the full wizard:
 | `tools`    | Enable/disable tools per platform.  |
 | `agent`    | Agent behavior settings.            |
 
+
 Options:
+
 
 | Option | Description |
 |----|----|
@@ -416,15 +415,15 @@ Options:
 | `--reconfigure` | Backwards-compat alias — bare `hermes setup` on an existing install now does this by default. |
 | `--portal` | One-shot Nous Portal setup: log in via OAuth, set Nous as the inference provider, and opt into the [Tool Gateway](/docs/user-guide/features/tool-gateway). Skips the rest of the wizard. |
 
-## `hermes portal`<a href="#hermes-portal" class="hash-link" aria-label="Direct link to hermes-portal" translate="no" title="Direct link to hermes-portal">​</a>
 
+## <a href="#hermes-portal" data-card=""><code>hermes portal</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes portal [status|open|tools]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes portal [status|open|tools]</code></pre>
+</figure>
 
 Inspect Nous Portal auth, Tool Gateway routing, and reach the subscription page. Subcommand-less invocation runs `status`.
+
 
 | Subcommand | Description |
 |----|----|
@@ -432,30 +431,28 @@ Inspect Nous Portal auth, Tool Gateway routing, and reach the subscription page.
 | `open` | Open `portal.nousresearch.com/manage-subscription` in your default browser. |
 | `tools` | List every Tool Gateway partner (Firecrawl, FAL, OpenAI TTS, Browser Use, Modal) and which are routed via Nous. |
 
+
 For configuration of the gateway itself, see [Tool Gateway](/docs/user-guide/features/tool-gateway). For the one-shot setup path, see `hermes setup --portal` above.
 
-## `hermes whatsapp`<a href="#hermes-whatsapp" class="hash-link" aria-label="Direct link to hermes-whatsapp" translate="no" title="Direct link to hermes-whatsapp">​</a>
+## <a href="#hermes-whatsapp" data-card=""><code>hermes whatsapp</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes whatsapp
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes whatsapp</code></pre>
+</figure>
 
 Runs the WhatsApp pairing/setup flow, including mode selection and QR-code pairing.
 
-## `hermes slack`<a href="#hermes-slack" class="hash-link" aria-label="Direct link to hermes-slack" translate="no" title="Direct link to hermes-slack">​</a>
+## <a href="#hermes-slack" data-card=""><code>hermes slack</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes slack manifest              # print manifest to stdout
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes slack manifest              # print manifest to stdout
 hermes slack manifest --write      # write to ~/.hermes/slack-manifest.json
 hermes slack manifest --long-description-file AGENTS.md --write
-hermes slack manifest --slashes-only  # just the features.slash_commands array
-```
+hermes slack manifest --slashes-only  # just the features.slash_commands array</code></pre>
+</figure>
 
+Generates a Slack app manifest that registers every gateway command in `COMMAND_REGISTRY` (`/btw`, `/stop`, `/model`, …) as a first-class Slack slash command — matching Discord and Telegram parity. Paste the output into your Slack app config at <a href="https://api.slack.com/apps" target="_blank" rel="noreferrer noopener">https://api.slack.com/apps</a> → your app → **Features → App Manifest → Edit**, then **Save**. Slack prompts for reinstall if scopes or slash commands changed.
 
-Generates a Slack app manifest that registers every gateway command in `COMMAND_REGISTRY` (`/btw`, `/stop`, `/model`, …) as a first-class Slack slash command — matching Discord and Telegram parity. Paste the output into your Slack app config at <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer">https://api.slack.com/apps</a> → your app → **Features → App Manifest → Edit**, then **Save**. Slack prompts for reinstall if scopes or slash commands changed.
 
 | Flag | Default | Purpose |
 |----|----|----|
@@ -466,22 +463,22 @@ Generates a Slack app manifest that registers every gateway command in `COMMAND_
 | `--long-description-file PATH` | unset | Read the long description from a UTF-8 text file, preserving its contents exactly. Mutually exclusive with `--long-description` and incompatible with `--slashes-only`. |
 | `--slashes-only` | off | Emit only `features.slash_commands` for merging into a manually-maintained manifest. |
 
+
 Run `hermes slack manifest --write` again after `hermes update` to pick up any new commands.
 
-## `hermes send`<a href="#hermes-send" class="hash-link" aria-label="Direct link to hermes-send" translate="no" title="Direct link to hermes-send">​</a>
+## <a href="#hermes-send" data-card=""><code>hermes send</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes send --to <target> "message text"
-hermes send --to <target> --file <path>
-echo "message" | hermes send --to <target>
-hermes send --list [platform]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes send --to &lt;target&gt; &quot;message text&quot;
+hermes send --to &lt;target&gt; --file &lt;path&gt;
+echo &quot;message&quot; | hermes send --to &lt;target&gt;
+hermes send --list [platform]</code></pre>
+</figure>
 
 Send a one-shot message to a configured messaging platform without spinning up an agent or gateway loop. Reuses the gateway's already-configured credentials (`~/.hermes/.env` + `~/.hermes/config.yaml`) so ops scripts, cron jobs, CI hooks, and monitoring daemons can post status updates without reimplementing each platform's REST client.
 
 For bot-token platforms (Telegram, Discord, Slack, Signal, SMS, WhatsApp-CloudAPI) no running gateway is required — `hermes send` talks directly to the platform's REST endpoint. Plugin platforms that need a persistent adapter still require a live gateway.
+
 
 | Option | Description |
 |----|----|
@@ -492,58 +489,52 @@ For bot-token platforms (Telegram, Discord, Slack, Signal, SMS, WhatsApp-CloudAP
 | `-q`, `--quiet` | Suppress stdout on success — useful in scripts (rely on exit code only). |
 | `--json` | Emit raw JSON result instead of human-readable output. |
 
+
 If neither a positional `message` argument nor `--file` is provided, `hermes send` reads from stdin when it is not a TTY. Exit codes: `0` on success, `1` on delivery/backend failure, `2` on usage errors.
 
-### Sending images and other media<a href="#sending-images-and-other-media" class="hash-link" aria-label="Direct link to Sending images and other media" translate="no" title="Direct link to Sending images and other media">​</a>
+### <a href="#sending-images-and-other-media" data-card="">Sending images and other media</a><span class="sr-only">Copy Anchor Link</span>
 
 `--file` is for *text* bodies only. To deliver an image, document, video, or audio file as a native platform attachment, reference it inside the message text with the `MEDIA:<local_path>` directive:
 
-
-``` prism-code
-hermes send --to telegram "MEDIA:~/.hermes/cache/scratch/screenshot.png"
-hermes send --to telegram "Build chart for today MEDIA:~/.hermes/cache/scratch/chart.png"   # with caption
-hermes send --to discord:#ops "MEDIA:~/.hermes/cache/scratch/report.pdf"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes send --to telegram &quot;MEDIA:~/.hermes/cache/scratch/screenshot.png&quot;
+hermes send --to telegram &quot;Build chart for today MEDIA:~/.hermes/cache/scratch/chart.png&quot;   # with caption
+hermes send --to discord:#ops &quot;MEDIA:~/.hermes/cache/scratch/report.pdf&quot;</code></pre>
+</figure>
 
 By default, image files are sent as photos (platforms like Telegram recompress these). Add `[[as_document]]` to the message to deliver them as uncompressed file attachments instead:
 
-
-``` prism-code
-hermes send --to telegram "[[as_document]] MEDIA:~/.hermes/cache/scratch/screenshot.png"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes send --to telegram &quot;[[as_document]] MEDIA:~/.hermes/cache/scratch/screenshot.png&quot;</code></pre>
+</figure>
 
 Examples:
 
-
-``` prism-code
-hermes send --to telegram "deploy finished"
-echo "RAM 92%" | hermes send --to telegram:-1001234567890
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes send --to telegram &quot;deploy finished&quot;
+echo &quot;RAM 92%&quot; | hermes send --to telegram:-1001234567890
 hermes send --to discord:#ops --file ~/.hermes/cache/scratch/report.md
-hermes send --to slack:#eng --subject "[CI]" --file build.log
+hermes send --to slack:#eng --subject &quot;[CI]&quot; --file build.log
 hermes send --list                  # all platforms
-hermes send --list telegram         # filter by platform
-```
+hermes send --list telegram         # filter by platform</code></pre>
+</figure>
 
+## <a href="#hermes-peer" data-card=""><code>hermes peer</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes peer`<a href="#hermes-peer" class="hash-link" aria-label="Direct link to hermes-peer" translate="no" title="Direct link to hermes-peer">​</a>
-
-
-``` prism-code
-hermes peer add <name> --url http://host:port --key <API_SERVER_KEY>
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes peer add &lt;name&gt; --url http://host:port --key &lt;API_SERVER_KEY&gt;
 hermes peer list
-hermes peer dm <peer>[/<agent>] "message"
-hermes peer run <peer>[/<agent>] --idempotency-key <key> "message"
-hermes peer status <peer>[/<agent>] <run_id>
-hermes peer stop <peer>[/<agent>] <run_id>
-hermes peer remove <name>
-```
-
+hermes peer dm &lt;peer&gt;[/&lt;agent&gt;] &quot;message&quot;
+hermes peer run &lt;peer&gt;[/&lt;agent&gt;] --idempotency-key &lt;key&gt; &quot;message&quot;
+hermes peer status &lt;peer&gt;[/&lt;agent&gt;] &lt;run_id&gt;
+hermes peer stop &lt;peer&gt;[/&lt;agent&gt;] &lt;run_id&gt;
+hermes peer remove &lt;name&gt;</code></pre>
+</figure>
 
 Agent-to-agent DMs across machines. Register another Hermes gateway (any machine running the `api_server` platform) as a *peer*, then message its agents: `hermes peer dm` resolves the remote agent's canonical **Bot Chat** session over the peer's API server, runs one agent turn there, and prints the reply on stdout — the cross-machine twin of the local `hermes -p <bot> chat --in ~ -c "Bot Chat" …` agent-messaging command.
 
 `<peer>` alone targets the peer gateway's main agent; `<peer>/<agent>` targets a named agent on a multiplexed peer (routed via its `/p/<profile>/` mirror).
+
 
 | Subcommand | Description |
 |----|----|
@@ -555,22 +546,22 @@ Agent-to-agent DMs across machines. Register another Hermes gateway (any machine
 | `stop <peer>[/<agent>] <run_id>` | Stop the exact asynchronous peer run without targeting another turn (`--json` supported). |
 | `remove <name>` | Remove a peer from the registry (the `.env` key entry is left in place). |
 
+
 When at least one peer is registered, the Agents messaging protocol (`agent.bot_mode_protocol`) taught to every canonical Bot Chat automatically includes the peer roster and the `hermes peer dm` pattern, so agents discover cross-machine teammates without SOUL edits. See [Agents](/docs/user-guide/bot-mode).
 
 Exit codes: `0` on success, `1` on delivery/peer failure, `2` on usage errors.
 
-## `hermes secrets`<a href="#hermes-secrets" class="hash-link" aria-label="Direct link to hermes-secrets" translate="no" title="Direct link to hermes-secrets">​</a>
+## <a href="#hermes-secrets" data-card=""><code>hermes secrets</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes secrets bitwarden <subcommand>
-hermes secrets bw <subcommand>          # short alias
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes secrets bitwarden &lt;subcommand&gt;
+hermes secrets bw &lt;subcommand&gt;          # short alias</code></pre>
+</figure>
 
 Pull API keys from an external secret manager at process startup instead of storing them in `~/.hermes/.env`. Currently supports **Bitwarden Secrets Manager**. See the full guide: [Bitwarden integration](/docs/user-guide/secrets/bitwarden).
 
 `bitwarden` (alias `bw`) subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -581,56 +572,58 @@ Pull API keys from an external secret manager at process startup instead of stor
 | `install` | Install or repair the PM-pinned `bws` binary. `--force` requests the same integrity check and repair, not an unconditional download. |
 | `disable` | Turn off the Bitwarden integration. |
 
-## `hermes migrate`<a href="#hermes-migrate" class="hash-link" aria-label="Direct link to hermes-migrate" translate="no" title="Direct link to hermes-migrate">​</a>
 
+## <a href="#hermes-migrate" data-card=""><code>hermes migrate</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes migrate                 # find another agent's setup here and offer to import it
-hermes migrate <agent>         # openclaw, claude-code, codex, cursor, grok-bot or openbot
-hermes migrate <type>          # xai, relay
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes migrate                 # find another agent&#39;s setup here and offer to import it
+hermes migrate &lt;agent&gt;         # openclaw, claude-code, codex, cursor, grok-bot or openbot
+hermes migrate &lt;type&gt;          # xai, relay</code></pre>
+</figure>
 
 Bare `hermes migrate` looks for OpenClaw, Claude Code, Codex CLI, Cursor, Grok Bot and OpenBot on this computer and offers to import what it finds, the same step a first `hermes setup` runs (without setup's own choices: OpenClaw keys come over only with `hermes migrate openclaw --migrate-secrets`). `hermes migrate <agent>` imports from that agent even when nothing is detected: it installs the [`agent-importers`](/docs/user-guide/import-from-other-agents) plugin from the catalog when it is missing, then runs `hermes import-agent <agent>` (preview, then confirmation). It takes `--source`, `--dry-run`, `--overwrite` and `-y`; `grok-bot` and `openbot` also take `--activate-routines` and `--bot <name>`; `openclaw` takes `--migrate-secrets` (API keys and bot tokens come over only with it, unlike first-run setup, which passes it).
 
 The `xai` and `relay` types diagnose and (optionally) rewrite the active `config.yaml` to replace references to retired models or deprecated settings. A timestamped backup of the original `config.yaml` is taken before any rewrite (skip with `--no-backup`).
+
 
 | Subcommand | Description |
 |----|----|
 | `openclaw`, `claude-code`, `codex`, `cursor`, `grok-bot`, `openbot` | Import that agent's setup (see above). |
 | `xai` | Scan `config.yaml` for references to xAI models scheduled for retirement on May 15, 2026 and (with `--apply`) rewrite them in-place to the official replacements per the xAI migration guide. Defaults to dry-run. |
 
+
 Common flags for migration subcommands:
+
 
 | Flag | Description |
 |----|----|
 | `--apply` | Rewrite `config.yaml` in-place (default: dry-run, no writes). |
 | `--no-backup` | Skip the timestamped backup of `config.yaml` when applying. |
 
-## `hermes codex-runtime`<a href="#hermes-codex-runtime" class="hash-link" aria-label="Direct link to hermes-codex-runtime" translate="no" title="Direct link to hermes-codex-runtime">​</a>
 
+## <a href="#hermes-codex-runtime" data-card=""><code>hermes codex-runtime</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes codex-runtime migrate [--dry-run] [--json]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes codex-runtime migrate [--dry-run] [--json]</code></pre>
+</figure>
 
 Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_server` triggers, without a chat session: Hermes' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected agent (`hermes -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Hermes server is preserved and the Hermes projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
+
 
 | Flag | Description |
 |----|----|
 | `--dry-run` | Compute and report the migration without writing `config.toml`. |
 | `--json` | Print the full migration report as JSON (`migrated`, `preserved_user_servers`, `skipped_keys_per_server`, `errors`, `target_path`, `written`). |
 
-## `hermes proxy`<a href="#hermes-proxy" class="hash-link" aria-label="Direct link to hermes-proxy" translate="no" title="Direct link to hermes-proxy">​</a>
 
+## <a href="#hermes-proxy" data-card=""><code>hermes proxy</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes proxy <subcommand>
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes proxy &lt;subcommand&gt;</code></pre>
+</figure>
 
+Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps point at the proxy with the token in `~/.hermes/proxy_token` (`hermes proxy start` also shows it on a terminal); the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](/docs/user-guide/features/subscription-proxy) for the full guide.
 
-Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps can point at the proxy with any bearer token; the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](/docs/user-guide/features/subscription-proxy) for the full guide.
 
 | Subcommand | Description |
 |----|----|
@@ -638,21 +631,23 @@ Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-aut
 | `status` | Show which proxy upstreams are ready (credentials present, OAuth valid). |
 | `providers` | List available proxy upstream providers. |
 
-## `hermes security`<a href="#hermes-security" class="hash-link" aria-label="Direct link to hermes-security" translate="no" title="Direct link to hermes-security">​</a>
 
+## <a href="#hermes-security" data-card=""><code>hermes security</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes security <subcommand>
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes security &lt;subcommand&gt;</code></pre>
+</figure>
 
+On-demand vulnerability scan against <a href="https://osv.dev" target="_blank" rel="noreferrer noopener">OSV.dev</a>. Covers the Hermes venv (installed PyPI distributions), Python dependencies declared by plugins under `~/.hermes/plugins/`, and pinned `npx`/`uvx` MCP servers in `config.yaml`. Does NOT scan globally-installed packages or editor/browser extensions.
 
-On-demand vulnerability scan against <a href="https://osv.dev" target="_blank" rel="noopener noreferrer">OSV.dev</a>. Covers the Hermes venv (installed PyPI distributions), Python dependencies declared by plugins under `~/.hermes/plugins/`, and pinned `npx`/`uvx` MCP servers in `config.yaml`. Does NOT scan globally-installed packages or editor/browser extensions.
 
 | Subcommand | Description                        |
 |------------|------------------------------------|
 | `audit`    | Run a one-shot supply-chain audit. |
 
+
 `audit` flags:
+
 
 | Flag | Default | Description |
 |----|----|----|
@@ -662,19 +657,19 @@ On-demand vulnerability scan against <a href="https://osv.dev" target="_blank" r
 | `--skip-plugins` | off | Skip scanning plugin requirements files. |
 | `--skip-mcp` | off | Skip scanning pinned MCP servers in `config.yaml`. |
 
-## `hermes login` / `hermes logout` *(Deprecated)*<a href="#hermes-login--hermes-logout-deprecated" class="hash-link" aria-label="Direct link to hermes-login--hermes-logout-deprecated" translate="no" title="Direct link to hermes-login--hermes-logout-deprecated">​</a>
+
+## <a href="#hermes-login--hermes-logout-deprecated" data-card=""><code>hermes login</code> / <code>hermes logout</code> <em>(Deprecated)</em></a><span class="sr-only">Copy Anchor Link</span>
 
 
 `hermes login` has been removed. Use `hermes auth` to manage OAuth credentials, `hermes model` to select a provider, or `hermes setup` for full interactive setup.
 
 
-## `hermes auth`<a href="#hermes-auth" class="hash-link" aria-label="Direct link to hermes-auth" translate="no" title="Direct link to hermes-auth">​</a>
+## <a href="#hermes-auth" data-card=""><code>hermes auth</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Manage credential pools for same-provider key rotation. See [Credential Pools](/docs/user-guide/features/credential-pools) for full documentation.
 
-
-``` prism-code
-hermes auth                                              # Interactive wizard
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes auth                                              # Interactive wizard
 hermes auth list                                         # Show all pools
 hermes auth list openrouter                              # Show specific provider
 hermes auth add openrouter --api-key sk-or-v1-xxx        # Add API key
@@ -688,22 +683,20 @@ hermes auth reset openrouter                             # Clear cooldowns
 hermes auth reset openrouter 2                           # Clear the cooldown on one credential
 hermes auth refresh openai-codex work                    # Refresh one OAuth credential and clear its cooldown
 hermes auth status anthropic                             # Show auth status for a provider
-hermes auth logout anthropic                             # Log out and clear stored auth state
-```
-
+hermes auth logout anthropic                             # Log out and clear stored auth state</code></pre>
+</figure>
 
 Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, `logout`. Spotify login moved to the `spotify` catalog plugin's `hermes spotify login`. When called with no subcommand, launches the interactive management wizard.
 
-## `hermes usage`<a href="#hermes-usage" class="hash-link" aria-label="Direct link to hermes-usage" translate="no" title="Direct link to hermes-usage">​</a>
+## <a href="#hermes-usage" data-card=""><code>hermes usage</code></a><span class="sr-only">Copy Anchor Link</span>
 
 The account-limits block of the `/usage` slash command — Codex 5-hour / weekly windows, plan and banked resets; Anthropic OAuth windows; OpenRouter credits — without starting a session, so shell scripts and cron jobs can read it.
 
-
-``` prism-code
-hermes usage                          # configured model provider, human-readable block
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes usage                          # configured model provider, human-readable block
 hermes usage --provider openai-codex  # a specific provider
-hermes usage --json                   # one JSON document on stdout
-```
+hermes usage --json                   # one JSON document on stdout</code></pre>
+</figure>
 
 
 | Option | Description |
@@ -711,51 +704,49 @@ hermes usage --json                   # one JSON document on stdout
 | `--provider NAME` | Provider to query (default: the configured `model.provider`). Supported: `openai-codex`, `anthropic`, `openrouter`. |
 | `--json` | Print one JSON document instead of the human-readable block. |
 
+
 Credentials resolve exactly as they do for `/usage` in a session with no live agent (the auth store, then the credential pool); the command never adds or refreshes a credential it would not use for chat. Exit code `0` on success; `1` with a single stderr line when nothing could be fetched (stdout stays empty). The line names the cause: `no credential is configured for it`, `every configured credential is cooling down or disabled`, `the provider has no usage endpoint`, or `the fetch failed: <error type>` (an HTTP error adds its status, for example `HTTPStatusError: HTTP 401 Unauthorized`; a connect error is just `ConnectError`). Exception messages are never printed: they are free text a transport or plugin chose. A failed fetch is also logged to `agent.log` and `errors.log`. When the usage endpoint rejects a stored OAuth login with HTTP 401, the command refreshes that same pool entry once and retries before giving up.
 
 `--json` schema (keys are stable; new keys may be added):
 
-
-``` prism-code
-{
-  "provider": "openai-codex",
-  "source": "usage_api",
-  "title": "Account limits",
-  "plan": "Plus",
-  "fetched_at": "2026-09-19T07:58:55+00:00",
-  "windows": [
-    {"label": "Session", "used_percent": 37.0, "resets_at": "2026-09-19T21:00:00+00:00", "detail": null},
-    {"label": "Weekly", "used_percent": 12.5, "resets_at": "2026-09-25T09:00:00+00:00", "detail": null}
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>{
+  &quot;provider&quot;: &quot;openai-codex&quot;,
+  &quot;source&quot;: &quot;usage_api&quot;,
+  &quot;title&quot;: &quot;Account limits&quot;,
+  &quot;plan&quot;: &quot;Plus&quot;,
+  &quot;fetched_at&quot;: &quot;2026-09-19T07:58:55+00:00&quot;,
+  &quot;windows&quot;: [
+    {&quot;label&quot;: &quot;Session&quot;, &quot;used_percent&quot;: 37.0, &quot;resets_at&quot;: &quot;2026-09-19T21:00:00+00:00&quot;, &quot;detail&quot;: null},
+    {&quot;label&quot;: &quot;Weekly&quot;, &quot;used_percent&quot;: 12.5, &quot;resets_at&quot;: &quot;2026-09-25T09:00:00+00:00&quot;, &quot;detail&quot;: null}
   ],
-  "details": ["You have 1 reset banked - use /usage reset to activate"],
-  "unavailable_reason": null
-}
-```
-
+  &quot;details&quot;: [&quot;You have 1 reset banked - use /usage reset to activate&quot;],
+  &quot;unavailable_reason&quot;: null
+}</code></pre>
+</figure>
 
 `used_percent` is `null` when the provider did not report the window; `resets_at` is ISO-8601 UTC or `null` (some windows carry a free-text `detail` instead); `plan` is `null` when unknown.
 
-## `hermes status`<a href="#hermes-status" class="hash-link" aria-label="Direct link to hermes-status" translate="no" title="Direct link to hermes-status">​</a>
+## <a href="#hermes-status" data-card=""><code>hermes status</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes status [--full] [--deep]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes status [--full] [--deep]</code></pre>
+</figure>
 
 By default prints a one-screen summary: model, active provider, every provider with credentials (the same list the `/model` picker offers), gateway state, the messaging platforms the gateway would start, and scheduled jobs. No key values are printed.
+
 
 | Option | Description |
 |----|----|
 | `--full` | Print every section (API keys redacted, auth providers, terminal backend, sessions, ...). `--all` is an alias. |
 | `--deep` | Run deeper checks that may take longer. Implies `--full`. |
 
-## `hermes cron`<a href="#hermes-cron" class="hash-link" aria-label="Direct link to hermes-cron" translate="no" title="Direct link to hermes-cron">​</a>
 
+## <a href="#hermes-cron" data-card=""><code>hermes cron</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes cron <list|create|edit|pause|resume|run|remove|status|runs|incidents|doctor|tick>
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes cron &lt;list|create|edit|pause|resume|run|remove|status|runs|incidents|doctor|tick&gt;</code></pre>
+</figure>
 
 
 | Subcommand | Description |
@@ -771,25 +762,27 @@ hermes cron <list|create|edit|pause|resume|run|remove|status|runs|incidents|doct
 | `doctor` | Read-only fleet health check: failed runs, failed deliveries, overdue/missing `next_run_at`, missing scripts or workdirs. Exits non-zero when issues are found. |
 | `tick` | Run due jobs once and exit. |
 
+
 The cron **trigger** is pluggable via the `cron.provider` config key. Empty (the default) uses the built-in in-process ticker. Set it to `chronos` (the NAS-managed provider for scale-to-zero hosted gateways) — configured via the `cron.chronos.*` keys (`portal_url`, `callback_url`, `expected_audience`, `nas_jwks_url`) — or name a custom provider under `plugins/cron/<name>/` or `$HERMES_HOME/plugins/<name>/`. An unknown or unavailable provider falls back to the built-in, so cron is never left without a trigger. See the [cron internals](/docs/developer-guide/cron-internals#gateway-integration) doc.
 
-## `hermes kanban`<a href="#hermes-kanban" class="hash-link" aria-label="Direct link to hermes-kanban" translate="no" title="Direct link to hermes-kanban">​</a>
+## <a href="#hermes-kanban" data-card=""><code>hermes kanban</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes kanban [--board <slug>] <action> [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes kanban [--board &lt;slug&gt;] &lt;action&gt; [options]</code></pre>
+</figure>
 
 Multi-agent, multi-project collaboration board. Each install can host many boards (one per project, repo, or domain); each board is a standalone queue with its own SQLite DB and dispatcher scope. New installs start with one board called `default`, whose DB is `~/.hermes/kanban.db` for back-compat; additional boards live at `~/.hermes/kanban/boards/<slug>/kanban.db`. The gateway-embedded dispatcher sweeps every board per tick.
 
 **Global flags (apply to every action below):**
 
+
 | Flag | Purpose |
 |----|----|
 | `--board <slug>` | Operate on a specific board. Defaults to the current board (set via `hermes kanban boards switch`, the `HERMES_KANBAN_BOARD` env var, or `default`). |
 
+
 **This is the human / scripting surface.** Agent workers spawned by the dispatcher drive the board through a dedicated `kanban_*` [toolset](/docs/user-guide/features/kanban#how-workers-interact-with-the-board) (`kanban_show`, `kanban_complete`, `kanban_request_review`, `kanban_request_changes`, `kanban_block`, `kanban_create`, `kanban_link`, `kanban_comment`, `kanban_heartbeat`; orchestrator agents also get `kanban_list` and `kanban_unblock`) instead of shelling to `hermes kanban`. Workers have `HERMES_KANBAN_BOARD` pinned in their env so they physically cannot see other boards.
+
 
 | Action | Purpose |
 |----|----|
@@ -823,13 +816,13 @@ Multi-agent, multi-project collaboration board. Each install can host many board
 | `decompose <id>` / `decompose --all` | Fan a triage-column task out into a graph of child tasks routed to specialist agents by description. Falls back to specify-style single-task promotion when the LLM decides the task doesn't benefit from fan-out. Same flags as `specify`. Configure the decomposer model under `auxiliary.kanban_decomposer` in `config.yaml`; `kanban.orchestrator_profile` only controls who owns the root/orchestration task after fan-out. Also runs automatically every dispatcher tick when `kanban.auto_decompose: true` (the default). See [Auto vs Manual orchestration](/docs/user-guide/features/kanban#auto-vs-manual-orchestration). |
 | `gc` | Remove scratch workspaces for archived tasks. |
 
+
 Examples:
 
-
-``` prism-code
-# Create a second board and put a task on it without switching away.
-hermes kanban boards create atm10-server --name "ATM10 Server" --icon 🎮
-hermes kanban --board atm10-server create "Restart server" --assignee ops
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Create a second board and put a task on it without switching away.
+hermes kanban boards create atm10-server --name &quot;ATM10 Server&quot; --icon 🎮
+hermes kanban --board atm10-server create &quot;Restart server&quot; --assignee ops
 
 # Switch the active board for subsequent calls.
 hermes kanban boards switch atm10-server
@@ -837,9 +830,8 @@ hermes kanban list                  # shows atm10-server tasks
 
 # Archive a board (recoverable) or hard-delete it.
 hermes kanban boards rm atm10-server
-hermes kanban boards rm atm10-server --delete
-```
-
+hermes kanban boards rm atm10-server --delete</code></pre>
+</figure>
 
 Board resolution order (highest precedence first): `--board <slug>` flag → `HERMES_KANBAN_BOARD` env var → `~/.hermes/kanban/current` file → `default`.
 
@@ -847,13 +839,12 @@ All actions are also available as a slash command in the gateway (`/kanban …`)
 
 For the full design — comparison with Cline Kanban / Paperclip / NanoClaw / Gemini Enterprise, eight collaboration patterns, four user stories, concurrency correctness proof — see the [Kanban user guide](/docs/user-guide/features/kanban).
 
-## `hermes egress`<a href="#hermes-egress" class="hash-link" aria-label="Direct link to hermes-egress" translate="no" title="Direct link to hermes-egress">​</a>
+## <a href="#hermes-egress" data-card=""><code>hermes egress</code></a><span class="sr-only">Copy Anchor Link</span>
 
-Outbound credential-injection firewall for remote terminal sandboxes. Wraps the <a href="https://github.com/ironsh/iron-proxy" target="_blank" rel="noopener noreferrer">iron-proxy</a> daemon — a TLS-intercepting proxy that swaps opaque proxy tokens for real upstream API credentials at the network boundary, so sandboxes never hold real keys. Disabled by default; see the full [Egress proxy](/docs/user-guide/egress/iron-proxy) page for setup + architecture.
+Outbound credential-injection firewall for remote terminal sandboxes. Wraps the <a href="https://github.com/ironsh/iron-proxy" target="_blank" rel="noreferrer noopener">iron-proxy</a> daemon — a TLS-intercepting proxy that swaps opaque proxy tokens for real upstream API credentials at the network boundary, so sandboxes never hold real keys. Disabled by default; see the full [Egress proxy](/docs/user-guide/egress/iron-proxy) page for setup + architecture.
 
-
-``` prism-code
-hermes egress install                  # download the pinned iron-proxy binary
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes egress install                  # download the pinned iron-proxy binary
 hermes egress install --force          # check and repair the managed copy
 
 hermes egress setup                    # interactive wizard: CA, mappings, config
@@ -872,17 +863,15 @@ hermes egress status                   # binary + config + pid + listening + map
 hermes egress status --show-tokens     # print proxy tokens in full (default: redacted)
 
 hermes egress disable                  # flip proxy.enabled = false (does not stop a running proxy)
-hermes egress config                   # print the path to proxy.yaml for inspection
-```
+hermes egress config                   # print the path to proxy.yaml for inspection</code></pre>
+</figure>
 
+### <a href="#common-flows" data-card="">Common flows</a><span class="sr-only">Copy Anchor Link</span>
 
-### Common flows<a href="#common-flows" class="hash-link" aria-label="Direct link to Common flows" translate="no" title="Direct link to Common flows">​</a>
-
-
-``` prism-code
-# First-time setup
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># First-time setup
 export OPENROUTER_API_KEY=…
-hermes egress setup && hermes egress start
+hermes egress setup &amp;&amp; hermes egress start
 hermes config set terminal.backend docker   # if not already
 
 # Switching credential source after the fact
@@ -897,32 +886,28 @@ hermes egress setup --rotate-tokens    # setup offers to restart the running dae
 # Adding a new upstream
 # Edit ~/.hermes/config.yaml proxy.extra_allowed_hosts: [api.example.com]
 hermes egress setup
-hermes egress restart                  # one-command apply (stop + start)
-```
+hermes egress restart                  # one-command apply (stop + start)</code></pre>
+</figure>
 
+### <a href="#diagnostic-shortcuts" data-card="">Diagnostic shortcuts</a><span class="sr-only">Copy Anchor Link</span>
 
-### Diagnostic shortcuts<a href="#diagnostic-shortcuts" class="hash-link" aria-label="Direct link to Diagnostic shortcuts" translate="no" title="Direct link to Diagnostic shortcuts">​</a>
-
-
-``` prism-code
-hermes egress status                     # current state in one view
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes egress status                     # current state in one view
 cat ~/.hermes/proxy/proxy.yaml           # the rendered iron-proxy config
 tail -20 ~/.hermes/proxy/iron-proxy.log  # daemon-level diagnostics
-tail -f ~/.hermes/proxy/iron-proxy.log | jq  # daemon + per-request log (line-delimited JSON; v0.39 combines both streams)
-```
-
+tail -f ~/.hermes/proxy/iron-proxy.log | jq  # daemon + per-request log (line-delimited JSON; v0.39 combines both streams)</code></pre>
+</figure>
 
 Common failure modes + recovery are covered in [Egress proxy → Troubleshooting](/docs/user-guide/egress/iron-proxy#troubleshooting).
 
-## `hermes project`<a href="#hermes-project" class="hash-link" aria-label="Direct link to hermes-project" translate="no" title="Direct link to hermes-project">​</a>
+## <a href="#hermes-project" data-card=""><code>hermes project</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes project <create|list|show|add-folder|remove-folder|rename|set-primary|use|archive|restore|bind-board>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes project &lt;create|list|show|add-folder|remove-folder|rename|set-primary|use|archive|restore|bind-board&gt;</code></pre>
+</figure>
 
 Projects are human-named workspaces that can span multiple folders / repos. They anchor desktop session grouping, and a kanban task linked to a project (`hermes kanban create --project <slug>`, or a board bound to the project in the kanban dashboard) gets a deterministic worktree + branch under the project's primary folder by default (when the project has one). State is per-agent.
+
 
 | Subcommand | Description |
 |----|----|
@@ -938,15 +923,15 @@ Projects are human-named workspaces that can span multiple folders / repos. They
 | `restore` | Restore an archived project. |
 | `bind-board` | Record a kanban board on the project and, when the board exists and the project has a primary folder, point the board's default workdir at it. Does not link the board's tasks to the project. |
 
-## `hermes webhook`<a href="#hermes-webhook" class="hash-link" aria-label="Direct link to hermes-webhook" translate="no" title="Direct link to hermes-webhook">​</a>
 
+## <a href="#hermes-webhook" data-card=""><code>hermes webhook</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes webhook <subscribe|list|remove|test>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes webhook &lt;subscribe|list|remove|test&gt;</code></pre>
+</figure>
 
 Manage dynamic webhook subscriptions for event-driven agent activation. Requires the webhook platform to be enabled in config — if not configured, prints setup instructions.
+
 
 | Subcommand | Description |
 |----|----|
@@ -955,12 +940,12 @@ Manage dynamic webhook subscriptions for event-driven agent activation. Requires
 | `remove` / `rm` | Delete a dynamic subscription. Static routes from config.yaml are not affected. |
 | `test` | Send a test POST to verify a subscription is working. |
 
-### `hermes webhook subscribe`<a href="#hermes-webhook-subscribe" class="hash-link" aria-label="Direct link to hermes-webhook-subscribe" translate="no" title="Direct link to hermes-webhook-subscribe">​</a>
 
+### <a href="#hermes-webhook-subscribe" data-card=""><code>hermes webhook subscribe</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes webhook subscribe <name> [options]
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes webhook subscribe &lt;name&gt; [options]</code></pre>
+</figure>
 
 
 | Option | Description |
@@ -978,19 +963,20 @@ hermes webhook subscribe <name> [options]
 | `--script` | Filter/transform script under `~/.hermes/scripts/`. The webhook payload is passed as JSON on stdin; JSON stdout replaces the payload, and empty stdout, `[SILENT]`, or a nonzero exit code ignores the webhook. See [Script Filters and Transforms](/docs/user-guide/messaging/webhooks#script-filters-and-transforms). |
 | `--route-profile` | Bind the route to a multiplexed agent: it is then reachable only at `/p/<profile>/webhooks/<name>` and the turn runs as that agent. Validated against existing agents; kept on update when omitted. Not the same as the global `-p/--profile`, which selects the gateway whose subscriptions file is written. See [Multi-agent gateways](/docs/user-guide/multi-profile-gateways). |
 
+
 Subscriptions persist to `~/.hermes/webhook_subscriptions.json` and are hot-reloaded by the webhook adapter without a gateway restart. Re-running `subscribe` for an existing name keeps its secret, signature pin and agent binding unless you pass `--secret` / `--signature` / `--route-profile`. `hermes webhook test` signs the way the route's pin expects (V2 for `generic` and unpinned routes).
 
-## `hermes doctor`<a href="#hermes-doctor" class="hash-link" aria-label="Direct link to hermes-doctor" translate="no" title="Direct link to hermes-doctor">​</a>
+## <a href="#hermes-doctor" data-card=""><code>hermes doctor</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes doctor [--fix]
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes doctor [--fix]</code></pre>
+</figure>
 
 
 | Option  | Description                               |
 |---------|-------------------------------------------|
 | `--fix` | Attempt automatic repairs where possible. |
+
 
 Exit status: `0` when the report lists no unresolved problems, `1` when at least one remains (including problems `--fix` could not repair), so a health gate or CI step can trust `hermes doctor` as a check.
 
@@ -1003,21 +989,22 @@ Custom-endpoint config checks (both warn-only; `--fix` does not rewrite them):
 
 **Config Structure** also flags any list/mapping setting stored as one quoted string (`plugins.enabled: '["a","b"]'`, `model_catalog.excluded_providers: '["openai-api"]'` — the shape older `config set` versions wrote): every reader ignores such a string, so the plugins silently stay unmounted and the exclusion never applies. The finding names the key and the `hermes config set <key> '<literal>'` command that stores a real list; the same warning appears in the startup banner. `--fix` does not rewrite the file.
 
-## `hermes dump`<a href="#hermes-dump" class="hash-link" aria-label="Direct link to hermes-dump" translate="no" title="Direct link to hermes-dump">​</a>
+## <a href="#hermes-dump" data-card=""><code>hermes dump</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes dump [--show-keys]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes dump [--show-keys]</code></pre>
+</figure>
 
 Outputs a compact, plain-text summary of your entire Hermes setup. Designed to be copy-pasted into Discord, GitHub issues, or Telegram when asking for support — no ANSI colors, no special formatting, just data.
+
 
 | Option | Description |
 |----|----|
 | `--show-keys` | Show redacted API key prefixes (first and last 4 characters) instead of just `set`/`not set`. |
 
-### What it includes<a href="#what-it-includes" class="hash-link" aria-label="Direct link to What it includes" translate="no" title="Direct link to What it includes">​</a>
+
+### <a href="#what-it-includes" data-card="">What it includes</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Section | Details |
 |----|----|
@@ -1032,11 +1019,11 @@ Outputs a compact, plain-text summary of your entire Hermes setup. Designed to b
 | **Workload** | Cron job counts, installed skill count |
 | **Config overrides** | Any config values that differ from defaults. Credentials in them are redacted: a `fallback_providers` entry's `api_key`, and credentials in its `base_url` (userinfo, `key`/token query parameters, signed-URL signatures). |
 
-### Example output<a href="#example-output" class="hash-link" aria-label="Direct link to Example output" translate="no" title="Direct link to Example output">​</a>
 
+### <a href="#example-output" data-card="">Example output</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
---- hermes dump ---
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>--- hermes dump ---
 version:          0.8.0 (2026.4.8) [af4abd2f]
 os:               Linux 6.14.0-37-generic x86_64
 python:           3.11.14
@@ -1068,11 +1055,10 @@ config_overrides:
   agent.max_turns: 250
   compression.threshold: 0.85
   display.streaming: True
---- end dump ---
-```
+--- end dump ---</code></pre>
+</figure>
 
-
-### When to use<a href="#when-to-use" class="hash-link" aria-label="Direct link to When to use" translate="no" title="Direct link to When to use">​</a>
+### <a href="#when-to-use" data-card="">When to use</a><span class="sr-only">Copy Anchor Link</span>
 
 - Reporting a bug on GitHub — paste the dump into your issue
 - Asking for help in Discord — share it in a code block
@@ -1083,15 +1069,14 @@ config_overrides:
 `hermes dump` is specifically designed for sharing. For interactive diagnostics, use `hermes doctor`. For a visual overview, use `hermes status`.
 
 
-## `hermes debug`<a href="#hermes-debug" class="hash-link" aria-label="Direct link to hermes-debug" translate="no" title="Direct link to hermes-debug">​</a>
+## <a href="#hermes-debug" data-card=""><code>hermes debug</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes debug share [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes debug share [options]</code></pre>
+</figure>
 
 Upload a debug summary to a public paste service and get a shareable URL, or (with `--nous`) send the full redacted logs to private Nous storage.
+
 
 | Option | Description |
 |----|----|
@@ -1102,31 +1087,29 @@ Upload a debug summary to a public paste service and get a shareable URL, or (wi
 | `--no-redact` | Disable secret redaction of the logs sent with `--nous` or printed with `--local`. It has no effect on the public paste, which never carries log text. |
 | `--yes` | Skip the confirmation prompt (required when stdin is not a TTY). |
 
+
 **Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Hermes, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command and the dashboard **Share debug report** button upload. Public uploads go to paste.rs, falling back to dpaste.com.
 
 **Private bundle (`--nous`).** The full debug report, the system dump and the agent, gateway, GUI/dashboard and desktop logs (512 KB per file), plus the update and Desktop update hand-off logs when present, go to private Nous diagnostics storage. Secrets are redacted unless `--no-redact` is set; other personal data in the logs (names, IDs, message text) is not. The returned viewer link is only for the Nous team and auto-deletes after 14 days. `--local` prints the same bundle without uploading anything.
 
-### Examples<a href="#examples" class="hash-link" aria-label="Direct link to Examples" translate="no" title="Direct link to Examples">​</a>
+### <a href="#examples" data-card="">Examples</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes debug share              # Upload debug report, print URL
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes debug share              # Upload debug report, print URL
 hermes debug share --lines 500  # Scan more log lines for the summary
 hermes debug share --expire 30  # Keep a dpaste.com fallback paste for 30 days
 hermes debug share --nous       # Upload a private diagnostics bundle for Nous support
-hermes debug share --local      # Print report to terminal (no upload)
-```
+hermes debug share --local      # Print report to terminal (no upload)</code></pre>
+</figure>
 
+## <a href="#hermes-backup" data-card=""><code>hermes backup</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes backup`<a href="#hermes-backup" class="hash-link" aria-label="Direct link to hermes-backup" translate="no" title="Direct link to hermes-backup">​</a>
-
-
-``` prism-code
-hermes backup [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes backup [options]</code></pre>
+</figure>
 
 Create a zip archive of your Hermes configuration, skills, sessions, and data. The backup excludes the hermes-agent codebase itself, and it does not nest earlier backup artifacts (`backups/`, `state-snapshots/`) — each of those already contains its own copy of `state.db`.
+
 
 | Option | Description |
 |----|----|
@@ -1135,6 +1118,7 @@ Create a zip archive of your Hermes configuration, skills, sessions, and data. T
 | `-l`, `--label <name>` | Label for the snapshot (only used with `--quick`). |
 | `-k`, `--keep <N>` | After a full backup, delete older `hermes-backup-*.zip` files in the output directory beyond the newest N (default 3; `0` keeps everything). Custom-named zips are never touched. |
 | `--routines-paused` | Every scheduled job in the archive is paused the way `hermes cron pause` pauses it (its first resume starts at its next run); this machine's own jobs keep running. Ends with `Routines paused: <count>`. The Hermes Cloud transfer (Desktop and `hermes cloud transfer`) passes it, so a cloud agent never runs a routine this machine also runs, whatever version it is on. |
+
 
 The backup uses SQLite's `backup()` API for safe copying, so it works correctly even when Hermes is running (WAL-mode safe).
 
@@ -1151,26 +1135,23 @@ The backup uses SQLite's `backup()` API for safe copying, so it works correctly 
 - `portal-recovery/` and `lost+found/` at the root of `~/.hermes` — the host's own state (Hermes Cloud's recovery snapshots, often unreadable by the agent, and the volume's `lost+found/`). `hermes import` skips them in older archives that still carry them. Same-named folders in a skill or a named agent are kept.
 - The `hermes-agent` code itself (this is a user-data backup, not a repo snapshot).
 
-### Examples<a href="#examples-1" class="hash-link" aria-label="Direct link to Examples" translate="no" title="Direct link to Examples">​</a>
+### <a href="#examples-1" data-card="">Examples</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes backup                           # Full backup to ~/hermes-backup-*.zip
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes backup                           # Full backup to ~/hermes-backup-*.zip
 hermes backup -o ~/backups/hermes.zip   # Full backup to specific path
 hermes backup --quick                   # Quick state-only snapshot
-hermes backup --quick --label "pre-upgrade"  # Quick snapshot with label
-```
+hermes backup --quick --label &quot;pre-upgrade&quot;  # Quick snapshot with label</code></pre>
+</figure>
 
+## <a href="#hermes-checkpoints" data-card=""><code>hermes checkpoints</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes checkpoints`<a href="#hermes-checkpoints" class="hash-link" aria-label="Direct link to hermes-checkpoints" translate="no" title="Direct link to hermes-checkpoints">​</a>
-
-
-``` prism-code
-hermes checkpoints [COMMAND]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes checkpoints [COMMAND]</code></pre>
+</figure>
 
 Inspect and manage the shadow git store at `~/.hermes/checkpoints/` — the storage layer behind the in-session `/rollback` command. Safe to run any time; does not require the agent to be running.
+
 
 | Subcommand | Description |
 |----|----|
@@ -1180,7 +1161,9 @@ Inspect and manage the shadow git store at `~/.hermes/checkpoints/` — the stor
 | `clear` | Delete the entire checkpoint base. Irreversible; asks for confirmation unless `-f`. |
 | `clear-legacy` | Delete only the `legacy-<timestamp>/` archives produced by the v1→v2 migration. Exits `2` (after printing `Could not delete N archive(s)`) when any archive could not be removed, e.g. read-only git objects on Windows. |
 
-### Options<a href="#options" class="hash-link" aria-label="Direct link to Options" translate="no" title="Direct link to Options">​</a>
+
+### <a href="#options" data-card="">Options</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Option | Subcommand | Description |
 |----|----|----|
@@ -1190,29 +1173,29 @@ Inspect and manage the shadow git store at `~/.hermes/checkpoints/` — the stor
 | `--keep-orphans` | `prune` | Skip deleting projects whose working directory no longer exists. |
 | `-f`, `--force` | `clear`, `clear-legacy` | Skip the confirmation prompt. |
 
-### Examples<a href="#examples-2" class="hash-link" aria-label="Direct link to Examples" translate="no" title="Direct link to Examples">​</a>
 
+### <a href="#examples-2" data-card="">Examples</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes checkpoints                                  # status overview
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes checkpoints                                  # status overview
 hermes checkpoints prune --retention-days 3         # aggressive cleanup
 hermes checkpoints prune --max-size-mb 200          # tighten size cap once
 hermes checkpoints clear-legacy -f                  # drop v1 archive dirs
-hermes checkpoints clear -f                         # wipe everything
-```
-
+hermes checkpoints clear -f                         # wipe everything</code></pre>
+</figure>
 
 See [Checkpoints and `/rollback`](/docs/user-guide/checkpoints-and-rollback) for the full architecture and the in-session commands.
 
-## `hermes import`<a href="#hermes-import" class="hash-link" aria-label="Direct link to hermes-import" translate="no" title="Direct link to hermes-import">​</a>
+## <a href="#hermes-import" data-card=""><code>hermes import</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes import <zipfile> [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes import &lt;zipfile&gt; [options]</code></pre>
+</figure>
 
 Restore a previously created Hermes backup into your Hermes home directory. All files in the archive overwrite existing files in your Hermes home; `--force` only skips the confirmation prompt that fires when the target already has a Hermes installation.
+
+A memory provider's files the backup carries from outside the Hermes home (the paths its `backup_paths()` names, such as `~/.honcho`) are restored only under paths that a memory provider installed on this machine declares (a declared path outside your home directory, or the home directory itself, never counts). Any other such file is left alone, listed under the import's warnings, and the import ends incomplete. On a new machine the first import installs the memory provider plugins the backup holds without running them. When it also left such files out, it names the plugin folders it added, leaves the gateway service stopped, and ends incomplete (exit status 1) saying that running the same import again may restore them, with the command to run (`hermes -p <profile> import --force -- <zipfile>`; under a custom `HERMES_HOME` root or on Windows, the instruction and the archive path). That second run loads the plugins as any start does, restores the files they declare and starts the gateway; files they do not declare stay listed under its warnings.
+
 
 | Option | Description |
 |----|----|
@@ -1225,7 +1208,7 @@ Restore a previously created Hermes backup into your Hermes home directory. All 
 Stop the gateway before importing to avoid conflicts with running processes. `--keep-host` inside the Docker image (Hermes Cloud) pauses and restarts the gateway itself.
 
 
-### `--keep-host`: replace an agent but keep its host's setup<a href="#--keep-host-replace-an-agent-but-keep-its-hosts-setup" class="hash-link" aria-label="Direct link to --keep-host-replace-an-agent-but-keep-its-hosts-setup" translate="no" title="Direct link to --keep-host-replace-an-agent-but-keep-its-hosts-setup">​</a>
+### <a href="#--keep-host-replace-an-agent-but-keep-its-hosts-setup" data-card=""><code>--keep-host</code>: replace an agent but keep its host's setup</a><span class="sr-only">Copy Anchor Link</span>
 
 This is how Settings ▸ [Backup & Transfer](/docs/user-guide/backup-and-transfer) replaces a Hermes Cloud agent with a local one. The backup's memory, persona, skills, conversations, scheduled jobs, settings, `.env` keys and `auth.json` logins all come over. The agent keeps:
 
@@ -1249,7 +1232,7 @@ Inside the Docker image the gateway owns `state.db`, so a plain `hermes import` 
 
 **Exit status:** `1` when the archive is damaged — before anything is written, every member is decompressed once and its CRC checked; if any fail, the command prints `Error: backup archive is damaged (N member(s) …)` with the offending members and stops with the Hermes home untouched. Also `1` when any file from the archive could not be restored (listed under `Warnings (N files skipped)` and summarised as `Import incomplete: …`). The files that did land stay in place, but a script or the dashboard will not report a partial restore as success. Runtime files the import deliberately keeps from this machine (`gateway.pid`, `gateway_state.json`, …) and the older-backup session warning below do not change the exit status.
 
-### SQLite databases<a href="#sqlite-databases" class="hash-link" aria-label="Direct link to SQLite databases" translate="no" title="Direct link to SQLite databases">​</a>
+### <a href="#sqlite-databases" data-card="">SQLite databases</a><span class="sr-only">Copy Anchor Link</span>
 
 `.db` members (`state.db`, `kanban.db`, `response_store.db`, …) are not published with a rename like ordinary files. Renaming would replace the file's inode while a gateway, dashboard, or WebUI process still holds the old one open: that process would keep reading pre-import pages and keep writing sessions nobody else can see, and those sessions would simply be absent from the database everyone opens next — with nothing logged. Instead the imported pages are written **into the existing database file**, the same way `/snapshot restore` does it, so every open connection converges on the imported data.
 
@@ -1257,40 +1240,36 @@ If the live database cannot be replaced safely — the page copy failed *and* an
 
 Importing an older backup over newer work is still allowed, but it is no longer silent. When the imported `state.db` holds fewer messages than the one it replaced, the summary reports it:
 
-
-``` prism-code
-  ⚠ Session data replaced by older backup contents:
-    state.db: 12 session(s) / 8912 message(s) -> 3 / 24
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>  ⚠ Session data replaced by older backup contents:
+    state.db: 12 session(s) / 8912 message(s) -&gt; 3 / 24
     Anything recorded after the backup was taken is not in it.
-    Recover from a newer backup or snapshot: hermes snapshot list
-```
+    Recover from a newer backup or snapshot: hermes snapshot list</code></pre>
+</figure>
 
+### <a href="#examples-3" data-card="">Examples</a><span class="sr-only">Copy Anchor Link</span>
 
-### Examples<a href="#examples-3" class="hash-link" aria-label="Direct link to Examples" translate="no" title="Direct link to Examples">​</a>
-
-
-``` prism-code
-hermes import ~/hermes-backup-20260423.zip           # Prompts before overwriting existing config
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes import ~/hermes-backup-20260423.zip           # Prompts before overwriting existing config
 hermes import ~/hermes-backup-20260423.zip --force   # Overwrite without prompting
-hermes import ~/hermes-backup-20260423.zip --keep-host --messaging-off --routines-paused   # Replace a cloud agent, keep its Nous sign-in, bots arrive off, jobs paused
-```
+hermes import ~/hermes-backup-20260423.zip --keep-host --messaging-off --routines-paused   # Replace a cloud agent, keep its Nous sign-in, bots arrive off, jobs paused</code></pre>
+</figure>
 
+## <a href="#hermes-cloud" data-card=""><code>hermes cloud</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes cloud`<a href="#hermes-cloud" class="hash-link" aria-label="Direct link to hermes-cloud" translate="no" title="Direct link to hermes-cloud">​</a>
-
-
-``` prism-code
-hermes cloud [list|transfer|undo]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes cloud [list|transfer|undo]</code></pre>
+</figure>
 
 Moves this Hermes into a Hermes Cloud agent from the command line, the way Settings ▸ [Backup & Transfer](/docs/user-guide/backup-and-transfer) does in Desktop. It uses this install's Nous Portal sign-in. That sign-in must carry the Cloud permission: run `hermes auth add nous` and keep **Open, create and start your Hermes Cloud machines** ticked (a sign-in from before that permission existed needs this once).
+
 
 | Subcommand | What it does |
 |----|----|
 | `list` (default) | Your team's Hermes Cloud agents: name, status, id. |
 | `transfer` | Backs up this Hermes, copies it to a cloud agent and restores it there with `hermes import --keep-host --messaging-off --routines-paused`. With no flag it asks which agent to replace, or whether to create a new one. |
 | `undo` | Restores a cloud agent from the undo point a transfer printed. |
+
 
 | Option | Description |
 |----|----|
@@ -1299,26 +1278,24 @@ Moves this Hermes into a Hermes Cloud agent from the command line, the way Setti
 | `undo --agent <name or id> --archive <path>` | The cloud agent and the undo point to restore it from. |
 | `--yes`, `-y` | Do not ask for confirmation (`transfer`, `undo`). Required when not in a terminal. |
 
+
 The cloud agent backs itself up before it changes anything; the command prints that undo point, and on a restore that fails part-way it prints the `hermes cloud undo` line. The local backup it sends is deleted once copied. Messaging bots arrive switched off and scheduled jobs paused on the cloud agent, as in Desktop.
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes cloud transfer --new my-agent --yes
+hermes cloud undo --agent my-agent --archive &lt;the undo point the transfer printed&gt;</code></pre>
+</figure>
 
-``` prism-code
-hermes cloud transfer --new my-agent --yes
-hermes cloud undo --agent my-agent --archive <the undo point the transfer printed>
-```
+## <a href="#hermes-logs" data-card=""><code>hermes logs</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-## `hermes logs`<a href="#hermes-logs" class="hash-link" aria-label="Direct link to hermes-logs" translate="no" title="Direct link to hermes-logs">​</a>
-
-
-``` prism-code
-hermes logs [log_name] [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes logs [log_name] [options]</code></pre>
+</figure>
 
 View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/` (or `<profile>/logs/` for non-default agents).
 
-### Log files<a href="#log-files" class="hash-link" aria-label="Direct link to Log files" translate="no" title="Direct link to Log files">​</a>
+### <a href="#log-files" data-card="">Log files</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Name | File | What it captures |
 |----|----|----|
@@ -1331,7 +1308,9 @@ View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/
 | `update` | `update.log` | Full stdout/stderr mirror of `hermes update` runs (append-only) — the root cause of update/dependency failures |
 | `handoff` | `desktop-update-handoff.log` | Desktop-driven update hand-off stages, including the Desktop rebuild retry output |
 
-### Options<a href="#options-1" class="hash-link" aria-label="Direct link to Options" translate="no" title="Direct link to Options">​</a>
+
+### <a href="#options-1" data-card="">Options</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Option | Description |
 |----|----|
@@ -1343,13 +1322,13 @@ View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/
 | `--since <TIME>` | Show lines from a relative time ago: `30m`, `1h`, `2d`, etc. Supports `s` (seconds), `m` (minutes), `h` (hours), `d` (days). |
 | `--component <NAME>` | Filter by component: `gateway`, `agent`, `tools`, `cli`, `cron`. |
 
+
 A line without its own timestamp, such as a traceback frame or the rest of a multi-line message, is shown or hidden together with the timestamped line above it.
 
-### Examples<a href="#examples-4" class="hash-link" aria-label="Direct link to Examples" translate="no" title="Direct link to Examples">​</a>
+### <a href="#examples-4" data-card="">Examples</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-# View the last 50 lines of agent.log (default)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># View the last 50 lines of agent.log (default)
 hermes logs
 
 # Follow agent.log in real time
@@ -1368,34 +1347,29 @@ hermes logs --session abc123
 hermes logs errors --since 30m -f
 
 # List all log files with their sizes
-hermes logs list
-```
+hermes logs list</code></pre>
+</figure>
 
-
-### Filtering<a href="#filtering" class="hash-link" aria-label="Direct link to Filtering" translate="no" title="Direct link to Filtering">​</a>
+### <a href="#filtering" data-card="">Filtering</a><span class="sr-only">Copy Anchor Link</span>
 
 Filters can be combined. When multiple filters are active, a log line must pass **all** of them to be shown:
 
-
-``` prism-code
-# WARNING+ lines from the last 2 hours containing session "tg-12345"
-hermes logs --level WARNING --since 2h --session tg-12345
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># WARNING+ lines from the last 2 hours containing session &quot;tg-12345&quot;
+hermes logs --level WARNING --since 2h --session tg-12345</code></pre>
+</figure>
 
 Lines without a parseable timestamp are included when `--since` is active (they may be continuation lines from a multi-line log entry). Lines without a detectable level are included when `--level` is active.
 
-### Log rotation<a href="#log-rotation" class="hash-link" aria-label="Direct link to Log rotation" translate="no" title="Direct link to Log rotation">​</a>
+### <a href="#log-rotation" data-card="">Log rotation</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes uses Python's `RotatingFileHandler`. Old logs are rotated automatically — look for `agent.log.1`, `agent.log.2`, etc. The `hermes logs list` subcommand shows all log files including rotated ones.
 
-## `hermes prompt-size`<a href="#hermes-prompt-size" class="hash-link" aria-label="Direct link to hermes-prompt-size" translate="no" title="Direct link to hermes-prompt-size">​</a>
+## <a href="#hermes-prompt-size" data-card=""><code>hermes prompt-size</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes prompt-size [--platform <name>] [--json]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes prompt-size [--platform &lt;name&gt;] [--json]</code></pre>
+</figure>
 
 Reports the fixed prompt budget for a fresh session — what gets sent on every API call *before* any conversation content. Useful when a downstream adapter or proxy has a tighter prompt budget than the model's context window, or when you want to see which block (skills index, memory, profile) dominates.
 
@@ -1409,31 +1383,29 @@ It builds the same system prompt the agent would, then breaks it down:
 
 Runs entirely offline — no API call, works with no credentials configured.
 
-
-``` prism-code
-# Human-readable breakdown for the CLI platform (default)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Human-readable breakdown for the CLI platform (default)
 hermes prompt-size
 
-# Simulate a messaging platform's prompt (different platform hint)
+# Simulate a messaging platform&#39;s prompt (different platform hint)
 hermes prompt-size --platform telegram
 
 # Machine-readable output for scripts
-hermes prompt-size --json
-```
+hermes prompt-size --json</code></pre>
+</figure>
 
 
 The skills index and tool schemas scale with how many skills and tools you have enabled. To shrink the prompt, disable unused toolsets (`hermes tools`) or uninstall skills you don't need (`hermes skills`). Context files (AGENTS.md, .cursorrules) in your current directory also count toward the total.
 
 
-## `hermes config`<a href="#hermes-config" class="hash-link" aria-label="Direct link to hermes-config" translate="no" title="Direct link to hermes-config">​</a>
+## <a href="#hermes-config" data-card=""><code>hermes config</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes config <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes config &lt;subcommand&gt;</code></pre>
+</figure>
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -1447,9 +1419,10 @@ Subcommands:
 | `check` | Check for missing or stale config. |
 | `migrate` | Add newly introduced options interactively. |
 
+
 `config set model.provider <provider>` keeps the `model:` block on one route: a `model.base_url` / `model.api_mode` left over from the previous provider is removed (and listed) when it is another provider's endpoint — otherwise the new provider's key would be posted to the old endpoint and fail with a credential error naming the wrong provider. A URL that is the new provider's own endpoint, a named `custom_providers` entry's endpoint, or any URL under `custom`/local aliases stays; an unrecognised host (a proxy, a LAN server) stays with a warning that it still applies.
 
-### Dots inside key names<a href="#dots-inside-key-names" class="hash-link" aria-label="Direct link to Dots inside key names" translate="no" title="Direct link to Dots inside key names">​</a>
+### <a href="#dots-inside-key-names" data-card="">Dots inside key names</a><span class="sr-only">Copy Anchor Link</span>
 
 `hermes config set/get/unset` use `.` as the nesting separator, but many real key names contain literal dots — model IDs (`grok-4.6`, `glm-5.3-flash`), Matrix room IDs (`!room:example.org`), versioned provider names. Two rules make these addressable:
 
@@ -1458,12 +1431,11 @@ Subcommands:
 
 If an unescaped write would create a nested mapping that shadows an existing dotted sibling (e.g. creating `grok-4` next to an existing `grok-4.6`), the command fails with an error instead of silently writing a phantom entry the runtime would never read.
 
-## `hermes pairing`<a href="#hermes-pairing" class="hash-link" aria-label="Direct link to hermes-pairing" translate="no" title="Direct link to hermes-pairing">​</a>
+## <a href="#hermes-pairing" data-card=""><code>hermes pairing</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes pairing <list|approve|revoke|clear-pending>
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes pairing &lt;list|approve|revoke|clear-pending&gt;</code></pre>
+</figure>
 
 
 | Subcommand                    | Description                      |
@@ -1473,15 +1445,15 @@ hermes pairing <list|approve|revoke|clear-pending>
 | `revoke <platform> <user-id>` | Revoke a user's access.          |
 | `clear-pending`               | Clear pending pairing codes.     |
 
-## `hermes skills`<a href="#hermes-skills" class="hash-link" aria-label="Direct link to hermes-skills" translate="no" title="Direct link to hermes-skills">​</a>
 
+## <a href="#hermes-skills" data-card=""><code>hermes skills</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes skills <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes skills &lt;subcommand&gt;</code></pre>
+</figure>
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -1502,11 +1474,11 @@ Subcommands:
 | `tap` | Manage custom skill sources. |
 | `config` | Interactive enable/disable configuration for skills by platform. |
 
+
 Common examples:
 
-
-``` prism-code
-hermes skills browse
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes skills browse
 hermes skills browse --source official
 hermes skills search react --source skills-sh
 hermes skills search https://mintlify.com/docs --source well-known
@@ -1523,9 +1495,8 @@ hermes skills reset google-workspace
 hermes skills reset google-workspace --restore --yes
 hermes skills opt-out                  # stop future bundled-skill seeding (nothing deleted)
 hermes skills opt-out --remove --yes   # also delete UNMODIFIED bundled skills
-hermes skills opt-in --sync            # undo: remove marker and re-seed now
-```
-
+hermes skills opt-in --sync            # undo: remove marker and re-seed now</code></pre>
+</figure>
 
 Notes:
 
@@ -1533,20 +1504,19 @@ Notes:
 - `--force` does not override a `dangerous` scan verdict.
 - `--source skills-sh` searches the public `skills.sh` directory.
 - `--source well-known` lets you point Hermes at a site exposing `/.well-known/skills/index.json`.
-- `--source browse-sh` searches <a href="https://browse.sh" target="_blank" rel="noopener noreferrer">browse.sh</a>'s catalog of 200+ site-specific browser-automation skills. Identifiers look like `browse-sh/airbnb.com/search-listings-ddgioa`.
+- `--source browse-sh` searches <a href="https://browse.sh" target="_blank" rel="noreferrer noopener">browse.sh</a>'s catalog of 200+ site-specific browser-automation skills. Identifiers look like `browse-sh/airbnb.com/search-listings-ddgioa`.
 - Passing an `http(s)://…/*.md` URL installs `SKILL.md` plus explicitly referenced files under `references/`, `templates/`, `scripts/`, `assets/`, and `examples/`. When frontmatter has no `name:` and the URL slug isn't a valid identifier, an interactive terminal prompts for a name; non-interactive surfaces (`/skills install` inside the TUI, gateway platforms) require `--name <x>` instead.
 
-## `hermes bundles`<a href="#hermes-bundles" class="hash-link" aria-label="Direct link to hermes-bundles" translate="no" title="Direct link to hermes-bundles">​</a>
+## <a href="#hermes-bundles" data-card=""><code>hermes bundles</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes bundles <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes bundles &lt;subcommand&gt;</code></pre>
+</figure>
 
 Skill bundles group several skills under one `/<bundle-name>` slash command. Invoking the bundle loads every referenced skill into a single combined user message. Storage: `~/.hermes/skill-bundles/<slug>.yaml`. See [Skill Bundles](/docs/user-guide/features/skills#skill-bundles) for the YAML schema and behavior.
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -1556,33 +1526,31 @@ Subcommands:
 | `delete <name>` | Remove a bundle file |
 | `reload` | Re-scan `~/.hermes/skill-bundles/` and report added/removed bundles |
 
+
 Examples:
 
-
-``` prism-code
-hermes bundles create backend-dev \
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes bundles create backend-dev \
   --skill github-code-review \
   --skill test-driven-development \
   --skill github-pr-workflow \
-  -d "Backend feature work"
+  -d &quot;Backend feature work&quot;
 
 hermes bundles list
 hermes bundles show backend-dev
-hermes bundles delete backend-dev
-```
-
+hermes bundles delete backend-dev</code></pre>
+</figure>
 
 In a chat session, `/bundles` lists installed bundles and `/<bundle-name>` loads one.
 
-## `hermes curator`<a href="#hermes-curator" class="hash-link" aria-label="Direct link to hermes-curator" translate="no" title="Direct link to hermes-curator">​</a>
+## <a href="#hermes-curator" data-card=""><code>hermes curator</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes curator <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes curator &lt;subcommand&gt;</code></pre>
+</figure>
 
 The curator is an auxiliary-model background task that periodically reviews agent-created skills, prunes stale ones, consolidates overlaps, and archives obsolete skills. Bundled and hub-installed skills are never touched. Archives are recoverable; auto-deletion never happens.
+
 
 | Subcommand | Description |
 |----|----|
@@ -1604,33 +1572,31 @@ The curator is an auxiliary-model background task that periodically reviews agen
 | `prune` | Manually prune skills the curator would normally clean up |
 | `list-archived` | List archived skills (recoverable via `restore`) |
 
+
 On a fresh install the first scheduled pass is deferred by one full `interval_hours` (7 days by default) — the gateway will not curate immediately on the first tick after `hermes update`. Use `hermes curator run --dry-run` to preview before that happens.
 
 See [Curator](/docs/user-guide/features/curator) for behavior and config.
 
-## `hermes moa`<a href="#hermes-moa" class="hash-link" aria-label="Direct link to hermes-moa" translate="no" title="Direct link to hermes-moa">​</a>
+## <a href="#hermes-moa" data-card=""><code>hermes moa</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Configure named Mixture of Agents presets. Presets appear as selectable models under a `Mixture of Agents` provider in every model picker; `/moa <prompt>` runs one prompt through the default preset.
 
-
-``` prism-code
-hermes moa list
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes moa list
 hermes moa configure [name]
-hermes moa delete <name>
-```
-
+hermes moa delete &lt;name&gt;</code></pre>
+</figure>
 
 `hermes moa configure` reuses Hermes' provider → model picker for each reference model and the aggregator. A preset is an execution-mode configuration, not a primary model or provider.
 
-## `hermes fallback`<a href="#hermes-fallback" class="hash-link" aria-label="Direct link to hermes-fallback" translate="no" title="Direct link to hermes-fallback">​</a>
+## <a href="#hermes-fallback" data-card=""><code>hermes fallback</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes fallback <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes fallback &lt;subcommand&gt;</code></pre>
+</figure>
 
 Manage the fallback provider chain. Fallback providers are tried in order when the primary model fails with rate-limit, overload, or connection errors.
+
 
 | Subcommand | Description |
 |----|----|
@@ -1640,17 +1606,17 @@ Manage the fallback provider chain. Fallback providers are tried in order when t
 | `clear` | Remove all fallback entries |
 | `check [--live] [--json]` | Check each entry resolves with usable credentials (`--live`: one minimal request per statically ready fixed-route entry, on that entry's own provider/model, never another). Exits 1 when any entry is not ready. No agent session is created |
 
+
 See [Fallback Providers](/docs/user-guide/features/fallback-providers).
 
-## `hermes hooks`<a href="#hermes-hooks" class="hash-link" aria-label="Direct link to hermes-hooks" translate="no" title="Direct link to hermes-hooks">​</a>
+## <a href="#hermes-hooks" data-card=""><code>hermes hooks</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes hooks <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes hooks &lt;subcommand&gt;</code></pre>
+</figure>
 
 Inspect shell-script hooks declared in `~/.hermes/config.yaml`, test them against synthetic payloads, and manage the first-use consent allowlist at `~/.hermes/shell-hooks-allowlist.json`.
+
 
 | Subcommand | Description |
 |----|----|
@@ -1659,19 +1625,19 @@ Inspect shell-script hooks declared in `~/.hermes/config.yaml`, test them agains
 | `revoke` (aliases: `remove`, `rm`) | Remove a command's allowlist entries (takes effect on next restart) |
 | `doctor` | Check each configured hook: exec bit, allowlist, mtime drift, JSON validity, and synthetic run timing |
 
+
 See [Hooks](/docs/user-guide/features/hooks) for event signatures and payload shapes.
 
-## `hermes memory`<a href="#hermes-memory" class="hash-link" aria-label="Direct link to hermes-memory" translate="no" title="Direct link to hermes-memory">​</a>
+## <a href="#hermes-memory" data-card=""><code>hermes memory</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes memory <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes memory &lt;subcommand&gt;</code></pre>
+</figure>
 
 Set up and manage external memory provider plugins: honcho, hindsight, supermemory, mem0, openviking and holographic (plugin catalog) after `hermes plugins install <name>` (`hermes update` does this automatically for a provider already named in `memory.provider`). Only one external provider can be active at a time. Built-in memory (MEMORY.md/USER.md) is always active.
 
 Subcommands:
+
 
 | Subcommand | Description                                       |
 |------------|---------------------------------------------------|
@@ -1680,47 +1646,43 @@ Subcommands:
 | `off`      | Disable external provider (built-in only).        |
 
 
+Provider-specific subcommands
+
+
 When an external memory provider is active, it may register its own top-level `hermes <provider>` command for provider-specific management (e.g. `hermes honcho` when Honcho is active). Inactive providers do not expose their subcommands. Run `hermes --help` to see what's currently wired in.
 
 
-## `hermes acp`<a href="#hermes-acp" class="hash-link" aria-label="Direct link to hermes-acp" translate="no" title="Direct link to hermes-acp">​</a>
+## <a href="#hermes-acp" data-card=""><code>hermes acp</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes acp
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes acp</code></pre>
+</figure>
 
 Starts Hermes as an ACP (Agent Client Protocol) stdio server for editor integration.
 
 Related entrypoints:
 
-
-``` prism-code
-hermes-acp
-python -m acp_adapter
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes-acp
+python -m acp_adapter</code></pre>
+</figure>
 
 Install support first:
 
-
-``` prism-code
-cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cd ~/.hermes/hermes-agent &amp;&amp; python -c &quot;import pm; pm.sync_venv([&#39;acp&#39;], explicit=True)&quot;</code></pre>
+</figure>
 
 See [ACP Editor Integration](/docs/user-guide/features/acp) and [ACP Internals](/docs/developer-guide/acp-internals).
 
-## `hermes mcp`<a href="#hermes-mcp" class="hash-link" aria-label="Direct link to hermes-mcp" translate="no" title="Direct link to hermes-mcp">​</a>
+## <a href="#hermes-mcp" data-card=""><code>hermes mcp</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes mcp <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes mcp &lt;subcommand&gt;</code></pre>
+</figure>
 
 Manage MCP (Model Context Protocol) server configurations. Running Hermes itself as an MCP server moved to the `mcp-serve` plugin (`hermes plugins install mcp-serve`, then `hermes mcp-serve`); `hermes mcp serve` prints that new spelling.
+
 
 | Subcommand | Description |
 |----|----|
@@ -1734,17 +1696,17 @@ Manage MCP (Model Context Protocol) server configurations. Running Hermes itself
 | `reauth <name>` or `reauth --all` | Re-authenticate one OAuth server, or every OAuth server in turn. |
 | `install`, `catalog`, `picker` | Removed with the MCP catalog. They print the `hermes mcp add` command to use instead; `install` exits 1. |
 
+
 See [MCP Config Reference](/docs/reference/mcp-config-reference), [Use MCP with Hermes](/docs/guides/use-mcp-with-hermes), and [MCP Server Mode](/docs/user-guide/features/mcp#running-hermes-as-an-mcp-server).
 
-## `hermes connectors`<a href="#hermes-connectors" class="hash-link" aria-label="Direct link to hermes-connectors" translate="no" title="Direct link to hermes-connectors">​</a>
+## <a href="#hermes-connectors" data-card=""><code>hermes connectors</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes connectors <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes connectors &lt;subcommand&gt;</code></pre>
+</figure>
 
 Manage hosted connector accounts (apps such as Gmail reached through the Nous tool gateway). Needs a Nous Portal sign-in. One app can have several named accounts; see [Multiple connector accounts](/docs/user-guide/features/tool-gateway#multiple-connector-accounts).
+
 
 | Subcommand | Description |
 |----|----|
@@ -1754,20 +1716,20 @@ Manage hosted connector accounts (apps such as Gmail reached through the Nous to
 | `rename <app> <name-or-label> --to <new>` | Rename an account. An unnamed account is matched by its app label. |
 | `disconnect <app> [--alias NAME] [--yes]` | Remove an account. Asks to confirm unless you pass `--yes`. |
 
+
 Rename needs a Nous Portal version that supports it. Until then it reports "This Nous Portal cannot rename connector accounts yet."
 
-## `hermes plugins`<a href="#hermes-plugins" class="hash-link" aria-label="Direct link to hermes-plugins" translate="no" title="Direct link to hermes-plugins">​</a>
+## <a href="#hermes-plugins" data-card=""><code>hermes plugins</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes plugins [subcommand]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins [subcommand]</code></pre>
+</figure>
 
 Unified plugin management — general plugins, memory providers, and context engines in one place. Running `hermes plugins` with no subcommand opens a composite interactive screen with two sections:
 
 - **General Plugins** — multi-select checkboxes to enable/disable installed plugins
 - **Provider Plugins** — single-select configuration for Memory Provider and Context Engine. Press ENTER on a category to open a radio picker.
+
 
 | Subcommand | Description |
 |----|----|
@@ -1787,6 +1749,7 @@ Unified plugin management — general plugins, memory providers, and context eng
 | `pack export [--enabled-only] [--name NAME]` | Emit a pack YAML on stdout from the current install: repo + exact SHA of each git-installed plugin plus sanitized non-secret `plugins.entries` config. Local-only plugins (no git provenance) are listed as warning comments, never as installable entries. Secrets, capability grants, and `allow_*` gates are always stripped. |
 | `pack show <path-or-url>` | Dry-run: parse, validate, and display a pack without installing anything. |
 
+
 Provider plugin selections are saved to `config.yaml`:
 
 - `memory.provider` — active memory provider (empty = built-in only)
@@ -1796,29 +1759,28 @@ General plugin disabled list is stored in `config.yaml` under `plugins.disabled`
 
 See [Plugins](/docs/user-guide/features/plugins) and [Build a Hermes Plugin](/docs/developer-guide/plugins).
 
-## `hermes tools`<a href="#hermes-tools" class="hash-link" aria-label="Direct link to hermes-tools" translate="no" title="Direct link to hermes-tools">​</a>
+## <a href="#hermes-tools" data-card=""><code>hermes tools</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes tools [--summary]
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes tools [--summary]</code></pre>
+</figure>
 
 
 | Option      | Description                                       |
 |-------------|---------------------------------------------------|
 | `--summary` | Print the current enabled-tools summary and exit. |
 
+
 Without `--summary`, this launches the interactive per-platform tool configuration UI.
 
-## `hermes computer-use`<a href="#hermes-computer-use" class="hash-link" aria-label="Direct link to hermes-computer-use" translate="no" title="Direct link to hermes-computer-use">​</a>
+## <a href="#hermes-computer-use" data-card=""><code>hermes computer-use</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes computer-use <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes computer-use &lt;subcommand&gt;</code></pre>
+</figure>
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -1829,7 +1791,8 @@ Subcommands:
 | `permissions status [--json]` | Report macOS Accessibility and Screen Recording grants. |
 | `permissions grant` | Ask macOS to grant Accessibility and Screen Recording to Cua Driver. |
 
-`hermes computer-use install` is the stable entry point for installing the <a href="https://github.com/trycua/cua" target="_blank" rel="noopener noreferrer">cua-driver</a> binary used by the `computer_use` toolset. It runs the same upstream installer that `hermes tools` invokes when you first enable Computer Use, so it's safe to use for re-running the install if the toolset toggle didn't trigger it (for example, on returning-user setups).
+
+`hermes computer-use install` is the stable entry point for installing the <a href="https://github.com/trycua/cua" target="_blank" rel="noreferrer noopener">cua-driver</a> binary used by the `computer_use` toolset. It runs the same upstream installer that `hermes tools` invokes when you first enable Computer Use, so it's safe to use for re-running the install if the toolset toggle didn't trigger it (for example, on returning-user setups).
 
 If cua-driver is already present, Hermes checks its version and runtime manifest. A compatible 0.20.0 or newer installation is left in place. An old or incomplete standard installation is repaired with the current upstream installer. Hermes never replaces a custom binary selected through `HERMES_CUA_DRIVER_CMD`; update that binary directly or remove the override. `hermes computer-use status` reports when repair is required.
 
@@ -1839,20 +1802,20 @@ Permission mode and capability-manifest approval belong to runtime launch. In bo
 
 `hermes update` automatically re-runs the upstream installer at the end of the update if cua-driver is on PATH, so most users will not need to call `--upgrade` manually. Use it when upstream ships a fix you want right now without waiting for the next Hermes update.
 
-## `hermes clipboard`<a href="#hermes-clipboard" class="hash-link" aria-label="Direct link to hermes-clipboard" translate="no" title="Direct link to hermes-clipboard">​</a>
+## <a href="#hermes-clipboard" data-card=""><code>hermes clipboard</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes clipboard image --out PATH [--json]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes clipboard image --out PATH [--json]</code></pre>
+</figure>
 
 Writes the clipboard image to `PATH` (created or overwritten) with the same extractor the CLI and TUI use for image paste: macOS `pngpaste`, then `osascript`; Windows PowerShell (`powershell`, then `pwsh`); Linux `powershell.exe` under WSL, then `wl-paste` on Wayland, then `xclip`. The result is a PNG, except that a copied image *file* (Windows/WSL file drop) is copied as it is. The command reads only this machine's clipboard: it needs no running gateway and reads no session store or agent files, so a client whose gateway runs on another machine calls it where the user is. Under NixOS container mode the command runs inside the managed container, like every `hermes` subcommand, so it cannot see the host's clipboard and `--out` is a path inside the container.
+
 
 | Option | Description |
 |----|----|
 | `--out PATH` | File to write (required). Parent directories are created. The image is extracted into a temporary file in the same directory and then renamed onto `PATH`, so on any failure an existing `PATH` is left as it was. An existing file keeps its permission bits (a 0600 temp file stays private); a symlink at `PATH` is replaced by a regular file. |
 | `--json` | Print one JSON object on stdout. Without it, success prints the path and failure prints one stderr line. |
+
 
 | Exit code | `reason` | Meaning |
 |----|----|----|
@@ -1862,25 +1825,23 @@ Writes the clipboard image to `PATH` (created or overwritten) with the same extr
 | `4` | `write_failed` | `--out` cannot be written: its directory is not writable or cannot be created, an existing `PATH` is a directory or read-only, or the final rename failed. |
 | `2` | (no JSON) | Usage error from the argument parser. |
 
+
 `--json` replies (keys are stable; new keys may be added; read `path` only when `ok` is true):
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>{&quot;ok&quot;: true, &quot;path&quot;: &quot;/home/me/paste.png&quot;, &quot;mime&quot;: &quot;image/png&quot;, &quot;bytes&quot;: 48213}
+{&quot;ok&quot;: false, &quot;reason&quot;: &quot;no_image&quot;, &quot;message&quot;: &quot;the clipboard holds no image&quot;}
+{&quot;ok&quot;: false, &quot;reason&quot;: &quot;no_tool&quot;, &quot;tools&quot;: [&quot;wl-paste&quot;, &quot;xclip&quot;], &quot;message&quot;: &quot;no clipboard tool found; install one of: wl-paste, xclip&quot;}</code></pre>
+</figure>
 
-``` prism-code
-{"ok": true, "path": "/home/me/paste.png", "mime": "image/png", "bytes": 48213}
-{"ok": false, "reason": "no_image", "message": "the clipboard holds no image"}
-{"ok": false, "reason": "no_tool", "tools": ["wl-paste", "xclip"], "message": "no clipboard tool found; install one of: wl-paste, xclip"}
-```
+## <a href="#hermes-pets" data-card=""><code>hermes pets</code></a><span class="sr-only">Copy Anchor Link</span>
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes pets &lt;list|install|select|show|off|scale|remove|doctor&gt;</code></pre>
+</figure>
 
-## `hermes pets`<a href="#hermes-pets" class="hash-link" aria-label="Direct link to hermes-pets" translate="no" title="Direct link to hermes-pets">​</a>
+<a href="https://github.com/crafter-station/petdex" target="_blank" rel="noreferrer noopener">Petdex</a> is a public gallery of animated sprite pets for coding agents. Install one and Hermes shows it reacting to agent activity across the CLI, TUI, and desktop app.
 
-
-``` prism-code
-hermes pets <list|install|select|show|off|scale|remove|doctor>
-```
-
-
-<a href="https://github.com/crafter-station/petdex" target="_blank" rel="noopener noreferrer">Petdex</a> is a public gallery of animated sprite pets for coding agents. Install one and Hermes shows it reacting to agent activity across the CLI, TUI, and desktop app.
 
 | Subcommand | Description                                      |
 |------------|--------------------------------------------------|
@@ -1893,19 +1854,19 @@ hermes pets <list|install|select|show|off|scale|remove|doctor>
 | `remove`   | Delete an installed pet.                         |
 | `doctor`   | Check pet setup + terminal graphics support.     |
 
+
 You can also generate a brand-new pet from a text description with the `/pet hatch` slash command. See [Pets](/docs/user-guide/features/pets).
 
-## `hermes sessions`<a href="#hermes-sessions" class="hash-link" aria-label="Direct link to hermes-sessions" translate="no" title="Direct link to hermes-sessions">​</a>
+## <a href="#hermes-sessions" data-card=""><code>hermes sessions</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes sessions [<subcommand>]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes sessions [&lt;subcommand&gt;]</code></pre>
+</figure>
 
 With no subcommand on a terminal, `hermes sessions` opens the same picker as `browse`: pick a recent conversation with the arrow keys and Enter resumes it (`hermes --resume <id>`). Off a terminal it prints the `list` output.
 
 Subcommands:
+
 
 | Subcommand | Description |
 |----|----|
@@ -1927,12 +1888,12 @@ Subcommands:
 | `recover` | Offline, non-destructive recovery of a damaged `state.db` into a separate clean database. |
 | `retitle-skills` | Regenerate titles for sessions opened with a `/skill`, using what the user actually typed; lists changes unless `--apply` is passed. |
 
-## `hermes insights`<a href="#hermes-insights" class="hash-link" aria-label="Direct link to hermes-insights" translate="no" title="Direct link to hermes-insights">​</a>
 
+## <a href="#hermes-insights" data-card=""><code>hermes insights</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes insights [--days N] [--source platform]
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes insights [--days N] [--source platform]</code></pre>
+</figure>
 
 
 | Option | Description |
@@ -1940,29 +1901,27 @@ hermes insights [--days N] [--source platform]
 | `--days <n>` | Analyze the last `n` days (default: 30). |
 | `--source <platform>` | Filter by source such as `cli`, `telegram`, or `discord`. |
 
-## `hermes import-agent`<a href="#hermes-import-agent" class="hash-link" aria-label="Direct link to hermes-import-agent" translate="no" title="Direct link to hermes-import-agent">​</a>
 
+## <a href="#hermes-import-agent" data-card=""><code>hermes import-agent</code></a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-hermes plugins install agent-importers   # once; the command comes from this official plugin
-hermes import-agent [openclaw|claude-code|codex|cursor] [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes plugins install agent-importers   # once; the command comes from this official plugin
+hermes import-agent [openclaw|claude-code|codex|cursor] [options]</code></pre>
+</figure>
 
 Import an **OpenClaw** (`~/.openclaw`), **Claude Code** (`~/.claude`), **OpenAI Codex CLI** (`~/.codex`) or **Cursor** (`~/.cursor`) setup into Hermes: instructions and rules become memory entries, `Bash(...)` permission rules become `command_allowlist`/`approvals.deny`, MCP servers land in `mcp_servers`, and skills are copied. Always previews first. API keys and credentials are never imported, except OpenClaw's allowlisted keys when you pass `--migrate-secrets`. `--sync` re-imports registered Claude Code, Codex and Cursor sources that changed. On a fresh install, `hermes setup` offers to install the plugin and run the import for you when it finds one of these agents.
 
 The command moved out of core into the official `agent-importers` plugin, together with `hermes claw` (OpenClaw migration), whose spelling the plugin keeps. Without the plugin, `hermes import-agent` and `hermes claw` print the install line. See the **[import guide](/docs/user-guide/import-from-other-agents)** for options and mapping tables.
 
-### OpenClaw: `hermes import-agent openclaw`<a href="#openclaw-hermes-import-agent-openclaw" class="hash-link" aria-label="Direct link to openclaw-hermes-import-agent-openclaw" translate="no" title="Direct link to openclaw-hermes-import-agent-openclaw">​</a>
+### <a href="#openclaw-hermes-import-agent-openclaw" data-card="">OpenClaw: <code>hermes import-agent openclaw</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes import-agent openclaw [options]    # same as the older spelling: hermes claw migrate [options]
-hermes claw cleanup [--source <path>] [--dry-run] [--yes]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes import-agent openclaw [options]    # same as the older spelling: hermes claw migrate [options]
+hermes claw cleanup [--source &lt;path&gt;] [--dry-run] [--yes]</code></pre>
+</figure>
 
 Migrate your OpenClaw setup to Hermes. Reads from `~/.openclaw` (or a custom path) and writes to `~/.hermes`. Automatically detects legacy directory names (`~/.clawdbot`, `~/.moltbot`) and config filenames (`clawdbot.json`, `moltbot.json`).
+
 
 | Option | Description |
 |----|----|
@@ -1976,9 +1935,10 @@ Migrate your OpenClaw setup to Hermes. Reads from `~/.openclaw` (or a custom pat
 | `--skill-conflict <mode>` | Handle skill name collisions: `skip` (default), `overwrite`, or `rename`. |
 | `--yes` | Skip the confirmation prompt. |
 
+
 `hermes claw cleanup` renames leftover OpenClaw directories to `*.pre-migration` once you have migrated (OpenClaw stops working after this; rename them back to undo).
 
-#### What gets migrated<a href="#what-gets-migrated" class="hash-link" aria-label="Direct link to What gets migrated" translate="no" title="Direct link to What gets migrated">​</a>
+#### <a href="#what-gets-migrated" data-card="">What gets migrated</a><span class="sr-only">Copy Anchor Link</span>
 
 The migration covers 30+ categories across persona, memory, skills, model providers, messaging platforms, agent behavior, session policies, MCP servers, TTS, and more. Items are either **directly imported** into Hermes equivalents or **archived** for manual review.
 
@@ -1990,11 +1950,10 @@ The migration covers 30+ categories across persona, memory, skills, model provid
 
 For the complete config key mapping, SecretRef handling details, and post-migration checklist, see the **[full migration guide](/docs/guides/migrate-from-openclaw)**.
 
-#### Examples<a href="#examples-5" class="hash-link" aria-label="Direct link to Examples" translate="no" title="Direct link to Examples">​</a>
+#### <a href="#examples-5" data-card="">Examples</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-# Preview what would be migrated
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Preview what would be migrated
 hermes import-agent openclaw --dry-run
 
 # Full migration (all compatible settings, no secrets)
@@ -2007,17 +1966,14 @@ hermes import-agent openclaw --preset full --migrate-secrets
 hermes import-agent openclaw --preset user-data --overwrite
 
 # Migrate from a custom OpenClaw path
-hermes import-agent openclaw --source /home/user/old-openclaw
-```
+hermes import-agent openclaw --source /home/user/old-openclaw</code></pre>
+</figure>
 
+## <a href="#hermes-serve" data-card=""><code>hermes serve</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes serve`<a href="#hermes-serve" class="hash-link" aria-label="Direct link to hermes-serve" translate="no" title="Direct link to hermes-serve">​</a>
-
-
-``` prism-code
-hermes serve [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes serve [options]</code></pre>
+</figure>
 
 **Deprecated as a way to host chats:** the gateway is the supported backend for Hermes Desktop, the Webapp and the mobile apps. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`); the ready and port-in-use sentinels stay the first line, a refusal prints what it always did, and a backend an app starts for itself (`--isolated`, or `HERMES_DESKTOP` set) prints no notice.
 
@@ -2027,17 +1983,16 @@ Chats a client opens over `/api/ws` run in the gateway for the same agent, which
 
 **Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `hermes serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `HERMES_BACKEND_READY port=<port>`). When the holder is this agent's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so, that the address serves the Webapp and not the Web Dashboard's pages, and that the old command cannot start on that port (`--port <other>` runs it beside the gateway), and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
 
-## `hermes dashboard`<a href="#hermes-dashboard" class="hash-link" aria-label="Direct link to hermes-dashboard" translate="no" title="Direct link to hermes-dashboard">​</a>
+## <a href="#hermes-dashboard" data-card=""><code>hermes dashboard</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes dashboard [options]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes dashboard [options]</code></pre>
+</figure>
 
 **Deprecated:** the gateway's Webapp (`hermes webapp`) and Hermes Desktop replace it. See what a move would do with `hermes gateway migrate --backends --apply --dry-run`. Started from a terminal, the command says so once on stderr after its ready line (also in `--help`), and the dashboard shows a banner; the ready sentinel stays the first line.
 
 Launch the web dashboard to manage configuration, API keys, and sessions. For a headless backend, use [`hermes serve`](#hermes-serve). FastAPI, Uvicorn, and the platform PTY helper are core dependencies. The `web` extra adds exact HTTP-stack constraints and is selected by standard PM setup through `all`. If dependencies are damaged, run `hermes pm repair`. The embedded Chat tab requires a POSIX PTY environment, such as Linux, macOS, or WSL2. See [Web Dashboard](/docs/user-guide/features/web-dashboard).
+
 
 | Option | Default | Description |
 |----|----|----|
@@ -2050,17 +2005,17 @@ Launch the web dashboard to manage configuration, API keys, and sessions. For a 
 | `--stop` | — | Stop the running `hermes dashboard` / `hermes serve` backend **of this Hermes home** and exit (`-p <profile>` / `HERMES_HOME` select which; backends of other agents, other installs on the machine, and the shell you typed the command into are never touched — a backend whose owner cannot be read is left alone). SIGTERM, a 10s grace, then SIGKILL; a hosted Chat TUI that outlives its backend is stopped too (it would otherwise keep the deleted `state.db-wal` open and block the next start). Messaging-gateway bots started from the dashboard are not touched. |
 | `--status` | — | List running `hermes dashboard` / `hermes serve` processes and exit (always exit code 0). The `hermes` launcher it runs under is not listed, even when the port it names (`--port`, default `9119`) is held; when this agent's gateway serves the Webapp on that port, a line names the gateway and the Webapp's address. |
 
-### `hermes dashboard password`<a href="#hermes-dashboard-password" class="hash-link" aria-label="Direct link to hermes-dashboard-password" translate="no" title="Direct link to hermes-dashboard-password">​</a>
+
+### <a href="#hermes-dashboard-password" data-card=""><code>hermes dashboard password</code></a><span class="sr-only">Copy Anchor Link</span>
 
 **Deprecated compatibility shim.** Use [`hermes webapp password`](#hermes-webapp-password) instead.
 
-### `hermes dashboard register`<a href="#hermes-dashboard-register" class="hash-link" aria-label="Direct link to hermes-dashboard-register" translate="no" title="Direct link to hermes-dashboard-register">​</a>
+### <a href="#hermes-dashboard-register" data-card=""><code>hermes dashboard register</code></a><span class="sr-only">Copy Anchor Link</span>
 
 **Deprecated compatibility shim.** Use [`hermes webapp register`](#hermes-webapp-register) instead.
 
-
-``` prism-code
-# Default — opens browser to http://127.0.0.1:9119
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Default — opens browser to http://127.0.0.1:9119
 hermes dashboard
 
 # Custom port, no browser
@@ -2068,19 +2023,16 @@ hermes dashboard --port 8080 --no-open
 
 # From a profile alias — routes to the machine dashboard with the
 # profile preselected in the sidebar switcher (attach if running)
-worker dashboard
-```
+worker dashboard</code></pre>
+</figure>
 
+## <a href="#hermes-webapp" data-card=""><code>hermes webapp</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes webapp`<a href="#hermes-webapp" class="hash-link" aria-label="Direct link to hermes-webapp" translate="no" title="Direct link to hermes-webapp">​</a>
-
-
-``` prism-code
-hermes webapp [options]
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes webapp [options]
 hermes webapp register [--lan | --public-url URL | --redirect-uri URI] [--name NAME] [--portal-url URL]
-hermes webapp password [--username USERNAME] [--password-stdin]
-```
-
+hermes webapp password [--username USERNAME] [--password-stdin]</code></pre>
+</figure>
 
 Open the Hermes Desktop workspace in a normal browser. The gateway serves it on its own listener when `webapp.enabled` is `true` in the config ([Configuration → Webapp](/docs/user-guide/configuration#webapp)). This command turns that on when it is off, builds the Webapp bundle when it is out of date, starts the gateway if it is not running, and opens a one-use sign-in link. Chats run on that gateway, the same one the CLI, Desktop and messaging use. See [Desktop App → Use the Desktop workspace from a browser](/docs/user-guide/desktop#use-the-desktop-workspace-from-a-browser) and [Webapp Authentication](/docs/user-guide/features/webapp-auth).
 
@@ -2091,6 +2043,7 @@ For a named agent served by the default gateway (`hermes -p work webapp`), the W
 When `webapp.enabled` is `false` or unset, the command sets `webapp.enabled: true` in the gateway home's `config.yaml` (comments and layout stay as they are) and says so. It leaves the file alone and explains instead when the `webapp:` block has a problem that would keep the Webapp off, when the file does not parse or cannot be written, when the running gateway still serves a Webapp the config turned off, and on an agent run by Hermes Cloud. The gateway reads these settings only when it starts: when the running gateway started before the Webapp was turned on, or `--host` or `--port` changed `webapp.host` or `webapp.port` while a gateway runs, or name what the config already has while the running gateway serves another address or could not serve the Webapp (a rerun after a restart that failed, or a fix such as a port that was in use), the command runs `hermes gateway restart --detach` once, waits for the gateway and opens the Webapp. `--detach` replaces a gateway started by hand in the background; a service manager restarts its own. When that restart fails (live chats refuse it, for example), the command prints why and asks you to run it. `--status`, `--sign-out` and `--build-only` never change `config.yaml`.
 
 Behind the sign-in gate (`webapp.host: 0.0.0.0`, `::` or one IP address of this machine, or `webapp.public_url` set), the command opens the Webapp's address instead of a one-use link, where sign-in returns: with `webapp.public_url` set, that URL; with `webapp.host` set to an IP address, the address the running gateway is bound to (when Nous sign-in was registered for another address, the command says that sign-in cannot finish there instead of opening that address); on the LAN, the address `hermes webapp register` or Web Access Start registered Nous sign-in for (`webapp/sign-in-registration.json`), while it is still this machine's LAN address and the Webapp's port; otherwise the loopback address, which serves a password provider or sign-in set up by hand for it. You sign in there with your configured sign-in provider. On an IP address, `--status` prints `Serving at http://<address>:<port> (this machine's own clients use http://127.0.0.1:<port>)` for the address the gateway is bound to, and names a different `webapp.host` in `config.yaml` that the gateway serves after a restart. When the gateway cannot serve the Webapp, the command says why; the gateway reads its Webapp settings when it starts, so run `hermes gateway restart` after fixing the cause. A Webapp bundle that is not built yet is the exception: this command builds it, and the running gateway serves it at once.
+
 
 | Option | Description |
 |----|----|
@@ -2103,9 +2056,11 @@ Behind the sign-in gate (`webapp.host: 0.0.0.0`, `::` or one IP address of this 
 | `--status` | Show whether the running gateway serves the Webapp, and at which address |
 | `--sign-out` | Sign out every browser: tabs a link signed in need a new link, and behind the sign-in gate every login must sign in again; the account tokens those logins held stop working on the Webapp too. Native apps that signed in on their own stay signed in. Their connections close and the command reports how many. Waits for a gateway that is still starting; with none running, replaces the stored credential |
 
-### `hermes webapp register`<a href="#hermes-webapp-register" class="hash-link" aria-label="Direct link to hermes-webapp-register" translate="no" title="Direct link to hermes-webapp-register">​</a>
+
+### <a href="#hermes-webapp-register" data-card=""><code>hermes webapp register</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Register the Webapp with Nous Portal for remote sign-in. Stores the Webapp's own OAuth client in `<gateway_home>/webapp/sign-in-registration.json` (never touching `HERMES_DASHBOARD_OAUTH_CLIENT_ID` in `.env`). Requires being logged into Nous Portal (`hermes auth add nous` or `hermes setup --portal`). See [Webapp Authentication → Nous Research](/docs/user-guide/features/webapp-auth#nous-research).
+
 
 | Option | Description |
 |----|----|
@@ -2115,65 +2070,61 @@ Register the Webapp with Nous Portal for remote sign-in. Stores the Webapp's own
 | `--name NAME` | Optional human-readable label in Nous Portal. |
 | `--portal-url URL` | Optional Nous Portal base URL override. |
 
+
 Without a target flag (`--lan`, `--public-url`, or `--redirect-uri`), `hermes webapp register` auto-detects from `webapp.public_url`, else a specific `webapp.host`, else this machine's LAN IPv4 address + `webapp.port`.
 
-
-``` prism-code
-# Register for LAN / Tailscale access
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Register for LAN / Tailscale access
 hermes webapp register --lan
 hermes webapp --host 0.0.0.0
 
 # Register behind an HTTPS reverse proxy or tunnel
 hermes webapp register --public-url https://hermes.example.com
-hermes webapp --host 0.0.0.0
-```
+hermes webapp --host 0.0.0.0</code></pre>
+</figure>
 
-
-### `hermes webapp password`<a href="#hermes-webapp-password" class="hash-link" aria-label="Direct link to hermes-webapp-password" translate="no" title="Direct link to hermes-webapp-password">​</a>
+### <a href="#hermes-webapp-password" data-card=""><code>hermes webapp password</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Set or change the username and password for Webapp sign-in. Writes `username`, an scrypt `password_hash` (never plaintext), and a signing `secret` (when missing) to this Hermes home's `config.yaml` under `dashboard.basic_auth`, and re-enables the bundled `basic` plugin if `plugins.disabled` lists it. See [Webapp Authentication → Username and password](/docs/user-guide/features/webapp-auth#username-password).
 
 `-p <profile>` sets a standalone agent's own sign-in. A gateway that serves several agents signs in with its own home's credentials: set those with `hermes -p default webapp password`. Each gateway reads credentials at startup, so restart a running gateway (`hermes gateway restart`) after changing the password; starting with a new password invalidates all earlier sign-ins. Overriding `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`, `_PASSWORD`, and `_PASSWORD_HASH` keys in this home's `.env` are removed automatically (names are printed, never values).
+
 
 | Option | Description |
 |----|----|
 | `--username USERNAME` | Username to sign in with (default: existing configured username, else `admin`). Spaces are refused. |
 | `--password-stdin` | Read the password from the first line of stdin (for scripts, containers, and services). Stdin must be a pipe or file, not a terminal; UTF-8, max 1024 bytes, non-empty. Without this flag, prompts twice on the terminal with echo disabled. |
 
+
 The password is never accepted as a command-line argument so it stays out of process lists and shell history:
 
-
-``` prism-code
-# Interactive prompt
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Interactive prompt
 hermes webapp password --username admin
 
 # Non-interactive from a secret file
-hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password
-hermes gateway restart
-```
-
+hermes webapp password --username admin --password-stdin &lt; /run/secrets/webapp_password
+hermes gateway restart</code></pre>
+</figure>
 
 Exit codes: `0` stored, `2` invalid input (empty/overlong/non-UTF-8 password, `--password-stdin` on a terminal, mismatched prompts, username with spaces; nothing changed), `1` prompt cancelled, managed config refusal (Nix/admin pin or checkout `.env` override), or write error.
 
-
-``` prism-code
-# Turn it on and open it (restarts a running gateway once when needed)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Turn it on and open it (restarts a running gateway once when needed)
 hermes webapp
 
 # Serve it on another port
-hermes webapp --port 9200
-```
+hermes webapp --port 9200</code></pre>
+</figure>
 
+## <a href="#hermes-profile" data-card=""><code>hermes profile</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes profile`<a href="#hermes-profile" class="hash-link" aria-label="Direct link to hermes-profile" translate="no" title="Direct link to hermes-profile">​</a>
-
-
-``` prism-code
-hermes profile <subcommand>
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes profile &lt;subcommand&gt;</code></pre>
+</figure>
 
 Manage agents — multiple isolated Hermes instances, each with its own config, sessions, skills, and home directory.
+
 
 | Subcommand | Description |
 |----|----|
@@ -2190,11 +2141,11 @@ Manage agents — multiple isolated Hermes instances, each with its own config, 
 | `update <name> [--force-config] [-y]` | Re-pull a distribution; preserves user data (memories, sessions, auth). |
 | `info <name>` | Show an agent's distribution manifest (version, requirements, source). |
 
+
 Examples:
 
-
-``` prism-code
-hermes profile list
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes profile list
 hermes profile create work --clone
 hermes profile create work --clone --sync-imports   # also carry over the import-agent sync manifest
 hermes profile use work
@@ -2203,67 +2154,59 @@ hermes profile export work -o work-backup.tar.gz
 hermes profile import work-backup.tar.gz --name restored
 hermes profile install github.com/user/my-distro --alias
 hermes profile update work
-hermes -p work chat -q "Hello from work profile"
-```
+hermes -p work chat -q &quot;Hello from work profile&quot;</code></pre>
+</figure>
 
+## <a href="#hermes-completion" data-card=""><code>hermes completion</code></a><span class="sr-only">Copy Anchor Link</span>
 
-## `hermes completion`<a href="#hermes-completion" class="hash-link" aria-label="Direct link to hermes-completion" translate="no" title="Direct link to hermes-completion">​</a>
-
-
-``` prism-code
-hermes completion [bash|zsh|fish]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes completion [bash|zsh|fish]</code></pre>
+</figure>
 
 Print a shell completion script to stdout. Source the output in your shell profile for tab-completion of Hermes commands, subcommands, and agent names.
 
 Examples:
 
-
-``` prism-code
-# Bash
-hermes completion bash >> ~/.bashrc
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Bash
+hermes completion bash &gt;&gt; ~/.bashrc
 
 # Zsh
-hermes completion zsh >> ~/.zshrc
+hermes completion zsh &gt;&gt; ~/.zshrc
 
 # Fish
-hermes completion fish > ~/.config/fish/completions/hermes.fish
-```
+hermes completion fish &gt; ~/.config/fish/completions/hermes.fish</code></pre>
+</figure>
 
-
-## `hermes pm`<a href="#hermes-pm" class="hash-link" aria-label="Direct link to hermes-pm" translate="no" title="Direct link to hermes-pm">​</a>
+## <a href="#hermes-pm" data-card=""><code>hermes pm</code></a><span class="sr-only">Copy Anchor Link</span>
 
 Manage pinned tools, Python dependency environments, and their diagnostics. This command does not update the Hermes application itself.
 
-
-``` prism-code
-hermes pm --help
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes pm --help
 hermes pm doctor
 hermes pm status
 hermes pm repair
 hermes pm install
-hermes pm install chromium
-```
-
+hermes pm install chromium</code></pre>
+</figure>
 
 For source development, run the setup script once, then activate the installed environment with `source ./activate` or PowerShell `. .\activate.ps1`. Use `deactivate` to restore the previous shell environment. See the [developer workflow](/docs/reference/package-management#developer-workflow) for preparation, daily commands, dependency refresh, and test environments.
 
 See [Package management](/docs/reference/package-management) for every subcommand, source-versus-bundle behavior, lazy-install policy, and maintainer commands.
 
-## `hermes update`<a href="#hermes-update" class="hash-link" aria-label="Direct link to hermes-update" translate="no" title="Direct link to hermes-update">​</a>
+## <a href="#hermes-update" data-card=""><code>hermes update</code></a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes update [--gateway] [--check] [--plan] [--no-backup] [--backup] [--yes]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes update [--gateway] [--check] [--plan] [--no-backup] [--backup] [--yes]</code></pre>
+</figure>
 
 Updates an admitted source checkout and prepares dependencies through PM. Use `--check` to compare with its configured source target without applying the update. Desktop bundles, Docker, Nix, and Termux packages retain their external update owner. See [Updating & Uninstalling](/docs/getting-started/updating).
 
 `hermes update` follows this installation's update channel. A source checkout of the official repository defaults to `stable`, the latest published `vX.Y.Z` GitHub release at its exact commit; forks and mirrors default to `main`. To follow every commit on `main` instead, run `hermes update --set-channel main`; `hermes update --set-channel stable` switches back. On the `main` channel, a checkout on another branch may be switched to the update branch before pulling. Commit branch work before updating when you want to keep it outside the update autostash flow.
 
 After an update, when this agent still runs an old `hermes dashboard` / `hermes serve` backend, `hermes update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `hermes -p <profile> gateway migrate --backends --apply --dry-run` (`hermes -p default` for the default agent). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks agents up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes hermes -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` in PowerShell; a home that is not an agent is named the same way with its own path (see [Planning a move to the gateway](/docs/user-guide/features/web-dashboard#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](/docs/user-guide/features/web-dashboard#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](/docs/user-guide/features/web-dashboard#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Hermes older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated hermes first. The update looks for such a backend (the way `hermes gateway migrate --backends` reports them) only when it already met a serve/dashboard backend of this agent (not a Desktop's, not another agent's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
+
 
 | Option | Description |
 |----|----|
@@ -2279,6 +2222,7 @@ After an update, when this agent still runs an old `hermes dashboard` / `hermes 
 | `--yes`, `-y` | Assume yes for interactive prompts such as config migration and stash restore. API-key entry is skipped; run `hermes config migrate` separately for those. |
 | `--force` | Linux/macOS: stop every gateway this update owns at once instead of waiting for in-flight work to drain (choose it when starting the update; it cannot interrupt an update already waiting): running turns, background subagents and tool/background processes are interrupted, a gateway still alive after ~12 s is killed, then the update runs and the gateways restart on the new code. On Windows it only lets the update proceed when another `hermes.exe` is detected; the Windows pause still drains (it does not bypass the venv-holder guard; see `--force-venv`). |
 
+
 Additional behavior:
 
 - **Gateway restart.** After a successful update, Hermes attempts to restart the running gateways of every agent in the home being updated (its root and every `profiles/<name>` under it) automatically so they pick up the new code. Gateways and `hermes-gateway*` services that belong to a different `HERMES_HOME` on the same machine — another install, or a scratch home running `hermes update` — are named in the output and left alone. Use `hermes gateway restart` when you want to restart a gateway without applying an update.
@@ -2290,16 +2234,18 @@ Additional behavior:
 - **Legacy `hermes.service` warning.** If Hermes detects a pre-rename `hermes.service` systemd unit (instead of the current `hermes-gateway.service`), it prints a one-time migration hint so you can avoid flap-loop issues.
 - **Exit codes.** `0` on success, `1` on pull/install/post-install errors, `2` on unexpected working-tree changes that block `git pull`.
 
-## Maintenance commands<a href="#maintenance-commands" class="hash-link" aria-label="Direct link to Maintenance commands" translate="no" title="Direct link to Maintenance commands">​</a>
+## <a href="#maintenance-commands" data-card="">Maintenance commands</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Command            | Description                                     |
 |--------------------|-------------------------------------------------|
 | `hermes --version` | Print version information.                      |
 | `hermes update`    | Pull latest changes and reinstall dependencies. |
 
+
 \| `hermes uninstall [--full] [--gui] [--data] [--dry-run] [--yes]` \| Remove owned source-install files. `--gui` selects source-built desktop removal; `--full` also removes data. `--data` removes user data without deleting package-owned code. Sealed installs use their package owner for application removal. `--dry-run` previews the scope; `--yes` skips confirmation. \|
 
-## See also<a href="#see-also" class="hash-link" aria-label="Direct link to See also" translate="no" title="Direct link to See also">​</a>
+## <a href="#see-also" data-card="">See also</a><span class="sr-only">Copy Anchor Link</span>
 
 - [Slash Commands Reference](/docs/reference/slash-commands)
 - [CLI Interface](/docs/user-guide/cli)
@@ -2308,100 +2254,23 @@ Additional behavior:
 - [Skins & Themes](/docs/user-guide/features/skins)
 
 
-- <a href="#global-entrypoint" class="table-of-contents__link toc-highlight">Global entrypoint</a>
-  - <a href="#global-options" class="table-of-contents__link toc-highlight">Global options</a>
-  - <a href="#hermes-agent-legacy-single-query-runner" class="table-of-contents__link toc-highlight"><code>hermes-agent</code> (legacy single-query runner)</a>
-- <a href="#top-level-commands" class="table-of-contents__link toc-highlight">Top-level commands</a>
-- <a href="#hermes-chat" class="table-of-contents__link toc-highlight"><code>hermes chat</code></a>
-  - <a href="#--format-stream-json--structured-jsonl-output" class="table-of-contents__link toc-highlight"><code>--format stream-json</code> — structured JSONL output</a>
-  - <a href="#hermes--z-prompt--scripted-one-shot" class="table-of-contents__link toc-highlight"><code>hermes -z &lt;prompt&gt;</code> — scripted one-shot</a>
-- <a href="#hermes-model" class="table-of-contents__link toc-highlight"><code>hermes model</code></a>
-  - <a href="#model-slash-command-mid-session" class="table-of-contents__link toc-highlight"><code>/model</code> slash command (mid-session)</a>
-- <a href="#hermes-gateway" class="table-of-contents__link toc-highlight"><code>hermes gateway</code></a>
-  - <a href="#local-runtime-discovery-and-startup" class="table-of-contents__link toc-highlight">Local runtime discovery and startup</a>
-- <a href="#hermes-lsp" class="table-of-contents__link toc-highlight"><code>hermes lsp</code></a>
-- <a href="#hermes-setup" class="table-of-contents__link toc-highlight"><code>hermes setup</code></a>
-- <a href="#hermes-portal" class="table-of-contents__link toc-highlight"><code>hermes portal</code></a>
-- <a href="#hermes-whatsapp" class="table-of-contents__link toc-highlight"><code>hermes whatsapp</code></a>
-- <a href="#hermes-slack" class="table-of-contents__link toc-highlight"><code>hermes slack</code></a>
-- <a href="#hermes-send" class="table-of-contents__link toc-highlight"><code>hermes send</code></a>
-  - <a href="#sending-images-and-other-media" class="table-of-contents__link toc-highlight">Sending images and other media</a>
-- <a href="#hermes-peer" class="table-of-contents__link toc-highlight"><code>hermes peer</code></a>
-- <a href="#hermes-secrets" class="table-of-contents__link toc-highlight"><code>hermes secrets</code></a>
-- <a href="#hermes-migrate" class="table-of-contents__link toc-highlight"><code>hermes migrate</code></a>
-- <a href="#hermes-codex-runtime" class="table-of-contents__link toc-highlight"><code>hermes codex-runtime</code></a>
-- <a href="#hermes-proxy" class="table-of-contents__link toc-highlight"><code>hermes proxy</code></a>
-- <a href="#hermes-security" class="table-of-contents__link toc-highlight"><code>hermes security</code></a>
-- <a href="#hermes-login--hermes-logout-deprecated" class="table-of-contents__link toc-highlight"><code>hermes login</code> / <code>hermes logout</code> <em>(Deprecated)</em></a>
-- <a href="#hermes-auth" class="table-of-contents__link toc-highlight"><code>hermes auth</code></a>
-- <a href="#hermes-usage" class="table-of-contents__link toc-highlight"><code>hermes usage</code></a>
-- <a href="#hermes-status" class="table-of-contents__link toc-highlight"><code>hermes status</code></a>
-- <a href="#hermes-cron" class="table-of-contents__link toc-highlight"><code>hermes cron</code></a>
-- <a href="#hermes-kanban" class="table-of-contents__link toc-highlight"><code>hermes kanban</code></a>
-- <a href="#hermes-egress" class="table-of-contents__link toc-highlight"><code>hermes egress</code></a>
-  - <a href="#common-flows" class="table-of-contents__link toc-highlight">Common flows</a>
-  - <a href="#diagnostic-shortcuts" class="table-of-contents__link toc-highlight">Diagnostic shortcuts</a>
-- <a href="#hermes-project" class="table-of-contents__link toc-highlight"><code>hermes project</code></a>
-- <a href="#hermes-webhook" class="table-of-contents__link toc-highlight"><code>hermes webhook</code></a>
-  - <a href="#hermes-webhook-subscribe" class="table-of-contents__link toc-highlight"><code>hermes webhook subscribe</code></a>
-- <a href="#hermes-doctor" class="table-of-contents__link toc-highlight"><code>hermes doctor</code></a>
-- <a href="#hermes-dump" class="table-of-contents__link toc-highlight"><code>hermes dump</code></a>
-  - <a href="#what-it-includes" class="table-of-contents__link toc-highlight">What it includes</a>
-  - <a href="#example-output" class="table-of-contents__link toc-highlight">Example output</a>
-  - <a href="#when-to-use" class="table-of-contents__link toc-highlight">When to use</a>
-- <a href="#hermes-debug" class="table-of-contents__link toc-highlight"><code>hermes debug</code></a>
-  - <a href="#examples" class="table-of-contents__link toc-highlight">Examples</a>
-- <a href="#hermes-backup" class="table-of-contents__link toc-highlight"><code>hermes backup</code></a>
-  - <a href="#examples-1" class="table-of-contents__link toc-highlight">Examples</a>
-- <a href="#hermes-checkpoints" class="table-of-contents__link toc-highlight"><code>hermes checkpoints</code></a>
-  - <a href="#options" class="table-of-contents__link toc-highlight">Options</a>
-  - <a href="#examples-2" class="table-of-contents__link toc-highlight">Examples</a>
-- <a href="#hermes-import" class="table-of-contents__link toc-highlight"><code>hermes import</code></a>
-  - <a href="#--keep-host-replace-an-agent-but-keep-its-hosts-setup" class="table-of-contents__link toc-highlight"><code>--keep-host</code>: replace an agent but keep its host's setup</a>
-  - <a href="#sqlite-databases" class="table-of-contents__link toc-highlight">SQLite databases</a>
-  - <a href="#examples-3" class="table-of-contents__link toc-highlight">Examples</a>
-- <a href="#hermes-cloud" class="table-of-contents__link toc-highlight"><code>hermes cloud</code></a>
-- <a href="#hermes-logs" class="table-of-contents__link toc-highlight"><code>hermes logs</code></a>
-  - <a href="#log-files" class="table-of-contents__link toc-highlight">Log files</a>
-  - <a href="#options-1" class="table-of-contents__link toc-highlight">Options</a>
-  - <a href="#examples-4" class="table-of-contents__link toc-highlight">Examples</a>
-  - <a href="#filtering" class="table-of-contents__link toc-highlight">Filtering</a>
-  - <a href="#log-rotation" class="table-of-contents__link toc-highlight">Log rotation</a>
-- <a href="#hermes-prompt-size" class="table-of-contents__link toc-highlight"><code>hermes prompt-size</code></a>
-- <a href="#hermes-config" class="table-of-contents__link toc-highlight"><code>hermes config</code></a>
-  - <a href="#dots-inside-key-names" class="table-of-contents__link toc-highlight">Dots inside key names</a>
-- <a href="#hermes-pairing" class="table-of-contents__link toc-highlight"><code>hermes pairing</code></a>
-- <a href="#hermes-skills" class="table-of-contents__link toc-highlight"><code>hermes skills</code></a>
-- <a href="#hermes-bundles" class="table-of-contents__link toc-highlight"><code>hermes bundles</code></a>
-- <a href="#hermes-curator" class="table-of-contents__link toc-highlight"><code>hermes curator</code></a>
-- <a href="#hermes-moa" class="table-of-contents__link toc-highlight"><code>hermes moa</code></a>
-- <a href="#hermes-fallback" class="table-of-contents__link toc-highlight"><code>hermes fallback</code></a>
-- <a href="#hermes-hooks" class="table-of-contents__link toc-highlight"><code>hermes hooks</code></a>
-- <a href="#hermes-memory" class="table-of-contents__link toc-highlight"><code>hermes memory</code></a>
-- <a href="#hermes-acp" class="table-of-contents__link toc-highlight"><code>hermes acp</code></a>
-- <a href="#hermes-mcp" class="table-of-contents__link toc-highlight"><code>hermes mcp</code></a>
-- <a href="#hermes-connectors" class="table-of-contents__link toc-highlight"><code>hermes connectors</code></a>
-- <a href="#hermes-plugins" class="table-of-contents__link toc-highlight"><code>hermes plugins</code></a>
-- <a href="#hermes-tools" class="table-of-contents__link toc-highlight"><code>hermes tools</code></a>
-- <a href="#hermes-computer-use" class="table-of-contents__link toc-highlight"><code>hermes computer-use</code></a>
-- <a href="#hermes-clipboard" class="table-of-contents__link toc-highlight"><code>hermes clipboard</code></a>
-- <a href="#hermes-pets" class="table-of-contents__link toc-highlight"><code>hermes pets</code></a>
-- <a href="#hermes-sessions" class="table-of-contents__link toc-highlight"><code>hermes sessions</code></a>
-- <a href="#hermes-insights" class="table-of-contents__link toc-highlight"><code>hermes insights</code></a>
-- <a href="#hermes-import-agent" class="table-of-contents__link toc-highlight"><code>hermes import-agent</code></a>
-  - <a href="#openclaw-hermes-import-agent-openclaw" class="table-of-contents__link toc-highlight">OpenClaw: <code>hermes import-agent openclaw</code></a>
-- <a href="#hermes-serve" class="table-of-contents__link toc-highlight"><code>hermes serve</code></a>
-- <a href="#hermes-dashboard" class="table-of-contents__link toc-highlight"><code>hermes dashboard</code></a>
-  - <a href="#hermes-dashboard-password" class="table-of-contents__link toc-highlight"><code>hermes dashboard password</code></a>
-  - <a href="#hermes-dashboard-register" class="table-of-contents__link toc-highlight"><code>hermes dashboard register</code></a>
-- <a href="#hermes-webapp" class="table-of-contents__link toc-highlight"><code>hermes webapp</code></a>
-  - <a href="#hermes-webapp-register" class="table-of-contents__link toc-highlight"><code>hermes webapp register</code></a>
-  - <a href="#hermes-webapp-password" class="table-of-contents__link toc-highlight"><code>hermes webapp password</code></a>
-- <a href="#hermes-profile" class="table-of-contents__link toc-highlight"><code>hermes profile</code></a>
-- <a href="#hermes-completion" class="table-of-contents__link toc-highlight"><code>hermes completion</code></a>
-- <a href="#hermes-pm" class="table-of-contents__link toc-highlight"><code>hermes pm</code></a>
-- <a href="#hermes-update" class="table-of-contents__link toc-highlight"><code>hermes update</code></a>
-- <a href="#maintenance-commands" class="table-of-contents__link toc-highlight">Maintenance commands</a>
-- <a href="#see-also" class="table-of-contents__link toc-highlight">See also</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/reference/cli-commands.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/developer-guide/pm-audit-status" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+PM audit remediation status
+
+
+Previous Page
+
+<a href="/docs/reference/package-management" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Package Management
+
+
+Next Page
 
 

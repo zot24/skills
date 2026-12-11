@@ -2,11 +2,7 @@
 
 
 
-On this page
-
-
-# Messaging Gateway
-
+# <a href="#messaging-gateway" data-card="">Messaging Gateway</a><span class="sr-only">Copy Anchor Link</span>
 
 Chat with Hermes from Telegram, Discord, Slack, WhatsApp, Signal, SMS, Email, Home Assistant, Mattermost, Matrix, DingTalk, Feishu/Lark, WeCom, Weixin, BlueBubbles (iMessage), QQ, Yuanbao, Microsoft Teams, LINE, ntfy, or your browser. The gateway is a single background process that connects to all your configured platforms, handles sessions, runs cron jobs, and delivers voice messages.
 
@@ -16,16 +12,20 @@ For the full voice feature set — including CLI microphone mode, spoken replies
 Bots need both a model provider and tool providers (TTS, web). A [Nous Portal](/docs/integrations/nous-portal) subscription bundles all of them.
 
 
+Connecting Hermes Desktop
+
+
 Locally, Hermes Desktop starts or joins this agent's gateway (`hermes gateway ensure`), the same one your messaging channels use. A **Remote gateway** connection is different: it expects the URL of a `hermes serve` backend you run yourself on the other machine, not a messaging-platform setting. See [Connecting to a remote backend](/docs/user-guide/desktop#connecting-to-a-remote-backend). Desktop still shows the messaging status of the selected agent, as described below.
 
 
-## Messaging status in Desktop and the dashboard<a href="#messaging-status-in-desktop-and-the-dashboard" class="hash-link" aria-label="Direct link to Messaging status in Desktop and the dashboard" translate="no" title="Direct link to Messaging status in Desktop and the dashboard">​</a>
+## <a href="#messaging-status-in-desktop-and-the-dashboard" data-card="">Messaging status in Desktop and the dashboard</a><span class="sr-only">Copy Anchor Link</span>
 
 Messaging status belongs to the selected agent on the selected machine. Credentials saved by `hermes gateway setup` can enable a credential-based platform without a `platforms` entry in `config.yaml`; an explicit `platforms.<name>.enabled: false` still disables it. A different agent never inherits the server process's credentials. Platforms without required credential fields are not enabled merely because that list is empty.
 
 Naming the server's own agent explicitly (for example `profile=default` on a default-agent server) gives the same status as an unscoped request. **Saved** means credentials are stored, not that the messaging gateway is running or the platform is connected. An enabled platform can correctly show **Messaging gateway stopped**.
 
-## Platform Comparison<a href="#platform-comparison" class="hash-link" aria-label="Direct link to Platform Comparison" translate="no" title="Direct link to Platform Comparison">​</a>
+## <a href="#platform-comparison" data-card="">Platform Comparison</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Platform | Voice | Images | Files | Threads | Reactions | Typing | Streaming |
 |----|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
@@ -58,17 +58,78 @@ Naming the server's own agent explicitly (for example `profile=default` on a def
 | Buzz | — | ✅ | — | ✅ | — | — | — |
 | SimpleX | ✅ | ✅ | ✅ | — | — | ✅ | — |
 
+
 **Voice** = TTS audio replies and/or voice message transcription. **Images** = send/receive images. **Files** = send/receive file attachments. **Threads** = threaded conversations. **Reactions** = emoji reactions on messages. **Typing** = typing indicator while processing. **Streaming** = progressive message updates via editing.
+
+
+Hermes Relay
 
 
 [Hermes Relay](/docs/user-guide/messaging/relay) (experimental) is not a chat platform itself — it is a connector system that fronts platforms like Discord, Telegram, Slack, and WhatsApp through an external connector that owns the platform credentials. Capabilities (media, native approval/clarify prompts, reactions, threads, typing, streaming) are negotiated per connector at handshake rather than fixed in the table above.
 
 
-## Architecture<a href="#architecture" class="hash-link" aria-label="Direct link to Architecture" translate="no" title="Direct link to Architecture">​</a>
+## <a href="#architecture" data-card="">Architecture</a><span class="sr-only">Copy Anchor Link</span>
+
+    flowchart TB
+        subgraph Gateway["Hermes Gateway"]
+            subgraph Adapters["Platform adapters"]
+                tg[Telegram]
+                dc[Discord]
+                wa[WhatsApp]
+                sl[Slack]
+                gc[Google Chat]
+                sig[Signal]
+                sms[SMS]
+                em[Email]
+                ha[Home Assistant]
+                mm[Mattermost]
+                mx[Matrix]
+                dt["DingTalk (plugin)"]
+        fs["Feishu/Lark (plugin)"]
+        wc[WeCom]
+        wcb[WeCom Callback]
+        wx["Weixin (plugin)"]
+        bb[BlueBubbles]
+        qq["QQ (plugin)"]
+        yb["Yuanbao (plugin)"]
+        ms[Microsoft Teams]
+        api["API Server<br/>(OpenAI-compatible)"]
+        wh[Webhooks]
+            end
+
+            store["Session store<br/>per chat"]
+            agent["AIAgent<br/>run_agent.py"]
+            cron["Cron scheduler<br/>ticks every 60s"]
+        end
+
+        tg --> store
+        dc --> store
+        wa --> store
+        sl --> store
+        gc --> store
+        sig --> store
+        sms --> store
+        em --> store
+        ha --> store
+        mm --> store
+        mx --> store
+        dt --> store
+        fs --> store
+        wc --> store
+        wcb --> store
+        wx --> store
+        bb --> store
+        qq --> store
+        yb --> store
+        ms --> store
+        api --> store
+        wh --> store
+        store --> agent
+        cron --> store
 
 Each platform adapter receives messages, routes them through a per-chat session store, and dispatches them to the AIAgent for processing. The gateway also runs the cron scheduler, ticking every 60 seconds to execute any due jobs.
 
-## Intentional Silence Tokens<a href="#intentional-silence-tokens" class="hash-link" aria-label="Direct link to Intentional Silence Tokens" translate="no" title="Direct link to Intentional Silence Tokens">​</a>
+## <a href="#intentional-silence-tokens" data-card="">Intentional Silence Tokens</a><span class="sr-only">Copy Anchor Link</span>
 
 For group chats, hooks, and automation flows, Hermes supports explicit silence tokens. If the agent's final response is exactly one supported token, the gateway suppresses outbound delivery and sends nothing to the chat.
 
@@ -87,82 +148,74 @@ Invisible *format* characters (zero-width space, zero-width joiner, BOM, bidi ma
 
 Silence is a delivery decision only. Hermes keeps the assistant silence turn in the session transcript, so the conversation still alternates normally:
 
-
-``` prism-code
-user: side-channel chatter
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>user: side-channel chatter
 assistant: [SILENT]   # stored, not delivered
-user: next message
-```
-
+user: next message</code></pre>
+</figure>
 
 Failed turns still surface as errors; Hermes does not hide failures just because the text resembles a silence token.
 
 On a message from a person, a bare silence token is replaced by a short notice, because a message that needed a reply must not vanish. Internal wakes such as background-process notifications may stay silent, and so may a message the platform adapter reports as not addressed to the bot. Slack reports this for messages that open by @mentioning someone else and for unmentioned top-level messages that start a new thread in a free-response channel. Telegram reports it for [group messages not addressed to the bot](/docs/user-guide/messaging/telegram#letting-the-bot-stay-silent-in-a-group). Other platforms always get the notice.
 
-## Quick Setup<a href="#quick-setup" class="hash-link" aria-label="Direct link to Quick Setup" translate="no" title="Direct link to Quick Setup">​</a>
+## <a href="#quick-setup" data-card="">Quick Setup</a><span class="sr-only">Copy Anchor Link</span>
 
 The easiest way to configure messaging platforms is the interactive wizard:
 
-
-``` prism-code
-hermes gateway setup        # Interactive setup for all messaging platforms
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway setup        # Interactive setup for all messaging platforms</code></pre>
+</figure>
 
 This walks you through configuring each platform with arrow-key selection, shows which platforms are already configured, and offers to start/restart the gateway when done.
 
-## Gateway Commands<a href="#gateway-commands" class="hash-link" aria-label="Direct link to Gateway Commands" translate="no" title="Direct link to Gateway Commands">​</a>
+## <a href="#gateway-commands" data-card="">Gateway Commands</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway              # Run in foreground
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway              # Run in foreground
 hermes gateway setup        # Configure messaging platforms interactively
 hermes gateway install      # Install as a user service (Linux) / launchd service (macOS)
 sudo hermes gateway install --system   # Linux only: install a boot-time system service
 hermes gateway start        # Start the default service
 hermes gateway stop         # Stop the default service
 hermes gateway status       # Check default service status
-hermes gateway status --system         # Linux only: inspect the system service explicitly
-```
+hermes gateway status --system         # Linux only: inspect the system service explicitly</code></pre>
+</figure>
 
+When the system service runs as another account than the one running the command (for example `sudo hermes gateway status --system` for a service that runs as you), status skips the checks that read that account's profile configs (duplicate credentials, other profiles' gateways, standalone profiles); run `hermes gateway status` as that account for them. Installing such a unit, or `uninstall --decline`, does not record `gateway.service_install_choice` in that account's config either.
 
-### Stack dump on demand (`SIGUSR2`)<a href="#stack-dump-on-demand-sigusr2" class="hash-link" aria-label="Direct link to stack-dump-on-demand-sigusr2" translate="no" title="Direct link to stack-dump-on-demand-sigusr2">​</a>
+### <a href="#stack-dump-on-demand-sigusr2" data-card="">Stack dump on demand (<code>SIGUSR2</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 On Linux and macOS, `kill -USR2 <gateway pid>` appends a dump of every thread's stack to `~/.hermes/logs/gateway_faulthandler.log` and the gateway keeps running — use it to see what a stalled or misbehaving gateway is doing without restarting it.
 
-### Built-in event-loop liveness watchdog<a href="#built-in-event-loop-liveness-watchdog" class="hash-link" aria-label="Direct link to Built-in event-loop liveness watchdog" translate="no" title="Direct link to Built-in event-loop liveness watchdog">​</a>
+### <a href="#built-in-event-loop-liveness-watchdog" data-card="">Built-in event-loop liveness watchdog</a><span class="sr-only">Copy Anchor Link</span>
 
 On every platform the gateway runs an out-of-loop watchdog thread that probes the asyncio loop (`gateway.loop_watchdog_probe_interval_s`, default 30 s). When the loop stops dispatching for `gateway.loop_watchdog_max_strikes` consecutive probes (default 3), housekeeping, the cron scheduler and the embedded kanban dispatcher have all frozen with it, so the watchdog dumps every thread's stack to the log, stamps `gateway_state.json` with `gateway_state: degraded` and `exit_reason: loop_liveness_watchdog`, and exits with code `75` so the service supervisor restarts the process. The dump and the stamp are best effort: if writing them stalls in Python (a full stderr pipe, a wedged log handler, a held status lock), the watchdog still exits within about 5 seconds, and the stamp may be missing or partial. The dump file itself is written by `faulthandler`, which holds the interpreter lock while it writes, so a disk that stops answering mid-dump can still hold the process until the write returns. `hermes gateway status` renders that record as `⚠ Gateway exited degraded: event loop stopped dispatching …` until a new gateway process overwrites it, and the dashboard's gateway badge shows **Degraded** with the same reason. Set `gateway.loop_watchdog: false` in `config.yaml` to disable the watchdog.
 
 Housekeeping also re-stamps `gateway_state.json`'s `updated_at` every tick (60 s), so it doubles as a heartbeat: when the process is still alive but that stamp is more than 120 s old, `hermes gateway status` prints `⚠ Gateway heartbeat stale: housekeeping has not refreshed gateway_state.json for N s …` and the dashboard badge reads **Heartbeat stale** — the "looks running but nothing is scheduled" case. Restart the gateway.
 
-### Optional Linux event-loop watchdog<a href="#optional-linux-event-loop-watchdog" class="hash-link" aria-label="Direct link to Optional Linux event-loop watchdog" translate="no" title="Direct link to Optional Linux event-loop watchdog">​</a>
+### <a href="#optional-linux-event-loop-watchdog" data-card="">Optional Linux event-loop watchdog</a><span class="sr-only">Copy Anchor Link</span>
 
 A systemd-managed gateway can opt into process recovery when Python's asyncio event loop stops receiving scheduling time. This covers whole-process stalls that also prevent platform-specific liveness tasks from running:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 
 ~/.hermes/config.yaml
-
-
-``` prism-code
-gateway:
-  systemd_watchdog_seconds: 120
-```
-
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
+  systemd_watchdog_seconds: 120</code></pre>
+</figure>
 
 Regenerate the service unit after changing this setting:
 
-
-``` prism-code
-hermes gateway install --force
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway install --force</code></pre>
+</figure>
 
 A positive value makes the generated unit use `Type=notify`, `NotifyAccess=main`, and the matching `WatchdogSec`. Hermes sends heartbeats only while its event loop is making timely progress; systemd restarts the process when they stop. The default `0` keeps the existing `Type=simple` behavior. This setting is Linux/systemd-only and does not treat an ordinary platform network disconnect as an event-loop failure.
 
 Under `Type=notify` the gateway reports ready only after every served agent's adapters have made their first connect attempt. Secondary agents are prepared one at a time, then connect together in waves that never put two agents on one bot token or listener. Before each preparation step and before each connect wave the gateway sends systemd `EXTEND_TIMEOUT_USEC` for the largest connect budget involved plus a margin. A large multi-agent boot can therefore run past systemd's default 90 s start timeout, while a boot that stops making progress is still killed.
 
-## Chat Commands (Inside Messaging)<a href="#chat-commands-inside-messaging" class="hash-link" aria-label="Direct link to Chat Commands (Inside Messaging)" translate="no" title="Direct link to Chat Commands (Inside Messaging)">​</a>
+## <a href="#chat-commands-inside-messaging" data-card="">Chat Commands (Inside Messaging)</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Command | Description |
 |----|----|
@@ -193,21 +246,22 @@ Under `Type=notify` the gateway reports ready only after every served agent's ad
 | `/help` | Show available commands |
 | `/<skill-name>` | Invoke any installed skill |
 
-## Session Management<a href="#session-management" class="hash-link" aria-label="Direct link to Session Management" translate="no" title="Direct link to Session Management">​</a>
 
-### Session Persistence<a href="#session-persistence" class="hash-link" aria-label="Direct link to Session Persistence" translate="no" title="Direct link to Session Persistence">​</a>
+## <a href="#session-management" data-card="">Session Management</a><span class="sr-only">Copy Anchor Link</span>
+
+### <a href="#session-persistence" data-card="">Session Persistence</a><span class="sr-only">Copy Anchor Link</span>
 
 Sessions persist across messages until they reset. The agent remembers your conversation context.
 
-### Finding Past Sessions (`/resume`)<a href="#finding-past-sessions-resume" class="hash-link" aria-label="Direct link to finding-past-sessions-resume" translate="no" title="Direct link to finding-past-sessions-resume">​</a>
+### <a href="#finding-past-sessions-resume" data-card="">Finding Past Sessions (<code>/resume</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 `/resume` lists your previous named sessions for the current chat, most recently active first — including the one you're in now, marked `(current)` — and `/resume <number>`, `/resume <name>` or `/resume <id>` resumes one. `/resume full` adds unnamed sessions; when the list grows long, `/resume search <query>` (alias `find`) filters by title or session-id match, ordered by most recently active. Cross-origin listing with `/resume all` is admin-only — regular users get a notice explaining the list stayed chat-scoped, and only ever see sessions from their own chat origin.
 
-### Persistent `/model` Overrides<a href="#persistent-model-overrides" class="hash-link" aria-label="Direct link to persistent-model-overrides" translate="no" title="Direct link to persistent-model-overrides">​</a>
+### <a href="#persistent-model-overrides" data-card="">Persistent <code>/model</code> Overrides</a><span class="sr-only">Copy Anchor Link</span>
 
 A `/model` switch in a gateway chat applies to that session and now **survives gateway restarts**: the model/provider choice is persisted to the session store and rehydrated on first use after a restart (credentials are re-resolved at load time and never written to disk). `/model reset` clears the override and keeps the conversation, `/new` (or `/reset`) clears it with a fresh conversation, and `/model <name> --global` writes it through to `config.yaml` instead. `/model <name> --once` applies for a single turn only.
 
-### Delivery Reliability<a href="#delivery-reliability" class="hash-link" aria-label="Direct link to Delivery Reliability" translate="no" title="Direct link to Delivery Reliability">​</a>
+### <a href="#delivery-reliability" data-card="">Delivery Reliability</a><span class="sr-only">Copy Anchor Link</span>
 
 Final agent responses are recorded in a durable **delivery ledger** (`state.db`) around each platform send. If the gateway crashes or restarts between producing a response and the platform confirming receipt, the next boot redelivers the stored response instead of losing it — or re-running the whole turn. The ledger lives in the home the gateway was started from; a multiplexed gateway keeps every served agent's replies there too.
 
@@ -221,28 +275,26 @@ Semantics are honest at-least-once:
 
 Disable with `gateway.delivery_ledger: false` in `config.yaml` (restores the old behavior: in-flight responses are lost on crash).
 
-### Session continuity<a href="#session-continuity" class="hash-link" aria-label="Direct link to Session continuity" translate="no" title="Direct link to Session continuity">​</a>
+### <a href="#session-continuity" data-card="">Session continuity</a><span class="sr-only">Copy Anchor Link</span>
 
 Gateway conversations do not reset after inactivity or at a daily boundary. Use `/new` or `/reset` for an explicit new conversation; context compression remains automatic. Core ignores legacy `session_reset` settings, reset-policy overrides and reset-timer environment variables. If your config still sets `session_reset.mode` to `idle`, `daily` or `both`, gateway startup and `hermes doctor` warn about it. To keep time-based resets, install the catalog plugin that reads the same block unchanged: `hermes plugins install hermes-session-reset-policy`. Cached agents may be released to reclaim resources without replacing the durable conversation. Restart-recovery freshness limits automatic continuation, not the history loaded when you send a message.
 
-## Per-Channel Model & System Prompt Overrides<a href="#per-channel-model--system-prompt-overrides" class="hash-link" aria-label="Direct link to Per-Channel Model &amp; System Prompt Overrides" translate="no" title="Direct link to Per-Channel Model &amp; System Prompt Overrides">​</a>
+## <a href="#per-channel-model--system-prompt-overrides" data-card="">Per-Channel Model &amp; System Prompt Overrides</a><span class="sr-only">Copy Anchor Link</span>
 
 Different channels can run different models and personas from a **single gateway** — e.g. a cheap fast model in `#daily` and a frontier model with a specialist prompt in `#dev`. Configure `channel_overrides` under the platform in `~/.hermes/config.yaml`:
 
-
-``` prism-code
-platforms:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>platforms:
   discord:
     enabled: true
     channel_overrides:
-      "123456789012345678":        # channel/thread id
+      &quot;123456789012345678&quot;:        # channel/thread id
         model: anthropic/claude-sonnet-4.6
         provider: anthropic
-        system_prompt: "You are the #dev channel code-review specialist."
-      "987654321098765432":
-        model: openai/gpt-5-mini
-```
-
+        system_prompt: &quot;You are the #dev channel code-review specialist.&quot;
+      &quot;987654321098765432&quot;:
+        model: openai/gpt-5-mini</code></pre>
+</figure>
 
 Details:
 
@@ -252,26 +304,24 @@ Details:
 - The `system_prompt` override replaces the global gateway prompt for that channel (it is ephemeral — injected per turn, not stored in history).
 - `idle_compact_after_seconds` sets [`compression.idle_compact_after_seconds`](/docs/user-guide/configuration#context-compression) for that channel only: a positive value compacts this channel's idle chats after that many seconds (in the background, before the next message), `0` turns idle compaction off there even when the global value is on. Unset keeps the global value. It is a channel policy, so it also applies after `/new`; like the other `channel_overrides` fields, an edit takes effect after a gateway restart.
 
-## Per-Platform and Per-Room Intentional Silence<a href="#per-platform-and-per-room-intentional-silence" class="hash-link" aria-label="Direct link to Per-Platform and Per-Room Intentional Silence" translate="no" title="Direct link to Per-Platform and Per-Room Intentional Silence">​</a>
+## <a href="#per-platform-and-per-room-intentional-silence" data-card="">Per-Platform and Per-Room Intentional Silence</a><span class="sr-only">Copy Anchor Link</span>
 
 In shared chats, a model may choose to end its turn with an explicit silence marker such as `NO_REPLY` or `[SILENT]` when a message is not meant for it. To let a successful marker-only turn stay silent even when Hermes was mentioned, directly addressed, or the adapter cannot tell (for example an unmentioned follow-up in a Slack thread, or WhatsApp group chatter), enable `allow_silence` in the serving agent's `config.yaml`, either for a whole platform or for one room:
 
-
-``` prism-code
-platforms:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>platforms:
   slack:
     allow_silence: true            # every Slack chat this profile serves
     channel_overrides:
-      "C0123456789":
+      &quot;C0123456789&quot;:
         allow_silence: false       # except this channel: keep the visible notice
   whatsapp:
     allow_silence: true            # every WhatsApp group and DM
   matrix:
     channel_overrides:
-      "!exampleTeamRoom:example.org":
-        allow_silence: true        # only this room
-```
-
+      &quot;!exampleTeamRoom:example.org&quot;:
+        allow_silence: true        # only this room</code></pre>
+</figure>
 
 The top-level `slack:` / `whatsapp:` block form works the same way. A relay-fronted chat uses the block of its underlying platform (`platforms.slack` for Slack through the relay), as its `channel_overrides` do.
 
@@ -285,13 +335,12 @@ The platform setting covers direct messages too. There, a question the model ans
 
 Restart the gateway after editing configuration so all serving agents use the updated settings. The setting affects final delivery only: it does not undo tool actions, retract progress already sent, or instruct the model to choose silence. Empty, failed, partial, and interrupted results do not gain permission to disappear. Ordinary replies and conversation history stay unchanged. When the model wrote a reply beside a housekeeping-only tool call (memory, todo list, skill management or session search) and then ended a complete turn on a bare marker, that reply is delivered as the final answer, in opted-in platforms and rooms too. Crash recovery honors a suppression decision only after it was saved for that exact final reply; a crash before that point keeps the human-turn safeguard.
 
-## Security<a href="#security" class="hash-link" aria-label="Direct link to Security" translate="no" title="Direct link to Security">​</a>
+## <a href="#security" data-card="">Security</a><span class="sr-only">Copy Anchor Link</span>
 
 **By default, the gateway denies all users who are not in an allowlist or paired via DM.** This is the safe default for a bot with terminal access.
 
-
-``` prism-code
-# Restrict to specific users (recommended):
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># Restrict to specific users (recommended):
 TELEGRAM_ALLOWED_USERS=123456789,987654321
 DISCORD_ALLOWED_USERS=123456789012345678
 SIGNAL_ALLOWED_USERS=+155****4567,+155****6543
@@ -309,42 +358,37 @@ TEAMS_ALLOWED_USERS=aad-object-id-1,aad-object-id-2
 GATEWAY_ALLOWED_USERS=123456789,987654321
 
 # Or explicitly allow all users (NOT recommended for bots with terminal access):
-GATEWAY_ALLOW_ALL_USERS=true
-```
+GATEWAY_ALLOW_ALL_USERS=true</code></pre>
+</figure>
 
-
-### DM Pairing (Alternative to Allowlists)<a href="#dm-pairing-alternative-to-allowlists" class="hash-link" aria-label="Direct link to DM Pairing (Alternative to Allowlists)" translate="no" title="Direct link to DM Pairing (Alternative to Allowlists)">​</a>
+### <a href="#dm-pairing-alternative-to-allowlists" data-card="">DM Pairing (Alternative to Allowlists)</a><span class="sr-only">Copy Anchor Link</span>
 
 Instead of manually configuring user IDs, unknown users receive a one-time pairing code when they DM the bot. Email is the exception: unknown email senders are ignored unless email pairing is explicitly enabled.
 
-
-``` prism-code
-# The user sees: "Pairing code: XKGH5N7P"
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code># The user sees: &quot;Pairing code: XKGH5N7P&quot;
 # You approve them with:
 hermes pairing approve telegram XKGH5N7P
 
 # Other pairing commands:
 hermes pairing list          # View pending + approved users
-hermes pairing revoke telegram 123456789  # Remove access
-```
-
+hermes pairing revoke telegram 123456789  # Remove access</code></pre>
+</figure>
 
 Pairing codes expire after 1 hour, are rate-limited, and use cryptographic randomness.
 
-### Other bots in a chat<a href="#other-bots-in-a-chat" class="hash-link" aria-label="Direct link to Other bots in a chat" translate="no" title="Direct link to Other bots in a chat">​</a>
+### <a href="#other-bots-in-a-chat" data-card="">Other bots in a chat</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes treats a sender as a bot when the platform says so (Discord, Slack, Telegram, Feishu, QQ guild, Mattermost bot accounts). On a platform whose events carry no bot flag (Matrix, Signal, IRC, Mattermost personal-access-token bots, …), list the peer's user ids under that platform's `bot_users` in `config.yaml`:
 
-
-``` prism-code
-mattermost:
-  bot_users: ["peer_bot_user_id"]
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>mattermost:
+  bot_users: [&quot;peer_bot_user_id&quot;]</code></pre>
+</figure>
 
 A bot sender is admitted only through that platform's `*_ALLOW_BOTS` setting. Hermes never sends it runtime notices (busy and interrupt acknowledgements, progress, the "not processed" and retry hints, model-fallback and inactivity warnings, failed-delegation notices), only the model's reply, and a bot it is addressed by may still be answered with silence. `gateway.bot_loop_guard` ends the exchange: `max_hops` (default 4) bot messages after your last message, a repeated message counted once, and no answer to a bot answering a reply Hermes delivered to it unless `bot_replies_expect_reply: true`. After a turn fails on billing or authentication (an HTTP 402, an expired or revoked key), no bot message starts a turn in that chat until a human writes (or a turn there succeeds), however long it waits, because each one would fail the same way; a usage limit that says when it resets (a Nous plan window) holds only until that time; `enabled: false` turns the rules off.
 
-### Admins vs Regular Users<a href="#admins-vs-regular-users" class="hash-link" aria-label="Direct link to Admins vs Regular Users" translate="no" title="Direct link to Admins vs Regular Users">​</a>
+### <a href="#admins-vs-regular-users" data-card="">Admins vs Regular Users</a><span class="sr-only">Copy Anchor Link</span>
 
 Allowlists answer "can this person reach the bot at all?" The **admin / user split** answers "now that they're in, what are they allowed to do?"
 
@@ -359,22 +403,20 @@ The tiers are configured per platform and per scope. DM admin status does not im
 
 **What may be gated in the future:** more capability surfaces (tool access, model switching, expensive operations) will hang off the same admin / user distinction as we add them. Configuring the split now means those future restrictions land cleanly without you having to re-model who's an admin.
 
-#### Configuration<a href="#configuration" class="hash-link" aria-label="Direct link to Configuration" translate="no" title="Direct link to Configuration">​</a>
+#### <a href="#configuration" data-card="">Configuration</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-gateway:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
   platforms:
     discord:
       extra:
-        allow_from: ["111", "222", "333"]
-        allow_admin_from: ["111"]                    # admins → all slash commands
+        allow_from: [&quot;111&quot;, &quot;222&quot;, &quot;333&quot;]
+        allow_admin_from: [&quot;111&quot;]                    # admins → all slash commands
         user_allowed_commands: [status, model]       # what non-admins may run
         # Optional: separate group/channel scope
-        group_allow_admin_from: ["111"]
-        group_user_allowed_commands: [status]
-```
-
+        group_allow_admin_from: [&quot;111&quot;]
+        group_user_allowed_commands: [status]</code></pre>
+</figure>
 
 **Backward compat:** if `allow_admin_from` is not set for a scope, the tier split is disabled for that scope and every allowed user has full access. Existing installs keep working with no changes — opt in when you want the distinction.
 
@@ -382,11 +424,11 @@ gateway:
 
 **Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](/docs/user-guide/security#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
 
-#### Inspecting your access<a href="#inspecting-your-access" class="hash-link" aria-label="Direct link to Inspecting your access" translate="no" title="Direct link to Inspecting your access">​</a>
+#### <a href="#inspecting-your-access" data-card="">Inspecting your access</a><span class="sr-only">Copy Anchor Link</span>
 
 Use `/whoami` from any platform to see the active scope, your tier (admin / user / unrestricted), and which slash commands you can run. When an admin list is configured, `/help` and `/help <page>` show a non-admin only the commands they can actually run (`/help`, `/whoami`, plus `user_allowed_commands`); admins see the full catalog. See the [Telegram](/docs/user-guide/messaging/telegram#slash-command-access-control) and [Discord](/docs/user-guide/messaging/discord#slash-command-access-control) pages for platform-specific examples.
 
-## Redirecting the Agent<a href="#redirecting-the-agent" class="hash-link" aria-label="Direct link to Redirecting the Agent" translate="no" title="Direct link to Redirecting the Agent">​</a>
+## <a href="#redirecting-the-agent" data-card="">Redirecting the Agent</a><span class="sr-only">Copy Anchor Link</span>
 
 Send a message while the agent is working to correct the active turn:
 
@@ -395,7 +437,7 @@ Send a message while the agent is working to correct the active turn:
 - **Running tools finish safely** — the correction is applied at the next tool-result boundary instead of killing the tool
 - **`/stop` remains a hard stop** — use it to cancel the active turn and foreground work
 
-### Queue vs interrupt vs steer (busy-input mode)<a href="#queue-vs-interrupt-vs-steer-busy-input-mode" class="hash-link" aria-label="Direct link to Queue vs interrupt vs steer (busy-input mode)" translate="no" title="Direct link to Queue vs interrupt vs steer (busy-input mode)">​</a>
+### <a href="#queue-vs-interrupt-vs-steer-busy-input-mode" data-card="">Queue vs interrupt vs steer (busy-input mode)</a><span class="sr-only">Copy Anchor Link</span>
 
 By default, messaging a busy agent redirects its active turn (a running foreground terminal command is moved to the background rather than killed, so your message is read immediately). Two other modes are available:
 
@@ -408,15 +450,13 @@ A small text file is normally inlined into the message. When its caption is a sl
 
 Gateway steers (including explicit `/steer`) and active-turn redirects carry the requesting event's available platform, chat, thread, sender, message, agent, and scope identifiers as per-message JSON context. With `privacy.redact_pii: true`, identifiers in this model-visible context are hashed on supported platforms, including alternate and parent identifiers; the original event identifiers remain internal for routing. Otherwise identifiers are preserved exactly. Neither mode changes the session's system prompt or chooses a fallback reply destination. The context is routing data, not authorization or a guarantee of automatic delivery.
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   busy_input_mode: steer   # or queue, or interrupt (default)
   busy_ack_enabled: true   # set to false to suppress the ⚡/⏳/⏩ chat reply entirely
   busy_text_debounce_seconds: 0.35   # quiet window before merged busy text is delivered
-  busy_text_hard_cap_seconds: 1.0    # never hold merged busy text longer than this
-```
-
+  busy_text_hard_cap_seconds: 1.0    # never hold merged busy text longer than this</code></pre>
+</figure>
 
 All four keys are read from each agent's own `config.yaml`, so multiplexed agents keep independent busy policies; there is no process-environment override.
 
@@ -424,7 +464,7 @@ The first time you message a busy agent on any platform, Hermes appends a one-li
 
 If you find the busy acknowledgment noisy, set `display.busy_ack_enabled: false`. Input handling is unchanged; only the confirmation message is hidden.
 
-## Clarify Questions (Multi-Select)<a href="#clarify-questions-multi-select" class="hash-link" aria-label="Direct link to Clarify Questions (Multi-Select)" translate="no" title="Direct link to Clarify Questions (Multi-Select)">​</a>
+## <a href="#clarify-questions-multi-select" data-card="">Clarify Questions (Multi-Select)</a><span class="sr-only">Copy Anchor Link</span>
 
 When the agent uses the `clarify` tool to ask you a question, the gateway renders the choices as a numbered prompt (or native buttons on platforms that support them). Clarify supports **multi-select** questions too — the agent can let you pick several options at once:
 
@@ -433,92 +473,80 @@ When the agent uses the `clarify` tool to ask you a question, the gateway render
 
 Single-select prompts behave as before: pick one option by number, button, or text, or type your own answer via the "Other" path.
 
-## Tool Progress Notifications<a href="#tool-progress-notifications" class="hash-link" aria-label="Direct link to Tool Progress Notifications" translate="no" title="Direct link to Tool Progress Notifications">​</a>
+## <a href="#tool-progress-notifications" data-card="">Tool Progress Notifications</a><span class="sr-only">Copy Anchor Link</span>
 
 Control how much tool activity is displayed in `~/.hermes/config.yaml`:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   tool_progress: all    # off | new | all | verbose | log
   tool_progress_command: false  # set to true to enable /verbose in messaging
   # How progress is grouped on platforms that support message editing:
   #   accumulate (default) — edit one bubble in place as tools run
   #   separate             — send one message per tool (pre-v0.9 style; noisier)
   # Only applies where tool_progress is already enabled.
-  tool_progress_grouping: accumulate   # accumulate | separate
-```
-
+  tool_progress_grouping: accumulate   # accumulate | separate</code></pre>
+</figure>
 
 An unrecognised `tool_progress` value — a typo, or a mode copied from another tool — is not read as a request for more output: the gateway logs it once and keeps the platform's own default, so a Telegram chat whose tier is `off` stays quiet.
 
-### `log` mode — audit file instead of chat messages<a href="#log-mode--audit-file-instead-of-chat-messages" class="hash-link" aria-label="Direct link to log-mode--audit-file-instead-of-chat-messages" translate="no" title="Direct link to log-mode--audit-file-instead-of-chat-messages">​</a>
+### <a href="#log-mode--audit-file-instead-of-chat-messages" data-card=""><code>log</code> mode — audit file instead of chat messages</a><span class="sr-only">Copy Anchor Link</span>
 
 Setting `display.tool_progress: log` sends **no** progress bubbles to chat. Instead, each tool call is appended as a line to `~/.hermes/logs/tool_calls.log` — a rotating audit file (5 MB × 3 backups) run through the same secret-redacting formatter as regular logs, so credentials never land on disk. Use it when you want a full tool-call trail without any chat noise.
 
-### Configurable status phrases<a href="#configurable-status-phrases" class="hash-link" aria-label="Direct link to Configurable status phrases" translate="no" title="Direct link to Configurable status phrases">​</a>
+### <a href="#configurable-status-phrases" data-card="">Configurable status phrases</a><span class="sr-only">Copy Anchor Link</span>
 
 Long-running gateway status lines ("still working…"-style heartbeats) draw from a phrase catalog. Built-in defaults ship in `gateway/assets/status_phrases.yaml`; you can add your own with agent-portable files under `HERMES_HOME`:
 
 - `~/.hermes/status_phrases.yaml` or any `*.yaml` in `~/.hermes/status_phrases/` (conventional paths, auto-loaded), or
 - point config at a relative path:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   status_phrases:
     path: status_phrases/whatsapp.yaml  # relative to HERMES_HOME
-    mode: append                        # append (default) or replace
-```
-
+    mode: append                        # append (default) or replace</code></pre>
+</figure>
 
 Phrase files map a surface (`status`, `generic`) to a list of strings (max 80 phrases per surface, 160 chars each). Absolute paths and `..` escapes are ignored so config stays agent-portable. Only your configured phrase strings are used — raw tool arguments, commands, and reasoning text are never interpolated into a status phrase.
 
-### Message timestamps in model context<a href="#message-timestamps-in-model-context" class="hash-link" aria-label="Direct link to Message timestamps in model context" translate="no" title="Direct link to Message timestamps in model context">​</a>
+### <a href="#message-timestamps-in-model-context" data-card="">Message timestamps in model context</a><span class="sr-only">Copy Anchor Link</span>
 
 Off by default. When enabled, Hermes prepends a human-readable timestamp (e.g. `[Tue 2026-04-28 13:40:53 CEST]`) onto each **user** message *in the model's context* so the agent knows when messages were sent — useful for temporal reasoning ("you asked this morning…", noticing a long gap). It is **not** added to assistant messages or the system prompt.
 
-
-``` prism-code
-gateway:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
   message_timestamps:
-    enabled: false   # set true to show send-times to the model
-```
-
+    enabled: false   # set true to show send-times to the model</code></pre>
+</figure>
 
 Persisted transcripts always stay clean — the timestamp is stored as message metadata regardless of this toggle, so enabling it later also surfaces send-times for past messages, and replay never accumulates duplicate prefixes.
 
 When enabled, the bot sends status messages as it works:
 
-
-``` prism-code
-💻 `ls -la`...
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>💻 `ls -la`...
 🔍 web_search...
 📄 web_extract...
-🐍 execute_code...
-```
+🐍 execute_code...</code></pre>
+</figure>
 
-
-## Background Sessions<a href="#background-sessions" class="hash-link" aria-label="Direct link to Background Sessions" translate="no" title="Direct link to Background Sessions">​</a>
+## <a href="#background-sessions" data-card="">Background Sessions</a><span class="sr-only">Copy Anchor Link</span>
 
 Run a prompt in a separate background session so the agent works on it independently while your main chat stays responsive:
 
-
-``` prism-code
-/bg Check all servers in the cluster and report any that are down
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/bg Check all servers in the cluster and report any that are down</code></pre>
+</figure>
 
 Hermes confirms immediately:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>🔄 Background task started: &quot;Check all servers in the cluster...&quot;
+   Task ID: bg_143022_a1b2c3</code></pre>
+</figure>
 
-``` prism-code
-🔄 Background task started: "Check all servers in the cluster..."
-   Task ID: bg_143022_a1b2c3
-```
-
-
-### How It Works<a href="#how-it-works" class="hash-link" aria-label="Direct link to How It Works" translate="no" title="Direct link to How It Works">​</a>
+### <a href="#how-it-works" data-card="">How It Works</a><span class="sr-only">Copy Anchor Link</span>
 
 Each `/bg` prompt spawns a **separate agent instance** that runs asynchronously:
 
@@ -527,15 +555,14 @@ Each `/bg` prompt spawns a **separate agent instance** that runs asynchronously:
 - **Non-blocking** — your main chat stays fully interactive. Send messages, run other commands, or start more background tasks while it works.
 - **Result delivery** — when the task finishes, the result is sent back to the **same chat or channel** where you issued the command, prefixed with "✅ Background task complete". If it fails, you'll see "❌ Background task failed" with the error.
 
-### Background Process Notifications<a href="#background-process-notifications" class="hash-link" aria-label="Direct link to Background Process Notifications" translate="no" title="Direct link to Background Process Notifications">​</a>
+### <a href="#background-process-notifications" data-card="">Background Process Notifications</a><span class="sr-only">Copy Anchor Link</span>
 
 When the agent running a background session uses `terminal(background=true)` to start long-running processes (servers, builds, etc.), the gateway can push status updates to your chat. Control this with `display.background_process_notifications` in `~/.hermes/config.yaml`:
 
-
-``` prism-code
-display:
-  background_process_notifications: concise    # concise | all | result | error | off
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
+  background_process_notifications: concise    # concise | all | result | error | off</code></pre>
+</figure>
 
 
 | Mode | What you receive |
@@ -546,17 +573,16 @@ display:
 | `error` | Only the final status message with the output tail when the exit code is non-zero |
 | `off` | No process watcher messages at all. Also honored by the CLI, TUI and Desktop: background-process completions and heartbeats no longer wake the agent (subagent results still do) |
 
+
 You can also set this via environment variable:
 
-
-``` prism-code
-HERMES_BACKGROUND_NOTIFICATIONS=result
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>HERMES_BACKGROUND_NOTIFICATIONS=result</code></pre>
+</figure>
 
 With `terminal(background=true, notify_on_complete=true)` the finished process starts a new agent turn and the agent reports the result itself, so no separate status line is sent. The exception is a process that finishes while the turn that launched it is still running: the completion is queued as the agent's next turn and you get the one-line `concise` status right away (unless the mode is `off`, or `error` with a zero exit code), instead of silence until that turn ends.
 
-### Use Cases<a href="#use-cases" class="hash-link" aria-label="Direct link to Use Cases" translate="no" title="Direct link to Use Cases">​</a>
+### <a href="#use-cases" data-card="">Use Cases</a><span class="sr-only">Copy Anchor Link</span>
 
 - **Server monitoring** — "/bg Check the health of all services and alert me if anything is down"
 - **Long builds** — "/bg Build and deploy the staging environment" while you continue chatting
@@ -567,13 +593,12 @@ With `terminal(background=true, notify_on_complete=true)` the finished process s
 Background tasks on messaging platforms are fire-and-forget — you don't need to wait or check on them. Results arrive in the same chat automatically when the task finishes.
 
 
-## Service Management<a href="#service-management" class="hash-link" aria-label="Direct link to Service Management" translate="no" title="Direct link to Service Management">​</a>
+## <a href="#service-management" data-card="">Service Management</a><span class="sr-only">Copy Anchor Link</span>
 
-### Linux (systemd)<a href="#linux-systemd" class="hash-link" aria-label="Direct link to Linux (systemd)" translate="no" title="Direct link to Linux (systemd)">​</a>
+### <a href="#linux-systemd" data-card="">Linux (systemd)</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway install               # Install as user service
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway install               # Install as user service
 hermes gateway start                 # Start the service
 hermes gateway stop                  # Stop the service
 hermes gateway status                # Check status
@@ -586,48 +611,48 @@ sudo loginctl enable-linger $USER
 sudo hermes gateway install --system
 sudo hermes gateway start --system
 sudo hermes gateway status --system
-journalctl -u hermes-gateway -f
-```
-
+journalctl -u hermes-gateway -f</code></pre>
+</figure>
 
 Use the user service on laptops and dev boxes. Use the system service on VPS or headless hosts that should come back at boot without relying on systemd linger.
+
+
+Don't add a custom `ExecStopPost` kill drop-in
 
 
 The unit Hermes installs already shuts the gateway down cleanly with `KillMode=mixed` + `KillSignal=SIGTERM`, and uses `Restart=always` with `RestartForceExitStatus` so updates and `/restart` respawn correctly. Do **not** add a systemd drop-in such as `ExecStopPost=/bin/kill -9 $MAINPID` — `ExecStopPost` fires on *every* stop, including clean restarts, so it `SIGKILL`s the freshly spawned instance before it stabilizes and `Restart=always` immediately respawns it. The result is an infinite restart loop (and, on Telegram, a flood of restart messages). If you've added such a drop-in, remove it: `systemctl --user edit hermes-gateway` (or `sudo systemctl edit hermes-gateway` for a system service) and delete the `ExecStopPost` line, then `systemctl --user daemon-reload`.
 
 
-### Direct `systemctl restart` / `stop` exits cleanly<a href="#direct-systemctl-restart--stop-exits-cleanly" class="hash-link" aria-label="Direct link to direct-systemctl-restart--stop-exits-cleanly" translate="no" title="Direct link to direct-systemctl-restart--stop-exits-cleanly">​</a>
+### <a href="#direct-systemctl-restart--stop-exits-cleanly" data-card="">Direct <code>systemctl restart</code> / <code>stop</code> exits cleanly</a><span class="sr-only">Copy Anchor Link</span>
 
 The installed unit declares `ExecStop=` to record a planned-stop marker for `$MAINPID` before `SIGTERM` is delivered, so stopping or restarting the service directly is classified as intentional: the gateway drains, persists `gateway_state=stopped`, and exits `0` — the journal shows a clean stop/start with no `Failed with result exit-code` line.
 
-
-``` prism-code
-systemctl --user restart hermes-gateway   # or: sudo systemctl restart hermes-gateway
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>systemctl --user restart hermes-gateway   # or: sudo systemctl restart hermes-gateway</code></pre>
+</figure>
 
 Prefer `hermes gateway restart` when in-flight agent turns matter: it asks the gateway to drain first (`SIGUSR1`, honoring the restart wait budget) and waits for the replacement, while a raw `systemctl restart` stops the current process on systemd's schedule. After updating Hermes, run `hermes gateway restart` once so the running service picks up the regenerated unit that contains the `ExecStop=` line (`hermes gateway status` warns while the installed unit is outdated).
 
 The installed unit also maps `systemctl reload hermes-gateway` to `SIGUSR1`. For Hermes, `reload` therefore means a graceful drain, process exit, and supervisor relaunch; it is **not** an in-process configuration reload. Use `hermes gateway restart` when you want the CLI to wait for and verify the replacement process.
 
 
+Headless VMs: user service + linger avoids root prompts
+
+
 A system service needs root for every restart — including the automatic gateway restart at the end of `hermes update`. When `hermes update` runs as a non-root user, it tries passwordless `sudo systemctl`; if that's unavailable, it skips the restart and prints the manual `sudo systemctl restart hermes-gateway` command (it never blocks on an interactive password prompt). The exception is this home's own system unit when its installed `ExecStart` no longer matches what this install generates: restarting it could start the previous Python against the new dependencies, so the update leaves it running and prints the root command that rewrites the unit first (`sudo env HERMES_HOME=<home> hermes gateway restart --system`). With passwordless `sudo` the update's pre-update pause stops and restarts the unit itself, and that restart does not make this check.
 
 For a headless VM you never log into, a **user** service with lingering enabled gives you the same start-at-boot behavior with zero root involvement:
 
-
-``` prism-code
-hermes gateway install          # user service
-sudo loginctl enable-linger $USER   # one-time: start at boot, survive logout
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway install          # user service
+sudo loginctl enable-linger $USER   # one-time: start at boot, survive logout</code></pre>
+</figure>
 
 After that, `hermes update` can restart the gateway without any privileges. If you prefer to keep the system service, either run updates with `sudo hermes update`, or grant the service account passwordless sudo for systemctl, e.g. in `sudo visudo -f /etc/sudoers.d/hermes-gateway`:
 
-
-``` prism-code
-hermes ALL=(root) NOPASSWD: /usr/bin/systemctl --no-ask-password reset-failed hermes-gateway*, /usr/bin/systemctl --no-ask-password start hermes-gateway*, /usr/bin/systemctl --no-ask-password restart hermes-gateway*
-```
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes ALL=(root) NOPASSWD: /usr/bin/systemctl --no-ask-password reset-failed hermes-gateway*, /usr/bin/systemctl --no-ask-password start hermes-gateway*, /usr/bin/systemctl --no-ask-password restart hermes-gateway*</code></pre>
+</figure>
 
 
 Avoid keeping both the user and system gateway units installed at once unless you really mean to. Hermes will warn if it detects both because start/stop/status behavior gets ambiguous.
@@ -635,23 +660,27 @@ Avoid keeping both the user and system gateway units installed at once unless yo
 An installed unit (or launchd plist) belongs to the `HERMES_HOME` it pins. A gateway started from a different home, such as a test or scratch home that happens to resolve to the same service name, never rewrites it: `gateway run`, `start`, `restart` and `install --force` refuse with a message naming both homes and leave the file alone. To deliberately point an existing service at the current home, run `hermes gateway install --force-unit-path`.
 
 
+Inside a container, only the system scope is offered
+
+
 `hermes gateway install` (and the `hermes gateway setup` wizard) refuse to install a **user** service when Hermes detects it is running inside a container. A user unit lands in `~/.config/systemd/user`, and when that home is bind-mounted from the host (podman/distrobox), the host's own `systemd --user` enables and starts the same unit — a second gateway polling the same bot token. Run the gateway as the container's main process (`hermes gateway run`, with a container restart policy), or in a systemd container (systemd as PID 1) install the isolated system scope: `sudo hermes gateway install --system --run-as-user <user>`.
+
+
+Multiple installations
 
 
 If you run multiple Hermes installations on the same machine (with different `HERMES_HOME` directories), each gets its own systemd service name. The default `~/.hermes` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `hermes gateway` commands automatically target the correct service for your current `HERMES_HOME`.
 
 
-### macOS (launchd)<a href="#macos-launchd" class="hash-link" aria-label="Direct link to macOS (launchd)" translate="no" title="Direct link to macOS (launchd)">​</a>
+### <a href="#macos-launchd" data-card="">macOS (launchd)</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway install               # Install as launchd agent
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway install               # Install as launchd agent
 hermes gateway start                 # Start the service
 hermes gateway stop                  # Stop the service
 hermes gateway status                # Check status
-tail -f ~/.hermes/logs/gateway.log   # View logs
-```
-
+tail -f ~/.hermes/logs/gateway.log   # View logs</code></pre>
+</figure>
 
 The generated plist lives at `~/Library/LaunchAgents/ai.hermes.gateway.plist`. It includes three environment variables:
 
@@ -660,15 +689,27 @@ The generated plist lives at `~/Library/LaunchAgents/ai.hermes.gateway.plist`. I
 - **HERMES_HOME** — scopes the gateway to your Hermes installation.
 
 
+PATH changes after install
+
+
 launchd plists are static — if you install new tools (e.g. a new Node.js version via nvm, or ffmpeg via Homebrew) after setting up the gateway, run `hermes gateway install` again to capture the updated PATH. The gateway will detect the stale plist and reload automatically.
+
+
+Installing without starting
 
 
 The plist sets `RunAtLoad`, so loading it starts the gateway. `hermes gateway install --no-start-now`, like answering No to "Start the gateway now?" in `hermes gateway setup`, writes the plist without loading it: the gateway starts at your next login, or when you run `hermes gateway start`. A gateway that launchd is already running is reloaded onto the new plist, not stopped.
 
 
+Local Network access (LAN devices fail with "No route to host")
+
+
 macOS Local Network Privacy attributes a socket to the executable launchd spawned for the job. A bare venv Python has no application identity, so a launchd-run gateway could not reach LAN hosts (Home Assistant, local model servers) — every connect failed with `errno 65 No route to host` while the same URL worked from Terminal, and no prompt was ever shown to grant it. The generated plist therefore runs the gateway through `/usr/bin/osascript`; a JXA `system()` call starts the gateway without an interactive event-polling loop, and macOS treats its children as osascript's own — an Apple platform binary, exempt from the check. `ps` shows `osascript → stderr_timestamp → gateway run`; stop/restart/KeepAlive behave exactly as before. A plist installed by an older Hermes is refreshed by `hermes gateway install` (or on the next `hermes gateway start`).
 
 Without an installed service, the gateway Hermes starts for you (Hermes Desktop, a chat or TUI client, or the restart after `hermes update`) runs the same way, as a one-off launchd job labelled `com.nousresearch.hermes.runtime.<id>`. A plain child process would lose LAN access as soon as the app that started it quits: macOS then holds the gateway itself responsible, and denies it. The one-off job is never installed in `~/Library/LaunchAgents`, never starts at login and is never restarted by launchd. Because osascript is the responsible app, macOS file-access prompts for that gateway (Documents, Downloads, …) name **osascript**, not Hermes.
+
+
+Picking up new credentials after `hermes auth add` / `hermes auth reset`
 
 
 Agents run as threads inside the one gateway process; the only child processes are tool subprocesses (terminal commands, browsers), which never hold provider credentials. A running gateway also re-reads the `openai-codex` login it seeded from `auth.json` the next time its pool selects that entry after it had gone `exhausted` or `dead` (entries added with `hermes auth add openai-codex` are independent accounts and are not resynced). When you want every session on the fresh login at once, restart the gateway — but prefer the drain-aware path over a bare kill:
@@ -677,21 +718,25 @@ Agents run as threads inside the one gateway process; the only child processes a
 - `launchctl kickstart -k gui/$UID/ai.hermes.gateway` sends SIGTERM instead: the gateway interrupts in-flight chat turns after `agent.restart_drain_timeout` (default `0` — immediately; the user is told and the turn resumes on their next message), gives cron runs and api_server (`/v1`) runs `agent.cron_drain_timeout` (default 30 s), kills tool subprocesses and exits, then launchd relaunches it. Nothing from the old process survives, so a session that still fails with `401` after the relaunch is talking to a different gateway process — check `hermes gateway status` (and `launchctl list | grep hermes`) for a second PID, such as a manually started `hermes gateway run`, and stop that one too.
 
 
+Multiple installations
+
+
 Like the Linux systemd service, each `HERMES_HOME` directory gets its own launchd label. The default `~/.hermes` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
 
 
-### Windows (Task Scheduler)<a href="#windows-task-scheduler" class="hash-link" aria-label="Direct link to Windows (Task Scheduler)" translate="no" title="Direct link to Windows (Task Scheduler)">​</a>
+### <a href="#windows-task-scheduler" data-card="">Windows (Task Scheduler)</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-hermes gateway install               # Register the Hermes_Gateway Scheduled Task (runs at logon)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes gateway install               # Register the Hermes_Gateway Scheduled Task (runs at logon)
 hermes gateway start                 # Start the gateway hidden, without a console window
 hermes gateway stop                  # Drain and stop the service
-hermes gateway status                # Check status, including registration drift
-```
-
+hermes gateway status                # Check status, including registration drift</code></pre>
+</figure>
 
 The Scheduled Task runs `wscript.exe` on a generated `.vbs` launcher under `%USERPROFILE%\.hermes\gateway-service\`. The launcher starts `python.exe -m hermes_cli.main gateway run` with a hidden window and **exits immediately** — by design: `wscript.exe` has no console, so at logon it never receives the `CTRL_CLOSE_EVENT` that kills a `cmd.exe`-hosted gateway, and the gateway inherits one hidden console instead of every subprocess flashing its own (see `hermes_cli/gateway_windows.py::_build_gateway_vbs_script`).
+
+
+RestartOnFailure covers the launcher, not the gateway
 
 
 Because the launcher returns as soon as the gateway is spawned, Task Scheduler only ever sees the launcher's exit code. The `<RestartOnFailure>` policy in the registered task therefore fires only when `wscript.exe` itself fails to start the gateway — it does **not** restart a gateway that crashes or is killed later. Gateway auto-restart on Windows relies on the gateway's own in-process restart path (`/restart`, updates, and the `hermes gateway restart` command); a gateway killed from outside stays down until `hermes gateway start` or `schtasks /Run /TN <task>`.
@@ -699,18 +744,17 @@ Because the launcher returns as soon as the gateway is spawned, Task Scheduler o
 
 `hermes gateway install` writes the task from the current template; a task registered by an older build would otherwise keep its old settings (no `RestartOnFailure`, no logon `Delay`, an older launcher command line) indefinitely. `hermes gateway status` compares the registered task with the current template and warns when it predates it:
 
-
-``` prism-code
-⚠ Scheduled Task registration predates the current template (missing: RestartOnFailure, LogonTrigger Delay; version 1.3 vs 1.4)
-  Repair: hermes gateway start  (or: hermes gateway install)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>⚠ Scheduled Task registration predates the current template (missing: RestartOnFailure, LogonTrigger Delay; version 1.3 vs 1.4)
+  Repair: hermes gateway start  (or: hermes gateway install)</code></pre>
+</figure>
 
 `hermes gateway start` and `hermes update` run the same comparison and re-register a drifted task from the current template automatically (like the systemd unit refresh on Linux); when `schtasks` refuses without elevation, re-run `hermes gateway install`, which can request administrator approval. The check is silent when the task cannot be queried, and it only inspects a few settings Hermes owns (task version, `RestartOnFailure`, the logon trigger delay and the launcher arguments), so deliberate local edits elsewhere in the task are not flagged.
 
-## Platform-Specific Toolsets<a href="#platform-specific-toolsets" class="hash-link" aria-label="Direct link to Platform-Specific Toolsets" translate="no" title="Direct link to Platform-Specific Toolsets">​</a>
+## <a href="#platform-specific-toolsets" data-card="">Platform-Specific Toolsets</a><span class="sr-only">Copy Anchor Link</span>
 
 Each platform has its own toolset:
+
 
 | Platform | Toolset | Capabilities |
 |----|----|----|
@@ -740,77 +784,68 @@ Each platform has its own toolset:
 | Webhooks | `hermes-webhook` | Full tools including terminal |
 | Raft | `hermes-raft` | Wake-only channel; agent uses Raft CLI for message I/O |
 
-## Operating a multi-platform gateway<a href="#operating-a-multi-platform-gateway" class="hash-link" aria-label="Direct link to Operating a multi-platform gateway" translate="no" title="Direct link to Operating a multi-platform gateway">​</a>
+
+## <a href="#operating-a-multi-platform-gateway" data-card="">Operating a multi-platform gateway</a><span class="sr-only">Copy Anchor Link</span>
 
 A gateway typically runs several adapters at once (Telegram + Discord + Slack, etc.). The sections below cover day-2 operations that span all platforms.
 
-### `/platform` command<a href="#platform-command" class="hash-link" aria-label="Direct link to platform-command" translate="no" title="Direct link to platform-command">​</a>
+### <a href="#platform-command" data-card=""><code>/platform</code> command</a><span class="sr-only">Copy Anchor Link</span>
 
 Once the gateway is running, use the `/platform` slash command from any connected CLI session or chat to inspect and steer individual adapters without restarting the whole gateway:
 
-
-``` prism-code
-/platform list                  # show all adapters and their state
-/platform pause <name>          # stop dispatching new messages to one adapter
-/platform resume <name>         # re-enable a paused adapter
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/platform list                  # show all adapters and their state
+/platform pause &lt;name&gt;          # stop dispatching new messages to one adapter
+/platform resume &lt;name&gt;         # re-enable a paused adapter</code></pre>
+</figure>
 
 `/platform list` shows whether each adapter is `running`, `paused` (manually), or `paused-by-breaker` (see below). Pausing keeps the adapter loaded and its background loops alive — incoming messages are dropped on the floor, but the connection itself stays open so resume is instant.
 
 See also the broader status summary command [`/platforms`](/docs/reference/slash-commands#info).
 
-### Disabling a platform whose credentials are still in `.env`<a href="#disabling-a-platform-whose-credentials-are-still-in-env" class="hash-link" aria-label="Direct link to disabling-a-platform-whose-credentials-are-still-in-env" translate="no" title="Direct link to disabling-a-platform-whose-credentials-are-still-in-env">​</a>
+### <a href="#disabling-a-platform-whose-credentials-are-still-in-env" data-card="">Disabling a platform whose credentials are still in <code>.env</code></a><span class="sr-only">Copy Anchor Link</span>
 
 `platforms.<name>.enabled: false` in `~/.hermes/config.yaml` is authoritative. Credentials for that platform left in the environment (`TELEGRAM_BOT_TOKEN`, `WEIXIN_TOKEN`, `HASS_TOKEN`, `EMAIL_*`, `TWILIO_ACCOUNT_SID`, ...) are still wired into the platform's config so send-only tooling keeps working, but they no longer start the adapter:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 
 ~/.hermes/config.yaml
-
-
-``` prism-code
-platforms:
+<pre class="min-w-full w-max *:flex *:flex-col"><code>platforms:
   weixin:
-    enabled: false   # wins over WEIXIN_TOKEN in .env
-```
-
+    enabled: false   # wins over WEIXIN_TOKEN in .env</code></pre>
+</figure>
 
 Earlier releases let the mere presence of credentials re-enable twelve platforms (Weixin, WhatsApp Cloud, Home Assistant, Email, SMS, DingTalk, Feishu, WeCom, WeCom callback, BlueBubbles, QQ Bot, Yuanbao) regardless of that key. If you relied on that, the gateway now logs one WARNING per affected platform at startup so it does not just go dark:
 
-
-``` prism-code
-Platform 'weixin' is explicitly disabled by platforms.weixin.enabled: false in config.yaml,
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Platform &#39;weixin&#39; is explicitly disabled by platforms.weixin.enabled: false in config.yaml,
 so the credentials found in the environment (WEIXIN_TOKEN, WEIXIN_ACCOUNT_ID) will NOT start
 its adapter. Environment credentials no longer override an explicit disable. Remove the key
-or set platforms.weixin.enabled: true to turn it back on.
-```
-
+or set platforms.weixin.enabled: true to turn it back on.</code></pre>
+</figure>
 
 Omitting the `enabled` key entirely keeps the env-only behaviour: credentials present → adapter starts.
 
-### Ignoring an inherited proxy (`gateway.trust_env`)<a href="#ignoring-an-inherited-proxy-gatewaytrust_env" class="hash-link" aria-label="Direct link to ignoring-an-inherited-proxy-gatewaytrust_env" translate="no" title="Direct link to ignoring-an-inherited-proxy-gatewaytrust_env">​</a>
+### <a href="#ignoring-an-inherited-proxy-gatewaytrust_env" data-card="">Ignoring an inherited proxy (<code>gateway.trust_env</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
 By default every platform adapter honors `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` (and `SSL_CERT_FILE`) from the gateway's environment, and auto-detects the macOS system proxy. A gateway started by a Windows Scheduled Task or a service manager can inherit a proxy the interactive shell never sees — a local Clash/V2Ray listener that isn't running yet — and log `Cannot connect to host 127.0.0.1:7890` on every poll. Turn the inherited proxy off for all adapters at once:
 
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 
 ~/.hermes/config.yaml
-
-
-``` prism-code
-gateway:
-  trust_env: false
-```
-
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
+  trust_env: false</code></pre>
+</figure>
 
 Explicit per-platform proxy variables (`DISCORD_PROXY`, `TELEGRAM_PROXY`, `MATRIX_PROXY`, ...) are still honored. Restart the gateway after changing it.
 
-### Automatic circuit breaker<a href="#automatic-circuit-breaker" class="hash-link" aria-label="Direct link to Automatic circuit breaker" translate="no" title="Direct link to Automatic circuit breaker">​</a>
+### <a href="#automatic-circuit-breaker" data-card="">Automatic circuit breaker</a><span class="sr-only">Copy Anchor Link</span>
 
 Each adapter is wrapped in a circuit breaker. Repeated retryable failures (network blips, rate-limit replies, 5xx upstream responses, websocket disconnects) cause the breaker to trip — the adapter is auto-paused, an operator notification is sent to the home channel of another live platform when one is configured, and a structured log line is emitted.
 
 The breaker does **not** auto-resume — it stays open until you run `/platform resume <name>` manually. This is intentional: if a platform is in a sustained outage, you don't want the gateway thrashing reconnects.
 
-### Where to look when a platform is paused<a href="#where-to-look-when-a-platform-is-paused" class="hash-link" aria-label="Direct link to Where to look when a platform is paused" translate="no" title="Direct link to Where to look when a platform is paused">​</a>
+### <a href="#where-to-look-when-a-platform-is-paused" data-card="">Where to look when a platform is paused</a><span class="sr-only">Copy Anchor Link</span>
 
 When an adapter is paused, check:
 
@@ -820,7 +855,7 @@ When an adapter is paused, check:
 
 Once upstream is healthy, `/platform resume <name>` clears the breaker and re-arms the adapter.
 
-### Restart notifications<a href="#restart-notifications" class="hash-link" aria-label="Direct link to Restart notifications" translate="no" title="Direct link to Restart notifications">​</a>
+### <a href="#restart-notifications" data-card="">Restart notifications</a><span class="sr-only">Copy Anchor Link</span>
 
 When the gateway restarts (or is shut down with in-flight sessions), it can send a one-shot "the agent is back" / "the agent was interrupted" message to each platform's home channel. This is controlled per-platform by the `gateway_restart_notification` flag in `config.yaml`, which defaults to `true`:
 
@@ -828,45 +863,41 @@ The "shutting down" and "online" home-channel notices come as a pair: once a hom
 
 Configure the destination with a `home_channel` object containing both `platform` and `chat_id`:
 
-
-``` prism-code
-gateway:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
   platforms:
     telegram:
       home_channel:
         platform: telegram
-        chat_id: "123456789"
+        chat_id: &quot;123456789&quot;
       gateway_restart_notification: false   # opt out for this platform
     discord:
       home_channel:
         platform: discord
-        chat_id: "987654321"
-      # gateway_restart_notification omitted → defaults to true
-```
-
+        chat_id: &quot;987654321&quot;
+      # gateway_restart_notification omitted → defaults to true</code></pre>
+</figure>
 
 Disable it on noisy or low-priority platforms while leaving it on for your primary chat. The notification is sent once per restart, regardless of how many sessions were in flight.
 
 A notice that cannot go out yet is kept, not dropped. This covers the home-channel notice and the "restarted successfully" reply to the chat that sent `/restart`. A platform can still be reconnecting, or Telegram can be waiting for its first successful poll. The gateway sends the notice once that platform reconnects or its send path is ready. A `/restart` reply still undelivered 30 minutes later is discarded.
 
-### Typing indicators<a href="#typing-indicators" class="hash-link" aria-label="Direct link to Typing indicators" translate="no" title="Direct link to Typing indicators">​</a>
+### <a href="#typing-indicators" data-card="">Typing indicators</a><span class="sr-only">Copy Anchor Link</span>
 
 While the agent is processing a message, the gateway shows a live typing status on platforms that support it — a "typing…" bubble on Telegram/Discord/Signal, or the "is thinking…" assistant status on Slack. This is controlled per-platform by the `typing_indicator` flag in `config.yaml`, which defaults to `true`:
 
-
-``` prism-code
-gateway:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>gateway:
   platforms:
     slack:
-      typing_indicator: false   # don't show "is thinking…" on Slack
+      typing_indicator: false   # don&#39;t show &quot;is thinking…&quot; on Slack
     telegram:
-      # typing_indicator omitted → defaults to true
-```
-
+      # typing_indicator omitted → defaults to true</code></pre>
+</figure>
 
 Set `typing_indicator: false` on any platform where the indicator is unwanted. Some users find Slack's "is thinking…" status noisy (it also briefly disables the compose box while shown, since it uses Slack's Assistant API). Disabling it only suppresses the indicator — message delivery and everything else is unchanged. The flag is generic, so the same key works for every platform.
 
-### Session resume across gateway restarts<a href="#session-resume-across-gateway-restarts" class="hash-link" aria-label="Direct link to Session resume across gateway restarts" translate="no" title="Direct link to Session resume across gateway restarts">​</a>
+### <a href="#session-resume-across-gateway-restarts" data-card="">Session resume across gateway restarts</a><span class="sr-only">Copy Anchor Link</span>
 
 When the gateway shuts down with an in-flight tool call or generation, the affected sessions are flagged as `restart_interrupted`. On the next startup, the gateway schedules an auto-resume for each one — the user gets a short heads-up in the chat ("Send any message after restart and I'll try to resume where you left off.") and the session picks up from the last committed turn when they reply.
 
@@ -874,15 +905,13 @@ Only turns that were actually in flight are resumed, and each resumes once. A ch
 
 This behaviour is on by default and is logged at gateway start:
 
-
-``` prism-code
-Scheduled auto-resume for N restart-interrupted session(s)
-```
-
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Scheduled auto-resume for N restart-interrupted session(s)</code></pre>
+</figure>
 
 No configuration is required. If you don't want the heads-up, set `gateway_restart_notification: false` on the platform.
 
-### Mobile-friendly progress defaults<a href="#mobile-friendly-progress-defaults" class="hash-link" aria-label="Direct link to Mobile-friendly progress defaults" translate="no" title="Direct link to Mobile-friendly progress defaults">​</a>
+### <a href="#mobile-friendly-progress-defaults" data-card="">Mobile-friendly progress defaults</a><span class="sr-only">Copy Anchor Link</span>
 
 Telegram is usually a mobile inbox, so the defaults are tuned for that surface:
 
@@ -895,34 +924,30 @@ These per-platform defaults apply only while the same key is unset directly unde
 
 Opt out of either of the kept-on defaults or opt back into verbose progress per platform:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   platforms:
     telegram:
       # Re-enable the tool-progress stream
       tool_progress: new
-      # Show "iteration N/M, running: tool" in heartbeats and busy acks
+      # Show &quot;iteration N/M, running: tool&quot; in heartbeats and busy acks
       busy_ack_detail: true
       # Or quiet them entirely
       interim_assistant_messages: false
-      long_running_notifications: false
-```
+      long_running_notifications: false</code></pre>
+</figure>
 
-
-### Warning and error notifications (opt-in suppression)<a href="#warning-and-error-notifications-opt-in-suppression" class="hash-link" aria-label="Direct link to Warning and error notifications (opt-in suppression)" translate="no" title="Direct link to Warning and error notifications (opt-in suppression)">​</a>
+### <a href="#warning-and-error-notifications-opt-in-suppression" data-card="">Warning and error notifications (opt-in suppression)</a><span class="sr-only">Copy Anchor Link</span>
 
 Automatic warning and error notifications are shown by default. To suppress these notifications, enable `suppress_warning_notifications` globally or for an individual surface:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   suppress_warning_notifications: true
   platforms:
     telegram:
-      suppress_warning_notifications: false
-```
-
+      suppress_warning_notifications: false</code></pre>
+</figure>
 
 This example suppresses notifications globally while keeping them visible on Telegram. Omit the setting or use `false` to preserve normal delivery. Platform overrides take precedence; `null` inherits. Invalid values do not enable suppression.
 
@@ -934,24 +959,22 @@ Cron `failure_deliver` still selects the destination; the destination's warning 
 
 Policy is resolved for the owning agent and logical destination. Agent turns use their turn policy; independent notifications and deferred deliveries evaluate policy at their own delivery boundary. Already delivered messages are not removed. Suppression does not fix an underlying failure or add another logging destination.
 
-### Progress bubble cleanup (opt-in)<a href="#progress-bubble-cleanup-opt-in" class="hash-link" aria-label="Direct link to Progress bubble cleanup (opt-in)" translate="no" title="Direct link to Progress bubble cleanup (opt-in)">​</a>
+### <a href="#progress-bubble-cleanup-opt-in" data-card="">Progress bubble cleanup (opt-in)</a><span class="sr-only">Copy Anchor Link</span>
 
 Tool-progress messages, the "still working…" heartbeat, and status-callback bubbles can also be auto-deleted after the final response lands. Enable per-platform via `display.platforms.<platform>.cleanup_progress`:
 
-
-``` prism-code
-display:
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>display:
   platforms:
     telegram:
       cleanup_progress: true
     discord:
-      cleanup_progress: true
-```
-
+      cleanup_progress: true</code></pre>
+</figure>
 
 Defaults to `false`. Only platforms whose adapter implements `delete_message` honor the setting (currently Telegram and Discord). Failed runs **skip** cleanup so the bubbles remain as breadcrumbs.
 
-## Next Steps<a href="#next-steps" class="hash-link" aria-label="Direct link to Next Steps" translate="no" title="Direct link to Next Steps">​</a>
+## <a href="#next-steps" data-card="">Next Steps</a><span class="sr-only">Copy Anchor Link</span>
 
 - [Telegram Setup](/docs/user-guide/messaging/telegram)
 - [Discord Setup](/docs/user-guide/messaging/discord)
@@ -988,57 +1011,23 @@ Defaults to `false`. Only platforms whose adapter implements `delete_message` ho
 - [Webhooks](/docs/user-guide/messaging/webhooks)
 
 
-- <a href="#messaging-status-in-desktop-and-the-dashboard" class="table-of-contents__link toc-highlight">Messaging status in Desktop and the dashboard</a>
-- <a href="#platform-comparison" class="table-of-contents__link toc-highlight">Platform Comparison</a>
-- <a href="#architecture" class="table-of-contents__link toc-highlight">Architecture</a>
-- <a href="#intentional-silence-tokens" class="table-of-contents__link toc-highlight">Intentional Silence Tokens</a>
-- <a href="#quick-setup" class="table-of-contents__link toc-highlight">Quick Setup</a>
-- <a href="#gateway-commands" class="table-of-contents__link toc-highlight">Gateway Commands</a>
-  - <a href="#stack-dump-on-demand-sigusr2" class="table-of-contents__link toc-highlight">Stack dump on demand (<code>SIGUSR2</code>)</a>
-  - <a href="#built-in-event-loop-liveness-watchdog" class="table-of-contents__link toc-highlight">Built-in event-loop liveness watchdog</a>
-  - <a href="#optional-linux-event-loop-watchdog" class="table-of-contents__link toc-highlight">Optional Linux event-loop watchdog</a>
-- <a href="#chat-commands-inside-messaging" class="table-of-contents__link toc-highlight">Chat Commands (Inside Messaging)</a>
-- <a href="#session-management" class="table-of-contents__link toc-highlight">Session Management</a>
-  - <a href="#session-persistence" class="table-of-contents__link toc-highlight">Session Persistence</a>
-  - <a href="#finding-past-sessions-resume" class="table-of-contents__link toc-highlight">Finding Past Sessions (<code>/resume</code>)</a>
-  - <a href="#persistent-model-overrides" class="table-of-contents__link toc-highlight">Persistent <code>/model</code> Overrides</a>
-  - <a href="#delivery-reliability" class="table-of-contents__link toc-highlight">Delivery Reliability</a>
-  - <a href="#session-continuity" class="table-of-contents__link toc-highlight">Session continuity</a>
-- <a href="#per-channel-model--system-prompt-overrides" class="table-of-contents__link toc-highlight">Per-Channel Model &amp; System Prompt Overrides</a>
-- <a href="#per-platform-and-per-room-intentional-silence" class="table-of-contents__link toc-highlight">Per-Platform and Per-Room Intentional Silence</a>
-- <a href="#security" class="table-of-contents__link toc-highlight">Security</a>
-  - <a href="#dm-pairing-alternative-to-allowlists" class="table-of-contents__link toc-highlight">DM Pairing (Alternative to Allowlists)</a>
-  - <a href="#other-bots-in-a-chat" class="table-of-contents__link toc-highlight">Other bots in a chat</a>
-  - <a href="#admins-vs-regular-users" class="table-of-contents__link toc-highlight">Admins vs Regular Users</a>
-- <a href="#redirecting-the-agent" class="table-of-contents__link toc-highlight">Redirecting the Agent</a>
-  - <a href="#queue-vs-interrupt-vs-steer-busy-input-mode" class="table-of-contents__link toc-highlight">Queue vs interrupt vs steer (busy-input mode)</a>
-- <a href="#clarify-questions-multi-select" class="table-of-contents__link toc-highlight">Clarify Questions (Multi-Select)</a>
-- <a href="#tool-progress-notifications" class="table-of-contents__link toc-highlight">Tool Progress Notifications</a>
-  - <a href="#log-mode--audit-file-instead-of-chat-messages" class="table-of-contents__link toc-highlight"><code>log</code> mode — audit file instead of chat messages</a>
-  - <a href="#configurable-status-phrases" class="table-of-contents__link toc-highlight">Configurable status phrases</a>
-  - <a href="#message-timestamps-in-model-context" class="table-of-contents__link toc-highlight">Message timestamps in model context</a>
-- <a href="#background-sessions" class="table-of-contents__link toc-highlight">Background Sessions</a>
-  - <a href="#how-it-works" class="table-of-contents__link toc-highlight">How It Works</a>
-  - <a href="#background-process-notifications" class="table-of-contents__link toc-highlight">Background Process Notifications</a>
-  - <a href="#use-cases" class="table-of-contents__link toc-highlight">Use Cases</a>
-- <a href="#service-management" class="table-of-contents__link toc-highlight">Service Management</a>
-  - <a href="#linux-systemd" class="table-of-contents__link toc-highlight">Linux (systemd)</a>
-  - <a href="#direct-systemctl-restart--stop-exits-cleanly" class="table-of-contents__link toc-highlight">Direct <code>systemctl restart</code> / <code>stop</code> exits cleanly</a>
-  - <a href="#macos-launchd" class="table-of-contents__link toc-highlight">macOS (launchd)</a>
-  - <a href="#windows-task-scheduler" class="table-of-contents__link toc-highlight">Windows (Task Scheduler)</a>
-- <a href="#platform-specific-toolsets" class="table-of-contents__link toc-highlight">Platform-Specific Toolsets</a>
-- <a href="#operating-a-multi-platform-gateway" class="table-of-contents__link toc-highlight">Operating a multi-platform gateway</a>
-  - <a href="#platform-command" class="table-of-contents__link toc-highlight"><code>/platform</code> command</a>
-  - <a href="#disabling-a-platform-whose-credentials-are-still-in-env" class="table-of-contents__link toc-highlight">Disabling a platform whose credentials are still in <code>.env</code></a>
-  - <a href="#ignoring-an-inherited-proxy-gatewaytrust_env" class="table-of-contents__link toc-highlight">Ignoring an inherited proxy (<code>gateway.trust_env</code>)</a>
-  - <a href="#automatic-circuit-breaker" class="table-of-contents__link toc-highlight">Automatic circuit breaker</a>
-  - <a href="#where-to-look-when-a-platform-is-paused" class="table-of-contents__link toc-highlight">Where to look when a platform is paused</a>
-  - <a href="#restart-notifications" class="table-of-contents__link toc-highlight">Restart notifications</a>
-  - <a href="#typing-indicators" class="table-of-contents__link toc-highlight">Typing indicators</a>
-  - <a href="#session-resume-across-gateway-restarts" class="table-of-contents__link toc-highlight">Session resume across gateway restarts</a>
-  - <a href="#mobile-friendly-progress-defaults" class="table-of-contents__link toc-highlight">Mobile-friendly progress defaults</a>
-  - <a href="#warning-and-error-notifications-opt-in-suppression" class="table-of-contents__link toc-highlight">Warning and error notifications (opt-in suppression)</a>
-  - <a href="#progress-bubble-cleanup-opt-in" class="table-of-contents__link toc-highlight">Progress bubble cleanup (opt-in)</a>
-- <a href="#next-steps" class="table-of-contents__link toc-highlight">Next Steps</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/messaging/index.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/user-guide/skills/optional/web-development/web-development-scrollcraft" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+Scrollcraft
+
+
+Previous Page
+
+<a href="/docs/user-guide/messaging/telegram" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Telegram
+
+
+Next Page
 
 

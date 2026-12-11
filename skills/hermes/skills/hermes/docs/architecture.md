@@ -2,19 +2,14 @@
 
 
 
-On this page
-
-
-# Architecture
-
+# <a href="#architecture" data-card="">Architecture</a><span class="sr-only">Copy Anchor Link</span>
 
 This page is the top-level map of Hermes Agent internals. Use it to orient yourself in the codebase, then dive into subsystem-specific docs for implementation details.
 
-## System Overview<a href="#system-overview" class="hash-link" aria-label="Direct link to System Overview" translate="no" title="Direct link to System Overview">​</a>
+## <a href="#system-overview" data-card="">System Overview</a><span class="sr-only">Copy Anchor Link</span>
 
-
-``` prism-code
-┌─────────────────────────────────────────────────────────────────────┐
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>┌─────────────────────────────────────────────────────────────────────┐
 │                        Entry Points                                  │
 │                                                                      │
 │  CLI (cli.py)    Gateway (gateway/run.py)    ACP (acp_adapter/)     │
@@ -34,7 +29,7 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 │         │                 │                 │                       │
 │  ┌──────┴───────┐  ┌──────┴───────┐  ┌──────┴───────┐               │
 │  │ Compression  │  │ 3 API Modes  │  │ Tool Registry│               │
-│  │ & Caching    │  │ chat_compl.  │  │ (registry.py)│               │
+│  │ &amp; Caching    │  │ chat_compl.  │  │ (registry.py)│               │
 │  │              │  │ codex_resp.  │  │ 70+ tools    │               │
 │  │              │  │ anthropic    │  │ 28 toolsets  │               │
 │  └──────────────┘  └──────────────┘  └──────────────┘               │
@@ -48,19 +43,17 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 │ gateway/session.py│              │ Web (4 backends)      │
 └───────────────────┘              │ MCP (dynamic)         │
                                    │ File, Vision, etc.    │
-                                   └──────────────────────┘
-```
+                                   └──────────────────────┘</code></pre>
+</figure>
 
+## <a href="#directory-structure" data-card="">Directory Structure</a><span class="sr-only">Copy Anchor Link</span>
 
-## Directory Structure<a href="#directory-structure" class="hash-link" aria-label="Direct link to Directory Structure" translate="no" title="Direct link to Directory Structure">​</a>
-
-
-``` prism-code
-hermes-agent/
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes-agent/
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
 ├── cli.py                    # HermesCLI facade — mixins in hermes_cli/cli_*_mixin.py
 ├── persistence/              # Storage contracts; persistence/sqlite/ is the SQLite session/state backend
-├── persistence_assembly.py   # open_persistence(): the one entry point to a profile's store
+├── persistence_assembly.py   # open_persistence(): the one entry point to a profile&#39;s store
 ├── hermes_constants.py       # HERMES_HOME, profile-aware paths
 ├── batch_runner.py           # Batch trajectory generation
 │
@@ -143,55 +136,48 @@ hermes-agent/
 ├── plugins/context_engine/   # Context engine plugins
 ├── skills/                   # Bundled skills (always available)
 ├── optional-skills/          # Official optional skills (install explicitly)
-├── website/                  # Docusaurus documentation site
-└── tests/                    # Pytest suite (~25,000 tests across ~1,250 files)
-```
+├── apps/docs/                # Fumadocs documentation app
+└── tests/                    # Pytest suite (~25,000 tests across ~1,250 files)</code></pre>
+</figure>
 
+## <a href="#data-flow" data-card="">Data Flow</a><span class="sr-only">Copy Anchor Link</span>
 
-## Data Flow<a href="#data-flow" class="hash-link" aria-label="Direct link to Data Flow" translate="no" title="Direct link to Data Flow">​</a>
+### <a href="#cli-session" data-card="">CLI Session</a><span class="sr-only">Copy Anchor Link</span>
 
-### CLI Session<a href="#cli-session" class="hash-link" aria-label="Direct link to CLI Session" translate="no" title="Direct link to CLI Session">​</a>
-
-
-``` prism-code
-User input → HermesCLI.process_input()
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>User input → HermesCLI.process_input()
   → AIAgent.run_conversation()
     → prompt_builder.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
     → API call (chat_completions / codex_responses / anthropic_messages)
     → tool_calls? → tools.calls.handle_function_call() → loop
-    → final response → display → save to the session store
-```
+    → final response → display → save to the session store</code></pre>
+</figure>
 
+### <a href="#gateway-message" data-card="">Gateway Message</a><span class="sr-only">Copy Anchor Link</span>
 
-### Gateway Message<a href="#gateway-message" class="hash-link" aria-label="Direct link to Gateway Message" translate="no" title="Direct link to Gateway Message">​</a>
-
-
-``` prism-code
-Platform event → Adapter.on_message() → MessageEvent
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Platform event → Adapter.on_message() → MessageEvent
   → GatewayRunner._handle_message()
     → authorize user
     → resolve session key
     → create AIAgent with session history
     → AIAgent.run_conversation()
-    → deliver response back through adapter
-```
+    → deliver response back through adapter</code></pre>
+</figure>
 
+### <a href="#cron-job" data-card="">Cron Job</a><span class="sr-only">Copy Anchor Link</span>
 
-### Cron Job<a href="#cron-job" class="hash-link" aria-label="Direct link to Cron Job" translate="no" title="Direct link to Cron Job">​</a>
-
-
-``` prism-code
-Scheduler tick → load due jobs from jobs.json
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Scheduler tick → load due jobs from jobs.json
   → create fresh AIAgent (no history)
   → inject attached skills as context
   → run job prompt
   → deliver response to target platform
-  → update job state and next_run
-```
+  → update job state and next_run</code></pre>
+</figure>
 
-
-## Recommended Reading Order<a href="#recommended-reading-order" class="hash-link" aria-label="Direct link to Recommended Reading Order" translate="no" title="Direct link to Recommended Reading Order">​</a>
+## <a href="#recommended-reading-order" data-card="">Recommended Reading Order</a><span class="sr-only">Copy Anchor Link</span>
 
 If you are new to the codebase:
 
@@ -206,15 +192,15 @@ If you are new to the codebase:
 9.  **[Context Compression & Prompt Caching](/docs/developer-guide/context-compression-and-caching)** — compression and caching
 10. **[ACP Internals](/docs/developer-guide/acp-internals)** — IDE integration
 
-## Major Subsystems<a href="#major-subsystems" class="hash-link" aria-label="Direct link to Major Subsystems" translate="no" title="Direct link to Major Subsystems">​</a>
+## <a href="#major-subsystems" data-card="">Major Subsystems</a><span class="sr-only">Copy Anchor Link</span>
 
-### Agent Loop<a href="#agent-loop" class="hash-link" aria-label="Direct link to Agent Loop" translate="no" title="Direct link to Agent Loop">​</a>
+### <a href="#agent-loop" data-card="">Agent Loop</a><span class="sr-only">Copy Anchor Link</span>
 
 The synchronous orchestration engine (`AIAgent`, exposed by the `run_agent.py` facade; the loop lives in `agent/conversation_loop.py` and `agent/turn_*.py`). Handles provider selection, prompt construction, tool execution, retries, fallback, callbacks, compression, and persistence. Supports three API modes for different provider backends.
 
 → [Agent Loop Internals](/docs/developer-guide/agent-loop)
 
-### Prompt System<a href="#prompt-system" class="hash-link" aria-label="Direct link to Prompt System" translate="no" title="Direct link to Prompt System">​</a>
+### <a href="#prompt-system" data-card="">Prompt System</a><span class="sr-only">Copy Anchor Link</span>
 
 Prompt construction and maintenance across the conversation lifecycle:
 
@@ -224,55 +210,56 @@ Prompt construction and maintenance across the conversation lifecycle:
 
 → [Prompt Assembly](/docs/developer-guide/prompt-assembly), [Context Compression & Prompt Caching](/docs/developer-guide/context-compression-and-caching)
 
-### Provider Resolution<a href="#provider-resolution" class="hash-link" aria-label="Direct link to Provider Resolution" translate="no" title="Direct link to Provider Resolution">​</a>
+### <a href="#provider-resolution" data-card="">Provider Resolution</a><span class="sr-only">Copy Anchor Link</span>
 
 A shared runtime resolver used by CLI, gateway, cron, ACP, and auxiliary calls. Maps `(provider, model)` tuples to `(api_mode, api_key, base_url)`. Handles 18+ providers, OAuth flows, credential pools, and alias resolution.
 
 → [Provider Runtime Resolution](/docs/developer-guide/provider-runtime)
 
-### Tool System<a href="#tool-system" class="hash-link" aria-label="Direct link to Tool System" translate="no" title="Direct link to Tool System">​</a>
+### <a href="#tool-system" data-card="">Tool System</a><span class="sr-only">Copy Anchor Link</span>
 
 Central tool registry (`tools/registry.py`) with 70+ registered tools across ~28 toolsets. Each tool file self-registers at import time. The registry handles schema collection, dispatch, availability checking, and error wrapping. Terminal tools support 6 built-in backends (local, Docker, SSH, Daytona, Modal, Vercel Sandbox) plus plugin backends (e.g. Singularity).
 
 → [Tools Runtime](/docs/developer-guide/tools-runtime)
 
-### Session Persistence<a href="#session-persistence" class="hash-link" aria-label="Direct link to Session Persistence" translate="no" title="Direct link to Session Persistence">​</a>
+### <a href="#session-persistence" data-card="">Session Persistence</a><span class="sr-only">Copy Anchor Link</span>
 
 SQLite-based session storage with FTS5 full-text search. Sessions have lineage tracking (parent/child across compressions), per-platform isolation, and atomic writes with contention handling.
 
 → [Session Storage](/docs/developer-guide/session-storage)
 
-### Messaging Gateway<a href="#messaging-gateway" class="hash-link" aria-label="Direct link to Messaging Gateway" translate="no" title="Direct link to Messaging Gateway">​</a>
+### <a href="#messaging-gateway" data-card="">Messaging Gateway</a><span class="sr-only">Copy Anchor Link</span>
 
 Long-running process with 25+ platform adapters (built-in + bundled plugins), unified session routing, user authorization (allowlists + DM pairing), slash command dispatch, hook system, cron ticking, and background maintenance.
 
 → [Gateway Internals](/docs/developer-guide/gateway-internals)
 
-### Plugin System<a href="#plugin-system" class="hash-link" aria-label="Direct link to Plugin System" translate="no" title="Direct link to Plugin System">​</a>
+### <a href="#plugin-system" data-card="">Plugin System</a><span class="sr-only">Copy Anchor Link</span>
 
 Three discovery sources: `~/.hermes/plugins/` (user), `.hermes/plugins/` (project), and pip entry points. Plugins register tools, hooks, and CLI commands through a context API. Two specialized plugin types exist: memory providers (`plugins/memory/`) and context engines (`plugins/context_engine/`). Both are single-select — only one of each can be active at a time, configured via `hermes plugins` or `config.yaml`.
 
 → [Plugin Guide](/docs/developer-guide/plugins), [Memory Provider Plugin](/docs/developer-guide/memory-provider-plugin)
 
-### Cron<a href="#cron" class="hash-link" aria-label="Direct link to Cron" translate="no" title="Direct link to Cron">​</a>
+### <a href="#cron" data-card="">Cron</a><span class="sr-only">Copy Anchor Link</span>
 
 First-class agent tasks (not shell tasks). Jobs store in JSON, support multiple schedule formats, can attach skills and scripts, and deliver to any platform.
 
 → [Cron Internals](/docs/developer-guide/cron-internals)
 
-### ACP Integration<a href="#acp-integration" class="hash-link" aria-label="Direct link to ACP Integration" translate="no" title="Direct link to ACP Integration">​</a>
+### <a href="#acp-integration" data-card="">ACP Integration</a><span class="sr-only">Copy Anchor Link</span>
 
 Exposes Hermes as an editor-native agent over stdio/JSON-RPC for VS Code, Zed, and JetBrains.
 
 → [ACP Internals](/docs/developer-guide/acp-internals)
 
-### Trajectories<a href="#trajectories" class="hash-link" aria-label="Direct link to Trajectories" translate="no" title="Direct link to Trajectories">​</a>
+### <a href="#trajectories" data-card="">Trajectories</a><span class="sr-only">Copy Anchor Link</span>
 
 Generates ShareGPT-format trajectories from agent sessions for training data generation.
 
 → [Trajectories & Training Format](/docs/developer-guide/trajectory-format)
 
-## Design Principles<a href="#design-principles" class="hash-link" aria-label="Direct link to Design Principles" translate="no" title="Direct link to Design Principles">​</a>
+## <a href="#design-principles" data-card="">Design Principles</a><span class="sr-only">Copy Anchor Link</span>
+
 
 | Principle | What it means in practice |
 |----|----|
@@ -283,42 +270,39 @@ Generates ShareGPT-format trajectories from agent sessions for training data gen
 | **Loose coupling** | Optional subsystems (MCP, plugins, memory providers, RL environments) use registry patterns and check_fn gating, not hard dependencies. |
 | **Agent isolation** | Each agent (`hermes -p <name>`) gets its own HERMES_HOME, config, memory, sessions, and gateway PID. Multiple agents run concurrently. |
 
-## File Dependency Chain<a href="#file-dependency-chain" class="hash-link" aria-label="Direct link to File Dependency Chain" translate="no" title="Direct link to File Dependency Chain">​</a>
 
+## <a href="#file-dependency-chain" data-card="">File Dependency Chain</a><span class="sr-only">Copy Anchor Link</span>
 
-``` prism-code
-tools/registry.py  (no deps — imported by all tool files)
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>tools/registry.py  (no deps — imported by all tool files)
        ↑
 tools/*.py  (each calls registry.register() at import time)
        ↑
 tools/schemas.py  (imports tools/registry + triggers tool discovery)
        ↑
-run_agent.py, cli.py, batch_runner.py, environments/
-```
-
+run_agent.py, cli.py, batch_runner.py, environments/</code></pre>
+</figure>
 
 This chain means tool registration happens at import time, before any agent instance is created. `discover_builtin_tools()` imports the tool modules named in `_TOOL_MODULES` in `tools/registry.py`; `just check` fails when a file that registers a tool is missing from that list.
 
 
-- <a href="#system-overview" class="table-of-contents__link toc-highlight">System Overview</a>
-- <a href="#directory-structure" class="table-of-contents__link toc-highlight">Directory Structure</a>
-- <a href="#data-flow" class="table-of-contents__link toc-highlight">Data Flow</a>
-  - <a href="#cli-session" class="table-of-contents__link toc-highlight">CLI Session</a>
-  - <a href="#gateway-message" class="table-of-contents__link toc-highlight">Gateway Message</a>
-  - <a href="#cron-job" class="table-of-contents__link toc-highlight">Cron Job</a>
-- <a href="#recommended-reading-order" class="table-of-contents__link toc-highlight">Recommended Reading Order</a>
-- <a href="#major-subsystems" class="table-of-contents__link toc-highlight">Major Subsystems</a>
-  - <a href="#agent-loop" class="table-of-contents__link toc-highlight">Agent Loop</a>
-  - <a href="#prompt-system" class="table-of-contents__link toc-highlight">Prompt System</a>
-  - <a href="#provider-resolution" class="table-of-contents__link toc-highlight">Provider Resolution</a>
-  - <a href="#tool-system" class="table-of-contents__link toc-highlight">Tool System</a>
-  - <a href="#session-persistence" class="table-of-contents__link toc-highlight">Session Persistence</a>
-  - <a href="#messaging-gateway" class="table-of-contents__link toc-highlight">Messaging Gateway</a>
-  - <a href="#plugin-system" class="table-of-contents__link toc-highlight">Plugin System</a>
-  - <a href="#cron" class="table-of-contents__link toc-highlight">Cron</a>
-  - <a href="#acp-integration" class="table-of-contents__link toc-highlight">ACP Integration</a>
-  - <a href="#trajectories" class="table-of-contents__link toc-highlight">Trajectories</a>
-- <a href="#design-principles" class="table-of-contents__link toc-highlight">Design Principles</a>
-- <a href="#file-dependency-chain" class="table-of-contents__link toc-highlight">File Dependency Chain</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/architecture.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+
+
+<a href="/docs/developer-guide/worktree-ui-dev" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
+
+
+TUI & Desktop from Worktrees
+
+
+Previous Page
+
+<a href="/docs/developer-guide/codebase-ownership" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
+
+
+Codebase Ownership Map
+
+
+Next Page
 
 
