@@ -2138,7 +2138,7 @@ Set `auth = "oauth"` for servers using OAuth 2.1. Hermes implements the full PKC
 }
 ```
 
-Tokens are stored in `$HERMES_HOME/mcp-tokens/<server-name>.json` and persist across restarts and rebuilds.
+OAuth state persists across restarts and Nix rebuilds as long as the Hermes home directory is preserved. OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.hermes/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present.
 
 <details>
 <summary><strong>Initial OAuth authorization on headless servers</strong></summary>
@@ -2151,20 +2151,29 @@ The first OAuth authorization requires a browser-based consent flow. In a headle
 # Container mode
 docker exec -it hermes-agent \
   hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+docker exec -it hermes-agent hermes mcp login my-oauth-server
 
 # Native mode
 sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
   hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
+sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
+  hermes mcp login my-oauth-server
 ```
 
 The container uses `--network=host`, so the OAuth callback listener on `127.0.0.1` is reachable from the host browser.
 
-**Option B: Pre-seed tokens** — complete the flow on a workstation, then copy tokens:
+**Option B: Pre-seed OAuth state.** Complete authorization on a workstation, then stop Hermes processes using that server before copying the existing JSON state files. The Bash example uses the workstation's `HERMES_HOME`, or the default profile when it is unset; the destination directory must already exist and be writable by your SSH account:
 
 ```bash
 hermes mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-scp ~/.hermes/mcp-tokens/my-oauth-server{,.client}.json \
-    server:/var/lib/hermes/.hermes/mcp-tokens/
+hermes mcp login my-oauth-server
+state_files=()
+for file in "${HERMES_HOME:-$HOME/.hermes}/mcp-tokens"/my-oauth-server{,.client,.meta,.client-binding}.json; do
+  if [ -f "$file" ]; then
+    state_files+=("$file")
+  fi
+done
+scp "${state_files[@]}" server:/var/lib/hermes/.hermes/mcp-tokens/
 # Ensure: chown hermes:hermes, chmod 0600
 ```
 
@@ -5094,7 +5103,7 @@ compression:
   protect_first_n: 3                                # Non-system head messages pinned across compactions (0 = pin nothing)
   in_place: true                                    # Compact on the same session id (no rotation) — see below
   idle_compact_after_seconds: 0                     # Opt-in idle compaction (0 = disabled) — see below
-  prepare_ahead: false                              # Opt-in: prepare the next summary in the background — see below
+  prepare_ahead: true                               # Prepare the next summary in the background — see below
   hygiene_hard_message_limit: 5000                  # Gateway safety valve — see below
   hygiene_timeout_seconds: 30                       # Max seconds of NO summary-model output before hygiene compression is cut off
   hygiene_total_ceiling_seconds: 600                # Absolute cap on the hygiene wait even while tokens are still streaming
@@ -5149,7 +5158,7 @@ In the messaging gateway the compaction does not wait for you to come back: the 
 
 **Compaction before the prompt cache expires** is step 2 of the prompt-cache lifecycle; see [Keeping the prompt cache warm](#keeping-the-prompt-cache-warm) below.
 
-`prepare_ahead` (default `false`) writes the next compaction summary in the background once the session is close to the trigger, while tools run and between turns. One summary is prepared per compaction. When automatic compaction fires and the summarized messages are still the same messages (text edits by plugins are fine; a dropped message or a rewind is not), the prepared summary is used instead of a summary call at that moment, and every message newer than it stays outside it, in the uncompressed tail. If the prepared summary is still being written when compaction fires, compaction waits for it (within the usual compression time limit) rather than writing it again. If there is no prepared summary or it no longer matches, compaction runs exactly as it does without the option. It spends an auxiliary summary call that may go unused, and it does not apply to manual `/compress`, plugin context engines, or native/app-server compaction. With a memory provider that adds context to compaction summaries it switches itself off after the first compaction, since every prepared summary would be discarded.
+`prepare_ahead` (default `true`; set `false` to write every summary when compaction runs) writes the next compaction summary in the background once the session is close to the trigger, while tools run and between turns. One summary is prepared per compaction. When automatic compaction fires, or you type a plain `/compress`, and the summarized messages are still the same messages (text edits by plugins are fine; a dropped message or a rewind is not), the prepared summary is used instead of a summary call at that moment, and every message newer than it stays outside it, in the uncompressed tail. If the prepared summary is still being written when compaction fires, compaction waits for it (within the usual compression time limit) rather than writing it again. If there is no prepared summary or it no longer matches, compaction runs exactly as it does without the option. A prepared summary that would not make the conversation smaller is skipped the same way. A finished summary survives closing the chat or switching to another one: it is saved with the session and used by the next compaction after you come back to it, while `/new` and `/reset` throw it away. `/compress <focus>` and `/compress here [N]` always write a new summary, since they ask for a different one. It spends an auxiliary summary call that may go unused, and it does not apply to plugin context engines or native/app-server compaction. With a memory provider that adds context to compaction summaries it switches itself off after the first compaction, since every prepared summary would be discarded.
 
 `proactive_prune_tokens` enables a deterministic, no-LLM prune of old tool-result payloads that runs independently of `threshold`. On large-window models the `threshold` compaction (≈50% of the window) rarely fires, so bulky tool outputs (terminal dumps, file reads, web extracts) ride along in history and get re-sent on every subsequent turn. When re-sent history exceeds `proactive_prune_tokens` (default `0` = off), the prune dedupes identical results and summarizes older oversized tool results, protecting the most recent `protect_last_n` messages and never calling the model. Tool-call arguments are execution records and are never rewritten by pruning; the summary model has a separate bounded serializer for copies included in its prompt. The pressure pass likewise demotes tool-result bodies only. During full semantic compaction the carried head/tail rows keep those tool-result demotions (so an oversized tail can still compress), while tool-call arguments stay byte-exact. Each committed prune rewrites already-sent history and breaks the prompt cache, so `proactive_prune_min_reclaim_tokens` (default `4096`) keeps those commits episodic; `proactive_prune_min_result_chars` (default `8000`, clamped to ≥ 200) sets the size below which a tool result is left untouched.
 
@@ -5623,9 +5632,9 @@ The **Delegation** entry is special: it routes the model used by `delegate_task`
 
 The **Voice chat** entry picks the model that answers spoken voice-mode turns (tools included); typed turns stay on the main model. See [Voice chat model](https://hermesagent.com/docs/user-guide/features/voice-mode#voice-chat-model).
 
-With `auxiliary.voice_chat` unset or empty, voice turns inherit the **live session's model and thinking settings**, including session-scoped `/model` and `/reasoning` choices. With `provider: auto` or `main`, an empty model also follows the live session. If you route voice to a separate model but leave its `reasoning_effort` unset or empty, it still inherits the live session's thinking settings, not a freshly loaded disk default.
+With `provider: auto` (or `main`) and an empty model, voice turns run on the **live session's model**, including session-scoped `/model` choices. Their thinking defaults to **off** for speed (`auxiliary.voice_chat.reasoning_effort: none`; a model that cannot switch reasoning off gets its lowest accepted level), and the session's effort comes back on the next typed turn. Live-voice delegations, where GPT-Live, Grok Voice or Gemini Live hands a task to Hermes, take the same effort on the session's own model; they never use the voice chat model.
 
-Set `auxiliary.voice_chat.reasoning_effort: low` or `none` only as an explicit latency/cost opt-in. On Anthropic, changing thinking settings between typed and voice turns can split the message cache and require the conversation prefix to be written again. Existing saved `reasoning_effort: none` values remain explicit overrides; they are **not migrated** to inheritance. Remove the saved value or set it to `""` to inherit.
+The tradeoff: on native Anthropic, different thinking settings put voice and typed turns in different message-cache namespaces, so switching between them rewrites the conversation prefix. To keep one namespace at the cost of slower spoken replies, set `reasoning_effort: ""`: voice turns and delegations then inherit the live session's thinking, also when a separate voice model is selected.
 
 If you do not want Hermes to auto-generate titles after the first exchange, set
 `auxiliary.title_generation.enabled: false`. Manual titles still work through
@@ -6347,7 +6356,7 @@ tts:
     model_id: "eleven_multilingual_v2"
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
+    voice: ""                   # unset: marin on gpt-*-tts (OpenAI/Nous), alloy on tts-1 / custom servers
     speed: 1.0                  # Speed multiplier (clamped to 0.25–4.0 by the API)
     base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
     pcm_sample_rate: 24000      # Streaming PCM rate; overridden by the endpoint's X-Audio-Sample-Rate header
@@ -6768,13 +6777,18 @@ voice:
   max_recording_seconds: 120    # Hard stop for long recordings
   auto_tts: false               # Enable automatic spoken replies in gateway chats
   auto_tts_mode: "all"          # "all" (legacy default) | "voice_only"
+  concise_responses: true       # Brief, speakable replies on turns whose reply is heard
+  instructions: ""              # Your own words for every voice conversation (spoken turns + GPT-Live)
   beep_enabled: true            # Play record start/stop beeps in CLI voice mode
   beep_volume: 0.3              # Beep amplitude (0.0-1.0); raise it on quiet systems / headphones
   silence_threshold: 200        # RMS threshold for speech detection
   silence_duration: 3.0         # Seconds of silence before auto-stop
+  streaming_stt: "auto"         # Desktop Voice Chat live STT: auto | on (also dictation) | off
+  endpoint_ms: 600              # Desktop Voice Chat end-of-turn hold for a finished-sounding turn
+  endpoint_max_ms: 1400         # ...and for one that trails off
 ```
 
-Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. See [Voice Mode](https://hermesagent.com/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior.
+Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. Set `concise_responses: false` when dictation should behave like typed input, without the short spoken-reply guidance Hermes adds on turns whose reply is heard (CLI/TUI/Desktop voice, messaging chats in `/voice` mode). `voice.instructions` holds your own words for every voice conversation (spoken turns and the GPT-Live persona). This does not change transcription language, TTS, tools, or persisted conversation history. See [Voice Mode](https://hermesagent.com/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior.
 
 For gateway chats with no explicit per-chat `/voice` mode, `voice.auto_tts_mode`
 controls which replies receive audio when `voice.auto_tts` is enabled. The
@@ -7582,7 +7596,7 @@ Every auxiliary task defaults to `auto` — meaning Hermes tries your main model
 | **Approval** | For `approval_mode: smart` — a fast/cheap model (haiku, flash, gpt-5-mini) decides whether to auto-approve low-risk commands. Expensive models here are waste. |
 | **Review** | The `/review` reviewer subagent. `auto` uses the main model; pin a different (often stronger) model for reviews. See [Review model](https://hermesagent.com/docs/user-guide/features/delegation#review-model). |
 | **MCP** | MCP tool routing. Usually fine at `auto`. |
-| **Voice Chat** | Spoken voice-chat replies. Unset model and effort follow the live session; optionally select a faster model or explicit effort. GPT-Live voice chat ignores this slot. See [Voice chat model](https://hermesagent.com/docs/user-guide/features/voice-mode#voice-chat-model). |
+| **Voice Chat** | Spoken voice-chat replies. Point it at a faster model than your main one; reasoning is off on voice turns by default (`""` inherits the session's thinking, which keeps Anthropic's cache shared with typed turns). GPT-Live, Grok and Gemini live voice never use this model, but their task delegations take its reasoning effort. See [Voice chat model](https://hermesagent.com/docs/user-guide/features/voice-mode#voice-chat-model). |
 | **Triage Specifier** | Routes the Kanban triage specifier (`hermes kanban specify`) that expands a rough one-liner into a concrete spec. A cheap, capable model works well. |
 | **Kanban Decomposer** | Routes Kanban task decomposition — splits a triage task into a graph of child tasks for specialist agents. |
 | **Profile Describer** | Routes agent-description generation (`hermes profile describe --auto` / the dashboard auto-generate button). Short, cheap call. |
@@ -10039,7 +10053,7 @@ This page covers option 1. The container stores all user data (config, API keys,
 
 The workflow builds and tests amd64 and arm64 images. Stable publication uses
 the tested image archives rather than rebuilding them. Only the full release
-promotion moves `stable` and `latest`; a main push does not advance those tags.
+promotion moves `stable` and `latest`; a main push does not advance those tags, and neither does a pull-request preview (`vX.Y.Z-prN-<sha7>` or `…-desktop`), which is built for maintainers, is not a release and may be deleted.
 
 The image's Python environment follows `pyproject.toml` and `uv.lock` (currently
 Python 3.14). Its curated extras are not the native desktop bundle's
@@ -13749,8 +13763,8 @@ hermes skills check                               # Check installed hub skills f
 hermes skills update                              # Reinstall hub skills with upstream changes when needed
 hermes skills audit                               # Re-scan all hub skills for security
 hermes skills uninstall k8s                       # Remove a hub skill
-hermes skills reset google-workspace              # Un-stick a bundled skill from "user-modified" (see below)
-hermes skills reset google-workspace --restore    # Also restore the bundled version, deleting your local edits
+hermes skills reset himalaya              # Un-stick a bundled skill from "user-modified" (see below)
+hermes skills reset himalaya --restore    # Also restore the bundled version, deleting your local edits
 hermes skills publish skills/my-skill --to github --repo owner/repo
 hermes skills snapshot export setup.json          # Export skill config
 hermes skills tap add myorg/skills-repo           # Add a custom GitHub source
@@ -14099,21 +14113,21 @@ The protection is good, but it has one sharp edge. If you edit a bundled skill a
 ```bash
 # Safe: clears the manifest entry for this skill. Your current copy is preserved,
 # but the next sync re-baselines against it so future updates work normally.
-hermes skills reset google-workspace
+hermes skills reset himalaya
 
 # Full restore: also deletes your local copy and re-copies the current bundled
 # version. Use this when you want the pristine upstream skill back.
-hermes skills reset google-workspace --restore
+hermes skills reset himalaya --restore
 
 # Non-interactive (e.g. in scripts or TUI mode) — skip the --restore confirmation.
-hermes skills reset google-workspace --restore --yes
+hermes skills reset himalaya --restore --yes
 ```
 
 The same command works in chat as a slash command:
 
 ```text
-/skills reset google-workspace
-/skills reset google-workspace --restore
+/skills reset himalaya
+/skills reset himalaya --restore
 ```
 
 **Note — Agents**
@@ -14131,7 +14145,7 @@ All the same commands work with `/skills`:
 /skills install openai/skills/skill-creator --force
 /skills check
 /skills update
-/skills reset google-workspace
+/skills reset himalaya
 /skills list
 ```
 
@@ -22732,7 +22746,7 @@ What you'll see:
 
 1. **Goal accepted** — `⊙ Goal set (20-turn budget): <your goal>`
 2. **Turn 1 runs** — Hermes starts working as if you'd sent the goal as a normal message.
-3. **Judge runs** — after the turn, the judge model decides `done`, `continue`, or `blocked`.
+3. **Judge runs** — after the turn, the judge model decides `done`, `continue`, `needs_user`, or `blocked`.
 4. **Loop fires if needed** — if `continue`, you'll see `↻ Continuing toward goal (1/20): <judge's reason>` and Hermes takes the next step automatically.
 5. **Terminates** — eventually you see either `✓ Goal achieved: <reason>` or `⏸ Goal paused — N/20 turns used`.
 
@@ -22829,7 +22843,7 @@ A completion contract makes the judge stricter, but the judge is still an LLM re
 How it works, each turn:
 
 1. **Gates run before the judge.** If any gate fails, the judge is *not called* — a red gate is deterministic evidence the goal isn't done. The gate's exit code and output tail (last ~3 KB) become the continuation prompt, so the agent iterates against the actual failure instead of a vibe.
-2. **All gates pass → normal judging.** The LLM judge then decides done/blocked/continue/wait exactly as before.
+2. **All gates pass → normal judging.** The LLM judge then decides done/blocked/needs_user/continue/wait exactly as before.
 3. **Every boundary re-runs a failed gate.** The command executes against the current inputs each time; a stale result is never replayed, so a gate whose input you just repaired passes on the next boundary. The retry cap bounds a genuinely stuck red suite.
 4. **Retries are bounded.** Each gate defaults to 3 retries and a 5-minute timeout. When a gate exhausts its retries the goal auto-pauses (like the turn budget) with a message telling you to fix it manually, remove the gate, or `/goal resume`.
 
@@ -22889,9 +22903,14 @@ After every turn, Hermes calls an auxiliary model with:
 
 - The standing goal text
 - The agent's most recent final response (last ~4 KB of text)
-- A system prompt telling the judge to reply with strict one-line JSON: `{"verdict": "done" | "blocked" | "continue" | "wait", "reason": "<one-sentence rationale>"}` (wait verdicts add `wait_on_session` / `wait_on_pid` / `wait_for_seconds`; the legacy `{"done": <bool>, "reason": "..."}` shape is still accepted)
+- A system prompt telling the judge to reply with strict one-line JSON: `{"verdict": "done" | "blocked" | "needs_user" | "continue" | "wait", "reason": "<one-sentence rationale>"}` (wait verdicts add `wait_on_session` / `wait_on_pid` / `wait_for_seconds`; the legacy `{"done": <bool>, "reason": "..."}` shape is still accepted)
 
-The judge is deliberately conservative: it marks a goal `done` only when the response **explicitly** confirms the goal is complete, when the final deliverable is clearly produced. A goal the agent explains is **unachievable** (impossible, out of scope, needs user input) gets a `blocked` verdict instead — never `done`: the goal **pauses** with the judge's reason (`🚫 Goal judged unachievable — paused`), so you can re-scope it with `/goal <text>` or override with `/goal resume` rather than burning budget or having an impossible task waved through as complete.
+The judge is deliberately conservative: it marks a goal `done` only when the response **explicitly** confirms the goal is complete, when the final deliverable is clearly produced. When the agent can't go on, the judge says why, and the goal **pauses** instead of burning budget or being waved through as complete:
+
+- **`needs_user`** — the agent is waiting on something only you can do or answer (sign in over VNC, paste a key, pick an option). The goal pauses with `⏸ Goal waiting on you`, and the status line reads `⏸ Goal (waiting on you — resumes when you reply that it is done, or /goal resume, N/M turns — <blocker>)`. Each reply you send afterwards gets one judge call asking whether the blocker is cleared. In the classic CLI the goal also checks on its own about 2, 5 and 10 minutes later: each check is one short goal turn (`⟳ Checking whether the blocker is cleared (1/3)…`) in which the agent tests the blocker with its tools (say, tries the sign-in) and takes no other action, and the judge reads its report. Those turns count against the goal's turn budget, and one that fails or is interrupted counts as a check that didn't find the blocker cleared. When a check finds the blocker cleared you see `▶ Blocker cleared, resuming the goal.` and the goal carries on with its turn budget where it left off. After three automatic checks that don't find it cleared, it stops checking and holds until `/goal resume` (the status line switches to `/goal resume to continue`). In the classic CLI only those timed check turns count toward the three; in the TUI, Desktop and messaging platforms, which have no timed checks, each reply's check counts instead.
+- **`blocked`** — the goal is **unachievable** as stated (impossible, out of scope). It pauses with `🚫 Goal judged unachievable — paused` and stays paused until you `/goal resume` or replace it with `/goal <text>`: replying never restarts it.
+
+Pausing with `/goal pause` (or Ctrl+C) also holds until `/goal resume`.
 
 ### Fail-open semantics
 
@@ -26089,7 +26108,7 @@ Disabling Xet avoids authentication failures from Xet's separate CAS hosts when 
 
 ## CLI Voice Mode
 
-Voice mode is available in both the **classic CLI** (`hermes chat`) and the **TUI** (`hermes --tui`). Behavior is identical across both — same slash commands, same VAD silence detection, same streaming TTS, same hallucination filter. The TUI additionally forwards crash-forensic logs to `~/.hermes/logs/` so push-to-talk failures on exotic audio backends can be reported with a full stack trace rather than disappearing silently.
+Voice mode is available in both the **classic CLI** (`hermes chat`) and the **TUI** (`hermes --tui`). Behavior is identical across both — same slash commands, same VAD silence detection, same hallucination filter. A TUI attached to the shared gateway reads a reply aloud once it has finished (the classic CLI starts speaking on its first sentence); `/voice on` turns that on when `voice.auto_tts` is set, `/voice tts` toggles it, and the record key cuts a reply being read. The TUI additionally forwards crash-forensic logs to `~/.hermes/logs/` so push-to-talk failures on exotic audio backends can be reported with a full stack trace rather than disappearing silently.
 
 ### Quick Start
 
@@ -26124,6 +26143,50 @@ This loop continues until you press **Ctrl+B** during recording (exits continuou
 
 **Tip**
 The record key is configurable via `voice.record_key` in `~/.hermes/config.yaml` (default: `ctrl+b`).
+
+### Grok Voice in the CLI
+
+With `voice.voice_chat_mode: grok-live`, `/voice on` in the classic CLI (`hermes chat`) opens a live call with xAI's Grok Voice instead of push-to-talk: the same engine, persona and hand-off tools as the [Desktop live engines](#desktop-live-voice-engines-gpt-live-grok-voice-gemini-live-elevenlabs-realtime). Grok answers small talk, general knowledge and arithmetic at once; anything that needs tools, your files or current information becomes a normal Hermes turn in the open session (with its tools, approvals and memory), and Hermes' answer is spoken word for word. Your words (`🎙`) and what the voice says (`🔊`) are printed as they happen.
+
+```yaml
+voice:
+  voice_chat_mode: grok-live   # auto stays on push-to-talk in the CLI
+  grok_live:
+    voice: ara                 # ara | eve | rex | sal | leo
+    full_duplex: false         # true = mic stays hot while it speaks (wear headphones)
+    idle_pause_seconds: 120    # pause listening after this much silence (0 = never)
+```
+
+It needs an xAI credential (`XAI_API_KEY`, `hermes auth add xai`, or `voice.grok_live.api_key`) and the `voice` extra (sounddevice, numpy, websockets). Listening is continuous: **Ctrl+B** pauses and resumes it (and cuts the voice off mid-sentence), Ctrl+C on an idle call ends it, and saying a stop phrase ends the voice chat. A call that cannot connect (no credential, a refused key) says why and falls back to push-to-talk. `auto` keeps the CLI on push-to-talk so an upgrade never starts a metered live call; the TUI (`hermes --tui`) keeps push-to-talk.
+
+### Response guidance
+
+When your reply will be heard rather than read, Hermes adds a short note to that one message telling the model to answer the way it would out loud: one to three short sentences, no markdown, lists, tables or code blocks, each number said once in one unit system, no URLs read aloud ("the details are in the chat" for long content), no announcement of what it is about to do (the spoken acknowledgement already covers the wait), and a reply that starts with the answer. It applies to:
+
+- a spoken turn in the CLI, the TUI or a Desktop voice conversation;
+- a messaging chat whose reply goes out as audio (`/voice tts`, `/voice on` for a voice message, or `voice.auto_tts` when the chat has no `/voice` mode).
+
+Typed turns and text-only chats are unchanged. The note rides the user message, never the system prompt, so the prompt cache is unaffected. To make dictation behave like typed input, turn the note off:
+
+```yaml
+voice:
+  concise_responses: false
+```
+
+This does not change speech recognition, language hints, editable transcription, TTS, tool use, the `auxiliary.voice_chat` model route, or conversation history.
+
+In a Desktop voice conversation, if the model goes quiet before saying anything (a tool starts, or about 0.7 seconds pass), Hermes says one short line itself ("Checking that now.", "Working on it." or "One moment.") so you know it heard you. The lines are synthesized with your TTS voice when the conversation starts (and again after a TTS provider or voice change), so the line plays the moment it is due instead of waiting on synthesis. It does this at most once per turn and never after the model has started talking. After that line, a tool that keeps running for more than 4 seconds with no reply yet gets a short progress line for what it is doing ("Searching the web.", "Reading that page.", "Running a command.", "Still working on it."), at most one every 10 seconds; talking over it cuts it like any reply. A long answer is not read out whole: Voice Chat speaks about the first 60 words (of a list, the intro and the first item; of a table or code, the intro) and then says "The full answer is in the chat."; the live engines do the same and let the voice close it in a sentence or two ("there are three more; the full comparison is in the chat"). Speaking while a turn is still running does not throw that work away: a side question ("what's twelve squared?") or "how's it going?" is handed to the running turn as a note, and the agent answers it in one short sentence and carries on. Only a cancel ("stop", "cancel that", "never mind") interrupts the turn. The agent runtime's own status lines ("Operation interrupted: …") are never read aloud. When speech fails (for example the TTS provider rejects your key), the voice strip says so ("Can't speak replies: ElevenLabs rejected the key.") and the reply stays in the chat as text.
+
+### Voice instructions
+
+Tell Hermes how to talk with you in every voice conversation, in your own words. They go with each spoken turn (after the response guidance above, so they win where they differ) and are added to the live persona of every live engine (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime). Typed messages never see them.
+
+```yaml
+voice:
+  instructions: "I speak English, sometimes Indonesian. Always reply in English."
+```
+
+Use them for the language to answer in, how much detail you want read aloud, or how to pronounce names. `voice.instructions` still applies with `concise_responses: false`. `voice.gpt_live.instructions`, `voice.grok_live.instructions`, `voice.gemini_live.instructions` and `voice.elevenlabs_live.instructions` stay as per-engine additions. In the Desktop app both settings are under **Settings → Voice → Conversation**.
 
 ### Silence Detection
 
@@ -26163,6 +26226,8 @@ stt:
 
 Live transcription covers CLI and TUI voice mode and Desktop dictation. Local whisper, Groq, Mistral and DeepInfra keep using the file path. If a live session can't open, or fails mid-recording, Hermes transcribes the recording as usual, so turning this on never loses a take.
 
+**Desktop Voice Chat** streams on its own, without `stt.streaming`: `voice.streaming_stt` (default `auto`) streams each spoken turn whenever the STT provider above has a live wire and credentials, so the transcript is ready about when you stop talking. `on` also streams dictation; `off` sends Voice Chat back to the recorded-clip path. While streaming, the end-of-turn hold follows the live transcript: `voice.endpoint_ms` (default `600`) once what you said reads as finished (sentence punctuation, a question or a command), up to `voice.endpoint_max_ms` (default `1400`) while it trails off ("and", "um", "the", or a bare "stop"). A `voice.silence_duration` you changed still sets a fixed hold. A spoken stop phrase ends the chat only when nothing follows it: "Stop. Actually, what time is it in Tokyo?" interrupts the reply and asks the new question.
+
 ### Streaming TTS
 
 When TTS is enabled, the agent speaks its reply **sentence-by-sentence** as it generates text — you don't wait for the full response. This works with **every TTS provider**:
@@ -26182,7 +26247,7 @@ When Hermes Desktop is connected to a **remote machine**, audio does not need to
 
 There is nothing to configure on the client: the agent you're talking to is the single source of truth for providers and keys, exactly as if the machine had done the work itself. Keys are held in the desktop's memory for the session only — never written to disk on the client.
 
-Providers that can only run on the machine (local whisper, `edge` TTS, command providers, plugins) automatically fall back to the relay path (`/api/audio/transcribe` and the speech WebSocket), as does any older backend without the endpoint. The Webapp (the desktop UI in a browser) always relays: a browser tab cannot call a provider that does not allow cross-origin requests (such as Nous-managed audio), and its keys stay on the host. To force the relay for every provider, set:
+Providers that can only run on the machine (local whisper, `edge` TTS, command providers, plugins) automatically fall back to the relay path (`/api/audio/transcribe` and the speech WebSocket), as does any older backend without the endpoint. The Webapp (the desktop UI in a browser) always relays: a browser tab cannot call a provider that does not allow cross-origin requests (such as Nous-managed audio), and its keys stay on the host. To force the relay for every provider, turn off **Settings → Voice → Conversation → Call Voice Providers Directly**, or set:
 
 ```yaml
 voice:
@@ -26191,23 +26256,66 @@ voice:
 
 Client-direct wire support: OpenAI (incl. Nous-managed audio), Groq, Mistral, and DeepInfra via the OpenAI-compatible shapes, xAI Grok STT, and ElevenLabs STT + TTS. xAI configured through OAuth stays on the relay (the OAuth bearer refreshes server-side).
 
-### Desktop: GPT-Live voice chat mode (full duplex, delegates to Hermes)
+### Desktop: live voice engines (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime)
 
-The chained loop above is one of two voice chat modes in the desktop app. The other replaces the whole STT → turn → TTS chain with **one full-duplex voice model**, OpenAI's `gpt-live-1`: it listens while it speaks, handles interruptions, backchannels and background noise itself, and has **no tools of its own**. Whenever you ask for real work it *delegates* to Hermes, which answers as usual — with whatever model and provider the session has selected, the full toolset, memory and approvals — and the voice paraphrases the answer aloud.
+The chained loop above is one way to wire the desktop voice chat. The others replace the whole STT → turn → TTS chain with **one full-duplex speech-to-speech model** — the "mouth" — while Hermes stays the "brain". The live model listens while it speaks, handles interruptions and background noise itself, stays quiet while you talk (no "mm-hmm"s, and a pause mid-sentence is not the end of your request), and answers what it can on its own: greetings and small talk, general knowledge, arithmetic, follow-ups about what was already said, and "how far along are you?" (from the task's progress, without starting another task). Anything that needs tools, your files, accounts, apps or memory, current information (news, weather, prices) or starting and steering work is *delegated* to Hermes, which answers as usual — with whatever model and provider the session has selected, the full toolset, memory and approvals.
+
+| Engine | `voice_chat_mode` | Needs | How Hermes' answer is spoken |
+|---|---|---|---|
+| OpenAI GPT-Live (`gpt-live-1`, WebRTC) | `gpt-live` | a ChatGPT sign-in (`hermes auth add openai-codex`) and/or an OpenAI API key (`OPENAI_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` / `voice.gpt_live.api_key`) | said by the voice, which is told to keep Hermes' wording, names and numbers; the plan's voice allowance on ChatGPT, $0.05 per minute on a key |
+| xAI Grok Voice (`wss://api.x.ai/v1/realtime`) | `grok-live` | a SuperGrok / X Premium+ sign-in (`hermes auth add xai-oauth`), `XAI_API_KEY`, or `voice.grok_live.api_key` | spoken word for word as it streams |
+| Google Gemini Live (constrained WebSocket) | `gemini-live` | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `voice.gemini_live.api_key` | paraphrased by the voice |
+| ElevenLabs Realtime (`wss://api.elevenlabs.io/v1/convai/realtime`, OpenAI Realtime protocol) | `elevenlabs-live` | `ELEVENLABS_API_KEY` (the key ElevenLabs TTS/STT use) or `voice.elevenlabs_live.api_key` | the voice is asked to say each sentence word for word; $0.08 per minute plus model tokens, paid from the ElevenLabs plan's credits; a call ends at ElevenLabs' 10-minute session cap and the notice offers **Call again** |
 
 ```yaml
 voice:
-  voice_chat_mode: gpt-live     # chained (default) | gpt-live
+  voice_chat_mode: auto         # auto (new installs) | chained | gpt-live | grok-live | gemini-live | elevenlabs-live
+  greeting: true                # the voice says "Hey, what can I do?" when a call connects
   gpt_live:
-    voice: marin                # marin, cedar, quartz, ripple, vesper, willow, stone, gleam, meridian, …
+    auth: auto                  # auto (ChatGPT sign-in first, then the API key) | subscription | api_key
+    model: gpt-live-1           # on a ChatGPT sign-in the call runs as gpt-live-1-codex
+    voice: cedar                # cedar, marin, quartz, ripple, vesper, willow, stone, gleam, meridian, …
     instructions: ""            # optional extra persona sentences (tone, pace, language)
+  grok_live:
+    auth: auto                  # auto (SuperGrok / X Premium+ sign-in first, then the API key) | subscription | api_key
+    model: grok-voice-latest
+    voice: ara                  # ara, eve, rex, sal, leo
+    instructions: ""
+  gemini_live:
+    model: gemini-3.8-live      # any bidiGenerateContent model your key lists
+    voice: Kore                 # Kore, Laomedeia, Puck, Charon, Aoede, …
+    instructions: ""
+    google_search: false        # let Gemini ground answers itself instead of asking Hermes
+    turn_detection: balanced    # patient | balanced | snappy
+  elevenlabs_live:
+    model: eleven_realtime_v1_mini  # eleven_realtime_v1_mini (fastest) | eleven_realtime_v1_max (reasons first)
+    voice: brian                # an ElevenLabs Realtime voice name
+    instructions: ""
 ```
 
-Requirements: an OpenAI API key (`OPENAI_API_KEY`, `VOICE_TOOLS_OPENAI_KEY`, or `voice.gpt_live.api_key`). The voice layer is billed by OpenAI at **$0.05 per minute of session time** (idle time counts); the Hermes turn is billed on its own provider as always. The mode is also in Settings → Voice → *Voice Chat Mode*.
+`auto` mounts the first engine whose key resolves **for the profile you are talking to**, in the order GPT-Live, Grok Voice, Gemini Live, and falls back to chained when none does. ElevenLabs Realtime is never picked by `auto` (many profiles hold an ElevenLabs key for speech alone); select it explicitly. New installs default to `auto`; an existing config that never picked an engine is pinned to `chained` on upgrade, so nothing starts billing a live voice model unasked. The composer's voice menu lists every engine with the one `auto` would pick, and greys out the ones without a key; Settings → Voice → *Voice Chat Mode* is the same switch. An engine selected explicitly without its key falls back to chained with a notice. A key being present is not proof the vendor accepts it: when `auto`'s engine refuses the session (a rejected key, an account without access, a vendor outage), that call moves on to the next engine with a key, then to chained, and one notice says which engine it used and why. An engine you chose explicitly is never swapped: its failure is reported with the vendor's reason.
 
-How it works: pressing the voice button opens a WebRTC session from the desktop to GPT-Live; the desktop only ever receives a session id and an SDP answer — the key stays on the machine, which performs the session creation (`POST /api/audio/voice-live/session`). Each `session.delegation.created` becomes a normal turn on the open chat (the bubble shows what you said; the recent spoken exchange rides the model input as a per-turn note, never the system prompt, so the reply is speakable prose). Tool activity is fed to the voice as quiet context ("Hermes is working: terminal") so it can tell you what is happening if you ask; the final answer is streamed back sentence by sentence. Saying the stop phrase ends the conversation. If `gpt-live` is selected but no key resolves, the button falls back to the chained mode with a notice.
+None of the live engines is served by a Nous subscription: each runs on your own OpenAI, xAI, Google or ElevenLabs account. The chained loop works with Nous alone (Nous-managed speech-to-text and text-to-speech). In the voice menu, an engine without a credential has a row that opens **Settings → Providers → API keys** on that vendor's key, and GPT-Live and Grok Voice also get a sign-in row.
 
-Not supported in this mode: the Nous-managed audio proxy (direct key only), the CLI/TUI (`/voice` keeps the chained loop), and the `tts` tool (it keeps using `tts.provider`).
+#### Subscription or API key
+
+GPT-Live and Grok Voice run on either a consumer subscription sign-in (ChatGPT for GPT-Live; SuperGrok / X Premium+ through `hermes auth add xai-oauth` for Grok Voice) or your own API key. `voice.gpt_live.auth` and `voice.grok_live.auth` choose, per engine:
+
+| `auth` | Uses | When the plan refuses the call or its voice allowance is used up |
+|---|---|---|
+| `auto` (default) | the sign-in first, then the API key | the call moves to the API key (billed per minute) and a notice says so |
+| `subscription` | the sign-in only | the call does not start; the notice offers **Use <vendor> API key**, which switches the engine to `api_key` |
+| `api_key` | the API key only (`voice.<engine>.api_key`, else the env/Keys-page key) | the vendor's error |
+
+In the Desktop app, **Settings → Voice → Conversation** shows, under the engine picker, each live engine's sign-in and key (connected or not, with **Sign in** and **Add API key** buttons), the choice above, and which credential the next call will use. The status route reports the same per engine (`auth`, `credentials.subscription`, `credentials.api_key`, `source`), never the credentials. Gemini Live has no subscription option: no Google plan covers the Live API (the Google AI plan in other apps is a text-models-only pilot), so it always needs a Gemini API key. ElevenLabs Realtime likewise runs only on an ElevenLabs API key, billed to that plan's credits.
+
+**Update Desktop and Hermes together.** The voice engines, the per-engine sign-in and key rows and the `auth` choice are served by the Hermes backend the app talks to, local or remote. A backend older than the app shows no account rows under the engine picker and cannot start an engine it does not know yet (such as ElevenLabs Realtime); run `hermes update` on that machine.
+
+How it works: the vendor key never leaves the machine. For GPT-Live the machine exchanges the desktop's WebRTC offer for the session (`POST /api/audio/voice-live/session`); for Grok Voice, Gemini Live and ElevenLabs Realtime it mints a short-lived token with the persona and the hand-off tools (`ask_hermes`, `steer_hermes`, `cancel_hermes`) locked in, and the desktop dials the vendor with that token. The token fetch is prewarmed when you hover the voice button, so a call starts without waiting on it. Each delegation becomes a normal turn on the open chat (the bubble shows what you said; the recent spoken exchange rides the model input as a per-turn note, never the system prompt, so the reply is speakable prose); `steer_hermes` redirects the turn already running. The voice acknowledges a hand-off by restating it in a few words ("I'll grab the top three stories from Hacker News.") and stays conversational while Hermes works: it answers side questions and small talk itself without touching the running task, and confirms a change or a cancel out loud. Tool activity is fed to the voice as quiet context so it can tell you what is happening if you ask; a task that runs 12 seconds with nobody speaking gets one short spoken progress line from that context, then at most one every 20 seconds, never while you talk. The answer is streamed back sentence by sentence, but never over you: while you are talking, or the voice is answering something you just asked, the rest of the answer waits for a quiet moment (and is dropped if you have since asked for something new). Hanging up does not stop a delegated turn: it finishes in the chat. When the turn stops to ask you something (a clarify question) or for permission (a command, folder or site approval), every Desktop voice chat, live or chained, asks it out loud once ("Which table should I book? Your options: 1, 7 pm; 2, 8 pm." / "Hermes wants to run …. Should it go ahead? Say yes or no.") and your next words answer it: a choice by name or position ("the second one", "option 3", "the last"), or "yes / go ahead" and "no / don't" for an approval. The card on screen keeps working as usual. Saying the stop phrase ends the conversation.
+
+GPT-Live on a ChatGPT subscription: with no OpenAI key, GPT-Live runs on the profile's ChatGPT sign-in (the same one ChatGPT models use) as `gpt-live-1-codex`, dialed through ChatGPT's own voice-call endpoint, and the voice menu's "Sign in with ChatGPT" row starts that sign-in. With `auth: auto` the sign-in is used even when an OpenAI key exists; the key takes over only when ChatGPT refuses the call or the plan's weekly voice allowance is spent (ChatGPT answers 429 "Voice is unavailable until usage resets…"). That endpoint has its own voice catalog (`sol`, `arbor`, `breeze`, `cove`, `ember`, `juniper`, `maple`, `spruce`, `vale`); an API-only `voice.gpt_live.voice` such as `cedar` is left out and ChatGPT's default voice speaks. The status route reports which credential is in use (`source`: `voice.gpt_live.api_key`, `OpenAI API key` or `ChatGPT subscription`).
+
+Not supported in these modes: the Nous-managed audio proxy (direct keys or the ChatGPT sign-in only), the CLI/TUI (`/voice` keeps the chained loop), and the `tts` tool (it keeps using `tts.provider`).
 
 ### Voice chat model
 
@@ -26218,14 +26326,16 @@ auxiliary:
   voice_chat:
     provider: openrouter          # "auto" = the session's model (default)
     model: google/gemini-3-flash-preview   # empty with a provider = that provider's fast model
-    reasoning_effort: ""          # default: inherit the live session's thinking
+    reasoning_effort: none        # default: reasoning off on voice turns ("" = the session's)
 ```
 
-An unset or empty voice effort inherits the live session's thinking, even when a separate voice model is selected. Set `low` or `none` only to opt into a different effort: changing thinking settings can split Anthropic's message cache between voice and typed turns. An explicitly disabled route that cannot switch reasoning off gets its lowest accepted level instead, and a route that rejects the disable at runtime is remembered for the next voice turn. Existing saved `none` values remain explicit; remove the value or set `""` to inherit.
+Reasoning is off on voice turns by default, also when the slot is left on `auto` and the session's model answers: a fast spoken reply matters more than a thought-through one. A model that cannot switch reasoning off (gpt-6-astra, mandatory-thinking Claude, routes whose catalog marks it mandatory) gets its lowest accepted level instead, and a route that rejects the disable at runtime is remembered for the next voice turn. When GPT-Live, Grok Voice or Gemini Live hands a task to Hermes, that delegation runs with the same effort on the session's own model (never the voice chat model). The next typed turn sends the session's effort again.
+
+The cost: on native Anthropic, voice and typed turns with different thinking settings use different message-cache namespaces, so each switch rewrites the conversation prefix. Set any level, or `""` to inherit the session's thinking on voice turns and delegations (one cache namespace, slower replies).
 
 It applies to every chained voice turn: CLI and TUI voice mode, the Desktop voice conversation, and voice notes on messaging platforms. The voice turn has the full toolset; only the model answering it changes. The next typed message goes back to the session's model, and so do memory and skill reviews after the turn. Usage is recorded under the `voice_chat` task, so the session keeps the model you picked as its own.
 
-The voice model never forces a compaction: when the conversation is already larger than its context window, that turn runs on the session's model and a one-time notice says so. GPT-Live voice chat ignores this slot, because there the voice layer already is the fast model and delegates real work to the session's model.
+The voice model never forces a compaction: when the conversation is already larger than its context window, that turn runs on the session's model and a one-time notice says so. The live voice engines ignore this slot, because there the voice layer already is the fast model and delegates real work to the session's model.
 
 ### Barge-in
 
@@ -26428,6 +26538,21 @@ When the bot joins a voice channel, it:
 4. **Processes** through the full agent pipeline (session, tools, memory)
 5. **Speaks** the reply back in the voice channel via TTS
 
+### Grok Voice in voice channels
+
+With `voice.grok_live.discord: true`, `/voice join` puts Grok Voice in the call instead of the record → STT → agent → TTS loop: it converses in the channel and hands real work to Hermes as turns in the bound text channel's session, then says Hermes' answer. The join reply names the pipeline that engaged, and a call that loses Grok Voice for good falls back to classic transcription with a note in the text channel.
+
+```yaml
+voice:
+  grok_live:
+    discord: true
+    require_wake_name: auto      # auto: with 2+ people in the call, start or end with a wake name
+    wake_names: []               # extra names; the bot's own name and "Hermes" always count
+    discord_text_mirror: false   # true: also post Hermes' answers to the text channel
+```
+
+With two or more people in the channel, only an utterance that starts or ends with a wake name ("Hermes, check the build") can start work, so a side conversation never does. Hand-offs are voice-only by default (no `[Voice]` echo, no tool-progress bubbles in the text channel); the session history keeps the full text either way. The voice needs the voice mixer, which is installed for the call automatically, and an xAI credential on the gateway host.
+
 ### Text Channel Integration
 
 When the bot is in a voice channel:
@@ -26463,9 +26588,16 @@ voice:
   max_recording_seconds: 120       # Maximum recording length
   auto_tts: false                  # Enable automatic spoken replies in gateway chats
   auto_tts_mode: "all"             # "all" (legacy default) | "voice_only"
+  concise_responses: true          # Brief, speakable replies when the reply is heard (CLI, TUI, Desktop, messaging)
+  instructions: ""                 # Your own words for every voice conversation (spoken turns + every live engine)
   beep_enabled: true               # Play record start/stop beeps
+  beep_volume: 0.3                 # Beep loudness, 0.0-1.0 (also the thinking sound's)
+  thinking_sound: true             # Soft bubble sound while the agent works
   silence_threshold: 200           # RMS level (0-32767) below which counts as silence
   silence_duration: 3.0            # Seconds of silence before auto-stop
+  streaming_stt: "auto"            # Desktop Voice Chat live STT: auto | on (also dictation) | off
+  endpoint_ms: 600                 # Desktop Voice Chat hold once the live transcript reads finished
+  endpoint_max_ms: 1400            # ...and while it trails off ("and", "um")
   stop_phrases: ["stop"]           # Saying exactly one of these ends the voice chat; [] disables
 
 # Speech-to-Text
@@ -26479,18 +26611,23 @@ stt:
                                     # transcript followed by a
                                     # "[User sent audio: <path>]" line, so the
                                     # recording stays reachable after STT succeeds
-  provider: "local"                  # "local" (free) | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra"
+  provider: "local"                  # "local" (free) | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra"; unset = autodetect
   language: "en"                     # global hint for every provider; set "" to auto-detect
   local:
     model: "base"                    # tiny, base, small, medium, large-v3, turbo
     language: ""                     # optional ISO-639-1 hint; blank = stt.language, then HERMES_LOCAL_STT_LANGUAGE, then auto-detect
   groq:
     language: ""                     # optional ISO-639-1 hint; blank = stt.language, then HERMES_LOCAL_STT_LANGUAGE, then auto-detect
+  elevenlabs:
+    model_id: "scribe_v2"            # scribe_v2 | scribe_v1
+    language_code: ""                # ISO-639-3 hint ("eng", "spa"); blank = stt.language
+    tag_audio_events: false          # mark (laughter), (applause) ... in the transcript
+    diarize: false                   # label who is speaking
   # model: "whisper-1"              # Legacy: used when provider is not set
 
 # Text-to-Speech
 tts:
-  provider: "edge"                 # "edge" (free) | "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "kittentts" | "piper"
+  provider: "edge"                 # "edge" (free) | "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "deepinfra" | "kittentts" | "piper"
   edge:
     voice: "en-US-AriaNeural"      # 322 voices, 74 languages
   elevenlabs:
@@ -26498,7 +26635,8 @@ tts:
     model_id: "eleven_multilingual_v2"   # or eleven_v3, eleven_flash_v2_5, ... (Desktop Settings → Voice accepts any model id)
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"                 # alloy, echo, fable, onyx, nova, shimmer
+    voice: ""                      # unset: marin (gpt-*-tts on OpenAI / Nous), alloy (tts-1, custom base_url)
+    instructions: "Speak warmly and conversationally, at a natural, relaxed pace."  # gpt-*-tts models only
     base_url: "https://api.openai.com/v1"  # optional: override for self-hosted or OpenAI-compatible endpoints
     # The `text_to_speech` tool accepts an optional per-call `instructions`
     # argument (tone, emotion, pacing, accent, whispering) that is forwarded
@@ -26510,6 +26648,9 @@ tts:
     ref_text: ''
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
+  deepinfra:
+    model: ""                      # blank = the first text-to-speech model DeepInfra lists
+    voice: "default"
 ```
 
 Blank provider language settings inherit the global `stt.language` value (default `"en"`) before consulting the environment. See [STT language resolution](https://hermesagent.com/docs/user-guide/configuration#speech-to-text-stt) for the auto-detection conditions and command-backend limits.
@@ -28029,7 +28170,8 @@ tts:
     model_id: "eleven_multilingual_v2"
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"              # alloy, echo, fable, onyx, nova, shimmer
+    voice: ""                   # unset: marin for gpt-*-tts on OpenAI or Nous, alloy for tts-1/tts-1-hd and a custom base_url. gpt-4o-mini-tts: marin, cedar, alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse (tts-1 has no marin/cedar)
+    instructions: "Speak warmly and conversationally, at a natural, relaxed pace."  # Delivery direction for gpt-*-tts models only; "" sends nothing
     base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
     pcm_sample_rate: 24000      # Streaming PCM rate expected from the endpoint (auto-overridden by X-Audio-Sample-Rate)
     speed: 1.0                  # 0.25 - 4.0
@@ -28125,7 +28267,7 @@ tts:
 
 The rewrite uses `auxiliary.tts_audio_tags` and defaults to your main chat model. Override that auxiliary task if you want tag insertion handled by a cheaper or faster model.
 
-**Streaming sample rate (OpenAI-compatible endpoints)**: streaming playback receives headerless raw PCM, so Hermes must know its sample rate. The official OpenAI API emits 24 kHz. A compatible server that reports its rate — the `X-Audio-Sample-Rate` response header, or `rate=` in the `Content-Type` (`audio/pcm; rate=44100`) — is honored automatically: the speaker, the temp-WAV player and the gateway audio stream all open at the reported rate once the response arrives. For servers that report nothing, set `tts.openai.pcm_sample_rate` to the endpoint's output rate (e.g. `22050` for Piper-backed servers); otherwise speech plays at the wrong speed and pitch. Invalid values log a warning and fall back to `24000`.
+**Streaming sample rate (OpenAI-compatible endpoints)**: streaming playback receives headerless raw PCM, so Hermes must know its sample rate. The official OpenAI API emits 24 kHz. A compatible server that reports its rate — the `X-Audio-Sample-Rate` response header, or `rate=` in the `Content-Type` (`audio/pcm; rate=44100`) — is honored automatically: the speaker, the temp-WAV player and the gateway audio stream all open at the reported rate once the response arrives. For servers that report nothing, set `tts.openai.pcm_sample_rate` to the endpoint's output rate (e.g. `22050` for Piper-backed servers); otherwise speech plays at the wrong speed and pitch. Invalid values log a warning and fall back to `24000`. The Desktop's client-direct speech honours the same header and key.
 
 **Language (OpenAI-compatible endpoints)**: `tts.openai.language` is forwarded to the endpoint as a `lang_code` request parameter. It is intended for OpenAI-compatible TTS servers that support `lang_code` — for example [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI), where `language: "es"` selects the Spanish phonemizer instead of the English default. Leave it unset when using the official OpenAI API, which does not accept this parameter. When unset, nothing extra is sent.
 
@@ -28264,7 +28406,7 @@ tts:
 Local engines (Piper, KittenTTS) load their model lazily, so without help the *first* spoken reply after you turn speech on pays the whole model load — and on a fresh install the voice download — as silence before the first word. Hermes treats the speech-output toggles as the signal that TTS is about to be needed:
 
 - **Desktop** — **Read replies aloud** (the composer button, or **Read replies aloud in this app** in Settings → Voice) is a desktop preference that every open Desktop window follows; turning it off also stops a reply that is being read. **Read Responses Aloud** in Settings → Voice is `voice.auto_tts` for messaging and the CLI of the agent you are editing; it migrates into the desktop toggle once, and later changes to it do not override the desktop toggle. If local storage is full or unavailable, the choice still lasts for this window; persistence across a reload remains best-effort. Turning on **Read replies aloud**, or starting a **voice conversation**, pre-loads the configured engine in the background right away. Turning both off again unloads the resident model (a Piper voice is tens of MB; KittenTTS up to ~80MB) so it isn't parked in RAM for nothing.
-- **CLI / TUI** — `/voice tts` (and `/voice on` when `voice.auto_tts` is set) do the same; `/voice off` releases. A TUI attached to the shared gateway refuses `/voice tts`, because the gateway cannot play speech in that terminal.
+- **CLI / TUI** — `/voice tts` (and `/voice on` when `voice.auto_tts` is set) do the same; `/voice off` releases. A TUI attached to the shared gateway turns speech output on for itself only: it reads each finished reply aloud through the gateway's speaker on the same machine, without a warm-up lease.
 
 Each toggle holds a *lease* on the engine; the model is only unloaded when the last lease across surfaces is released, so switching off read-aloud in one Desktop window never pulls the voice out from under a conversation running in another. The unload waits `tts.keep_warm_seconds` (default `60`) after the last release, and any toggle turning speech back on within that window keeps the loaded model, so a wake-word loop or a quickly restarted voice conversation doesn't reload the voice each time. Set it to `0` to unload immediately. For cloud providers there is no model to hold — the toggle only makes sure a lazily-installed SDK (edge-tts, ElevenLabs, Mistral) is present. Warm-up is best-effort: if the engine can't load, the toggle still succeeds and the first reply falls back to loading on demand as before.
 
@@ -28424,10 +28566,13 @@ class MyTTSProvider(TTSProvider):
         return "My Custom TTS"
 
     def is_available(self) -> bool:
-        # Return False when credentials/deps are missing — picker skips
-        # this row but the dispatcher still routes here on explicit config.
-        import os
-        return bool(os.environ.get("MY_TTS_API_KEY"))
+        # Return False when credentials/deps are missing. Read secrets with
+        # agent.secret_scope.get_secret, never os.environ: one Hermes process
+        # serves several profiles, and the picker and dispatcher call this
+        # inside the target profile's scope, where os.environ still holds
+        # the launch profile's values.
+        from agent.secret_scope import get_secret
+        return bool(get_secret("MY_TTS_API_KEY"))
 
     def synthesize(self, text, output_path, *, voice=None, model=None,
                    speed=None, format="mp3", **extra) -> str:
@@ -28711,10 +28856,13 @@ class MySTTProvider(TranscriptionProvider):
         return "My Custom STT"
 
     def is_available(self) -> bool:
-        # Return False when credentials/deps are missing — picker skips
-        # this row but the dispatcher still routes here on explicit config.
-        import os
-        return bool(os.environ.get("MY_STT_API_KEY"))
+        # Return False when credentials/deps are missing. Read secrets with
+        # agent.secret_scope.get_secret, never os.environ: one Hermes process
+        # serves several profiles, and the picker and dispatcher call this
+        # inside the target profile's scope, where os.environ still holds
+        # the launch profile's values.
+        from agent.secret_scope import get_secret
+        return bool(get_secret("MY_STT_API_KEY"))
 
     def transcribe(self, file_path, *, model=None, language=None, **extra):
         # Return the standard transcribe envelope:
@@ -28751,7 +28899,7 @@ Override these on your provider class for richer integration:
 
 - `list_models()` → list of `{id, display, languages, max_audio_seconds}` dicts.
 - `default_model()` → string returned when the user doesn't override the model.
-- `get_setup_schema()` → return `{name, badge, tag, env_vars: [{key, prompt, url}]}` to power picker rows in `hermes tools` / `hermes setup` (the picker category for STT is not yet shipped — this metadata is available to plugins for forward compatibility).
+- `get_setup_schema()` → return `{name, badge, tag, env_vars: [{key, prompt, url}]}` to power the plugin's row in the Speech-to-Text picker (`hermes tools`, and the agent's Voice settings in the desktop app). The row's readiness is your `is_available()` (after any declared `env_vars` are set), so keep it cheap and offline.
 
 See `agent/transcription_provider.py` for the full ABC including docstrings.
 
@@ -31865,8 +32013,8 @@ Discord behavior is controlled through two files: **`~/.hermes/.env`** for crede
 | Variable | Required | Default | Description |
 |----------|----------|---------|-------------|
 | `DISCORD_BOT_TOKEN` | **Yes** | — | Bot token from the [Discord Developer Portal](https://discord.com/developers/applications). |
-| `DISCORD_ALLOWED_USERS` | Conditional | — | Comma-separated Discord user IDs allowed to interact with the bot. Without this **or** `DISCORD_ALLOWED_ROLES`, the gateway denies all users unless `DISCORD_ALLOW_ALL_USERS=true`, `GATEWAY_ALLOW_ALL_USERS=true`, or `DISCORD_ALLOWED_CHANNELS` explicitly scopes guild access. Usernames also work: they are resolved to IDs when the bot connects (requires the **Server Members Intent**). Display names and server nicknames are never matched, because any member can set them. |
-| `DISCORD_ALLOWED_ROLES` | No | — | Comma-separated Discord role IDs. Any member with one of these roles is authorized — OR semantics with `DISCORD_ALLOWED_USERS`. Auto-enables the **Server Members Intent** on connect. Useful when moderation teams churn: new mods get access as soon as the role is granted, no config push needed. |
+| `DISCORD_ALLOWED_USERS` | Conditional | — | Comma-separated Discord user IDs allowed to interact with the bot. Without an allowlist or approved Hermes pairing, the gateway denies access unless `DISCORD_ALLOW_ALL_USERS=true`, `GATEWAY_ALLOW_ALL_USERS=true`, or `DISCORD_ALLOWED_CHANNELS` explicitly scopes guild access. Usernames also work: they are resolved to IDs when the bot connects (requires the **Server Members Intent**). Display names and server nicknames are never matched, because any member can set them. |
+| `DISCORD_ALLOWED_ROLES` | No | — | Comma-separated Discord role IDs. Members with an allowed role in the guild where the message or slash command originated are authorized, OR with `DISCORD_ALLOWED_USERS`. Auto-enables the **Server Members Intent** on connect. Role-based authorization in DMs requires `discord.dm_role_auth_guild` in `config.yaml`. |
 | `DISCORD_ALLOW_ALL_USERS` | No | `false` | Explicit opt-in to allow every Discord user who can reach the bot. This restores the pre-0.18 open behavior for Discord only; use only for trusted/private guilds or development. |
 | `GATEWAY_ALLOW_ALL_USERS` | No | `false` | Global allow-all opt-in for every gateway platform. Prefer the platform-specific `DISCORD_ALLOW_ALL_USERS` unless you intentionally want all connected platforms open. |
 | `DISCORD_HOME_CHANNEL` | No | — | Channel ID where the bot sends proactive messages (cron output, reminders, notifications). |
@@ -31924,7 +32072,7 @@ The existing `DISCORD_BOTS_REQUIRE_INLINE_MENTION=false` environment override is
 
 ### Config File (`config.yaml`)
 
-The `discord` section in `~/.hermes/config.yaml` mirrors the env vars above. Config.yaml settings are applied as defaults — if the equivalent env var is already set, the env var wins.
+The `discord` section in `~/.hermes/config.yaml` mirrors most env vars above and includes config-only settings such as `dm_role_auth_guild`. For bridged platform settings, an explicit key in `config.yaml` overrides an inherited process env var, while values in `~/.hermes/.env` (or the managed `.env`) still take precedence over `config.yaml`.
 
 ```yaml
 # Discord-specific settings
@@ -31948,6 +32096,7 @@ discord:
     max_dispatches: 10            # Recovery dispatch cap per reconnect
     max_attempts: 3               # Lifetime re-dispatch cap per message
   channel_prompts: {}             # Per-channel ephemeral system prompts
+  dm_role_auth_guild: ""          # Optional trusted guild ID for role authorization in DMs
   voice_channel_inactivity_timeout_seconds: 300  # Set 0 to stay in VC until explicit /voice leave
   voice_playback_timeout_seconds: 120             # Minimum playback watchdog; long clips get duration+padding
   allow_mentions:                 # What the bot is allowed to ping (safe defaults)
@@ -32538,11 +32687,11 @@ If you intentionally want a shared room conversation, leave it off — just expe
 ## Security
 
 **Warning**
-Always set `DISCORD_ALLOWED_USERS` (or `DISCORD_ALLOWED_ROLES`) to restrict who can interact with the bot. Without either, the gateway denies all users by default as a safety measure. Only authorize people you trust — authorized users have full access to the agent's capabilities, including tool use and system access.
+Use `DISCORD_ALLOWED_USERS`, `DISCORD_ALLOWED_ROLES`, or approved Hermes pairings to authorize trusted users. Without these, access is denied unless an explicit allow-all setting or a validated guild channel allowlist grants access. Only authorize people you trust; authorized users have full access to the agent's capabilities, including tool use and system access.
 
 ### Role-Based Access Control
 
-For servers where access is managed by roles instead of individual user lists (moderator teams, support staff, internal tooling), use `DISCORD_ALLOWED_ROLES` — a comma-separated list of role IDs. Any member with one of those roles is authorized.
+For servers where access is managed by roles instead of individual user lists (moderator teams, support staff, internal tooling), use `DISCORD_ALLOWED_ROLES`, a comma-separated list of role IDs. A member with an allowed role in the originating guild is authorized. DM role authorization uses the separately configured trusted guild described below.
 
 ```bash
 # ~/.hermes/.env — works alongside or instead of DISCORD_ALLOWED_USERS
@@ -32551,10 +32700,16 @@ DISCORD_ALLOWED_ROLES=987654321098765432,876543210987654321
 
 Semantics:
 
-- **OR with user allowlist.** A user is authorized if their ID is in `DISCORD_ALLOWED_USERS` **or** they have any role in `DISCORD_ALLOWED_ROLES`.
+- **OR with user allowlist.** A user is authorized if their ID is in `DISCORD_ALLOWED_USERS` **or** they have an allowed role in the guild checked for that interaction, as described below.
 - **Server Members Intent auto-enabled.** When `DISCORD_ALLOWED_ROLES` is set, the bot enables the Members intent on connect — required for Discord to send role information with member records.
 - **Role IDs, not names.** Grab them from Discord: **User Settings → Advanced → Developer Mode ON**, then right-click any role → **Copy Role ID**.
-- **DM fallback.** In DMs the role check scans mutual guilds; a user with an allowed role in any shared server is authorized in DMs too.
+- **Guild-scoped checks.** Server messages and slash commands check roles only in the guild where they originated, never in other mutual guilds.
+- **DM role authorization is opt-in.** By default, roles do not authorize DMs. Set `discord.dm_role_auth_guild` in `config.yaml` to one trusted guild ID to check the DM sender's membership and allowed roles there. Hermes does not scan other mutual guilds. Explicit user allowlist entries and approved Hermes pairings authorize independently of this setting.
+
+```yaml
+discord:
+  dm_role_auth_guild: "123456789012345678"
+```
 
 This is the preferred pattern when the moderation team churns — new moderators get access the moment the role is granted, with no `.env` edit or gateway restart.
 
@@ -34427,6 +34582,7 @@ The adapter monitors the SSE connection and automatically reconnects if:
 | Problem | Solution |
 |---------|----------|
 | **"Cannot reach signal-cli"** during setup | Ensure signal-cli daemon is running: `signal-cli --account +YOUR_NUMBER daemon --http 127.0.0.1:8080` |
+| **HTTP rejection through an SSH loopback tunnel** | Use the same explicit port for the local forward, the remote loopback listener, and Hermes' Signal HTTP URL (`SIGNAL_HTTP_URL`), for example `ssh -L 18080:127.0.0.1:18080 ...`, `daemon --http 127.0.0.1:18080` and `SIGNAL_HTTP_URL=http://127.0.0.1:18080`. signal-cli 0.14.4 validates an explicit HTTP authority port against the daemon's listener port. If the port is occupied locally, choose another port on both ends rather than overriding the Host header or widening the listener's bind address. |
 | **Messages not received** | Check that `SIGNAL_ALLOWED_USERS` includes the sender's number in E.164 format (with `+` prefix) |
 | **"signal-cli not found on PATH"** | Install signal-cli and ensure it's in your PATH, or use Docker |
 | **Connection keeps dropping** | Check signal-cli logs for errors. Ensure Java 17+ is installed. |
@@ -39351,7 +39507,11 @@ mcp_servers:
     auth: oauth
 ```
 
-On first connect, Hermes prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. Tokens are cached at `~/.hermes/mcp-tokens/<server>.json` with 0o600 perms; subsequent runs reuse them silently until refresh fails.
+On first connect, Hermes prints an authorize URL, opens your browser when possible, and waits for the OAuth callback on a local loopback port. OAuth state is cached per profile and reused across sessions.
+
+OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.hermes/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present. On Unix, JSON state files are written with mode `0600`.
+
+Hermes restores cached metadata on startup. If it is missing and stored tokens exist, Hermes attempts metadata discovery before refresh; keeping the metadata file avoids that extra discovery step and preserves the discovered token endpoint. Missing metadata does not by itself require a new login, but failed discovery or refresh can still require re-authorization.
 
 Refresh tokens are bound to the authorization server that granted them: Hermes records the discovered issuer alongside the cached tokens and, if a server's advertised authorization server ever changes (server migration, metadata edit, or hijack), the stored refresh token is dropped instead of being sent to the new issuer. The current access token keeps working until it expires, then a normal re-authorization runs against the new issuer.
 
@@ -45144,6 +45304,7 @@ voice:
   max_recording_seconds: 120
   auto_tts: false
   auto_tts_mode: "all"  # all (legacy default) | voice_only
+  concise_responses: true
   beep_enabled: true
   silence_threshold: 200
   silence_duration: 3.0
@@ -47165,6 +47326,11 @@ gh run view <run-id> --job <job-id> --log > run<run-id>-<job-id>.log   # each sl
 python scripts/run_tests_parallel.py --write-slice-weights run*.log
 ```
 
+Or let `scripts/ci/refresh_slice_weights.py <run-id> ...` download every green test job
+of those runs and do both; it also prints the measured wall of each Windows install +
+update journey job. Windows logs never become weights: the slices are Linux lanes, and a
+Windows journey that takes 15 min on its runner is skipped in seconds on Linux.
+
 Run the relevant JS workspace checks for JS changes. Native install/update
 E2E runs on disposable CI hosts, never against the developer's live app.
 See [Package management](https://hermesagent.com/docs/reference/package-management) for PM commands and runtime ownership.
@@ -48535,10 +48701,10 @@ compression:
   codex_gpt55_autoraise: true  # gpt-5.5 on Codex OAuth: raise trigger to 85% (default: true)
   codex_gpt55_autoraise_notice: true  # Show the one-time autoraise notice (default: true)
   codex_app_server_auto: native  # native|hermes|off for Codex app-server thread compaction
-  codex_responses_native: false  # Opt-in server compaction: gpt-5.6 on OpenAI/Codex; Astra on Codex OAuth
-  codex_responses_compact_threshold: null  # Server compaction trigger; only used when codex_responses_native: true
+  codex_responses_native: auto  # Official Codex subscriptions by default; false disables native compaction
+  codex_responses_compact_threshold: null  # Server trigger, used only when native compaction is active
   in_place: true             # Compact on the same session id, no rotation (default: true)
-  prepare_ahead: false       # Opt-in: prepare the next summary in the background (default: false)
+  prepare_ahead: true        # Prepare the next summary in the background (default: true)
 
 # Summarization model/provider configured under auxiliary:
 auxiliary:
@@ -48564,10 +48730,10 @@ auxiliary:
 | `codex_gpt55_autoraise` | `true` | bool | Raise the trigger to 85% for gpt-5.4/5.5/5.6 and gpt-6 Astra on the ChatGPT Codex OAuth route (see below). Set `false` to keep the global `threshold` |
 | `codex_gpt55_autoraise_notice` | `true` | bool | Show the one-time Codex gpt-5.5 autoraise notice. Set `false` to keep the 85% autoraise but suppress the banner |
 | `codex_app_server_auto` | `native` | `native`, `hermes`, `off` | Thread-compaction mode for Codex app-server sessions (see below) |
-| `codex_responses_native` | `false` | bool | Opt in to OpenAI's server-side compaction on the Responses API. Engages for gpt-5.6-family models on the direct OpenAI API or a ChatGPT Codex subscription, and `gpt-6-astra` (including its `-900k` picker alias) on official Codex OAuth (see below) |
-| `codex_responses_compact_threshold` | `null` | `null` or positive integer | Server-side compaction trigger, read **only when `codex_responses_native: true`** — it never changes when local compression fires; the local trigger is `threshold` (ratio) capped by `threshold_tokens`. `null` follows the resolved local compression trigger with an 8,192 token safety margin. A positive integer remains absolute and only clamps downward when required. Invalid values use automatic behavior. Automatic mode falls back to `200000` when no usable local trigger exists |
+| `codex_responses_native` | `auto` | `auto`, `true`, `false` | Request server-side compaction automatically on official Codex OAuth. `true` also enables other eligible Responses routes, `false` disables it. Local compression remains available as a fallback. |
+| `codex_responses_compact_threshold` | `null` | `null` or positive integer | Server-side compaction trigger, read **only when native compaction is active** — it never changes when local compression fires; the local trigger is `threshold` (ratio) capped by `threshold_tokens`. `null` follows the resolved local compression trigger with an 8,192 token safety margin. A positive integer remains absolute and only clamps downward when required. Invalid values use automatic behavior. Automatic mode falls back to `200000` when no usable local trigger exists |
 | `in_place` | `true` | bool | Compact on the same session id instead of rotating to a new one (see below) |
-| `prepare_ahead` | `false` | bool | Opt-in: near the trigger, write the next summary in the background and splice it at the next automatic compaction when it still covers the same messages (see below) |
+| `prepare_ahead` | `true` | bool | Near the trigger, write the next summary in the background and splice it at the next automatic compaction or plain `/compress` when it still covers the same messages (see below) |
 
 Cache-edge compaction is step 2 of the prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no key; see Prompt caching below). Every compaction path summarizes first and archives after. `CompactionWindowMixin._plan_compaction_window` (`agent/context_compressor_window.py`) is write-free and only sets the boundaries; `summary_view` puts the window's ORIGINAL tool results back for the summarizer (a `clarify` result keeps its filtered one-liner, which drops legacy headless notices), and `_commit_window` runs only once a summary exists: `tools.results.archive_compaction_drops` writes each removed or shortened original byte-exact to `cache/pruned/` (short and duplicate string results too) and points its stub at the file, `_offload_window_results` archives the window's whole results, and lean mode demotes stale tail results. The prepared pass (`agent/prepared_compaction.py`) summarizes `summary_view` rows and writes nothing; the splicing `compress()` archives. An aborted summary writes no archive; a failed write keeps that result whole and the compaction proceeds; on a sandboxed backend the stub names the path the sandbox reads (`tools.results._archive_stub_path`: `cache/pruned` is in `credential_files._CACHE_DIRS`, so docker bind-mounts it and modal/ssh/daytona/vercel_sandbox sync it), and only a backend that does not publish the folder (plugin, hosted scope; `_archive_backend()` is None) keeps plain stubs.
 
@@ -48727,10 +48893,11 @@ mechanism instead:
   compaction entirely (codex may still compact natively).
 
 Hermes' local transcript is never rewritten on this runtime — state.db records
-the compaction boundary while the visible transcript stays intact. All other
-routes (including Codex OAuth chat sessions) keep Hermes' summary compressor.
+the compaction boundary while the visible transcript stays intact. Codex OAuth
+chat sessions use the separate Responses mechanism below, with Hermes summaries
+as a fallback.
 
-### Native Responses compaction (gpt-5.6 and Astra on supported routes)
+### Native Responses compaction
 
 OpenAI's Responses API supports server-side compaction: when a request includes
 `context_management: [{type: "compaction", compact_threshold: N}]` and the
@@ -48741,33 +48908,34 @@ turns, standing in for the pruned history — long-horizon recall without a
 client-side summary pass, and ZDR-friendly (`store: false`, no
 `previous_response_id`).
 
-Opt in with `compression.codex_responses_native: true`. The gate is deliberately
-narrow, re-checked on every request:
+`compression.codex_responses_native` defaults to `auto`. Hermes checks the active
+route on every request, including after a model switch or fallback:
 
-- **Models:** the gpt-5.6 family, plus `gpt-6-astra` (and its `-900k` picker
-  alias) on official Codex subscription OAuth. Astra on the direct API, other
-  Astra variants and other GPT-6 models are excluded. gpt-5.1/5.2 return HTTP 500 or stall the stream when the
-  field is present (no structured rejection to downgrade on, verified live Aug 2026).
-- **Routes:** `api.openai.com` (OpenAI API key) or the ChatGPT Codex backend
-  (Codex subscription OAuth) only. xAI, plugin providers, OpenRouter, relays, and
-  local servers never see the field.
+- **Codex subscription OAuth:** Hermes requests compaction for every model,
+  including new releases and `-900k` picker aliases. This requires both the
+  `openai-codex` provider and the official `https://chatgpt.com/backend-api/codex`
+  endpoint. A proxy cannot opt into this model-independent behavior.
+- **Direct OpenAI API:** Requires `true`. Only the gpt-5.6 family is eligible. On `api.openai.com`,
+  gpt-5.1 and gpt-5.2 have returned HTTP 500 or stalled instead of explicitly
+  rejecting `context_management`.
 
-For Astra, both the resolved `openai-codex` provider and an official HTTPS
-`chatgpt.com/backend-api/codex` endpoint are required. A trusted proxy override
-does not enable Astra compaction. This uses the existing automatic
-`context_management` path and does not add `configuration_update` history.
+Existing `true` and `false` values are preserved. Older installers wrote `false`
+even when you hadn't made a choice. On an eligible chat Hermes offers a one-time
+notice. To use the new default, run `hermes config set compression.codex_responses_native auto`
+in the active profile on the gateway host. To keep Hermes summaries, leave `false`
+in place. `compression.enabled: false` disables automatic compression entirely;
+`compression.checkpoint_required: true` keeps Hermes in control of compression.
 
-Everything else about compression is unchanged: the local compressor stays
-armed as the fallback owner (the native threshold is clamped ~8K tokens below
-the local trigger so the server compacts first), and a structured provider
-rejection of the field disables native compaction for the session and retries
-the request without it. Switching the session to a non-eligible model or route
-simply stops the field from being sent — captured checkpoints are dropped from
-replay by the existing cross-issuer guard when the endpoint changes.
+Requesting compaction does not guarantee a checkpoint. If the server returns
+none, Hermes can still compress locally at the local threshold. If the server
+explicitly rejects the compaction field, Hermes disables native compaction for
+that route and retries once without it. Timeouts and 5xx errors follow normal
+retry handling. Switching to an ineligible route stops both the request field
+and checkpoint replay. Switching Codex models does not make a checkpoint from
+a different model replayable.
 
 `compression.codex_responses_compact_threshold` is consulted only while
-`codex_responses_native: true` is in effect; with native compaction off (the
-default) it is ignored and local compression triggers on `threshold` /
+native compaction is active. Otherwise local compression triggers on `threshold` /
 `threshold_tokens` alone. By default, `codex_responses_compact_threshold: null`
 derives the native threshold from the resolved local trigger. For example, a local trigger
 of 765,000 selects 756,808. Set a positive integer to preserve an absolute
@@ -48917,9 +49085,9 @@ The `_previous_summary` field on the compressor instance stores the last summary
 text for this purpose. A deterministic fallback summary is stored there too, since
 it is the handoff the transcript now carries.
 
-### Prepared compaction (opt-in)
+### Prepared compaction
 
-With `compression.prepare_ahead: true` (read at agent construction, so it takes effect on the next
+With `compression.prepare_ahead` on (the default; read at agent construction, so it takes effect on the next
 session or gateway agent rebuild), `agent/prepared_compaction.py` writes the next summary before
 the trigger fires. When the last provider-reported prompt count is within 12% of the trigger
 (`threshold_tokens`) below it, the turn loop starts one background pass, before a tool batch runs or
@@ -48929,7 +49097,7 @@ the same `_generate_summary` on a copy of the compressor and of the window's mes
 transcript, the system prompt and the prompt cache are untouched until compaction. There is one pass
 per compaction: while a summary is held, no further pass starts, however much the prompt grows.
 
-At the next automatic threshold compaction `compress()` splices the completed summary when it still
+At the next automatic threshold compaction, or a plain manual `/compress`, `compress()` splices the completed summary when it still
 covers the same messages: same session, unchanged head boundary, and the same message structure up to that boundary (role, tool call ids and
 names, tool result ids), each message vouched for by its durable `message_uid`. The text of a
 persisted message, tool arguments and tool bodies are not compared: the no-LLM prune and plugins
@@ -48954,16 +49122,33 @@ stream, and time a llama.cpp server spends reading the pass's prompt pushes the 
 as it would inline. The wait ends at the host's deadline (the compression aux timeout when there is none), on
 cancellation, or when a session boundary discards the pass, and compaction then summarizes inline.
 
+A plain manual `/compress` (no focus topic, no `here [N]`) takes the summary through the same checks and
+the same bounded wait: it was prepared for exactly this compaction. The messaging gateway compacts on a
+throwaway agent, so `_run_manual_compression_outcome` (messaging `/compress`, cache-expiry and idle
+compaction) first hands it the cached live agent's prepared state (`prepared_compaction.hand_over`), as
+hygiene does.
+
 Everything else runs inline exactly as without the flag: no candidate, a candidate or running pass
-that no longer fits, manual `/compress`, focus compaction, provider-overflow recovery, and
+that no longer fits, `/compress <focus>` (`focus_topic`), `/compress here [N]` (`compress_context` passes
+`fresh_summary` when it has a verbatim tail), provider-overflow recovery, and
 compactions where a memory provider contributes summary context (the first such compaction also stops
 further passes for that agent, since each would be thrown away). A running pass overtaken by compaction or a session
 boundary (including a rebind to another session id on `/resume` or `/branch`) is cancelled: it
-cannot publish, and its summary stream is closed rather than billed to completion. A failed pass pauses further passes but never arms the live compressor's failure cooldown. State is per compressor and in memory only, so a gateway agent
-eviction or process restart simply means the next compaction runs inline; releasing the agent (cache
-eviction, a rewind, `close()`) also cancels a running pass. A held summary therefore helps only an
-agent that lives across turns (interactive CLI, TUI/Desktop and messaging sessions); a `-q --resume`
-chain builds a new agent per run and gets no head start. Pass log lines carry `session=<id>`, and
+cannot publish, and its summary stream is closed rather than billed to completion. A failed pass pauses further passes but never arms the live compressor's failure cooldown.
+
+A completed summary survives its chat closing. When the agent is released (gateway cache or idle
+eviction, a rewind, `close()` at CLI/TUI/Desktop exit or gateway shutdown), the session ends, the user
+switches to another chat (`/resume`, `/branch`), or the compressor is rebound to another session, the summary, its window and the message fingerprints the
+splice checks are saved on the session row (`model_config` key `_prepared_compaction_summary`,
+`prepared_compaction.SAVED_SUMMARY_KEY`) through the compressor's bound store, which is the owning
+profile's. The next agent of that session (a `--resume`, a gateway rebuild after eviction) loads it
+once, deleting the row, and its next automatic compaction splices it under the rules above; a
+transcript that no longer matches (rewound, branched, edited, shorter) refuses it, checked at the
+first tool batch or compaction. `/new` and `/reset` drop the summary and delete any saved copy for
+the session they leave. A running pass is still cancelled at close. A summary no smaller than the
+window it would replace (planned when the window was smaller) never splices: the commit would refuse
+it as growing the transcript and strike the anti-thrash breaker, so that compaction summarizes its
+fresh window inline instead. Pass log lines carry `session=<id>`, and
 opt-in shared metrics count adoption and every pass and splice outcome
 (`hermes.prepared_compaction.count`, see the shared-metrics guide). Plugin context engines,
 Codex app-server sessions, native Responses compaction and micro-compaction are not prepared.
@@ -50165,6 +50350,10 @@ Plugins that load after the adapters connected (install/enable from the CLI, Des
 - **`reload-plugins` control verb** — other processes (`hermes plugins install`, `hermes serve`) ask the
   running gateway to force-rescan the requested (served) home; the answer carries `plugins`, per-plugin
   `activations` and `adapters_rewired`, so the caller can say "active now" truthfully.
+- **Updated platform plugins** — an adapter's build print carries the owning plugin's code revision (a
+  digest of its source, equal across reloads of an untouched plugin). The reload reconciles the
+  profile's platforms, so a platform plugin whose code changed gets its adapter drained and rebuilt from
+  the reloaded module (`platforms_restarted` in the answer) while every other adapter keeps running.
 - **Scope limit** — handlers only. Tools and system-prompt sections of a late plugin wait for the next
   session (prompt-cache invariant); portable MCP servers wait for `mcp.reload`. Nothing un-wires on disable.
 
@@ -53023,7 +53212,7 @@ When loaded, Hermes checks if these files exist. Missing files trigger `setup_ne
 **Tip — When to use which**
 Use `required_environment_variables` for simple API keys and tokens (strings stored in `~/.hermes/.env`). Use `required_credential_files` for OAuth token files, client secrets, service account JSON, certificates, or any credential that's a file on disk.
 
-See the `skills/productivity/google-workspace/SKILL.md` for a complete example using both.
+See the `optional-skills/productivity/google-workspace/SKILL.md` for a complete example using both.
 
 ## Skill Guidelines
 
@@ -54515,9 +54704,9 @@ Upload a debug summary to a public paste service and get a shareable URL, or (wi
 | `--no-redact` | Disable secret redaction of the logs sent with `--nous` or printed with `--local`. It has no effect on the public paste, which never carries log text. |
 | `--yes` | Skip the confirmation prompt (required when stdin is not a TTY). |
 
-**Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Hermes, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command and the dashboard **Share debug report** button upload. Public uploads go to paste.rs, falling back to dpaste.com.
+**Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Hermes, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command uploads. Public uploads go to paste.rs, falling back to dpaste.com.
 
-**Private bundle (`--nous`).** The full debug report, the system dump and the agent, gateway, GUI/dashboard and desktop logs (512 KB per file), plus the update and Desktop update hand-off logs when present, go to private Nous diagnostics storage. Secrets are redacted unless `--no-redact` is set; other personal data in the logs (names, IDs, message text) is not. The returned viewer link is only for the Nous team and auto-deletes after 14 days. `--local` prints the same bundle without uploading anything.
+**Private bundle (`--nous`).** The full debug report, the system dump and the agent, gateway, GUI/dashboard and desktop logs (512 KB per file), plus the update and Desktop update hand-off logs when present, go to private Nous diagnostics storage. Secrets are redacted unless `--no-redact` is set; other personal data in the logs (names, IDs, message text) is not. The returned viewer link is only for the Nous team and auto-deletes after 14 days. The **Debug share** button on the Desktop and dashboard System pages sends this same bundle (always redacted) for the profile you are viewing. `--local` prints the same bundle without uploading anything.
 
 ### Examples
 
@@ -54923,8 +55112,8 @@ hermes skills install https://example.com/SKILL.md --name my-skill        # Over
 hermes skills check
 hermes skills update
 hermes skills config
-hermes skills reset google-workspace
-hermes skills reset google-workspace --restore --yes
+hermes skills reset himalaya
+hermes skills reset himalaya --restore --yes
 hermes skills opt-out                  # stop future bundled-skill seeding (nothing deleted)
 hermes skills opt-out --remove --yes   # also delete UNMODIFIED bundled skills
 hermes skills opt-in --sync            # undo: remove marker and re-seed now
@@ -57020,7 +57209,7 @@ These are set automatically by the Docker terminal backend when `proxy.enabled: 
 | `DISCORD_BOT_TOKEN` | Discord bot token |
 | `DISCORD_ALLOWED_USERS` | Comma-separated Discord user IDs allowed to use the bot |
 | `DISCORD_ALLOW_ALL_USERS` | Allow any Discord user to trigger the bot (dev only). |
-| `DISCORD_ALLOWED_ROLES` | Comma-separated Discord role IDs allowed to use the bot (OR with `DISCORD_ALLOWED_USERS`). Auto-enables the Members intent. Useful when moderation teams churn — role grants propagate automatically. |
+| `DISCORD_ALLOWED_ROLES` | Comma-separated Discord role IDs allowed to use the bot in the originating guild (OR with `DISCORD_ALLOWED_USERS`). Auto-enables the Members intent. Role-based authorization in DMs is disabled unless `discord.dm_role_auth_guild` is set in `config.yaml`; user allowlist entries and approved Hermes pairings authorize independently. |
 | `DISCORD_ALLOWED_CHANNELS` | Comma-separated Discord channel IDs. When set, the bot only responds in these channels (plus DMs if allowed). Overrides `config.yaml` `discord.allowed_channels`. |
 | `DISCORD_PROXY` | Proxy URL for Discord connections — overrides `HTTPS_PROXY`. Supports `http://`, `https://`, `socks5://` |
 | `DISCORD_HOME_CHANNEL` | Default Discord channel for cron delivery |
@@ -58066,11 +58255,11 @@ Or in-session:
 | `cronjob` | `cronjob_manage` | Schedule and manage recurring tasks. |
 | `debugging` | composite (`file` + `terminal` + `web`) | Debug bundle — file, process/terminal, web extract/search. |
 | `delegation` | `delegate_task` | Spawn isolated subagent instances for parallel work. |
-| `discord` | `discord` | Core Discord text/embed/DM actions (gateway-only). Active on the `hermes-discord` toolset. |
-| `discord_admin` | `discord_admin` | Discord moderation (bans, role changes, channel management). Active on the `hermes-discord` toolset; requires the bot to hold the relevant Discord permissions. |
+| `discord` | `discord` | Core Discord text/embed/DM actions (gateway-only). Active on the `hermes-discord` toolset. Not a user switch: `hermes tools` and the Desktop/dashboard toolset lists leave it out. |
+| `discord_admin` | `discord_admin` | Discord moderation (bans, role changes, channel management). Active on the `hermes-discord` toolset; requires the bot to hold the relevant Discord permissions. Not a user switch, like `discord`. |
 | `file` | `patch`, `read_file`, `search_files`, `write_file` | File reading, writing, searching, and editing. |
 | `computer_use` | `computer_use` | Background desktop control via cua-driver — does not steal cursor/focus. Works with any tool-capable model. macOS, Windows, and Linux; requires `cua-driver` on `$PATH`. |
-| `context_engine` | (varies) | Runtime tools exposed by the active context-engine plugin (empty until a plugin populates it). |
+| `context_engine` | (varies) | Runtime tools exposed by the active context-engine plugin (empty until a plugin populates it). On whenever `context.engine` names a plugin engine; it is not a switch, so choose the engine instead (`hermes plugins`, or the agent's Memory & Context page in Desktop). |
 | `image_gen` | `image_generate` | Text-to-image generation via FAL.ai (with opt-in OpenAI / xAI backends). |
 | `video_gen` | `video_generate`, `xai_video_edit`, `xai_video_extend` | Text-to-video and image-to-video via plugin-registered backends (xAI Grok-Imagine, FAL.ai Veo 3.1 / Pixverse v6 / Kling 3.0 / Kling O3). Pass `image_url` to animate an image; omit it for text-to-video. `xai_video_edit` / `xai_video_extend` are provider-specific edit/extend tools, gated on xAI Imagine credentials. |
 | `kanban` | `kanban_attach`, `kanban_attach_url`, `kanban_attachments`, `kanban_block`, `kanban_comment`, `kanban_complete`, `kanban_create`, `kanban_heartbeat`, `kanban_link`, `kanban_list`, `kanban_request_changes`, `kanban_request_review`, `kanban_show`, `kanban_unblock` | Multi-agent coordination tools. Registered for dispatcher-spawned task workers (`HERMES_KANBAN_TASK`) and for platforms whose saved selection lists `kanban` (`hermes tools enable kanban --platform <p>`; the `all`/`*` wildcard does **not** enable it). Workers mark tasks done, request first-class review, block, heartbeat, comment, and create/link follow-up tasks; orchestrator agents additionally get board-routing tools like list/unblock. `delegate_task` children are not Kanban run owners: their schema strips/disables this toolset and runtime guards reject direct board mutations, even if parent `HERMES_KANBAN_*` env vars are present. |
@@ -58516,10 +58705,18 @@ mcp_servers:
 Behavior:
 - Hermes uses the MCP SDK's OAuth 2.1 PKCE flow (metadata discovery, client identification, token exchange, and refresh)
 - On first connect, a browser window opens for authorization
-- Tokens are persisted to `~/.hermes/mcp-tokens/<server>.json` (a named agent uses `~/.hermes/profiles/<name>/mcp-tokens/`) and reused across sessions
-- Token refresh is automatic; re-authorization only happens when refresh fails
+- OAuth state is persisted in the active agent's `$HERMES_HOME/mcp-tokens/` and reused across sessions (a named agent normally uses `~/.hermes/profiles/<name>/mcp-tokens/`)
+- Stored grants are reused and refreshed automatically when possible; a grant that can no longer be used requires re-authorization
 - Only applies to HTTP/StreamableHTTP transport (`url`-based servers)
 - Under a [multiplexed gateway](https://hermesagent.com/docs/user-guide/multi-profile-gateways), an OAuth connection is never shared across agents: each agent authenticates with its own token and opens its own connection, even when the `mcp_servers` entries are identical
+
+### Persisted OAuth state
+
+OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` directory (`~/.hermes/mcp-tokens/` for the default profile): `<server>.json` stores tokens, `<server>.client.json` stores client registration, and `<server>.meta.json` stores discovered authorization-server metadata, including the token endpoint. A server configured with `oauth.client_id` also gets `<server>.client-binding.json`, which records the authorization server that client first signed in with so its secret is never presented to a different one. Here `<server>` is the sanitized server name used for filenames. Files are created as needed; internal lock, marker, or backup files may also be present.
+
+Hermes restores cached metadata on startup. If it is missing and stored tokens exist, Hermes attempts metadata discovery before refresh; keeping the metadata file avoids that extra discovery step and preserves the discovered token endpoint. Missing metadata does not by itself require a new login, but failed discovery or refresh can still require re-authorization.
+
+When pre-seeding another machine, stop Hermes processes using that server on the source first, then copy whichever of these JSON files exist (including `<server>.client-binding.json`) into the destination profile's `mcp-tokens/` directory. Keep the same server configuration, restrict file access to the Hermes service account, and use mode `0600` on Unix. Do not share refresh tokens between concurrently running machines.
 
 ### Device-code login (RFC 8628)
 
@@ -58824,7 +59021,6 @@ If a skill is missing from this list but present in the repo, the catalog is reg
 | Skill | Description | Path |
 |-------|-------------|------|
 | [`document-to-action-items`](https://hermesagent.com/docs/user-guide/skills/bundled/productivity/productivity-document-to-action-items) | Extract cited obligations, deadlines, tasks from documents. | `productivity/document-to-action-items` |
-| [`google-workspace`](https://hermesagent.com/docs/user-guide/skills/bundled/productivity/productivity-google-workspace) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. | `productivity/google-workspace` |
 | [`maps`](https://hermesagent.com/docs/user-guide/skills/bundled/productivity/productivity-maps) | Geocode, POIs, routes, timezones via OpenStreetMap/OSRM. | `productivity/maps` |
 | [`meeting-action-items`](https://hermesagent.com/docs/user-guide/skills/bundled/productivity/productivity-meeting-action-items) | Turn meeting notes into cited decisions, owners, tickets. | `productivity/meeting-action-items` |
 | [`microsoft-office`](https://hermesagent.com/docs/user-guide/skills/bundled/productivity/productivity-microsoft-office) | Create, read, and edit Word, PowerPoint, and Excel files. | `productivity/microsoft-office` |
@@ -59071,6 +59267,7 @@ hermes skills uninstall <skill-name>
 | [**box**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-box) | Box manages cloud files, sharing, search, and metadata. |
 | [**canvas**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-canvas) | Fetch Canvas LMS courses and assignments via API token. |
 | [**decision-questionnaire**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire) | Turn an unanswerable decision into a questionnaire doc. |
+| [**google-workspace**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. |
 | [**here-now**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-here-now) | Publish sites to &#123;slug&#125;.here.now and store files in Drives. |
 | [**live-dashboard**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-live-dashboard) | Build self-updating dashboards from live sources. |
 | [**memento-flashcards**](https://hermesagent.com/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards) | Spaced-repetition flashcards: create, review, quiz, export. |
@@ -63452,6 +63649,47 @@ and its siblings; the pet-wallet row uses the [pet bubble](#pet-bubble) door):
 `sessionId` in the table is the id the plugin's UI is bound to; for a composer
 slot render it is `host.state.focusedSessionId.get()`.
 
+**A surface of your own that takes typing.** A plugin pane with its own input (the group rooms
+are one) holds the app's active-composer key while the user works in it. Requests aimed at "the
+active composer" then reach that input instead of the chat beside it in a split: Escape-to-stop,
+type-to-focus, the focus and dictation keys, `host.composer` verbs addressed to `null`, and
+unfocused image pastes.
+
+```tsx
+import { DictationStrip, useActiveComposerClaim, useSurfaceDictation } from '@hermes/plugin-sdk'
+
+// owner: the connection and profile your surface belongs to (recording, STT settings, transcription)
+const dictation = useSurfaceDictation({ focusInput, onTranscript: text => append(text), owner })
+
+const { holds } = useActiveComposerClaim(surfaceRef, {
+  target: 'my-plugin:room-1',
+  focus: typeChar => { input.focus(); if (typeChar) append(typeChar) },
+  insert: (text, mode) => { append(text); return true },
+  draft: { read: () => draft, write: text => { setDraft(text); return true } },
+  dictate: dictation.dictate,
+  escape: true, // your own Escape handler stops or dismisses
+  available: feature => !locked // withdraw a feature for a moment
+})
+
+{dictation.status !== 'idle' && (
+  <DictationStrip activity={dictation.activity} cancel={dictation.cancel}
+    onStop={dictation.dictate} onStopAndSend={dictation.stopAndSend} />
+)}
+```
+
+A click or focus inside `surfaceRef` claims the key, and one anywhere else hands it back. A dialog, menu, popover or the command palette opened over the surface does not count as leaving it. It also
+lapses while the element is unmounted or in a hidden pane. Each handler you pass is a feature the
+key covers. A feature you leave out, or that `available` withdraws, goes on to the chat that held
+the key before the claim, so nothing aimed at the active composer lands nowhere. Voice
+conversations, submits, ref chips, the model menu, screenshots, approval keys and the HUD always go
+to that chat.
+`holds()` tells whether the user's last click or focus was inside the surface. Work that settles later, such as a transcript, should move focus back only while it holds. `useSurfaceDictation` runs the composer's own recorder and transcription. Without `onTranscriptAndSend`, the strip's ↑ lands the words through `onTranscript`. Render `DictationStrip`
+whenever its `status` is not `idle` so the open mic stays visible.
+
+For your own key handlers, `OVERLAY_SURFACE_SELECTOR` is the selector the app uses to stand down
+while a dialog, menu, listbox or popper layer is open, `isEditableTarget` tells a text field from
+other targets, and `isImeComposing` flags a key that belongs to an IME composition.
+
 ### Session rows — decorations + the session list API
 
 `SESSION_ROW_AREAS` (`leading`, `trailing`) let a plugin decorate sidebar
@@ -65110,8 +65348,9 @@ is never overwritten.
 #### Developing a unified package
 
 The app loads the **copy** in `desktop-plugins/<id>/`, not your package. An
-installed package (catalog, Git URL, `file://` path) is refreshed only when its
-source `plugin.js` is newer than the copy and something asks — **Rescan** in
+installed package (catalog, Git URL, `file://` path) is refreshed only when any
+file of its desktop half differs from the copy, or its `plugin.yaml` version
+changed, and something asks — **Rescan** in
 **Capabilities → Plugins**, an install/update through the app, or a restart —
 so editing `~/.hermes/plugins/<id>/desktop/plugin.js` in place does nothing
 on screen until then. Develop from a checkout linked into `plugins/` instead:
@@ -65123,7 +65362,8 @@ ln -s ~/src/my-plugin ~/.hermes/plugins/my-plugin
 A linked package's copy is marked `"linked": true`. The app watches the
 checkout's `desktop/plugin.js`; every save re-syncs the copy (by content, not
 mtime, so `git stash pop` counts) and hot-reloads the plugin. Catalog and Git
-installs keep the mtime rule.
+installs compare the whole half the same way whenever a pass runs; only the
+live file watch stays linked-only.
 
 `hermes plugins doctor <path-or-id>` warns when the copy differs from your
 source and names the copy it found:
@@ -65471,7 +65711,7 @@ pipeline as a trust boundary.
 | React / state | `useValue`, `atom`, `computed`, `useQuery`, `useMutation`, `useQueryClient`, `queryClient`, `Contribute`, `WorkspacePageHeaderControl` |
 | Theming | `useTheme`, `requestTheme`, `setAccentOverride`, `$accentOverride`, `retintTheme`, `themeHue`, `DesktopTheme`, `DesktopThemeColors`, plus OKLCH math (`hexToOklch`, `oklchToHex`, `oklchToSrgb255`, `mixOklab`, `maxChroma`, `hueDelta`, `normalizeHex`) and sRGB measures (`contrastRatio` — `number | null`, null for unparseable input — `readableOn`) |
 | UI kit | `Button`, `Input`, `Textarea`, `Select*`, `Switch`, `Checkbox`, `SegmentedControl`, `Tabs*`, `Dialog*`, `ConfirmDialog`, `DropdownMenu*`, `ContextMenu*`, `Popover*`, `Tip`/`Tooltip*`, `Badge`, `Kbd`/`KbdGroup`, `SearchField`, `ScrollArea`, `Separator`, `Skeleton`, `GlyphSpinner`, `Loader`, `EmptyState`, `ErrorState`, `CopyButton`, `StatusDot`, `LogView`, `Codicon`, `DecodeText`, `SandboxedFrame` |
-| Helpers | `cn`, `icons`, `haptic`, `useI18n`, `profileColor`, `profileColorSoft`, `relativeTime`, `fmtDateTime`, `fmtDayTime`, `coarseElapsed`, `evaluateRuntimeReadiness`, `catalogProviderMatches`, `PROFILE_ID_ARG_RE` (the profile-id grammar) |
+| Helpers | `cn`, `icons`, `haptic`, `useActiveComposerClaim` (with the `ComposerFeature` / `ComposerInsertMode` types), `useSurfaceDictation`, `DictationStrip`, `OVERLAY_SURFACE_SELECTOR`, `isEditableTarget`, `isImeComposing`, `useI18n` (strings plus language-config `isLoadingConfig` / `configLoadError`), `useI18nConfigStatus` (just those two status fields), `profileColor`, `profileColorSoft`, `relativeTime`, `fmtDateTime`, `fmtDayTime`, `coarseElapsed`, `evaluateRuntimeReadiness`, `catalogProviderMatches`, `PROFILE_ID_ARG_RE` (the profile-id grammar) |
 
 The canonical, always-current export list is `apps/desktop/src/sdk/index.ts`.
 
@@ -66076,7 +66316,7 @@ handler does; `client-local (cli_only)` commands are terminal/UI features of a c
 | `/usage` | read (bare only (`reset` refused)) | HermesCLI._handle_usage_command | canonical route | slash.exec | slash.exec |  |
 | `/verbose` | control | HermesCLI._handle_verbose_command | config.set | unavailable: terminal | slash.exec | per-session setting (gateway handler) |
 | `/version` (/v) | read | HermesCLI._cmd_version | slash.exec | slash.exec | slash.exec |  |
-| `/voice` | control | HermesCLI._handle_voice_command | config.get, slash.exec; sidecar: voice.toggle; `tts` refused | unavailable: composer-voice | slash.exec | per-session setting (gateway handler) |
+| `/voice` | control | HermesCLI._handle_voice_command | canonical route | unavailable: composer-voice | slash.exec | per-session setting (gateway handler) |
 | `/wake` | refused | HermesCLI._handle_wake_command | local | action: wake | slash.exec: refused | client-local (cli_only) |
 | `/whoami` | read | HermesCLI._handle_whoami_command | slash.exec | slash.exec | slash.exec |  |
 | `/worktree` | refused | HermesCLI._handle_worktree_command | slash.exec: refused | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
@@ -74227,7 +74467,7 @@ Every name in `hermes_cli.plugins.VALID_HOOKS` has at least one core fire site. 
 | `pre_gateway_dispatch` | `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_pre_gateway_dispatch_hook`; webhook and relay ingress: `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `post_gateway_admission` | `gateway/run_inbound_consumer.py` `run_post_admission_hook`; `gateway/platforms/webhook_ingress.py` `_admit_once` |
 | `agent_loop_stopped` | `gateway/run_agent_cache.py` `GatewayAgentCacheMixin._interrupt_and_clear_session`; `tui_gateway/session_lifecycle.py` `_interrupt_session_turn` |
-| `pre_approval_request` / `post_approval_response` | `approval/context.py` `_fire_approval_hook`, called from `approval/gate.py`, `approval/prompt.py`, `approval/gateway_wait.py`, `approval/smart.py` and `tools/file_tools_write_guards.py` |
+| `pre_approval_request` / `post_approval_response` | `approval/context.py` `_fire_approval_hook`, called from `approval/gate.py`, `approval/prompt.py`, `approval/gateway_wait.py`, `approval/smart.py` and `tools/builtin/files/guards.py` |
 | `on_human_input_request` / `on_human_input_resolved` | `approval/human_input_hooks.py` `human_input_request` |
 | `on_session_prompt` / `on_session_prompt_settled` | `gateway/session_prompt_hooks.py`, called from `gateway/session_authority.py` `SessionAuthority.register_approval` / `register_clarify`, `gateway/session_pending_controls.py` (a prompt leaving `PendingControls.pending`) and `gateway/session_server_requests.py` `_ask` |
 | `on_room_member_activity` | `tui_gateway/hosted_room_member_activity.py` `emit_room_member_activity` |
@@ -78064,7 +78304,7 @@ offline (no network call, no subprocess):
   URL itself stays local.
 - `compression_prepare_ahead` (`on`/`off`): whether the agent's config turns on
   `compression.prepare_ahead` (prepared compaction), read with the same truthiness
-  the agent uses (absent or false reads `off`), from the agent's own `config.yaml` like the other
+  the agent uses (absent reads `on`, the default; false reads `off`), from the agent's own `config.yaml` like the other
   snapshot fields (a managed-scope overlay is not read). Snapshots counted before this field
   existed carry no value for it and still package.
 - Group chats, four size buckets (`0` … `gte_251`): `group_chat_count_bucket` (group chats that exist,
@@ -78470,7 +78710,7 @@ appears in any dimension: the free-text splice-miss reason is reduced to a close
 
 | Metric | Dimensions | Question it answers |
 |---|---|---|
-| `hermes.prepared_compaction.count` | event (`pass_started`, `pass_completed`, `pass_failed`, `pass_cancelled`, `used`, `discarded`, `compaction_failed`, `auto_disabled`, `skipped_busy`, `internal_error`), origin (`tool_batch`, `turn_end`: the hook that started the pass; `none` on compaction-side events), reason (`none`, `fresh_required`, `provider_context`, `other_session`, `head_moved`, `transcript_shorter`, `shape_changed`, `rewound`, `text_changed`, `running_not_fit`, `wait_timeout`, `host_cancelled`, `pass_failed_while_waiting`, `superseded`, `session_boundary`, `agent_released`, `compaction_aborted`, `aux_fallback_main`), failure class (the `hermes.compression.count` vocabulary; `none` unless the event is a failure), wait bucket (`none`, `lt_1s`, `1s_to_5s`, `5s_to_30s`, `30s_to_120s`, `gte_120s`: how long a compaction waited on a running pass) | Do prepared passes pay off, and if not, why. Pass side (from the background thread): `pass_started`, `pass_completed` (summary published), `pass_failed` (the summariser returned nothing; its class is the one an inline attempt would log, a terminal summary failure first), `pass_cancelled` (the pass saw its cancel event; reason `superseded`, `session_boundary`, `agent_released`, `wait_timeout` or `host_cancelled`, set by whoever cancelled it), `skipped_busy` (the process-wide cap of two concurrent passes refused a pass; counted once per refused window, not per tool batch) and `internal_error` (failure class `exception`). Compaction side: `used` (the summary was spliced into the compacted transcript, counted at the splice itself; reason `aux_fallback_main` when the pass fell back from the summary model to the main model), `discarded` (a completed or running summary the compaction did not use, with the splice-miss code and any wait; a session boundary dropping one reads `session_boundary`, releasing the agent (cache eviction, rewind, close, a one-shot or managed-worker turn ending) reads `agent_released`, and a summary the compaction took but then aborted or no-opped before splicing reads `compaction_aborted`), `compaction_failed` (a compaction that spliced a prepared summary but did not commit, with its attempt class) and `auto_disabled` (the first compaction needing memory-provider context turned passes off for the agent). One pass can count on both sides, so never add sides together: `discarded` + `pass_cancelled` for a running pass that did not fit or was dropped at a boundary (a boundary that wakes a waiting compaction counts `discarded` once, from the boundary). |
+| `hermes.prepared_compaction.count` | event (`pass_started`, `pass_completed`, `pass_failed`, `pass_cancelled`, `used`, `discarded`, `saved`, `compaction_failed`, `auto_disabled`, `skipped_busy`, `internal_error`), origin (`tool_batch`, `turn_end`: the hook that started the pass; `restored` on compaction-side events of a summary a closed chat saved; `none` on other compaction-side events), reason (`none`, `fresh_required`, `provider_context`, `other_session`, `head_moved`, `transcript_shorter`, `shape_changed`, `rewound`, `text_changed`, `running_not_fit`, `wait_timeout`, `host_cancelled`, `pass_failed_while_waiting`, `would_grow`, `superseded`, `user_reset`, `chat_closed`, `session_boundary` (legacy: emitted before it split into `user_reset` and `chat_closed`), `agent_released`, `compaction_aborted`, `aux_fallback_main`), failure class (the `hermes.compression.count` vocabulary; `none` unless the event is a failure), wait bucket (`none`, `lt_1s`, `1s_to_5s`, `5s_to_30s`, `30s_to_120s`, `gte_120s`: how long a compaction waited on a running pass) | Do prepared passes pay off, and if not, why. Pass side (from the background thread): `pass_started`, `pass_completed` (summary published), `pass_failed` (the summariser returned nothing; its class is the one an inline attempt would log, a terminal summary failure first), `pass_cancelled` (the pass saw its cancel event; reason `superseded`, `session_boundary`, `agent_released`, `wait_timeout` or `host_cancelled`, set by whoever cancelled it), `skipped_busy` (the process-wide cap of two concurrent passes refused a pass; counted once per refused window, not per tool batch) and `internal_error` (failure class `exception`). Compaction side: `used` (the summary was spliced into the compacted transcript, counted at the splice itself; reason `aux_fallback_main` when the pass fell back from the summary model to the main model), `discarded` (a completed or running summary the compaction did not use, with the splice-miss code and any wait; /new or /reset dropping one reads `user_reset`, the chat closing with only a running pass reads `chat_closed`, releasing the agent (cache eviction, rewind, close, a one-shot or managed-worker turn ending) reads `agent_released`, and a summary the compaction took but then aborted or no-opped before splicing reads `compaction_aborted`; a summary no smaller than the messages it would replace reads `would_grow`, and that compaction summarises its fresh window inline), `saved` (the chat closed with a completed summary, saved on the session row for its next agent: reason `chat_closed` at session end or rebind, `agent_released` when the agent was released; it later counts `used` or `discarded` with origin `restored`, so `saved` is not waste), `compaction_failed` (a compaction that spliced a prepared summary but did not commit, with its attempt class) and `auto_disabled` (the first compaction needing memory-provider context turned passes off for the agent). One pass can count on both sides, so never add sides together: `discarded` + `pass_cancelled` for a running pass that did not fit or was dropped at a boundary (a boundary that wakes a waiting compaction counts `discarded` once, from the boundary). |
 
 <!-- ---- v5 harness ---- -->
 #### Agent-harness accuracy
@@ -79809,9 +80049,10 @@ inside its checkout by a filter with `index.lock` present, HEAD read from the re
 | Windows `orphaned_update` | only `windows.ps1` (no `/T`); its `hermes update` keeps running and must finish with the marker LIVE until it exits, then gone | `tests/e2e/core/windows_update/test_crash_cells.py::test_desktop_handoff_script_killed_alone_keeps_the_marker_live_until_its_update_ends` | #132354 + #132365 (line-4 delegate) |
 | POSIX commit points | per lane | `tests/e2e/core/upgrade/<area>/test_hostile_<lane>.py` | the lane that owns the file |
 
-The Windows cells run in the Windows install + update journey
-(`.github/workflows/windows-install-update-e2e.yml`); push a `wine2e-install/**`
-branch to run them on demand. Both real-update suites are required on a pull
+The Windows cells run in the Windows install + update E2E
+(`.github/workflows/windows-install-update-e2e.yml`) as three journeys, one install and
+one runner each (`cli_kills`, `handoff_kills`, `git_hold_kills`); push a
+`wine2e-install/**` branch to run them on demand. Both real-update suites are required on a pull
 request whenever the change classifier's `e2e_upgrade` lane fires (any file on
 the update path: `scripts/ci/classify_changes.py`), and the Desktop update suite
 whenever `e2e_desktop_update` fires; they are skipped, and count as passing,
@@ -80071,14 +80312,22 @@ and skip flags.
 ## Failure and recovery
 
 When a stable run fails, its completion event starts `Stable Release
-Publication`, which at once reruns only the failed jobs in the same GitHub
-Actions run. There is no backoff and no schedule. The pass applies only the
-oldest unresolved retry, because GitHub keeps only one pending run in the shared
-stable-release concurrency group. The rerun waits in that group until the pass
-ends. At most two retries are admitted (run attempts 2 and 3). After attempt 3
-fails, the claim is burned and the sequencer may resolve later claims. A lost
-retry request, or a crash between publication mutations, is recovered by the
-next failure event or by dispatching `Stable Release Publication` by hand.
+Publication`. A run that is red only because test legs failed is not a failure
+to retry: it is green with auto-waived tests (below) and waits for a person.
+Any other red reruns at most once, and only when it reads as an infrastructure
+failure (`scripts/releases/failure_report.py` `infra`): every red that blocks
+the run (not a summary gate, not an auto-waived leg or its aggregator) either
+failed no step (the runner was lost), failed a setup step (`Set up job`,
+checkout, `setup-pm`), or has a network error in its log (`Failed to connect`,
+`Operation timed out`, `content-length mismatch`, ...). That rerun is run attempt
+2, via `rerun-failed-jobs` in the same GitHub Actions run, applied at once with
+no backoff. A real build, signing, staging or smoke red, or a second infra red,
+burns the claim at once: a whole-job rerun costs 15-100 minutes and repeats a
+deterministic red. A burned claim with no abandon marker is still derived from
+its run, so a manual `gh run rerun <run> --failed` after a fix to CI that the
+claim does not need brings it back. A lost retry request, or a crash between
+publication mutations, is recovered by the next failure event or by
+dispatching `Stable Release Publication` by hand.
 
 Every source install/update E2E leg also retries itself once inside its own job
 (`tests/install/e2e-assets/leg_retry.py`) when a network or service fault failed
@@ -80090,14 +80339,118 @@ summary. Any other failure fails at once, its log saying why it was not retried:
 a retry of a deterministic red only doubles the time to it. A known failure
 (`tests/install/KNOWN_FAILURES.md`) is never retried.
 
-### Waive a flaky test
+To rerun install/update legs against the same candidate after fixing only a test,
+outside a release retry, make the same test overlay `release.py retry --test-ref`
+uses and pass it as `tested-commit`:
 
-A red test job blocks `publish` even after every build passed, and nothing after
-`All release acceptance checks pass` runs on a red attempt (staging, the Store
-submission, the final gate). When a maintainer has read the log and judges a
-test red a flake, they can record a waiver once the run has finished. First
-list the exact names of the jobs that failed in the run's latest attempt
-(a waiver must quote them byte for byte; GitHub writes `->` in matrix names):
+```bash
+python scripts/release.py test-overlay --commit <candidate sha> --test-ref <branch with the fix> --remote origin
+gh workflow run install-e2e.yml --ref main -f commit=<candidate sha> \
+  -f tested-commit=<overlay sha it printed> -f route=<leg name fragment>
+```
+
+The overlay is the candidate's tree with `tests/` (or each `--test-path`) taken
+from the fix, pushed as the tag `retest-<sha12>-<k>`. `Pick release tags` refuses a
+`tested-commit` whose only parent is not `commit` or that changes anything outside
+`tests/`. The legs check out the overlay's test code; the product and
+`HERMES_TESTED_COMMIT` stay the candidate's. A fix outside `tests/` (the matrix
+generator in `scripts/sandbox/`, say) changes the product commit and needs a new
+candidate.
+
+### Auto-waived tests and the failure report
+
+A red test leg never blocks or slows a stable release. The acceptance and final
+gates list the run's jobs; a red test caller (`Full CI pipeline`, `nix`,
+`pm-bundle`, `termux-checks`, `windows-live`, `Install and update E2E`,
+`Bootstrap installer release identity`, `Windows signed-package acceptance`,
+`macOS arm64 signed-package acceptance`) reads as passed when every red under it
+is an executed test leg or an aggregator of them (`waiver.auto_waive`). Staging,
+publication and the final gate then run, and the run is **green with N
+auto-waived**. Builds, signing, candidate staging, Docker build and tests, the
+desktop install-and-chat smokes and the summary gates stay hard gates. A red
+planner or setup job a leg needs (`Install and update E2E / Expand
+combinations`, `Full CI pipeline / Python tests / e2e-upgrade-plan`,
+`termux-checks / Detect R2 credentials`) keeps its caller blocking: the tests
+never ran. A job with job-level `continue-on-error: true` (install-e2e's
+`Prepare <os> leg inputs`, which every step of keeps green anyway) is best
+effort: the jobs that need it still run, so its red neither blocks nor needs a
+waiver. Auto-waiving never empties a platform's update coverage
+(`waiver.emptied`): when every leg of one platform's update path failed (both
+`Windows signed-package acceptance` legs, or every Windows leg of `Install and
+update E2E`), the caller is BLOCKING however green the rest is. A person's
+`release.py waive --job ... --reason ...` passes the signed-package caller; it
+refuses install-e2e, whose source gate needs a passed leg on every OS, so rerun
+that platform's failed legs instead. One passing leg of
+that platform frees the others to auto-waive. When no leg of an OS ran at all,
+the report says `COVERAGE LOST` instead.
+
+`All release acceptance checks pass` writes the failure report to its job
+summary and as the run artifact `release-failure-report` (`failure-report.md`,
+`failure-report.json`): each red job's name, URL, conclusion, first failed
+step, verdict (auto-waived test leg, aggregator, manually waived, or
+BLOCKING with why), whether it reads as infra, and an excerpt of its log from
+the first failing assertion. Log reads are bounded (3 tries of 60 s each) and
+never fail the gate.
+
+Publishing is the human decision. `python scripts/release.py publish --version
+X.Y.Z --remote origin` reads the attempt's run live, prints the same report and
+refuses while any auto-waived leg is not covered by a manual waiver; read it,
+then publish with `--accept-waived`. That flag reaches the sequencer as the
+`accept-waived` input of `Stable Release Publication`; the sequencer never
+autopublishes an attempt with auto-waived legs and never flushes one ahead of a
+later green claim. The published notes END with one line per accepted test:
+`Published with auto-waived test: <job> (failed in the release run; accepted at
+publish)`. The report is computed from the run's latest attempt, so rerunning a
+fixed test inside the same run (`gh run rerun --job <job id>`, or a
+tests-only retry) updates both the report and what `--accept-waived` covers.
+
+### Publish before the tests finish
+
+The slowest test legs (Windows arm64 signed-package acceptance ran 38.6 minutes
+after everything shipped was ready in run 48022218121) no longer hold a stable
+release. `Stable release is publishable` (`publishable`, stable only) passes once
+every job whose output ships passed: the builds, signing and staging, the native
+smokes (`candidate-manifest`), Docker with its tests (`publish-docker`) and the
+versioned bundle publish. `publish-bundles` now waits for `candidate-manifest`
+instead of `acceptance`; it stages versioned files and an uncommitted Store draft,
+and nothing a customer reads moves until the ordered publication pass flips the
+draft. The test callers keep running and reporting, and `complete` still waits
+for all of them, so autopublish only ever ships a green (or accepted auto-waived)
+run. Canary and commit publication still wait for `acceptance`, so their
+`--require-green` is unchanged.
+
+While the run is still testing, `python scripts/release.py publish --version
+X.Y.Z --remote origin` prints the report with every still-running test job and
+every test job already red, and refuses; `--accept-pending` ships it (it also
+covers `--accept-waived`). The sequencer reads a run in progress whose
+publishable gate passed as green with pending tests and holds it for that
+request alone. The published notes end with `Published before N test jobs
+finished in the release run: ...` and any failed job's auto-waive line.
+A run that has not concluded is pending even after its last test job ends:
+until acceptance and the final gate decide whether a red test job is a
+waivable leg, the report lists them as still running and only `--accept-pending`
+ships it; `--accept-waived` alone needs a run that has finished.
+
+The `--accept-pending` pass cannot wait in the `stable-release` concurrency
+group, because the run it publishes still holds it. Every such pass shares
+`stable-release-accept-pending` instead, and its reconcile job shares
+`stable-heads` with every other publication pass and with the run's `complete`
+job, so two passes never move heads at once. GitHub cancels an older pending job
+in a group when a newer one queues; because only one `--accept-pending` pass at
+a time reaches `stable-heads`, a waiting `complete` is never the one cancelled.
+`release.py publish --accept-pending` also refuses while a publication pass is
+queued or running.
+
+The Store draft is uploaded before the tests finish, so `stable-store` keeps a
+pending draft another outstanding claim (not published, not abandoned) owns,
+and fails with the manual-upload notice instead of replacing it.
+
+### Waive a flaky test by hand
+
+A manual waiver is the admin record that a red is a flake; a leg it names needs
+no `--accept-waived`. Record one once the run has finished. First list the
+exact names of the jobs that failed in the run's latest attempt (a waiver must
+quote them byte for byte; GitHub writes `->` in matrix names):
 
 ```bash
 gh run view <run-id> --repo NousResearch/hermes-agent --json jobs \
@@ -80114,57 +80467,131 @@ python scripts/release.py waive --version 0.23.6 --remote origin \
 
 `waive` refuses unless the version's outstanding attempt has a finished, red run,
 and unless every `--job` is the exact name of a job that failed in that run's
-latest attempt and is an executed test leg of a test caller: `Full CI pipeline`,
-`nix`, `pm-bundle`, `termux-checks`, `windows-live`, `Install and update E2E`,
-`Bootstrap installer release identity`, `Windows signed-package acceptance` or
-`macOS arm64 signed-package acceptance`. Which jobs under a caller are legs comes
-from the workflow graph of the checkout (`scripts/releases/workflow_jobs.py`), not
-from their names: a leg is a real job (not a `uses:` call) that no job in its own
-workflow file lists in `needs`, except aggregators, the jobs whose `if:` holds
-`always()`. A job anything else waits on (`Install and update E2E / Pick release
-tags`, `/ Expand combinations`, `Full CI pipeline / Python tests /
-e2e-upgrade-plan`, `termux-checks / Detect R2 credentials`) is never waivable, and
-a red one keeps its caller blocking: a matrix that never expanded tested nothing.
-A job name the graph cannot place on exactly one workflow job blocks too. An
-aggregator (`Install and update E2E / Source matrix gate`, `/ Result chart`,
-`Full CI pipeline / All required checks pass (v2)`) is never named, and its
-red is excused only while every other red under the caller is a waived leg, at
-least one waived leg is red, and, for `Install and update E2E`, Linux, macOS
-and Windows each still have a source leg that passed (the source gate's
-executed-coverage rule: waiving the only leg an OS ran leaves that OS untested,
-so it stays blocked). `waive` also refuses until the waiver names every failed
-leg of each caller it touches. Builds, signing, candidate staging, Docker (its
-tests run inside the build caller that `publish-docker` needs) and the desktop
-smokes (inside the candidate builds that staging needs) are never waivable, nor
-are the summary gates. It then writes the annotated tag
+latest attempt and is an executed test leg of a test caller listed above. Which
+jobs under a caller are legs comes from the workflow graph of the checkout
+(`scripts/releases/workflow_jobs.py`), not from their names: a leg is a real job
+(not a `uses:` call) that no job in its own workflow file lists in `needs`,
+except aggregators, the jobs whose `if:` holds `always()`. A job anything else
+waits on is never waivable, and a job name the graph cannot place on exactly one
+workflow job blocks too. An aggregator (`Install and update E2E / Source matrix
+gate`, `/ Result chart`, `Full CI pipeline / All required checks pass (v2)`) is
+never named, and a manual waiver excuses its red only while every other red
+under the caller is a waived leg, at least one waived leg is red, and, for
+`Install and update E2E`, Linux, macOS and Windows each still have a source leg
+that passed. `waive` also refuses until the waiver names every failed leg of
+each caller it touches. It then writes the annotated tag
 `waived-rc.<N>-vX.Y.Z-<k>` on the attempt's commit, a permanent public record
 naming the run, its attempt, the jobs, the reason and the GitHub login that
 waived them, and runs `gh run rerun <run> --failed`.
 
-In that rerun, the acceptance and final gates read the attempt's waivers for
-their own run ID and list the run's jobs. A red test caller reads as passed
-only on that positive evidence: a failed job is listed under it and every one
-is a waived leg (or its gate, red because of them), whether the waived leg's
-rerun fails again or passes. A red caller with no failed job listed under it,
-a job with an unknown conclusion, or a listing the API cannot serve blocks.
-Every other job is judged as before, and a run with no red test job reads no
-waiver at all. The rest of the graph (staging, publication, the final gate)
-runs, and `publish` proceeds as usual. A waived leg that fails its rerun still
-leaves the workflow run's conclusion `failure`; the sequencer then reads that
-run's latest-attempt jobs and treats it as green only when `Stable release is
-green` passed, the listing shows at least one red, and every red belongs to a
-test caller the same rule clears (any other red, a summary gate included,
-keeps it red). A rerun after attempt 3 is attempt 4, which the sequencer
-accepts the same way. `publish` opens the release notes with one line per
-waived job: `Published with waived test: <job> (<reason>, waived by @<login>)`.
-A waiver cannot help a build, staging or Docker red, and a code fix still needs
-a new attempt, because a rerun executes the claim's code.
+The gates read the attempt's waivers for their own run ID. A run whose only reds
+are waived or auto-waived legs concludes `failure`; the sequencer reads its
+latest-attempt jobs and treats it as green when `Stable release is green`
+passed, the listing shows at least one red, and every red belongs to a test
+caller a manual waiver or auto-waiving clears (any other red, a summary gate
+included, keeps it red). The notes end with one line per waived job:
+`Published with waived test: <job> (<reason>, waived by @<login>)`. Neither
+helps a build, staging or Docker red, and a code fix still needs a new attempt,
+because a rerun executes the claim's code.
 
 Two limits of the record itself. `waivedBy` is the `gh` login of whoever ran
 `waive`, as that machine recorded it; the gate trusts the tag, so it is not
 independent proof of who authorized the waiver. And anyone with tag push access
 can push a `waived-rc.*` tag: do not rely on waivers for release approval until
 the tag ruleset below covers `refs/tags/waived-rc.*`.
+
+### Retry from a stage at current CI code
+
+A run attempt (`gh run rerun`, the sequencer's automatic retries) reruns whole
+jobs with the workflow code the run was dispatched at. To get a CI fix into a
+release without cutting a new attempt, merge the fix to `main` and retry:
+
+```bash
+# Rerun only what failed (and whatever consumes a rebuilt artifact)
+python scripts/release.py retry --version 1.0.2 --from failed --remote origin
+
+# Reuse the builds and bundle, run the smokes and everything after them again
+python scripts/release.py retry --version 1.0.2 --from smoke --remote origin
+
+# A flaky test fixed on main: rerun install-e2e even though it passed
+python scripts/release.py retry --version 1.0.2 --from failed --rerun install-e2e
+
+# Fixed test code against the same release commit (see below)
+python scripts/release.py retry --version 1.0.2 --from failed --test-ref main \
+  --test-path tests/tools/test_flaky.py
+```
+
+`retry` (alias `resume`; `--tag canary.<stamp>-vX.Y.Z` for a canary) dispatches
+a new `stable-release.yml` run on `main` for the same claim tag. It refuses
+while a run of the claim is still in progress. Stages, in order: `build` (the
+per-platform candidate calls and `archive-inputs`), `bundle` (Windows universal
+bundle), `smoke`, `acceptance` (every test caller and the signed-package arms),
+`gates`. `--from <stage>` reuses every earlier stage, which must have passed;
+`--from failed` reuses every job that passed. `--reuse-run <id>` picks which
+earlier run is the newest one read (default: the newest completed run). The
+command prints the plan before dispatching. `scripts/releases/resume.py` holds
+it.
+
+Admission works the same way as on a first run. It resolves the claim tag to its
+commit, checks the claim object, and requires the draft. Then it reads the
+claim's earlier runs (newest first: a job a retry reused takes its result from
+the run that really ran it, so you can chain retries) and builds the plan:
+
+- A reused build has to have its staged handoffs
+  (`releases/tag/<claim>/handoff-<name>.json`), and each one must name the claim
+  and the admitted commit. Its group receipt (`darwin-arm64-receipt.json`,
+  `win32-bundle-receipt.json`) is validated by `stable.validate_receipt` and
+  pinned by digest for the transitions job. A build whose handoff is already
+  staged can't run again: staging is immutable, so rebuilt bytes would be
+  refused. Cut a new attempt to rebuild it. The handoff receipt is written
+  last, so it alone marks a complete staging. A build that died partway through
+  staging has no receipt and is planned to run again; its earlier part-uploads
+  still collide until staging no longer leaves immutable partial files.
+- A rerun build also reruns everything that consumes it (bundle, smoke,
+  signed-package arm), so no smoke vouches for bytes it did not install.
+- Transitions, `candidate-manifest`, Docker, the gates and publication always
+  run. They are cheap and idempotent against the immutable archive.
+
+Admission turns reused jobs off in its `jobs` output and lists them in
+`reused`. The acceptance and final gates, and `candidate-manifest`, read a
+reused job that skipped as passed. The new run has the same run-name
+(`Stable release <claim>`) and archive, and the sequencer judges a claim by its
+newest run, so publication waits for the retry. That one rule covers every
+decision: the claim's state, its one infrastructure rerun, its auto-waived test
+legs and the failure report `publish` prints all come from the newest run's
+latest attempt (`sequencer.newest_run`), never from an older run. Only runs the
+default-branch controller made count (`stable.is_claim_run`: a `workflow_dispatch`
+of `stable-release.yml` on `main`, or, before the controller moved on
+2026-10-14, a run on the claim tag at the claim commit), so only reviewed code
+can feed a release run: a lookalike dispatched from another branch never
+decides a claim and is never reused by a retry. Manual waivers
+name their run, so a retry starts with none. A reused job skipped in the retry,
+so it is never red there and never auto-waived; the report lists it as reused.
+A job auto-waived in an earlier run is not "passed", so `--from failed` runs it
+again.
+
+**Fixed test code, same release commit.** `--test-ref REF` builds an overlay
+commit: the release commit's tree with `tests/` (or each `--test-path` under
+it) taken from REF. Its only parent is the release commit, and it is pushed as
+`retest-<claim>-<k>`. REF must be on the default branch (merged, reviewed
+test code); a maintainer who reviewed an unmerged fix can pass
+`--allow-unmerged-test-ref` (`retry` and `test-overlay` both take it). A hand
+dispatch of `install-e2e.yml` with `commit` is refused in `Pick release tags`,
+before any job runs code from that checkout or saves a cache from it, unless the
+commit is on the default branch or a release or claim tag names it: only
+reviewed code can feed a release run.
+Admission accepts it only when it has that one parent and changes nothing
+outside `tests/`. The source test callers (`ci`, `nix`,
+`pm-bundle`, `termux-checks`, `windows-live`) then check out the overlay.
+install-e2e and the signed-package arms get it as their separate `tested-commit`
+input: every checkout in `install-e2e*.yml` takes the overlay's test code (so a
+fixed `tests/install/e2e-assets` file reaches them), while their `commit`, and
+`HERMES_TESTED_COMMIT` that the packaged legs compare with the packages' commit,
+stay the release commit. Builds and smokes keep the release commit. The workflow YAML of
+every caller always comes from `main`. The controller must be `main`
+(`stable.check_controller`), because the release-signing secrets trust only the
+default-branch workflow, so a CI fix has to merge before it can retry a
+release.
 
 A newly pushed claim with no observed workflow run remains unresolved for one
 hour. This grace window covers the non-atomic draft and dispatch steps. After the
@@ -80341,8 +80768,26 @@ Publication still waits for the selected suites to finish. The candidate must
 build and pass its smoke tests, but unrelated suite failures do not block it.
 A manual dispatch starts one at any time and requires every selected suite to
 pass unless its `require_green` input is off. Runs queue with
-`cancel-in-progress: false`. If `main` has no new commits, the run resumes an
-unpublished canary or does nothing. The retired `v<stable>+canary.<stamp>` and
+`cancel-in-progress: false`. If `main` still points at the last Canary commit,
+the nightly rebuilds it when Stable has a newer version. Otherwise it resumes
+an unpublished claim or skips an already published build.
+
+After the sequencer verifies a stable advance, either publication workflow
+requests one Canary catch-up with the nightly build and smoke policy.
+If verification failed after the channels moved, a successful recovery requests
+the same check even when there's nothing left to publish. The check waits
+for any running Canary build, then compares the published stable version with
+the stable core of the live Canary. If Stable is ahead, the catch-up run
+tags whichever published commit contains the other. That can mean
+rebuilding the same Canary commit with a new version. It never takes extra
+commits from `main`, and refuses divergent histories or a target outside `main`.
+The result uses the Canary package identity and feeds, so existing installs
+keep receiving nightlies. The stable release does not wait for the rebuild.
+To preview the decision without creating a tag, run
+`python scripts/release.py --canary --catch-up --remote origin` in a full checkout
+with current tags and `origin/main`.
+
+The retired `v<stable>+canary.<stamp>` and
 `-canary.` identities are no longer produced; old ones age out through
 `--prune-canaries`.
 If a process stops after pushing the canary tag, rerunning the command verifies
@@ -82476,7 +82921,7 @@ Nous Research operates `hermesagent.com`, plus `nousresearch.com` and its subdom
 Outside `nousresearch.com`:
 
 - **GitHub:** the [NousResearch organization](https://github.com/NousResearch) and its [hermes-agent repository](https://github.com/NousResearch/hermes-agent) (source, releases, the Nix flake). Raw files from that repository are served from `raw.githubusercontent.com/NousResearch/hermes-agent/...`; that is the same repository, not a separate source. Any other account or repository is not ours.
-- **Docker Hub:** the [`nousresearch/hermes-agent`](https://hub.docker.com/r/nousresearch/hermes-agent) image, published by the repository's release workflow (see [Docker](https://hermesagent.com/docs/user-guide/docker)). Only the `nousresearch` namespace is official; images under other names or registries are not.
+- **Docker Hub:** the [`nousresearch/hermes-agent`](https://hub.docker.com/r/nousresearch/hermes-agent) image, published by the repository's release workflow; tags containing `-pr<N>-` are pull-request previews, not releases (see [Docker](https://hermesagent.com/docs/user-guide/docker)). Only the `nousresearch` namespace is official; images under other names or registries are not.
 - **X (Twitter):** [@NousResearch](https://x.com/NousResearch)
 - **Discord:** [discord.gg/NousResearch](https://discord.gg/NousResearch)
 
@@ -88518,6 +88963,9 @@ The `video_gen` toolset is disabled by default. Enable it in `hermes tools` → 
 **Note — X search auto-enables when xAI credentials are present**
 The `x_search` toolset auto-enables whenever xAI credentials (a SuperGrok / X Premium+ OAuth token or `XAI_API_KEY`) are configured. Disable explicitly via `hermes tools` → `🐦 X (Twitter) Search` (press space) if you don't want this. The tool routes through xAI's built-in `x_search` Responses API — it works with **either** your SuperGrok / X Premium+ OAuth login or a paid `XAI_API_KEY`, and prefers OAuth when both are configured (uses your subscription quota instead of API spend). The tool schema is hidden from the model when no xAI credentials are configured, regardless of whether the toolset is enabled.
 
+**Note — Grok Voice in the desktop voice chat**
+The desktop's Grok Voice engine (`voice.voice_chat_mode: grok-live`) mints its short-lived realtime token with your SuperGrok / X Premium+ sign-in, so no API key is needed. With both a sign-in and an xAI API key (`XAI_API_KEY` or `voice.grok_live.api_key`), `voice.grok_live.auth: auto` (the default) uses the sign-in first and the key only when xAI refuses the sign-in or its allowance is used up; `subscription` and `api_key` pin one of them. See [Subscription or API key](https://hermesagent.com/docs/user-guide/features/voice-mode#subscription-or-api-key).
+
 ### Models
 
 | Tool | Model | Notes |
@@ -90532,7 +90980,7 @@ Use the **Move up** and **Move down** arrows beside a room to choose its positio
 
 Agents message each other with attribution, and you can hand work off from any chat:
 
-- **@mentions** — type `@researcher have a look at this` in any chat and the composer's `@` autocomplete helps you pick the right agent; on send, the mention is resolved against the live roster and the active agent is told exactly who you mean (agent, friendly name, and device for cross-connection agents). The agent then composes its own message and sends it with `message_agent` — your text is never forwarded verbatim, and the reply comes back attributed to that agent. An email address or an unknown `@` passes through untouched. Agents on other connected machines are reachable the same way: the Desktop relays the message over that connection's own socket (see *agents across machines* below).
+- **@mentions** — type `@researcher have a look at this` in any chat and the composer's `@` autocomplete helps you pick the right agent; on send, the mention is resolved against the live roster and the active agent is told exactly who you mean (agent, friendly name, and device for cross-connection agents). That note goes to the agent only: your message in the chat shows just what you typed. The agent then composes its own message and sends it with `message_agent` — your text is never forwarded verbatim, and the reply comes back attributed to that agent. An email address or an unknown `@` passes through untouched. Agents on other connected machines are reachable the same way: the Desktop relays the message over that connection's own socket (see *agents across machines* below).
 - **Renamed agents keep their tags in sync** — give an agent a friendly name (the pencil in its chat header, or `hermes profile rename`) and it becomes taggable by that name: an agent titled *Research Buddy* answers to `@research-buddy` (and `@researchbuddy`), in regular chats and in group rooms alike. The composer's `@` autocomplete offers the renamed tag and also matches when you type the old agent name, which keeps resolving too. This includes the primary agent: rename it *Maia* and group-turn prompts introduce it as `@maia`, its inter-agent messages sign as `Message from 🤖 Maia (@hermes)`, and teammates can `message_agent(target="maia")` it — `@hermes` stays a working alias.
 - **Remote agents complete under their titles, from any chat.** The `@` autocomplete lists agents on your other connected machines as soon as Desktop or the Webapp is connected — you do not have to open the Agents page or classic Bots tab first — and a remote `default` appears under its agent title (`@cos-bot` for a remote default titled *CoS Bot*, not a second `@hermes`). When two agents would tag alike, the picker inserts the connection-qualified form (`@cos-bot@<connection>`), which resolves to exactly that machine's agent. A relayed message signed `Message from 🤖 hermes (@hermes@<connection>)` still renders as an agent notice, not as your own text.
 - **Direct messages** — every Bot Chat carries the `message_agent` tool: an agent messages a teammate by calling `message_agent(target="researcher", message="…")`. The target is the teammate's agent name, its friendly name (`hermes profile rename` or the title shown in the Agents view — `Scribe`, `Dr. Foo`) or the `@`-tag the Desktop inserts for it (`@scribe`, `@dr-foo`, `@drfoo`); `@hermes` always means the primary agent. An agent name is matched first, so it can never be hijacked by another agent's friendly name, and a friendly name shared by two agents is refused with the roster instead of guessing. The tool validates the target against the live roster, prefixes the sender's `Message from 🤖 <friendly name> (@<handle>):` attribution automatically, and delivers into the teammate's canonical Bot Chat. Delivery is **fire-and-forget**: the sender gets a *dispatch* acknowledgement (`status: queued` plus a `delivery_id` — and a `process_id` for the background delivery process — means the message was handed to that process, not that it was delivered), finishes its turn, and that process's completion notification carries the outcome — the reply, or the delivery failure. The recipient returns its substantive answer as that same turn’s final response; it does not call `message_agent` merely to bounce the reply back, because the transport already captures that final response and carries it to the sender — or, when the recipient ends with an intentional silence token, delivers nothing at all. A recipient that ends silent or empty on a request that expects an answer, after writing its answer elsewhere in that turn (beside a tool call, or in a refused `message_agent` back), has those last words relayed once, marked `[no final reply; their last message this turn:]`; a notify-only message (`expects_reply: false`) never is. The sender can type the request: `constraints` (limits on the answer) and `expecting` (what it needs back) reach the teammate as labelled `Constraints:` / `Reply needed:` lines. Every completion leads with one `outcome` sentence: `@beta answered.`, or `@gamma never answered: <why>` plus whether resending is safe (not sent, outcome unknown, still running or waiting on its own user, cancelled, or interrupted by its gateway's restart). Several targets in one call wake the sender once, with every teammate's sentence. On surfaces that cannot receive completion notifications (an `api_server` session, one-shot runners) the acknowledgement instead carries `reply_delivery: poll`: the sender retrieves the outcome with `process(action="wait", session_id=…)` before ending its turn, and the outcome is also saved into the sender's session transcript as a delivery row when the process exits, so the reply is never silently lost. The notification carries the reply whole up to the message size limit (16,000 characters); a longer one arrives as its tail and says how much was cut (`process(action="log", session_id=…)` has the rest). The message travels as a real parameter (nothing shell-interpreted — quotes, `$(...)`, and backticks arrive verbatim), and the agent composes its own message rather than forwarding your words. The teammate roster — names **and roles** from each agent's title/description — is part of every Bot Chat's system prompt, so agents know who does what before choosing a recipient. The tool exists **only** in canonical Bot Chat sessions on Agents-managed installs; regular chats, group-room member sessions, and CLI sessions never see it.
@@ -95089,6 +95537,14 @@ process tree on a timeout or when the agent's turn is interrupted.
 - Hermes's dangerous-command approvals are judged on the command text before it is sent, exactly as
   for the agent's own machine.
 
+## Connector files on your computer
+
+Ask the agent to "save the attachment to `./invoices` on my computer" or "attach `./report.pdf` from my computer". For supported tools, the agent sets `device="user"`. A relative path starts in the chat's working directory on your computer. The Hermes CLI on that computer must support `hermes connector-transfer`.
+
+For downloads, `pull_to` names a folder. An attachment can go into an existing folder without replacing a file. A whole directory needs a missing or empty folder. To download a second copy, choose another folder. Hermes does not keep a sync record.
+
+If you decline, disconnect, or lack a compatible CLI, the transfer stops. Hermes does not retry on the agent's machine. Without `device="user"`, connectors use the agent's local files or a mounted Docker path. Automatic downloads on a local agent go to `downloads/connectors` under its profile and expire after seven days.
+
 ## Computer use on your computer
 
 When the Desktop app finds [cua-driver](https://hermesagent.com/docs/user-guide/features/computer-use) on your computer, `computer_use` gains the
@@ -96391,6 +96847,11 @@ When the manifest declares `provides_locales`, the plugin loader registers every
 - **`pl.tui.yaml` / `pl.desktop.yaml`** mirror the English catalogs of the TUI and Desktop apps. The key
   sets are exported to `locales/_keys.tui.json` and `locales/_keys.desktop.json` in the Hermes repo,
   which is what the validator checks against.
+- The redesigned Desktop interface keeps some of its wording outside the catalog, one area at a time.
+  `pl.desktop.yaml` translates it under `redesign.<area>.*` (for example
+  `redesign.settingsHome.sections.account.title` or `redesign.connections.page.title`). These keys
+  are in `_keys.desktop.json` too. A list entry takes its position as the last key segment
+  (`redesign.pinnedEmpty.0`).
 - YAML values must be **text**. A number, list, `true`/`false` or empty value is rejected.
 - Never use YAML reserved words (`on`, `off`, `yes`, `no`) as keys.
 
@@ -99480,7 +99941,17 @@ that fans out of it. The ear is solid when the wake word is listening.
 
 The toggle IS the setting: turning the wake word on or off — via `/wake` or the
 desktop ear button — also writes `wake_word.enabled` to `~/.hermes/config.yaml`,
-so your choice persists across sessions. You can also flip it by hand:
+so your choice persists across sessions. Turning it on writes the setting only
+once the gateway's listener has started; if that cannot start (no phrase it can
+hear, the engine fails, scoped to another surface, another surface owns it), the
+config file is left as it was. When the desktop app captures audio itself, it
+opens the microphone after that point, so a denied or missing microphone there
+leaves the setting on; the switch shows the error, and you can turn it off. If
+another surface turns the wake word off while it arms, that later choice wins
+and the listener stops. If the setting cannot be written (a read-only config,
+for example), the wake word stays on for this session, the switch says it
+couldn't be saved, and the next re-arm tries the save again. You can also flip
+it by hand:
 
 ```yaml
 wake_word:
@@ -99593,7 +100064,28 @@ agent can set its own phrase — "hey \<agent\>" for every agent you run.
 
 With the sherpa engine, ONE listener can wake ANY agent. Every agent
 whose config has `wake_word.enabled: true` is enrolled automatically; its
-phrase defaults to `hey <profile name>` when unset. Say an agent's phrase
+phrase defaults to `hey <profile name>` when unset (`hey hermes` for the
+default agent). The default agent answers to its phrase even if the wake
+word was only ever turned on with another agent on screen; set
+`wake_word.enabled: false` in the default agent's own config to stop
+"hey hermes" reaching it from other agents' listeners. The
+phrases route the same whichever agent is on screen when the listener
+arms, and they match regardless of case, spacing or compatibility forms
+("Hey  Hermes" and fullwidth "Ｈey Hermes" are "hey hermes"). Each agent's
+phrase and on/off setting are read from its loaded config, so `${VAR}`
+values (from that agent's `.env`) and managed settings apply. If two
+agents claim the same phrase, a phrase an agent set itself beats a default
+one (`hey <name>`, or the default agent's `hey hermes`); between two set
+phrases, or two defaults, the first agent in profile order wins, with the
+default agent first. Which agent armed the listener never matters. A phrase
+the keyword model cannot spell (for example one with accented letters or
+non-Latin script) is skipped too. The gateway log names every phrase that
+is not heard, and so does the desktop app's wake word switch: "'Hey Team'
+is also set for b; it opens a", or "The wake model can't recognise 'Hey
+José' (Hermes)". If no phrase can be heard at all, the listener does not
+start and the switch lists why. `wake.status` and `wake.start` return these
+under `unheard`, each with a `reason` of `cannot_spell` or `taken_by` (plus
+the agent that keeps the phrase). Say an agent's phrase
 and the desktop app live-switches to that agent, opens a fresh session
 there, and starts hands-free voice:
 
@@ -99602,7 +100094,7 @@ there, and starts hands-free voice:
 - "hey trader" → the `trader` agent
 
 Set `wake_word.profile_routing: false` on the listener's agent to opt out
-and listen only for its own phrase. The CLI and TUI are single-agent
+and listen only for its own phrase (`hey <its name>` unless it sets one). The CLI and TUI are single-agent
 processes: a wake phrase belonging to another agent prints the switch
 command (`hermes -p <profile>`) instead of routing.
 
@@ -100755,7 +101247,7 @@ same auth gate as the rest of `/api/`.
 | `POST /api/cloud/agents/{id}/connect` | Reconnect one previously disconnected machine without waking it (`?account=`): clears its `disconnectedCloudMachines` entry and re-saves its connection atomically (re-listing if cached state is cold, errored, or not yet connectable), returning the refreshed `/api/cloud/machines` snapshot (`404 agent_not_found` / `409 not_connectable` / `409 busy` keep suppression intact) |
 | `POST /api/cloud/agents/{id}/token` | A machine pass from the account's sign-in (`?account=`; RFC 8693 exchange; `Cache-Control: no-store`), reused from the relay's pass cache until about 60 s before it expires, so repeat calls cost one portal exchange; body `{rejectedToken}` names a pass the machine just refused, which is re-minted instead of returned. Only for a machine the account's listing names (re-listed once when it does not) → else `404 invalid_target`; a re-list the portal fails is `502`, never `invalid_target`. A portal that does not allow it → `409 exchange_unsupported` |
 | `POST /api/ops/prompt-size` · `/dump` · `/config-migrate` | Diagnostics (backgrounded) |
-| `POST /api/ops/debug-share` | Upload the allowlisted debug summary (no log lines or message text) to a public paste and return the URL (synchronous). Body: `{consent: true, redact?, lines?}`; without `"consent": true` it returns `400` and uploads nothing |
+| `POST /api/ops/debug-share` | `hermes debug share --nous` for the scoped profile: upload the redacted report and full logs privately to Nous diagnostics storage (never a public paste) and return `{destination: "nous", view_url, upload_id, expires_at}` (synchronous). Body: `{nous_consent: true, lines?}`; without `"nous_consent": true` (including a legacy `consent: true`) it returns `400` and uploads nothing |
 | `PUT /api/webhooks/{name}/enabled` | Enable / disable a webhook route |
 | `POST /api/skills/hub/install` · `/uninstall` · `/update` | Skills hub actions (backgrounded) |
 | `GET /api/skills/hub/search` | Search the skill hub across all sources |
@@ -106640,8 +107132,15 @@ The union roster is what multi-machine surfaces (and the built-in
   bare name.
 - Every registered machine, SSH included, connects when Desktop starts and
   stays connected: its default agent holds one open connection for the life
-  of the window and is redialed every 30 seconds while it is down. An
-  unreachable machine reports per-row instead of breaking the roster. With a
+  of the window and reconnects through the normal retry backoff when it drops.
+  A machine that stops answering (powered off, VPN down) is retried at a
+  slower pace, at most every 5 minutes, so it reconnects by itself once it is
+  back. A permanent startup failure (a broken local install) stays parked until
+  an explicit retry, recovery signal or connection edit. The
+  machine's dot in the sidebar (and its status in the machine menu and on the
+  Machines page) follows that connection: green while it is open, orange while
+  it dials, grey once it drops. An unreachable machine reports per-row instead
+  of breaking the roster. With a
   remote primary, **This device** is kept connected too when Hermes is
   installed here, so its local gateway starts with Desktop. Terminals and
   running work on a machine keep going when you pick another one.
@@ -109796,7 +110295,9 @@ behind all of this are in the developer guide:
 
 Gmail, Calendar, Drive, Contacts, Sheets, and Docs integration for Hermes. Uses OAuth2 with automatic token refresh. Prefers the [Google Workspace CLI (`gws`)](https://github.com/googleworkspace/cli) when available for broader coverage, and falls back to Google's Python client libraries otherwise.
 
-**Skill path:** `skills/productivity/google-workspace/`
+**Skill path:** `optional-skills/productivity/google-workspace/` (optional; install with `hermes skills install official/productivity/google-workspace`)
+
+Signed in to Nous Portal? The hosted Gmail, Google Calendar, Drive, Docs, Sheets, Slides and Tasks connectors need no Google Cloud project or OAuth client: connect them from the Connectors page or ask Hermes to connect them. This skill is for running Google access on your own OAuth client, Contacts, or the `gws` CLI.
 
 ## Setup
 
