@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#contributing" data-card="">Contributing</a><span class="sr-only">Copy Anchor Link</span>
 
 Thank you for contributing to Hermes Agent! This guide covers setting up your dev environment, understanding the codebase, and getting your PR merged.
@@ -370,23 +375,8 @@ When you ask Hermes to review a PR in a repository that has `.agents/checks/`, t
 By contributing, you agree that your contributions will be licensed under the <a href="https://github.com/NousResearch/hermes-agent/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">MIT License</a>.
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/contributing.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/contributing.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/guides/operate-teams-meeting-pipeline" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Operate the Teams Meeting Pipeline
-
-
-Previous Page
-
-<a href="/docs/developer-guide/worktree-ui-dev" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-TUI & Desktop from Worktrees
-
-
-Next Page
+Last updated on
 
 

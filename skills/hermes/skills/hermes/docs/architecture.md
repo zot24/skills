@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#architecture" data-card="">Architecture</a><span class="sr-only">Copy Anchor Link</span>
 
 This page is the top-level map of Hermes Agent internals. Use it to orient yourself in the codebase, then dive into subsystem-specific docs for implementation details.
@@ -286,23 +291,8 @@ run_agent.py, cli.py, batch_runner.py, environments/</code></pre>
 This chain means tool registration happens at import time, before any agent instance is created. `discover_builtin_tools()` imports the tool modules named in `_TOOL_MODULES` in `tools/registry.py`; `just check` fails when a file that registers a tool is missing from that list.
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/architecture.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/architecture.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/developer-guide/worktree-ui-dev" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-TUI & Desktop from Worktrees
-
-
-Previous Page
-
-<a href="/docs/developer-guide/codebase-ownership" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-Codebase Ownership Map
-
-
-Next Page
+Last updated on
 
 

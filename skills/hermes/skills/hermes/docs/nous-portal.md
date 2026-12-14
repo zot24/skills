@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#nous-portal" data-card="">Nous Portal</a><span class="sr-only">Copy Anchor Link</span>
 
 <a href="https://portal.nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Portal</a> is Nous Research's unified subscription gateway and **the recommended way to run Hermes Agent**. One OAuth login replaces the juggling act of separate accounts, API keys, and billing relationships across every model lab, search API, image generator, and browser provider you'd otherwise need to wire up by hand. Comparing it with OpenRouter? <a href="https://portal.nousresearch.com/compare/openrouter" target="_blank" rel="noreferrer noopener">Nous Portal vs OpenRouter</a> covers pricing, free models and plans with sources.
@@ -290,23 +295,8 @@ Check `hermes portal info` first — if it shows you're using a different provid
 - **[Agents](/docs/user-guide/profiles)** — Multiple Hermes agents sharing one Portal login
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/integrations/nous-portal.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/integrations/nous-portal.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/integrations" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Overview
-
-
-Previous Page
-
-<a href="/docs/integrations/providers" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-AI Providers
-
-
-Next Page
+Last updated on
 
 

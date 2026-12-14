@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#run-hermes-agent-with-nous-portal" data-card="">Run Hermes Agent with Nous Portal</a><span class="sr-only">Copy Anchor Link</span>
 
 This guide walks you through running Hermes Agent on a <a href="https://portal.nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Portal</a> subscription end to end — from signing up to verifying that every tool routes correctly. If you just want the overview of what the Portal is and what's in the subscription, see the [Nous Portal integration page](/docs/integrations/nous-portal). This page is the task script.
@@ -276,23 +281,8 @@ That's the deal. If you're using more than two of those backends anyway, the sub
 - **[Agents](/docs/user-guide/profiles)** — Share one Portal login across multiple Hermes configurations
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/run-hermes-with-nous-portal.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/run-hermes-with-nous-portal.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/guides/run-nemotron-3-ultra-free" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Run Nemotron 3 Ultra free in Hermes Agent
-
-
-Previous Page
-
-<a href="/docs/guides/tips" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-Tips & Best Practices
-
-
-Next Page
+Last updated on
 
 

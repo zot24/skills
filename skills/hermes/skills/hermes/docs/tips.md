@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#tips--best-practices" data-card="">Tips &amp; Best Practices</a><span class="sr-only">Copy Anchor Link</span>
 
 A quick-wins collection of practical tips that make you immediately more effective with Hermes Agent. Each section targets a different aspect — scan the headers and jump to what's relevant.
@@ -239,23 +244,8 @@ GATEWAY_ALLOWED_USERS=123456789,987654321</code></pre>
 *Have a tip that should be on this page? Open an issue or PR — community contributions are welcome.*
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/tips.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/tips.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/guides/run-hermes-with-nous-portal" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Run Hermes Agent with Nous Portal
-
-
-Previous Page
-
-<a href="/docs/guides/secure-hermes-on-a-work-machine" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-Running Hermes on a Personal or Work Machine
-
-
-Next Page
+Last updated on
 
 
