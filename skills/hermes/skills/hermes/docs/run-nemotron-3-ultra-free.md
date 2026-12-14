@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#run-nemotron-3-ultra-free-in-hermes-agent" data-card="">Run Nemotron 3 Ultra free in Hermes Agent</a><span class="sr-only">Copy Anchor Link</span>
 
 Nous Research has been inducted into the **Nemotron Coalition** of leading AI labs working with **NVIDIA** to advance open frontier foundation models. In honor of this, we've partnered with **Nebius** to provide **Nemotron 3 Ultra** free on <a href="https://portal.nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Portal</a> for two weeks (**June 4th – June 18th**). Follow the instructions below to try the model in your Hermes Agent today.
@@ -124,23 +129,8 @@ Already set up with another model?
 - **[Quickstart](/docs/getting-started/quickstart)** — Install-to-chat in under 5 minutes
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/run-nemotron-3-ultra-free.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/run-nemotron-3-ultra-free.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/user-guide/features/credential-pools" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Credential Pools
-
-
-Previous Page
-
-<a href="/docs/guides/run-hermes-with-nous-portal" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-Run Hermes Agent with Nous Portal
-
-
-Next Page
+Last updated on
 
 

@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#bot-mode" data-card="">Agents</a><span class="sr-only">Copy Anchor Link</span>
 
 The **Agents** view turns your [Hermes agents](/docs/user-guide/profiles) into a roster of named teammates. Each agent has its own role, model, memory, skills, and avatar; agents run recurring routines, deliberate together in group chats, and message each other directly. Build a specialist agent once and it is there forever, one click away.
@@ -442,23 +447,8 @@ Because every agent is a Hermes profile under the hood, everything has a termina
 See [Agents](/docs/user-guide/profiles) for the underlying primitive and [Agent Commands](/docs/reference/profile-commands) for the full CLI reference.
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/bot-mode.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/bot-mode.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/user-guide/features/webapp-auth" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Webapp Authentication
-
-
-Previous Page
-
-<a href="/docs/user-guide/windows-native" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-Windows (Native)
-
-
-Next Page
+Last updated on
 
 

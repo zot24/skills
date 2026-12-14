@@ -2,6 +2,11 @@
 
 
 
+Copy Markdown
+
+Open in AI
+
+
 # <a href="#windows-native-guide" data-card="">Windows (Native) Guide</a><span class="sr-only">Copy Anchor Link</span>
 
 Hermes runs natively on Windows 10 and Windows 11 — no WSL, no Cygwin, no Docker. This page is the deep dive: what works natively, what's WSL-only, what the installer actually does, and the Windows-specific knobs you might need to touch.
@@ -380,23 +385,8 @@ Consequence: any codepath that said "check if this PID is alive" via `os.kill(pi
 - **[Messaging Gateway](/docs/user-guide/messaging)** — running Telegram/Discord/Slack on Windows.
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/windows-native.md" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/windows-native.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
 
-
-<a href="/docs/user-guide/bot-mode" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full"></a>
-
-
-Agents
-
-
-Previous Page
-
-<a href="/docs/user-guide/windows-wsl-quickstart" class="flex flex-col gap-2 rounded-lg border p-4 text-sm transition-colors hover:bg-fd-accent/80 hover:text-fd-accent-foreground @max-lg:col-span-full text-end"></a>
-
-
-Windows (WSL2)
-
-
-Next Page
+Last updated on
 
 

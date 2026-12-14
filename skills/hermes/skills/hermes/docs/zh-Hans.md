@@ -2,6 +2,11 @@
 
 
 
+复制 Markdown
+
+在 AI 中打开
+
+
 # <a href="#hermes-agent" data-card="">Hermes Agent</a><span class="sr-only">复制锚点链接</span>
 
 由 <a href="https://nousresearch.com" target="_blank" rel="noreferrer noopener">Nous Research</a> 构建的自我改进 AI 智能体。唯一内置学习循环的智能体——它从经验中创建技能，在使用过程中持续改进，主动提示自身持久化知识，并在会话间不断深化对你的建模。
@@ -76,14 +81,12 @@
 
 ## <a href="#面向-llm-和编程智能体" data-card="">面向 LLM 和编程智能体</a><span class="sr-only">复制锚点链接</span>
 
-本文档的机器可读入口：
-
-- **[`/llms.txt`](pathname:///docs/llms.txt)** — 每个文档页面的精选索引，附简短描述。约 17 KB，可安全加载到 LLM 上下文中。
-- **[`/llms-full.txt`](pathname:///docs/llms-full.txt)** — 所有文档页面拼接为单一 markdown 文件，支持一次性摄取。约 1.8 MB。
-
-两个文件同样可通过 `/docs/llms.txt` 和 `/docs/llms-full.txt` 访问。每次部署时全新生成。
+- <a href="https://hermesagent.com/docs/llms.txt" target="_blank" rel="noreferrer noopener">文档索引</a>列出各页面及其简短说明。
+- <a href="https://hermesagent.com/docs/llms-full.txt" target="_blank" rel="noreferrer noopener">完整文档</a>将各页面合并为一个 Markdown 文件。
 
 
-<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/zh-Hans/index.mdx" class="text-sm text-fd-muted-foreground hover:text-fd-foreground" target="_blank" rel="noreferrer noopener">Edit this page on GitHub</a>
+<a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/zh-Hans/index.mdx" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">在 GitHub 上编辑</a>
+
+最后更新于
 
 
