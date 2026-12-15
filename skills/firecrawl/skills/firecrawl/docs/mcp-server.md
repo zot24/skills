@@ -56,7 +56,12 @@ Open in Claude
 Open in Grok Bot
 
 
-## <a href="#sign-in" class="anchor-link" aria-label="Navigate to header: Sign in"></a><span id="_R_b9crmhkd74t9_" class="cursor-pointer">Sign in</span>
+``` shiki
+claude mcp add --web firecrawl https://mcp.firecrawl.dev/v2/mcp-search
+```
+
+
+## <a href="#sign-in" class="anchor-link" aria-label="Navigate to header: Sign in"></a><span id="_R_j9crmhld74t9_" class="cursor-pointer">Sign in</span>
 
 
 ``` shiki
@@ -71,7 +76,7 @@ Open in Grok Bot
 ```
 
 
-## <a href="#client-setup" class="anchor-link" aria-label="Navigate to header: Client setup"></a><span id="_R_l9crmhkd74t9_" class="cursor-pointer">Client setup</span>
+## <a href="#client-setup" class="anchor-link" aria-label="Navigate to header: Client setup"></a><span id="_R_t9crmhld74t9_" class="cursor-pointer">Client setup</span>
 
 
 ## For Agents

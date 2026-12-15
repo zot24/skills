@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/webhooks/events.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -20,9 +28,9 @@ Firecrawl sends webhook events at each stage of a job's lifecycle, so you can tr
 | `batch_scrape.started` | Batch scrape job begins processing |
 | `batch_scrape.page` | A URL is scraped during a batch scrape |
 | `batch_scrape.completed` | All URLs in the batch have been processed |
-| `extract.started` | Extract job begins processing |
-| `extract.completed` | Extraction finishes successfully |
-| `extract.failed` | Extraction fails |
+| `extract.started` | *(Deprecated)* Extract job begins processing |
+| `extract.completed` | *(Deprecated)* Extraction finishes successfully |
+| `extract.failed` | *(Deprecated)* Extraction fails |
 | `agent.started` | Agent job begins processing |
 | `agent.action` | Agent executes a tool (scrape, search, etc.) |
 | `agent.completed` | Agent finishes successfully |
@@ -289,7 +297,11 @@ Sent when a monitor check finishes. The `data` object contains check status and 
 
 `success` is `true` when the check completed without page errors. For partial or failed checks, `success` is `false` and `error` may contain a message.
 
-## Extract Events
+## Extract Events (Deprecated)
+
+> [!WARNING]
+>
+> `/extract` is deprecated and shutting down (removed for free plans on December 10, 2026; permanent removal on December 17, 2026, 15:00 UTC). For new webhook integrations, use [Agent Events](#agent-events) (or [Batch Scrape Events](#batch-scrape-events) for per-page extraction across known URLs); for a single known page, use synchronous `POST /v2/scrape` with JSON mode without webhooks. See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
 
 ### `extract.started`
 

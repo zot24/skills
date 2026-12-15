@@ -4,7 +4,7 @@
 title: Error Handling
 description: Handle rate limits, unsupported features, and other errors from adapters.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/usage
@@ -98,14 +98,14 @@ Thrown when the SDK can't acquire the distributed lock it uses to stop two messa
 
 Adapters also throw specialized errors from the `@chat-adapter/shared` package:
 
-| Error                   | Code                | Description                                               |
-| ----------------------- | ------------------- | --------------------------------------------------------- |
-| `AdapterRateLimitError` | `RATE_LIMITED`      | Platform rate limit hit, includes `retryAfter` in seconds |
-| `AuthenticationError`   | `AUTH_FAILED`       | Invalid or expired credentials                            |
-| `ResourceNotFoundError` | `NOT_FOUND`         | Requested resource (channel, message) doesn't exist       |
-| `PermissionError`       | `PERMISSION_DENIED` | Bot lacks required permissions/scopes                     |
-| `ValidationError`       | `VALIDATION_ERROR`  | Invalid input data (e.g. message too long)                |
-| `NetworkError`          | `NETWORK_ERROR`     | Connectivity issue with platform API                      |
+| Error                   | Code                | Description                                                                                 |
+| ----------------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| `AdapterRateLimitError` | `RATE_LIMITED`      | Platform rate limit hit, includes `retryAfter` in seconds when the platform reports a delay |
+| `AuthenticationError`   | `AUTH_FAILED`       | Invalid or expired credentials                                                              |
+| `ResourceNotFoundError` | `NOT_FOUND`         | Requested resource (channel, message) doesn't exist                                         |
+| `PermissionError`       | `PERMISSION_DENIED` | Bot lacks required permissions/scopes                                                       |
+| `ValidationError`       | `VALIDATION_ERROR`  | Invalid input data (e.g. message too long)                                                  |
+| `NetworkError`          | `NETWORK_ERROR`     | Connectivity issue with platform API                                                        |
 
 ## Catching errors
 
@@ -154,6 +154,8 @@ This option only exposes handler failures through the supplied promise. It does 
 Keep handlers short when awaiting them before responding. [Slack requires acknowledgement within three seconds](https://docs.slack.dev/apis/events-api/#responding-to-events), so move long-running work outside the webhook response path.
 
 Error propagation does not guarantee retries or durable delivery. SDK deduplication can skip redelivered events after a handler fails, so returning `500` alone does not ensure the handler runs again.
+
+If the platform received a successful response but the bot never replied, [check the background handler](/docs/observability/debugging#the-webhook-returns-200-but-the-bot-does-not-reply).
 
 ---
 

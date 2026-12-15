@@ -21,5 +21,5 @@
 - [Playground](https://firecrawl.dev/playground)
 - [Blog](https://firecrawl.dev/blog)
 - [Comunidad](https://community.firecrawl.dev/)
-- [Registro de cambios](https://firecrawl.dev/changelog)
+- [Registro de cambios](https://www.firecrawl.dev/changelog)
 - [Integraciones](https://www.firecrawl.dev/app)

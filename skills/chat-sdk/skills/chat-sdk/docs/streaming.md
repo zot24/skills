@@ -4,7 +4,7 @@
 title: Streaming
 description: Stream real-time text responses from AI models and other async sources to chat platforms.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/usage
@@ -18,15 +18,17 @@ related:
 
 Chat SDK accepts any `AsyncIterable<string>` as a message, so you can stream AI responses and other incremental content to chat platforms as it's generated. Streams from the AI SDK and TanStack AI are detected automatically. On platforms with native or structured streaming support, you can also stream `StreamChunk` objects for rich content such as task progress cards and plan updates.
 
-## AI SDK integration
+## Stream a reply
 
-Pass an AI SDK `fullStream` or `textStream` directly to `thread.post()`:
+Pass the stream from your [AI framework](/docs/ai) directly to `thread.post()`:
+
+**AI SDK**
 
 ```typescript title="lib/bot.ts" lineNumbers
 import { ToolLoopAgent } from "ai";
 
 const agent = new ToolLoopAgent({
-  model: "xai/grok-4.5",
+  model: "openai/gpt-6-astra",
   instructions: "You are a helpful assistant.",
 });
 
@@ -39,10 +41,36 @@ bot.onNewMention(async (thread, message) => {
 });
 ```
 
-Passing `thread.signal` lets platform cancellation stop model generation. In
+**TanStack AI**
+
+```typescript title="lib/bot.ts" lineNumbers
+import { chat } from "@tanstack/ai";
+import { vercelGatewayText } from "@tanstack/ai-vercel-gateway";
+
+bot.onNewMention(async (thread, message) => {
+  const abortController = new AbortController();
+  thread.signal.addEventListener("abort", () => abortController.abort(), {
+    once: true,
+  });
+
+  const stream = chat({
+    adapter: vercelGatewayText("openai/gpt-6-astra"),
+    systemPrompts: ["You are a helpful assistant."],
+    messages: [{ role: "user", content: message.text }],
+    abortController,
+  });
+  await thread.post(stream);
+});
+```
+
+Use `thread.signal` to stop generation when the platform cancels a reply. In
 Slack Agent messaging, clicking the native stop button aborts this signal even
 when the stop webhook is handled by another serverless instance using the same
 state adapter.
+
+## AI SDK integration
+
+Pass `result.fullStream` or `result.textStream` to `thread.post()`. To tell whether a slow stream is waiting for the model or the messaging platform, [compare the generation and post spans](/docs/observability/ai-sdk#read-the-combined-trace).
 
 ### Why `fullStream` over `textStream`?
 
@@ -54,8 +82,8 @@ Both stream types are auto-detected:
 // Recommended: fullStream preserves step boundaries
 await thread.post(result.fullStream);
 
-// Also works: textStream for single-step generation
-await thread.post(result.textStream);
+// For single-step generation, you can use textStream instead:
+// await thread.post(result.textStream);
 ```
 
 For a human-in-the-loop turn, wrap the stream in `StreamingPlan` and leave the
@@ -71,32 +99,11 @@ await thread.post(
 
 ## TanStack AI integration
 
-The stream returned by `chat()` from `@tanstack/ai` can be passed straight to `thread.post()`:
-
-```typescript title="lib/bot.ts" lineNumbers
-import { chat } from "@tanstack/ai";
-import { vercelGatewayText } from "@tanstack/ai-vercel-gateway";
-
-bot.onNewMention(async (thread, message) => {
-  const abortController = new AbortController();
-  thread.signal.addEventListener("abort", () => abortController.abort(), {
-    once: true,
-  });
-
-  const stream = chat({
-    adapter: vercelGatewayText("anthropic/claude-opus-5"),
-    messages: [{ role: "user", content: message.text }],
-    abortController,
-  });
-  await thread.post(stream);
-});
-```
+Pass the stream returned by `chat()` to `thread.post()`. To stop generation when the platform cancels a reply, forward `thread.signal` to the `AbortController` you pass to `chat()`.
 
 TanStack AI streams follow the AG-UI protocol. Chat SDK extracts the text from `TEXT_MESSAGE_CONTENT` deltas and treats each `TEXT_MESSAGE_END` as a paragraph break, so when the tool loop runs several model turns their text is separated by `\n\n` (the same behavior as `finish-step` for the AI SDK). Tool call, reasoning, run, and step events are skipped.
 
 This is for text responses. A structured-output run (`chat({ ..., outputSchema, stream: true })`) streams its JSON as `TEXT_MESSAGE_CONTENT` deltas, so posting that stream would show raw JSON in the channel. Format the result yourself and post the string instead.
-
-TanStack's `chat()` takes an `AbortController` rather than a signal. Forwarding `thread.signal` to it, as above, lets platform cancellation stop model generation.
 
 To feed prior thread history into `chat()` and give it Chat SDK tools, use `toTanStackMessages` and `createTanStackTools` from `chat/ai/tanstack`, covered in [TanStack AI](/docs/ai/tanstack-ai).
 
@@ -236,16 +243,46 @@ On Slack, this posts only "Here's the summary...".
 
 Reasoning is streamed only from `reasoning` chunks you yield. When you pass an AI SDK `fullStream` or a TanStack AI stream to `thread.post()`, its reasoning events are skipped. To show them, map the events to `reasoning` chunks yourself:
 
+**AI SDK**
+
 ```typescript title="lib/bot.ts" lineNumbers
 import { streamText } from "ai";
 import type { StreamChunk } from "chat";
 
-const result = streamText({ model, prompt: message.text });
+const result = streamText({
+  model: "openai/gpt-6-astra",
+  prompt: message.text,
+});
 
 const stream = (async function* () {
   for await (const part of result.fullStream) {
     if (part.type === "reasoning-delta") {
       yield { type: "reasoning", text: part.text } satisfies StreamChunk;
+    } else {
+      yield part;
+    }
+  }
+})();
+
+await thread.post(stream);
+```
+
+**TanStack AI**
+
+```typescript title="lib/bot.ts" lineNumbers
+import { chat } from "@tanstack/ai";
+import { vercelGatewayText } from "@tanstack/ai-vercel-gateway";
+import type { StreamChunk } from "chat";
+
+const result = chat({
+  adapter: vercelGatewayText("openai/gpt-6-astra"),
+  messages: [{ role: "user", content: message.text }],
+});
+
+const stream = (async function* () {
+  for await (const part of result) {
+    if (part.type === "REASONING_MESSAGE_CONTENT") {
+      yield { type: "reasoning", text: part.delta } satisfies StreamChunk;
     } else {
       yield part;
     }
@@ -269,17 +306,19 @@ const planned = new StreamingPlan(stream, {
   endWith: [feedbackBlock],   // Slack: Block Kit elements appended after stream stops
   updateIntervalMs: 750,      // Post+edit cadence on supported adapters
   aiGenerated: true,          // Teams: show the "AI generated" label
+  feedbackButtons: true,      // Teams: show thumbs up/down feedback buttons
 });
 
 await thread.post(planned);
 ```
 
-| Option             | Platform           | Description                                                                                |
-| ------------------ | ------------------ | ------------------------------------------------------------------------------------------ |
-| `groupTasks`       | Slack              | `"timeline"` (default) renders task cards inline; `"plan"` groups them into one plan block |
-| `endWith`          | Slack              | Block Kit elements attached when the stream stops (e.g. retry / feedback buttons)          |
-| `updateIntervalMs` | Post+edit adapters | Minimum interval between post+edit cycles in ms (default `500`)                            |
-| `aiGenerated`      | Teams              | Show the "AI generated" label on the streamed message                                      |
+| Option             | Platform           | Description                                                                                                                                 |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `groupTasks`       | Slack              | `"timeline"` (default) renders task cards inline; `"plan"` groups them into one plan block                                                  |
+| `endWith`          | Slack              | Block Kit elements attached when the stream stops (e.g. retry / feedback buttons)                                                           |
+| `updateIntervalMs` | Post+edit adapters | Minimum interval between post+edit cycles in ms (default `500`)                                                                             |
+| `aiGenerated`      | Teams              | Show the "AI generated" label on the streamed message                                                                                       |
+| `feedbackButtons`  | Teams              | Show thumbs up/down feedback buttons on the streamed message once the stream finishes. On Slack, use the adapter's `feedbackButtons` option |
 
 Adapters without structured chunk support extract text from `markdown_text` chunks and ignore other types. Slack-only options are silently ignored on other platforms.
 
@@ -349,13 +388,14 @@ Adapters that don't support PostableObject editing (e.g. WhatsApp) render the pl
 
 ## Streaming with conversation history
 
-Combine message history with streaming for multi-turn AI conversations.
-Use [`toAiMessages()`](/docs/ai/to-ai-messages) to convert chat messages into the `{ role, content }` format expected by AI SDKs:
+Fetch up to 20 messages and convert them to the format your model expects. This example uses an adapter with a message history API. For adapters without one, use [`thread.messages`](/docs/ai/tanstack-ai#converting-history) to include cached history.
+
+**AI SDK**
 
 ```typescript title="lib/bot.ts" lineNumbers
 import { toAiMessages } from "chat/ai";
 
-bot.onSubscribedMessage(async (thread, message) => {
+bot.onSubscribedMessage(async (thread) => {
   // Fetch recent messages for context
   const result = await thread.adapter.fetchMessages(thread.id, { limit: 20 });
 
@@ -366,7 +406,24 @@ bot.onSubscribedMessage(async (thread, message) => {
 });
 ```
 
-See the [`toAiMessages` reference](/docs/ai/to-ai-messages) for all options including `includeNames`, `transformMessage`, and attachment handling.
+**TanStack AI**
+
+```typescript title="lib/bot.ts" lineNumbers
+import { chat } from "@tanstack/ai";
+import { vercelGatewayText } from "@tanstack/ai-vercel-gateway";
+import { toTanStackMessages } from "chat/ai/tanstack";
+
+bot.onSubscribedMessage(async (thread) => {
+  const result = await thread.adapter.fetchMessages(thread.id, { limit: 20 });
+  const stream = chat({
+    adapter: vercelGatewayText("openai/gpt-6-astra"),
+    messages: await toTanStackMessages(result.messages),
+  });
+  await thread.post(stream);
+});
+```
+
+See [`toAiMessages`](/docs/ai/to-ai-messages) and [`toTanStackMessages`](/docs/ai/tanstack-ai#converting-history) for options and attachment handling.
 
 ---
 

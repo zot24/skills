@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/api-reference/endpoint/search.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -122,6 +130,22 @@ Each result includes a `category` field indicating its source:
 }
 ```
 
+## Search Enrichment
+
+When a query matches a supported structured entity or vertical (such as a person, company, stock, open jobs, or research paper), `/v2/search` can return supplemental records in `data.additionalResults` alongside untouched `data.web` results at standard search pricing (0 additional credits and no added latency).
+
+* Enabled by default for standard plans; disabled by default for Enterprise, Zero Data Retention, and restricted configurations.
+* Pass `"enrichment": false` to opt out on a request, or `"enrichment": true` to opt in.
+* `data.additionalResults` is omitted when no supplemental records apply.
+
+```json theme={null}
+{
+  "query": "Example Corp headquarters",
+  "limit": 5,
+  "enrichment": false
+}
+```
+
 ## Time-Based Search
 
 Use the `tbs` parameter to filter results by time periods, including custom date ranges. See the [Search Feature documentation](https://docs.firecrawl.dev/features/search.md#time-based-search) for detailed examples and supported formats.
@@ -237,6 +261,16 @@ paths:
                     otherwise).
                   default:
                     - type: web
+                enrichment:
+                  type: boolean
+                  description: >-
+                    Enable or disable automatic supplemental structured
+                    enrichment (`data.additionalResults`) alongside web search
+                    results at standard `/v2/search` pricing with no extra
+                    credits. Enabled by default for standard plans and disabled
+                    by default for Enterprise, Zero Data Retention, and
+                    restricted configurations. Set to `false` to opt out on a
+                    request, or `true` to opt in.
                 domainTools:
                   type: boolean
                   description: >-
@@ -637,6 +671,89 @@ paths:
                           `domainTools`).
                         items:
                           $ref: '#/components/schemas/DiscoveredTool'
+                      additionalResults:
+                        type: array
+                        description: >-
+                          Optional supplemental structured records attached
+                          alongside `data.web` when enrichment matches the
+                          query. Omitted when no supplemental records apply;
+                          `data.web` is left untouched.
+                        items:
+                          type: object
+                          required:
+                            - type
+                            - data
+                          properties:
+                            type:
+                              type: string
+                              description: >-
+                                Record category slug for the supplemental result
+                                (for example: `person`, `company`, `stock`,
+                                `jobs`, `paper`, or `vertical`).
+                            role:
+                              type: string
+                              enum:
+                                - enrichment
+                                - result
+                              description: >-
+                                Whether this supplemental record enriches an
+                                existing `data.web` hit (`enrichment`) or adds a
+                                net-new corpus result (`result`).
+                            attachedToUrl:
+                              type: string
+                              description: >-
+                                When `role` is `enrichment`, the matching
+                                `data.web` URL that this supplemental record
+                                attaches to.
+                            upgradeHint:
+                              type: object
+                              description: >-
+                                Optional pointer to a direct Alexandria
+                                capability when deeper or bulk records are
+                                available beyond the compact summary.
+                              required:
+                                - capability
+                                - reason
+                              properties:
+                                capability:
+                                  type: string
+                                  description: >-
+                                    Direct Alexandria provider/capability
+                                    identifier.
+                                reason:
+                                  type: string
+                                  description: >-
+                                    Short explanation of what additional depth
+                                    the direct capability provides.
+                            url:
+                              type: string
+                              description: >-
+                                Primary reference URL for the record, when
+                                available.
+                            title:
+                              type: string
+                              description: Short display title for the record.
+                            summary:
+                              type: string
+                              description: >-
+                                Concise plain-text summary of the structured
+                                record.
+                            attribution:
+                              type: string
+                              nullable: true
+                              description: >-
+                                Attribution text when required by the underlying
+                                source.
+                            asOf:
+                              type: string
+                              nullable: true
+                              description: >-
+                                Timestamp indicating freshness of the structured
+                                data, when available.
+                            data:
+                              type: object
+                              additionalProperties: true
+                              description: Structured payload for the supplemental record.
                     description: >-
                       The search results. The arrays available will depend on
                       the sources you specified in the request. By default, the
@@ -797,7 +914,7 @@ components:
             example, `["pdf"]` turns off image OCR, so image URLs fail as
             unsupported files. When an empty array is passed, the PDF file is
             returned in base64 encoding with a flat rate of 1 credit for the
-            entire PDF.
+            entire PDF, or 1 credit per page when the PDF is larger than 10 MB.
           items:
             oneOf:
               - title: Parser name
@@ -1613,13 +1730,28 @@ components:
           - type: object
             title: Video
             description: >-
-              Extract best-quality video from supported video URLs, e.g.
-              YouTube. Returns a signed GCS URL.
+              Extract video from supported video URLs, e.g. YouTube. Returns a
+              signed GCS URL.
             properties:
               type:
                 type: string
                 enum:
                   - video
+              maxResolution:
+                type: string
+                enum:
+                  - 144p
+                  - 240p
+                  - 360p
+                  - 480p
+                  - 720p
+                  - 1080p
+                  - 1440p
+                  - 2160p
+                description: >-
+                  Highest rendition to download. Omit it for best quality. If no
+                  rendition fits under the cap, the smallest available rendition
+                  is returned. Any other value returns a 400 error.
             required:
               - type
           - type: object

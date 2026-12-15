@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/contributing/self-host.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -178,6 +186,7 @@ Your first scrape works. Add the next capability because you need it, not becaus
 | Fire-engine or its advanced anti-bot behavior | Run and configure that service separately; it is not included. |
 | Screenshots or page actions | Not available in the default stack. Fetch and Playwright both report no support; both require Fire-engine. |
 | Agent, Browser, interact, feedback, or specialized product, menu, audio, and video formats | Use Firecrawl Cloud, or verify the external service requirements for the specific capability. |
+| [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data providers | Use Firecrawl Cloud. The providers run there and are not part of the self-hosted stack. |
 
 For the broader product comparison, see [Open Source vs Cloud](https://docs.firecrawl.dev/contributing/open-source-or-cloud.md). For release-specific configuration, use the pinned [`docker-compose.yaml`](https://github.com/firecrawl/firecrawl/blob/v2.11.162/docker-compose.yaml) as the companion source.
 
@@ -200,7 +209,7 @@ These are infrastructure decisions. No single `.env` switch makes the stack prod
 * **Adding an open-source capability?** Use [Self-hosted feature support](#self-hosted-feature-support) to find the required provider or service, then test that path on its own.
 * **Changing Firecrawl code?** Switch to [Contributor Setup](https://docs.firecrawl.dev/contributing/guide.md) for the development environment.
 * **Connecting a client?** Point the [Firecrawl CLI](https://docs.firecrawl.dev/sdks/cli.md#connect-the-cli-to-self-hosted-firecrawl) or [local MCP server](https://docs.firecrawl.dev/mcp-server/local#connect-mcp-to-self-hosted-firecrawl) at your verified API URL.
-* **Moving to Kubernetes?** Start with the versioned Kubernetes or Helm references linked from [`SELF_HOST.md`](https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md), then make the production decisions above explicit for your platform.
+* **Moving to Kubernetes?** Start with the versioned Kubernetes or Helm references linked from [`SELF_HOST.md`](https://github.com/firecrawl/firecrawl/blob/main/SELF_HOST.md), then make the production decisions above explicit for your platform. For a community walkthrough, see SproutMe's guide to [self-hosting Firecrawl on Kubernetes](https://sproutme.ai/blog/how-we-host-firecrawl-for-sproutme-agents).
 * **Want managed infrastructure or Cloud-only capabilities?** Compare [Open Source vs Cloud](https://docs.firecrawl.dev/contributing/open-source-or-cloud.md).
 * **Going to production?** Complete every decision in [Before production](#before-production) before exposing the API.
 

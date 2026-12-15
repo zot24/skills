@@ -8,7 +8,7 @@ Connect server
 # Use 1Password CLI with a Connect server
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">Sign up for 1Password</a>.
@@ -17,7 +17,7 @@ Connect server
 - <a href="/cli/install-server/" class="link">Install 1Password CLI in your production environment.</a>
 - Set the `OP_CONNECT_HOST` and `OP_CONNECT_TOKEN` environment variables to a Connect server’s credentials in your production environment.
 
-## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_99deehkd74t9_" class="cursor-pointer">Get started</span>
+## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_99deehld74t9_" class="cursor-pointer">Get started</span>
 
 
 - <a href="/cli/reference/commands/run/" class="link"><code>op run</code></a>
@@ -26,10 +26,10 @@ Connect server
 - <a href="/cli/reference/management-commands/item/#item-get" class="link"><code>op item get --format json</code></a>
 
 
-## <a href="#continuous-integration-ci-environments" class="anchor-link" aria-label="Navigate to header: Continuous integration (CI) environments"></a><span id="_R_h9deehkd74t9_" class="cursor-pointer">Continuous integration (CI) environments</span>
+## <a href="#continuous-integration-ci-environments" class="anchor-link" aria-label="Navigate to header: Continuous integration (CI) environments"></a><span id="_R_h9deehld74t9_" class="cursor-pointer">Continuous integration (CI) environments</span>
 
 
-### <a href="#gitlab-ci-example" class="anchor-link" aria-label="Navigate to header: GitLab CI example"></a><span id="_R_n9deehkd74t9_" class="cursor-pointer">GitLab CI example</span>
+### <a href="#gitlab-ci-example" class="anchor-link" aria-label="Navigate to header: GitLab CI example"></a><span id="_R_n9deehld74t9_" class="cursor-pointer">GitLab CI example</span>
 
 
 ``` shiki
@@ -69,7 +69,7 @@ connect:
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_139deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/secrets-environment-variables/" class="link">Load secrets into the environment</a>
 - <a href="/cli/secrets-config-files/" class="link">Load secrets into config files</a>

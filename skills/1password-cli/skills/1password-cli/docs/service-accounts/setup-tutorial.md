@@ -16,16 +16,16 @@ Service Accounts
 - Build a simple application that takes the secret reference as input and outputs the actual secret.
 
 
-## <a href="#prerequisites" class="anchor-link" aria-label="Navigate to header: Prerequisites"></a><span id="_R_79deehkd74t9_" class="min-w-0 break-words cursor-pointer">Prerequisites</span>
+## <a href="#prerequisites" class="anchor-link" aria-label="Navigate to header: Prerequisites"></a><span id="_R_79deehld74t9_" class="min-w-0 break-words cursor-pointer">Prerequisites</span>
 
 1.  <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">1Password subscription</a>.
 2.  (Optional) <a href="https://1password.com/downloads/" class="link" target="_blank" rel="noreferrer">1Password desktop app</a>.
 3.  Basic knowledge of JavaScript.
 
-## <a href="#part-1-set-up-a-1password-service-account" class="anchor-link" aria-label="Navigate to header: Part 1: Set up a 1Password Service Account"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Part 1: Set up a 1Password Service Account</span>
+## <a href="#part-1-set-up-a-1password-service-account" class="anchor-link" aria-label="Navigate to header: Part 1: Set up a 1Password Service Account"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Part 1: Set up a 1Password Service Account</span>
 
 
-### <a href="#step-1-create-a-new-vault" class="anchor-link" aria-label="Navigate to header: Step 1: Create a new vault"></a><span id="_R_f9deehkd74t9_" class="cursor-pointer">Step 1: Create a new vault</span>
+### <a href="#step-1-create-a-new-vault" class="anchor-link" aria-label="Navigate to header: Step 1: Create a new vault"></a><span id="_R_f9deehld74t9_" class="cursor-pointer">Step 1: Create a new vault</span>
 
 
 1.  Open and unlock the <a href="https://1password.com/downloads/" class="link" target="_blank" rel="noreferrer">1Password desktop app</a>.
@@ -33,7 +33,7 @@ Service Accounts
 3.  Enter `Tutorial` for the vault name, then select **Create**.
 
 
-### <a href="#step-2-create-a-service-account" class="anchor-link" aria-label="Navigate to header: Step 2: Create a service account"></a><span id="_R_j9deehkd74t9_" class="cursor-pointer">Step 2: Create a service account</span>
+### <a href="#step-2-create-a-service-account" class="anchor-link" aria-label="Navigate to header: Step 2: Create a service account"></a><span id="_R_j9deehld74t9_" class="cursor-pointer">Step 2: Create a service account</span>
 
 
 1.  <span data-as="p"><a href="https://start.1password.com/signin" class="link" target="_blank" rel="noreferrer">Sign in</a> to your account on 1Password.com.</span>
@@ -108,7 +108,7 @@ Service Accounts
 
     </div>
 
-### <a href="#step-3-create-a-secret-to-retrieve-with-the-sdk" class="anchor-link" aria-label="Navigate to header: Step 3: Create a secret to retrieve with the SDK"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Step 3: Create a secret to retrieve with the SDK</span>
+### <a href="#step-3-create-a-secret-to-retrieve-with-the-sdk" class="anchor-link" aria-label="Navigate to header: Step 3: Create a secret to retrieve with the SDK"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Step 3: Create a secret to retrieve with the SDK</span>
 
 
 1.  Open and unlock the <a href="https://1password.com/downloads/" class="link" target="_blank" rel="noreferrer">1Password desktop app</a>.
@@ -119,10 +119,10 @@ Service Accounts
 6.  Select **Save** to create the item.
 
 
-## <a href="#part-2-install-and-configure-a-1password-sdk" class="anchor-link" aria-label="Navigate to header: Part 2: Install and configure a 1Password SDK"></a><span id="_R_v9deehkd74t9_" class="cursor-pointer">Part 2: Install and configure a 1Password SDK</span>
+## <a href="#part-2-install-and-configure-a-1password-sdk" class="anchor-link" aria-label="Navigate to header: Part 2: Install and configure a 1Password SDK"></a><span id="_R_v9deehld74t9_" class="cursor-pointer">Part 2: Install and configure a 1Password SDK</span>
 
 
-### <a href="#step-1-set-up-a-nodejs-runtime-environment" class="anchor-link" aria-label="Navigate to header: Step 1: Set up a NodeJS runtime environment"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">Step 1: Set up a NodeJS runtime environment</span>
+### <a href="#step-1-set-up-a-nodejs-runtime-environment" class="anchor-link" aria-label="Navigate to header: Step 1: Set up a NodeJS runtime environment"></a><span id="_R_139deehld74t9_" class="cursor-pointer">Step 1: Set up a NodeJS runtime environment</span>
 
 
 1.  <span data-as="p">Open your terminal and create a new folder named Tutorial:</span>
@@ -130,17 +130,17 @@ Service Accounts
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lc979deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lc979deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pc979deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pc979deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tc979deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tc979deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -148,7 +148,7 @@ Service Accounts
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6c979deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6c979deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -174,7 +174,7 @@ Service Accounts
 2.  <span data-as="p">Change directories to the Tutorial folder, then check to make sure you have NodeJS version 18 or later installed:</span>
 
 
-### <a href="#step-2-add-support-for-modules" class="anchor-link" aria-label="Navigate to header: Step 2: Add support for Modules"></a><span id="_R_1f9deehkd74t9_" class="cursor-pointer">Step 2: Add support for Modules</span>
+### <a href="#step-2-add-support-for-modules" class="anchor-link" aria-label="Navigate to header: Step 2: Add support for Modules"></a><span id="_R_1f9deehld74t9_" class="cursor-pointer">Step 2: Add support for Modules</span>
 
 
 ``` shiki
@@ -194,7 +194,7 @@ Service Accounts
 ```
 
 
-### <a href="#step-3-install-the-1password-sdk" class="anchor-link" aria-label="Navigate to header: Step 3: Install the 1Password SDK"></a><span id="_R_1p9deehkd74t9_" class="cursor-pointer">Step 3: Install the 1Password SDK</span>
+### <a href="#step-3-install-the-1password-sdk" class="anchor-link" aria-label="Navigate to header: Step 3: Install the 1Password SDK"></a><span id="_R_1p9deehld74t9_" class="cursor-pointer">Step 3: Install the 1Password SDK</span>
 
 
 ``` shiki
@@ -202,27 +202,27 @@ npm install @1password/sdk
 ```
 
 
-## <a href="#part-3-build-a-js-application-to-fetch-a-secret-from-1password" class="anchor-link" aria-label="Navigate to header: Part 3: Build a JS application to fetch a secret from 1Password"></a><span id="_R_1v9deehkd74t9_" class="cursor-pointer">Part 3: Build a JS application to fetch a secret from 1Password</span>
+## <a href="#part-3-build-a-js-application-to-fetch-a-secret-from-1password" class="anchor-link" aria-label="Navigate to header: Part 3: Build a JS application to fetch a secret from 1Password"></a><span id="_R_1v9deehld74t9_" class="cursor-pointer">Part 3: Build a JS application to fetch a secret from 1Password</span>
 
 
-### <a href="#step-1-import-the-sdk" class="anchor-link" aria-label="Navigate to header: Step 1: Import the SDK"></a><span id="_R_239deehkd74t9_" class="cursor-pointer">Step 1: Import the SDK</span>
+### <a href="#step-1-import-the-sdk" class="anchor-link" aria-label="Navigate to header: Step 1: Import the SDK"></a><span id="_R_239deehld74t9_" class="cursor-pointer">Step 1: Import the SDK</span>
 
 1.  <span data-as="p">Create a new file `index.js` in the Tutorial folder:</span>
     <div class="code-block mt-5 mb-8 not-prose rounded-2xl relative group min-w-0 print:print-color-exact text-gray-950 dark:text-gray-50 codeblock-light border border-gray-950/10 dark:border-white/10 dark:twoslash-dark bg-transparent dark:bg-transparent" has-floating-buttons="" numberoflines="1" language="shellscript">
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faoa59deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faoa59deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fioa59deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fioa59deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqoa59deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqoa59deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -230,7 +230,7 @@ npm install @1password/sdk
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coa59deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coa59deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -258,17 +258,17 @@ npm install @1password/sdk
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faoi59deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faoi59deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fioi59deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fioi59deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqoi59deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqoi59deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -276,7 +276,7 @@ npm install @1password/sdk
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coi59deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coi59deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -316,17 +316,17 @@ npm install @1password/sdk
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fap259deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fap259deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fip259deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fip259deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqp259deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqp259deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -334,7 +334,7 @@ npm install @1password/sdk
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cp259deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cp259deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -368,7 +368,7 @@ missing field `serviceAccountToken` at line 1 column 252
 ```
 
 
-### <a href="#step-2-import-your-service-account-token" class="anchor-link" aria-label="Navigate to header: Step 2: Import your service account token"></a><span id="_R_2b9deehkd74t9_" class="cursor-pointer">Step 2: Import your service account token</span>
+### <a href="#step-2-import-your-service-account-token" class="anchor-link" aria-label="Navigate to header: Step 2: Import your service account token"></a><span id="_R_2b9deehld74t9_" class="cursor-pointer">Step 2: Import your service account token</span>
 
 
 1.  <span data-as="p">Copy and paste the following into your terminal to export the token to the environment. Don’t run the code yet.</span>
@@ -412,17 +412,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lb8af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lb8af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pb8af9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pb8af9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tb8af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tb8af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -430,7 +430,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6b8af9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6b8af9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -462,17 +462,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7ld8af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7ld8af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pd8af9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pd8af9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7td8af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7td8af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -480,7 +480,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d8af9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d8af9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -512,17 +512,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lf8af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lf8af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pf8af9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pf8af9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tf8af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tf8af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -530,7 +530,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6f8af9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6f8af9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -603,17 +603,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lb9af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lb9af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pb9af9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pb9af9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tb9af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tb9af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -621,7 +621,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6b9af9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6b9af9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -653,17 +653,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7ld9af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7ld9af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pd9af9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pd9af9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7td9af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7td9af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -671,7 +671,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d9af9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d9af9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -703,17 +703,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lf9af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lf9af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pf9af9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pf9af9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tf9af9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tf9af9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -721,7 +721,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6f9af9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6f9af9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -791,17 +791,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lb9if9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lb9if9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pb9if9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pb9if9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tb9if9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tb9if9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -809,7 +809,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6b9if9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6b9if9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -841,17 +841,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7ld9if9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7ld9if9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pd9if9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pd9if9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7td9if9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7td9if9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -859,7 +859,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d9if9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d9if9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -891,17 +891,17 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lf9if9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lf9if9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pf9if9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pf9if9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tf9if9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tf9if9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -909,7 +909,7 @@ missing field `serviceAccountToken` at line 1 column 252
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6f9if9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6f9if9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -950,7 +950,7 @@ error resolving secret reference: no vault matched the secret reference query
 ```
 
 
-### <a href="#step-3-get-a-secret-reference-and-resolve-the-secret" class="anchor-link" aria-label="Navigate to header: Step 3: Get a secret reference and resolve the secret"></a><span id="_R_2p9deehkd74t9_" class="cursor-pointer">Step 3: Get a secret reference and resolve the secret</span>
+### <a href="#step-3-get-a-secret-reference-and-resolve-the-secret" class="anchor-link" aria-label="Navigate to header: Step 3: Get a secret reference and resolve the secret"></a><span id="_R_2p9deehld74t9_" class="cursor-pointer">Step 3: Get a secret reference and resolve the secret</span>
 
 
 1.  Open and unlock the <a href="https://1password.com/downloads/" class="link" target="_blank" rel="noreferrer">1Password desktop app</a>.
@@ -985,17 +985,17 @@ node index.js
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lcbf9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lcbf9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pcbf9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pcbf9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tcbf9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tcbf9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1003,7 +1003,7 @@ node index.js
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6cbf9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6cbf9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1031,17 +1031,17 @@ node index.js
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lcjf9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lcjf9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pcjf9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pcjf9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tcjf9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tcjf9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1049,7 +1049,7 @@ node index.js
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6cjf9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6cjf9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1079,10 +1079,10 @@ The secret is: example credential
 ```
 
 
-## <a href="#conclusion" class="anchor-link" aria-label="Navigate to header: Conclusion"></a><span id="_R_3l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Conclusion</span>
+## <a href="#conclusion" class="anchor-link" aria-label="Navigate to header: Conclusion"></a><span id="_R_3l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Conclusion</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3r9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3r9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/service-accounts/get-started/" class="link">Get started with service accounts</a>
 - <a href="https://github.com/1Password/onepassword-sdk-js?tab=readme-ov-file#-get-started" class="link" target="_blank" rel="noreferrer">Get started with the 1Password JS SDK</a>

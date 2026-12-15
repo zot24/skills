@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/integrations/n8n.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -320,7 +328,7 @@ Get a daily summary of Firecrawl product updates delivered to your Telegram ever
    * Paste your bot token from BotFather
    * Click "**Save**"
 
-![Telegram credential configuration with bot token field](https://mintlify.s3.us-west-1.amazonaws.com/firecrawl/images/guides/n8n/n8n-telegram-bot-token-credentials.gif)
+<video autoPlay muted loop playsInline src="https://mintcdn.com/firecrawl/q9rAFWGb_olhMWOt/images/guides/n8n/n8n-telegram-bot-token-credentials.mp4?fit=max&auto=format&n=q9rAFWGb_olhMWOt&q=85&s=f489825ffcc45b4dabee4cec9736a77f" aria-label="Telegram credential configuration with bot token field" />
 
 6. Configure the Telegram message:
    * **Operation**: Send Message
@@ -331,7 +339,7 @@ Get a daily summary of Firecrawl product updates delivered to your Telegram ever
 
    * Click **Execute step** to test sending a message while receiving the summary from Firecrawl.
 
-![Configuring Telegram node and mapping the summary field to the message text](https://mintlify.s3.us-west-1.amazonaws.com/firecrawl/images/guides/n8n/n8n-test-telegram-message-firecrawl.gif)
+<video autoPlay muted loop playsInline src="https://mintcdn.com/firecrawl/q9rAFWGb_olhMWOt/images/guides/n8n/n8n-test-telegram-message-firecrawl.mp4?fit=max&auto=format&n=q9rAFWGb_olhMWOt&q=85&s=eb4410a585a278b54e66931fcc58495a" aria-label="Configuring Telegram node and mapping the summary field to the message text" />
 
 * Now with Firecrawl's summary structure, add the summary to the message text by dragging the `summary` field (under `data`) from the Firecrawl node output.
 
@@ -392,7 +400,7 @@ return [{ json: { message } }];
 4. Update **Telegram** node (using your saved credential):
    * **Text**: Drag the `message` field from Code node
 
-![Complete workflow execution with AI news sent to Telegram](https://mintlify.s3.us-west-1.amazonaws.com/firecrawl/images/guides/n8n/n8n-execute-workflow-telegram-delivery.gif)
+<video autoPlay muted loop playsInline src="https://mintcdn.com/firecrawl/q9rAFWGb_olhMWOt/images/guides/n8n/n8n-execute-workflow-telegram-delivery.mp4?fit=max&auto=format&n=q9rAFWGb_olhMWOt&q=85&s=f932cae003f3597586665b8cf8dbe51e" aria-label="Complete workflow execution with AI news sent to Telegram" />
 
 > [!TIP]
 >
@@ -426,7 +434,7 @@ This workflow adds AI to Example 2, using OpenAI to generate intelligent summari
    * Drag the `message` field from the Code node to the AI Agent's input prompt field
    * Select **OpenAI** as the LLM provider
 
-![Adding AI Agent node, dragging input from Code node, and connecting OpenAI as LLM](https://mintlify.s3.us-west-1.amazonaws.com/firecrawl/images/guides/n8n/n8n-ai-agent-openai-llm-setup.gif)
+<video autoPlay muted loop playsInline src="https://mintcdn.com/firecrawl/q9rAFWGb_olhMWOt/images/guides/n8n/n8n-ai-agent-openai-llm-setup.mp4?fit=max&auto=format&n=q9rAFWGb_olhMWOt&q=85&s=c6b35e497c35e4c467db3c3bdae0d761" aria-label="Adding AI Agent node, dragging input from Code node, and connecting OpenAI as LLM" />
 
 3. **Add your OpenAI credentials**:
    * Click "**Create New Credential**" for OpenAI
@@ -456,7 +464,7 @@ Keep the summary conversational and engaging, around 3-4 paragraphs.
    * The AI will analyze all news articles and create a summary
    * Check your Telegram for the AI-generated summary
 
-![Complete workflow execution with AI-generated summary sent to Telegram](https://mintlify.s3.us-west-1.amazonaws.com/firecrawl/images/guides/n8n/n8n-ai-summary-telegram-workflow-execution.gif)
+<video autoPlay muted loop playsInline src="https://mintcdn.com/firecrawl/q9rAFWGb_olhMWOt/images/guides/n8n/n8n-ai-summary-telegram-workflow-execution.mp4?fit=max&auto=format&n=q9rAFWGb_olhMWOt&q=85&s=c30e1b6b81bc677e55e783b72ae5a6a6" aria-label="Complete workflow execution with AI-generated summary sent to Telegram" />
 
 > [!NOTE]
 >

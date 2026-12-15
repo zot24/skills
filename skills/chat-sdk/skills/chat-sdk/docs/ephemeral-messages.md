@@ -4,7 +4,7 @@
 title: Ephemeral Messages
 description: Send messages visible only to a specific user.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/usage

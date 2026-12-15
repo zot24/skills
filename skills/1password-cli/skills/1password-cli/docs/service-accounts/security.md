@@ -8,10 +8,10 @@ Service Accounts
 # 1Password Service Account security
 
 
-## <a href="#access-control" class="anchor-link" aria-label="Navigate to header: Access control"></a><span id="_R_39deehkd74t9_" class="cursor-pointer">Access control</span>
+## <a href="#access-control" class="anchor-link" aria-label="Navigate to header: Access control"></a><span id="_R_39deehld74t9_" class="cursor-pointer">Access control</span>
 
 
-## <a href="#service-accounts-and-token-generation" class="anchor-link" aria-label="Navigate to header: Service accounts and token generation"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">Service accounts and token generation</span>
+## <a href="#service-accounts-and-token-generation" class="anchor-link" aria-label="Navigate to header: Service accounts and token generation"></a><span id="_R_79deehld74t9_" class="cursor-pointer">Service accounts and token generation</span>
 
 
 | Element    | Regular user  | Service account |
@@ -82,13 +82,13 @@ ops_eyJ...EXAMPLE-TOKEN-REDACTED
 ```
 
 
-### <a href="#token-rotation-and-revocation" class="anchor-link" aria-label="Navigate to header: Token rotation and revocation"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">Token rotation and revocation</span>
+### <a href="#token-rotation-and-revocation" class="anchor-link" aria-label="Navigate to header: Token rotation and revocation"></a><span id="_R_139deehld74t9_" class="cursor-pointer">Token rotation and revocation</span>
 
 
 - <a href="/service-accounts/manage-service-accounts#revoke-token" class="link">Learn how to revoke a service account token.</a>
 - <a href="/service-accounts/manage-service-accounts#rotate-token" class="link">Learn how to rotate a service account token.</a>
 
-## <a href="#security-model" class="anchor-link" aria-label="Navigate to header: Security model"></a><span id="_R_199deehkd74t9_" class="cursor-pointer">Security model</span>
+## <a href="#security-model" class="anchor-link" aria-label="Navigate to header: Security model"></a><span id="_R_199deehld74t9_" class="cursor-pointer">Security model</span>
 
 
 - <span data-as="p">A service account can only read items from vaults it has READ access to.</span>
@@ -105,24 +105,24 @@ ops_eyJ...EXAMPLE-TOKEN-REDACTED
 - <span data-as="p">A service account can’t create another service account.</span>
 - <span data-as="p">A service account can’t manage users.</span>
 
-## <a href="#terminology" class="anchor-link" aria-label="Navigate to header: Terminology"></a><span id="_R_1f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Terminology</span>
+## <a href="#terminology" class="anchor-link" aria-label="Navigate to header: Terminology"></a><span id="_R_1f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Terminology</span>
 
-### <a href="#auk" class="anchor-link" aria-label="Navigate to header: Account Unlock Key"></a><span id="_R_1h9deehkd74t9_" class="cursor-pointer">Account Unlock Key</span>
-
-
-### <a href="#personal-keyset" class="anchor-link" aria-label="Navigate to header: Personal keyset"></a><span id="_R_1l9deehkd74t9_" class="cursor-pointer">Personal keyset</span>
+### <a href="#auk" class="anchor-link" aria-label="Navigate to header: Account Unlock Key"></a><span id="_R_1h9deehld74t9_" class="cursor-pointer">Account Unlock Key</span>
 
 
-### <a href="#srp" class="anchor-link" aria-label="Navigate to header: Secure Remote Password"></a><span id="_R_1p9deehkd74t9_" class="cursor-pointer">Secure Remote Password</span>
+### <a href="#personal-keyset" class="anchor-link" aria-label="Navigate to header: Personal keyset"></a><span id="_R_1l9deehld74t9_" class="cursor-pointer">Personal keyset</span>
 
 
-### <a href="#service-account-token" class="anchor-link" aria-label="Navigate to header: Service account token"></a><span id="_R_1t9deehkd74t9_" class="cursor-pointer">Service account token</span>
+### <a href="#srp" class="anchor-link" aria-label="Navigate to header: Secure Remote Password"></a><span id="_R_1p9deehld74t9_" class="cursor-pointer">Secure Remote Password</span>
 
 
-### <a href="#2skd" class="anchor-link" aria-label="Navigate to header: Two-secret key derivation"></a><span id="_R_219deehkd74t9_" class="cursor-pointer">Two-secret key derivation</span>
+### <a href="#service-account-token" class="anchor-link" aria-label="Navigate to header: Service account token"></a><span id="_R_1t9deehld74t9_" class="cursor-pointer">Service account token</span>
 
 
-## <a href="#responsible-disclosure" class="anchor-link" aria-label="Navigate to header: Responsible disclosure"></a><span id="_R_259deehkd74t9_" class="cursor-pointer">Responsible disclosure</span>
+### <a href="#2skd" class="anchor-link" aria-label="Navigate to header: Two-secret key derivation"></a><span id="_R_219deehld74t9_" class="cursor-pointer">Two-secret key derivation</span>
+
+
+## <a href="#responsible-disclosure" class="anchor-link" aria-label="Navigate to header: Responsible disclosure"></a><span id="_R_259deehld74t9_" class="cursor-pointer">Responsible disclosure</span>
 
 
 Was this page helpful?

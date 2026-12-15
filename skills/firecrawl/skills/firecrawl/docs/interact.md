@@ -17,7 +17,7 @@ Interact with a page you fetched by prompting or running code.
 - **Reuse an authenticated session** — save browser state to a named profile and load it on later scrapes. See <a href="#persistent-profiles-with-scrape-+-interact" class="link">Persistent Profiles with Scrape + Interact</a>.
 - **Start a session without scraping first** — open a standalone browser you drive directly. See <a href="/features/browser" class="link">Browser Sandbox</a>.
 
-## <a href="#choose-the-right-interaction-model" class="anchor-link" aria-label="Navigate to header: Choose the right interaction model"></a><span id="_R_79crmhkd74t9_" class="cursor-pointer">Choose the right interaction model</span>
+## <a href="#choose-the-right-interaction-model" class="anchor-link" aria-label="Navigate to header: Choose the right interaction model"></a><span id="_R_79crmhld74t9_" class="cursor-pointer">Choose the right interaction model</span>
 
 
 | Need | Use | Canonical docs | SDK methods (Node) |
@@ -35,13 +35,13 @@ Interact with a page you fetched by prompting or running code.
 ## Live view
 
 
-## <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How It Works"></a><span id="_R_f9crmhkd74t9_" class="cursor-pointer">How It Works</span>
+## <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How It Works"></a><span id="_R_f9crmhld74t9_" class="cursor-pointer">How It Works</span>
 
 1.  **Scrape** a URL with `POST /v2/scrape`. The response includes a `scrapeId` in `data.metadata.scrapeId`. If you want persistent browser state, pass `profile` on this request.
 2.  **Interact** by calling `POST /v2/scrape/{scrapeId}/interact` with a `prompt` or with playwright `code`. Do not pass `profile` here; the interact session inherits the profile from the scrape job.
 3.  **Stop** the session with `DELETE /v2/scrape/{scrapeId}/interact` when you’re done. For writable profiles, changes are saved when the session stops.
 
-## <a href="#quick-start" class="anchor-link" aria-label="Navigate to header: Quick Start"></a><span id="_R_j9crmhkd74t9_" class="cursor-pointer">Quick Start</span>
+## <a href="#quick-start" class="anchor-link" aria-label="Navigate to header: Quick Start"></a><span id="_R_j9crmhld74t9_" class="cursor-pointer">Quick Start</span>
 
 
 Python
@@ -149,7 +149,7 @@ firecrawl interact stop
 ```
 
 
-## <a href="#interact-via-prompting" class="anchor-link" aria-label="Navigate to header: Interact via prompting"></a><span id="_R_r9crmhkd74t9_" class="cursor-pointer">Interact via prompting</span>
+## <a href="#interact-via-prompting" class="anchor-link" aria-label="Navigate to header: Interact via prompting"></a><span id="_R_r9crmhld74t9_" class="cursor-pointer">Interact via prompting</span>
 
 
 Python
@@ -216,13 +216,13 @@ firecrawl interact "What are the customer reviews saying about battery life?"
 ```
 
 
-### <a href="#keep-prompts-small-and-focused" class="anchor-link" aria-label="Navigate to header: Keep Prompts Small and Focused"></a><span id="_R_159crmhkd74t9_" class="cursor-pointer">Keep Prompts Small and Focused</span>
+### <a href="#keep-prompts-small-and-focused" class="anchor-link" aria-label="Navigate to header: Keep Prompts Small and Focused"></a><span id="_R_159crmhld74t9_" class="cursor-pointer">Keep Prompts Small and Focused</span>
 
 
-## <a href="#running-code" class="anchor-link" aria-label="Navigate to header: Running Code"></a><span id="_R_199crmhkd74t9_" class="cursor-pointer">Running Code</span>
+## <a href="#running-code" class="anchor-link" aria-label="Navigate to header: Running Code"></a><span id="_R_199crmhld74t9_" class="cursor-pointer">Running Code</span>
 
 
-### <a href="#node-js-playwright" class="anchor-link" aria-label="Navigate to header: Node.js (Playwright)"></a><span id="_R_1d9crmhkd74t9_" class="cursor-pointer">Node.js (Playwright)</span>
+### <a href="#node-js-playwright" class="anchor-link" aria-label="Navigate to header: Node.js (Playwright)"></a><span id="_R_1d9crmhld74t9_" class="cursor-pointer">Node.js (Playwright)</span>
 
 
 Python
@@ -303,7 +303,7 @@ firecrawl interact -c "
 ```
 
 
-### <a href="#python" class="anchor-link" aria-label="Navigate to header: Python"></a><span id="_R_1j9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Python</span>
+### <a href="#python" class="anchor-link" aria-label="Navigate to header: Python"></a><span id="_R_1j9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Python</span>
 
 
 Python
@@ -393,7 +393,7 @@ print(json.dumps(data))
 ```
 
 
-### <a href="#bash-agent-browser" class="anchor-link" aria-label="Navigate to header: Bash (agent-browser)"></a><span id="_R_1p9crmhkd74t9_" class="cursor-pointer">Bash (agent-browser)</span>
+### <a href="#bash-agent-browser" class="anchor-link" aria-label="Navigate to header: Bash (agent-browser)"></a><span id="_R_1p9crmhld74t9_" class="cursor-pointer">Bash (agent-browser)</span>
 
 
 Python
@@ -500,7 +500,7 @@ firecrawl interact --bash -c 'agent-browser fill @e1 "firecrawl" && agent-browse
 | `eval "js code"`          | Run JavaScript in page                    |
 
 
-## <a href="#live-view" class="anchor-link" aria-label="Navigate to header: Live View"></a><span id="_R_239crmhkd74t9_" class="cursor-pointer">Live View</span>
+## <a href="#live-view" class="anchor-link" aria-label="Navigate to header: Live View"></a><span id="_R_239crmhld74t9_" class="cursor-pointer">Live View</span>
 
 
 ``` shiki
@@ -521,7 +521,7 @@ firecrawl interact --bash -c 'agent-browser fill @e1 "firecrawl" && agent-browse
 ```
 
 
-### <a href="#interactive-live-view" class="anchor-link" aria-label="Navigate to header: Interactive Live View"></a><span id="_R_2b9crmhkd74t9_" class="cursor-pointer">Interactive Live View</span>
+### <a href="#interactive-live-view" class="anchor-link" aria-label="Navigate to header: Interactive Live View"></a><span id="_R_2b9crmhld74t9_" class="cursor-pointer">Interactive Live View</span>
 
 
 ``` shiki
@@ -529,7 +529,7 @@ firecrawl interact --bash -c 'agent-browser fill @e1 "firecrawl" && agent-browse
 ```
 
 
-### <a href="#cdp-url" class="anchor-link" aria-label="Navigate to header: CDP URL"></a><span id="_R_2h9crmhkd74t9_" class="cursor-pointer">CDP URL</span>
+### <a href="#cdp-url" class="anchor-link" aria-label="Navigate to header: CDP URL"></a><span id="_R_2h9crmhld74t9_" class="cursor-pointer">CDP URL</span>
 
 
 ``` shiki
@@ -541,12 +541,12 @@ const page = context.pages()[0];
 ```
 
 
-## <a href="#session-lifecycle" class="anchor-link" aria-label="Navigate to header: Session Lifecycle"></a><span id="_R_2n9crmhkd74t9_" class="cursor-pointer">Session Lifecycle</span>
+## <a href="#session-lifecycle" class="anchor-link" aria-label="Navigate to header: Session Lifecycle"></a><span id="_R_2n9crmhld74t9_" class="cursor-pointer">Session Lifecycle</span>
 
-### <a href="#creation" class="anchor-link" aria-label="Navigate to header: Creation"></a><span id="_R_2p9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Creation</span>
+### <a href="#creation" class="anchor-link" aria-label="Navigate to header: Creation"></a><span id="_R_2p9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Creation</span>
 
 
-### <a href="#reuse" class="anchor-link" aria-label="Navigate to header: Reuse"></a><span id="_R_2v9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Reuse</span>
+### <a href="#reuse" class="anchor-link" aria-label="Navigate to header: Reuse"></a><span id="_R_2v9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Reuse</span>
 
 
 Python
@@ -589,7 +589,7 @@ firecrawl interact -c "await page.\$eval('#tab-2-content', el => el.textContent)
 ```
 
 
-### <a href="#cleanup" class="anchor-link" aria-label="Navigate to header: Cleanup"></a><span id="_R_359crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Cleanup</span>
+### <a href="#cleanup" class="anchor-link" aria-label="Navigate to header: Cleanup"></a><span id="_R_359crmhld74t9_" class="min-w-0 break-words cursor-pointer">Cleanup</span>
 
 
 Python
@@ -631,7 +631,7 @@ firecrawl interact stop
 ```
 
 
-## <a href="#persistent-profiles-with-scrape-+-interact" class="anchor-link" aria-label="Navigate to header: Persistent Profiles with Scrape + Interact"></a><span id="_R_3f9crmhkd74t9_" class="cursor-pointer">Persistent Profiles with Scrape + Interact</span>
+## <a href="#persistent-profiles-with-scrape-+-interact" class="anchor-link" aria-label="Navigate to header: Persistent Profiles with Scrape + Interact"></a><span id="_R_3f9crmhld74t9_" class="cursor-pointer">Persistent Profiles with Scrape + Interact</span>
 
 
 ``` shiki
@@ -801,7 +801,7 @@ firecrawl scrape https://app.example.com/dashboard --profile my-app --no-save-ch
 | `saveChanges` | `true` | When `true`, browser state is saved back to the profile when the interact session stops. Set to `false` to load existing data without writing, which is useful when you need multiple concurrent readers. |
 
 
-### <a href="#validate-persistence" class="anchor-link" aria-label="Navigate to header: Validate Persistence"></a><span id="_R_439crmhkd74t9_" class="cursor-pointer">Validate Persistence</span>
+### <a href="#validate-persistence" class="anchor-link" aria-label="Navigate to header: Validate Persistence"></a><span id="_R_439crmhld74t9_" class="cursor-pointer">Validate Persistence</span>
 
 
 ``` shiki
@@ -851,7 +851,7 @@ curl -s -X DELETE "https://api.firecrawl.dev/v2/scrape/$SCRAPE_ID/interact" \
 ```
 
 
-## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_4d9crmhkd74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
+## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_4d9crmhld74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
 
 
 ``` shiki
@@ -870,7 +870,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape/YOUR_SCRAPE_ID/interact \
 - ZDR scrapes do not retain the scraped URL, so Firecrawl may not be able to rebuild the browser from the original scrape. If interact returns a `409` saying the replay context is unavailable, pass `url` in the request to open that page in a new ZDR session. The original scrape’s actions are not replayed.
 
 
-## <a href="#when-to-use-what" class="anchor-link" aria-label="Navigate to header: When to Use What"></a><span id="_R_4t9crmhkd74t9_" class="cursor-pointer">When to Use What</span>
+## <a href="#when-to-use-what" class="anchor-link" aria-label="Navigate to header: When to Use What"></a><span id="_R_4t9crmhld74t9_" class="cursor-pointer">When to Use What</span>
 
 
 | Use Case | Recommended | Why |
@@ -882,19 +882,19 @@ curl -X POST https://api.firecrawl.dev/v2/scrape/YOUR_SCRAPE_ID/interact \
 | Complex scraping logic | **Interact** (code) | Full Playwright control |
 
 
-## <a href="#pricing" class="anchor-link" aria-label="Navigate to header: Pricing"></a><span id="_R_539crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Pricing</span>
+## <a href="#pricing" class="anchor-link" aria-label="Navigate to header: Pricing"></a><span id="_R_539crmhld74t9_" class="min-w-0 break-words cursor-pointer">Pricing</span>
 
 - **Code-only** (no `prompt`): 2 credits per session minute
 - **With AI prompts**: 7 credits per session minute
 - **Scrape**: billed separately (1 credit per scrape, plus any format-specific costs)
 - **Zero Data Retention**: ZDR sessions add 2 credits per session minute, so code-only sessions bill at 4 credits per minute and sessions with AI prompts at 9, with the same one-minute minimum. A ZDR scrape still carries its own <a href="/features/scrape#zero-data-retention-zdr" class="link">ZDR cost</a> of 1 additional credit per page.
 
-## <a href="#api-reference" class="anchor-link" aria-label="Navigate to header: API Reference"></a><span id="_R_579crmhkd74t9_" class="cursor-pointer">API Reference</span>
+## <a href="#api-reference" class="anchor-link" aria-label="Navigate to header: API Reference"></a><span id="_R_579crmhld74t9_" class="cursor-pointer">API Reference</span>
 
 - <a href="/api-reference/endpoint/scrape-execute" class="link">Execute Interact</a>: `POST /v2/scrape/{scrapeId}/interact`
 - <a href="/api-reference/endpoint/scrape-browser-delete" class="link">Stop Interact</a>: `DELETE /v2/scrape/{scrapeId}/interact`
 
-### <a href="#request-body-post" class="anchor-link" aria-label="Navigate to header: Request Body (POST)"></a><span id="_R_5b9crmhkd74t9_" class="cursor-pointer">Request Body (POST)</span>
+### <a href="#request-body-post" class="anchor-link" aria-label="Navigate to header: Request Body (POST)"></a><span id="_R_5b9crmhld74t9_" class="cursor-pointer">Request Body (POST)</span>
 
 
 | Field | Type | Default | Description |
@@ -908,7 +908,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape/YOUR_SCRAPE_ID/interact \
 | `url` | `string` | None | Page to open in a new session when the original scrape’s context is unavailable, such as after a ZDR scrape. |
 
 
-### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_5f9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_5f9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 | Field | Description |

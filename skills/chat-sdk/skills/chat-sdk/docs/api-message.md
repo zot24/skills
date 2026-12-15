@@ -4,7 +4,7 @@
 title: Message
 description: Normalized message format with text, AST, author, and metadata.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/handling-events

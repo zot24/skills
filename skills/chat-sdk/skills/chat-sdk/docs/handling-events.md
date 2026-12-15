@@ -4,7 +4,7 @@
 title: Handling Events
 description: Register handlers for mentions, messages, reactions, member joins, and platform-specific events.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/getting-started
@@ -89,13 +89,16 @@ bot.onSubscribedMessage(async (thread, message) => {
 
 ### Example: Conversational AI with history
 
+Convert the thread history before passing it to your own `generateAIResponse` function:
+
+**AI SDK**
+
 ```typescript title="lib/bot.ts" lineNumbers
 import { toAiMessages } from "chat/ai";
 
-bot.onSubscribedMessage(async (thread, message) => {
+bot.onSubscribedMessage(async (thread) => {
   await thread.startTyping();
 
-  // Build conversation history from thread messages
   const messages = [];
   for await (const msg of thread.allMessages) {
     messages.push(msg);
@@ -107,7 +110,26 @@ bot.onSubscribedMessage(async (thread, message) => {
 });
 ```
 
-See [`toAiMessages`](/docs/ai/to-ai-messages) for all options including multi-user name prefixing, message transforms, and attachment handling.
+**TanStack AI**
+
+```typescript title="lib/bot.ts" lineNumbers
+import { toTanStackMessages } from "chat/ai/tanstack";
+
+bot.onSubscribedMessage(async (thread) => {
+  await thread.startTyping();
+
+  const messages = [];
+  for await (const msg of thread.allMessages) {
+    messages.push(msg);
+  }
+
+  const history = await toTanStackMessages(messages);
+  const response = await generateAIResponse(history);
+  await thread.post(response);
+});
+```
+
+See [`toAiMessages`](/docs/ai/to-ai-messages) and [`toTanStackMessages`](/docs/ai/tanstack-ai#converting-history) for options including username prefixes, message transforms, and attachment handling.
 
 ### Example: Unsubscribe on keyword
 

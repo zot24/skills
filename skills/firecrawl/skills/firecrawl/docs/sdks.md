@@ -11,7 +11,7 @@ Overall
 Firecrawl SDKs are wrappers around the Firecrawl API to help you easily search, scrape, and interact with the web.
 
 
-## <a href="#official-sdks" class="anchor-link" aria-label="Navigate to header: Official SDKs"></a><span id="_R_39crmhkd74t9_" class="cursor-pointer">Official SDKs</span>
+## <a href="#official-sdks" class="anchor-link" aria-label="Navigate to header: Official SDKs"></a><span id="_R_39crmhld74t9_" class="cursor-pointer">Official SDKs</span>
 
 
 ## Python SDK

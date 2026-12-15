@@ -16,7 +16,7 @@ Turn on the 1Password app integration to sign in to 1Password CLI with Touch ID,
 - Track recent 1Password CLI activity from your 1Password app.
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_79deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_79deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <div id="mac">
@@ -64,9 +64,9 @@ Turn on the 1Password app integration to sign in to 1Password CLI with Touch ID,
 - A PolKit authentication agent running
 
 
-## <a href="#set-up-the-app-integration" class="anchor-link" aria-label="Navigate to header: Set up the app integration"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Set up the app integration</span>
+## <a href="#set-up-the-app-integration" class="anchor-link" aria-label="Navigate to header: Set up the app integration"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Set up the app integration</span>
 
-### <a href="#step-1-turn-on-the-app-integration" class="anchor-link" aria-label="Navigate to header: Step 1: Turn on the app integration"></a><span id="_R_d9deehkd74t9_" class="cursor-pointer">Step 1: Turn on the app integration</span>
+### <a href="#step-1-turn-on-the-app-integration" class="anchor-link" aria-label="Navigate to header: Step 1: Turn on the app integration"></a><span id="_R_d9deehld74t9_" class="cursor-pointer">Step 1: Turn on the app integration</span>
 
 
 - <div id="mac-2">
@@ -122,7 +122,7 @@ Turn on the 1Password app integration to sign in to 1Password CLI with Touch ID,
 6.  Select **Integrate with 1Password CLI**.
 
 
-### <a href="#step-2-enter-any-command-to-sign-in" class="anchor-link" aria-label="Navigate to header: Step 2: Enter any command to sign in"></a><span id="_R_h9deehkd74t9_" class="cursor-pointer">Step 2: Enter any command to sign in</span>
+### <a href="#step-2-enter-any-command-to-sign-in" class="anchor-link" aria-label="Navigate to header: Step 2: Enter any command to sign in"></a><span id="_R_h9deehld74t9_" class="cursor-pointer">Step 2: Enter any command to sign in</span>
 
 
 ``` shiki
@@ -130,7 +130,7 @@ op vault list
 ```
 
 
-#### <a href="#if-you-have-multiple-accounts" class="anchor-link" aria-label="Navigate to header: If you have multiple accounts"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">If you have multiple accounts</span>
+#### <a href="#if-you-have-multiple-accounts" class="anchor-link" aria-label="Navigate to header: If you have multiple accounts"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">If you have multiple accounts</span>
 
 
 ``` shiki
@@ -138,7 +138,7 @@ op vault ls --account my.1password.com
 ```
 
 
-### <a href="#optional-remove-previously-added-account-details" class="anchor-link" aria-label="Navigate to header: Optional: Remove previously added account details"></a><span id="_R_159deehkd74t9_" class="cursor-pointer">Optional: Remove previously added account details</span>
+### <a href="#optional-remove-previously-added-account-details" class="anchor-link" aria-label="Navigate to header: Optional: Remove previously added account details"></a><span id="_R_159deehld74t9_" class="cursor-pointer">Optional: Remove previously added account details</span>
 
 
 - `~/.op/config`
@@ -151,7 +151,7 @@ op account forget --all
 ```
 
 
-### <a href="#optional-set-the-biometric-unlock-environment-variable" class="anchor-link" aria-label="Navigate to header: Optional: Set the biometric unlock environment variable"></a><span id="_R_1j9deehkd74t9_" class="cursor-pointer">Optional: Set the biometric unlock environment variable</span>
+### <a href="#optional-set-the-biometric-unlock-environment-variable" class="anchor-link" aria-label="Navigate to header: Optional: Set the biometric unlock environment variable"></a><span id="_R_1j9deehld74t9_" class="cursor-pointer">Optional: Set the biometric unlock environment variable</span>
 
 
 Bash, Zsh, sh
@@ -194,7 +194,7 @@ set -x OP_BIOMETRIC_UNLOCK_ENABLED false
 \$Env:OP_BIOMETRIC_UNLOCK_ENABLED = "false"
 
 
-## <a href="#track-1password-cli-activity" class="anchor-link" aria-label="Navigate to header: Track 1Password CLI activity"></a><span id="_R_219deehkd74t9_" class="cursor-pointer">Track 1Password CLI activity</span>
+## <a href="#track-1password-cli-activity" class="anchor-link" aria-label="Navigate to header: Track 1Password CLI activity"></a><span id="_R_219deehld74t9_" class="cursor-pointer">Track 1Password CLI activity</span>
 
 
 1.  Open and unlock the 1Password desktop app.
@@ -202,18 +202,18 @@ set -x OP_BIOMETRIC_UNLOCK_ENABLED false
 3.  Select **View CLI**.
 
 
-## <a href="#troubleshooting" class="anchor-link" aria-label="Navigate to header: Troubleshooting"></a><span id="_R_2b9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Troubleshooting</span>
+## <a href="#troubleshooting" class="anchor-link" aria-label="Navigate to header: Troubleshooting"></a><span id="_R_2b9deehld74t9_" class="min-w-0 break-words cursor-pointer">Troubleshooting</span>
 
-### <a href="#if-you’re-prompted-for-your-secret-key-instead-of-your-fingerprint" class="anchor-link" aria-label="Navigate to header: If you’re prompted for your Secret Key instead of your fingerprint"></a><span id="_R_2d9deehkd74t9_" class="cursor-pointer">If you’re prompted for your Secret Key instead of your fingerprint</span>
+### <a href="#if-you’re-prompted-for-your-secret-key-instead-of-your-fingerprint" class="anchor-link" aria-label="Navigate to header: If you’re prompted for your Secret Key instead of your fingerprint"></a><span id="_R_2d9deehld74t9_" class="cursor-pointer">If you’re prompted for your Secret Key instead of your fingerprint</span>
 
 
 - **Integrate with 1Password CLI** is turned on in the app under **Settings \> Developer**.
 - Your device isn’t managed by an organization policy that restricts the app integration — if it is, check with your 1Password administrator.
 
-### <a href="#if-op-signin-doesn’t-list-your-account" class="anchor-link" aria-label="Navigate to header: If op signin doesn’t list your account"></a><span id="_R_2j9deehkd74t9_" class="cursor-pointer">If `op signin` doesn’t list your account</span>
+### <a href="#if-op-signin-doesn’t-list-your-account" class="anchor-link" aria-label="Navigate to header: If op signin doesn’t list your account"></a><span id="_R_2j9deehld74t9_" class="cursor-pointer">If `op signin` doesn’t list your account</span>
 
 
-### <a href="#if-you-see-“no-accounts-configured”-on-macos-27-golden-gate" class="anchor-link" aria-label="Navigate to header: If you see “No accounts configured” on macOS 27 Golden Gate"></a><span id="_R_2n9deehkd74t9_" class="cursor-pointer">If you see “No accounts configured” on macOS 27 Golden Gate</span>
+### <a href="#if-you-see-“no-accounts-configured”-on-macos-27-golden-gate" class="anchor-link" aria-label="Navigate to header: If you see “No accounts configured” on macOS 27 Golden Gate"></a><span id="_R_2n9deehld74t9_" class="cursor-pointer">If you see “No accounts configured” on macOS 27 Golden Gate</span>
 
 
 1.  Open **System Settings** \> **Privacy & Security** \> **Files & Folders**.
@@ -222,7 +222,7 @@ set -x OP_BIOMETRIC_UNLOCK_ENABLED false
 4.  Quit and reopen your terminal, then try your command again.
 
 
-### <a href="#if-you-see-a-lost-connection-no-accounts-configured-or-connection-reset-error" class="anchor-link" aria-label="Navigate to header: If you see a lost connection, no accounts configured, or connection reset error"></a><span id="_R_319deehkd74t9_" class="cursor-pointer">If you see a lost connection, no accounts configured, or connection reset error</span>
+### <a href="#if-you-see-a-lost-connection-no-accounts-configured-or-connection-reset-error" class="anchor-link" aria-label="Navigate to header: If you see a lost connection, no accounts configured, or connection reset error"></a><span id="_R_319deehld74t9_" class="cursor-pointer">If you see a lost connection, no accounts configured, or connection reset error</span>
 
 
 - <div id="mac-3">
@@ -333,7 +333,7 @@ Open **System Settings** \> **General** \> **Login Items** and make sure **Allow
 2.  Restart the app.
 
 
-### <a href="#if-you-aren’t-prompted-to-authenticate-with-your-preferred-method" class="anchor-link" aria-label="Navigate to header: If you aren’t prompted to authenticate with your preferred method"></a><span id="_R_3b9deehkd74t9_" class="cursor-pointer">If you aren’t prompted to authenticate with your preferred method</span>
+### <a href="#if-you-aren’t-prompted-to-authenticate-with-your-preferred-method" class="anchor-link" aria-label="Navigate to header: If you aren’t prompted to authenticate with your preferred method"></a><span id="_R_3b9deehld74t9_" class="cursor-pointer">If you aren’t prompted to authenticate with your preferred method</span>
 
 
 - <div id="mac-5">
@@ -371,7 +371,7 @@ Open **System Settings** \> **General** \> **Login Items** and make sure **Allow
 2.  Update the authentication method in your Linux settings to use a <a href="https://help.ubuntu.com/stable/ubuntu-help/session-fingerprint.html.en" class="link" target="_blank" rel="noreferrer">fingerprint</a> or other biometrics instead of your Linux user password.
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3h9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3h9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/use-multiple-accounts/" class="link">Use multiple 1Password accounts with 1Password CLI</a>
 - <a href="https://support.1password.com/add-account/" class="link" target="_blank" rel="noreferrer">Add accounts to the 1Password app</a>

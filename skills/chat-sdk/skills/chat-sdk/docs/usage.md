@@ -4,7 +4,7 @@
 title: Creating a Chat Instance
 description: Initialize the Chat class with adapters, state, and configuration options.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/getting-started
@@ -76,7 +76,8 @@ Your event handlers work the same way for every registered adapter, because the 
 | `userName`                         | `string`                                                                          | *required*      | Default bot username across all adapters                                                                                                                                |
 | `adapters`                         | `Record<string, Adapter>`                                                         | *required*      | Map of adapter name to adapter instance                                                                                                                                 |
 | `state`                            | `StateAdapter`                                                                    | *required*      | State adapter for subscriptions and locking                                                                                                                             |
-| `logger`                           | `Logger \| LogLevel`                                                              | `"info"`        | Logger instance or log level (`"debug"`, `"info"`, `"warn"`, `"error"`, `"silent"`)                                                                                     |
+| `logger`                           | `Logger \| LogLevel`                                                              | `"info"`        | [Logger instance or log level](/docs/observability/logging) (`"debug"`, `"info"`, `"warn"`, `"error"`, `"silent"`)                                                      |
+| `telemetry`                        | `ChatTelemetry`                                                                   | Disabled        | Enable [tracing and metrics](/docs/observability/opentelemetry) with `new OpenTelemetry()` from `chat/otel` or your own implementation                                  |
 | `dedupeTtlMs`                      | `number`                                                                          | `600000`        | TTL in ms for message deduplication (10 minutes)                                                                                                                        |
 | `concurrency`                      | `"drop" \| "queue" \| "debounce" \| "burst" \| "concurrent" \| ConcurrencyConfig` | `"drop"`        | Strategy for overlapping messages on the same thread                                                                                                                    |
 | `streamingUpdateIntervalMs`        | `number`                                                                          | `500`           | Update interval in ms for post+edit streaming                                                                                                                           |

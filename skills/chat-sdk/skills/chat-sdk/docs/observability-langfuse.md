@@ -1,0 +1,79 @@
+> Source: https://chat-sdk.dev/docs/observability/langfuse.md
+
+---
+title: Langfuse
+description: Keep Chat SDK handler and delivery spans in the same Langfuse trace as AI SDK model calls.
+docs_index: /llms.txt
+lastUpdated: 2026-12-14
+type: guide
+prerequisites:
+  - /docs/observability/ai-sdk
+related:
+  - /docs/observability/opentelemetry
+  - /docs/observability/debugging
+---
+
+> For an index of all documentation, see [/llms.txt](/llms.txt).
+
+If Langfuse shows a completed model call but the user never saw a reply, check whether the bot posted the result. By default, [Langfuse filters spans](https://langfuse.com/docs/observability/sdk/typescript/advanced-usage) to focus on model activity. That can hide the Chat SDK handler and post even when they share the model's trace ID.
+
+## Configure a test project
+
+Run the [AI SDK example without a model key](/docs/observability/ai-sdk#try-it-without-a-model-key) first. Keep its `observe.mjs`, including the test model and the `recordInputs: false` and `recordOutputs: false` settings. Those settings don't redact custom attributes or errors. Use synthetic messages for this test.
+
+Install the Langfuse span processor in the same directory:
+
+```bash
+pnpm add @langfuse/otel@6.2.0
+```
+
+Replace these placeholders with the API keys and base URL for your Langfuse project. Use the instance URL without a trailing slash or API path. Keep `.env` out of version control.
+
+```bash title=".env"
+LANGFUSE_PUBLIC_KEY=your_public_key
+LANGFUSE_SECRET_KEY=your_secret_key
+LANGFUSE_BASE_URL=https://your_langfuse_host
+```
+
+## Keep the parent spans
+
+Replace the beginning of `observe.mjs` through `sdk.start()` with this code. The `shouldExportSpan` callback replaces the default filter. Keep its existing matches and include the `chat` and `gen_ai` instrumentation scopes so the handler, AI SDK steps, and post stay together.
+
+```javascript title="observe.mjs" lineNumbers
+import { isDefaultExportSpan, LangfuseSpanProcessor } from "@langfuse/otel";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+
+const langfuse = new LangfuseSpanProcessor({
+  shouldExportSpan: ({ otelSpan }) =>
+    isDefaultExportSpan(otelSpan) ||
+    otelSpan.instrumentationScope.name === "chat" ||
+    otelSpan.instrumentationScope.name === "gen_ai",
+});
+const sdk = new NodeSDK({
+  serviceName: "chat-demo",
+  spanProcessors: [langfuse],
+  metricReaders: [],
+  logRecordProcessors: [],
+});
+sdk.start();
+```
+
+In an existing server, add `langfuse` to the current provider's span processors. Keep your other processors and metric readers. This processor exports spans only. The one-off script calls `sdk.shutdown()` to flush them before exit.
+
+## Check the reply
+
+```bash
+node --env-file=.env observe.mjs
+```
+
+Look for `Hello from the model!` in the response stream. Open the trace in Langfuse and compare it with the [expected span tree](/docs/observability/ai-sdk#read-the-combined-trace). Under `chat.onDirectMessage`, look for both `invoke_agent demo-model` and `chat.thread.post`. A successful `chat demo-model` span confirms generation. Check `chat.outcome` on the post for the delivery result.
+
+If only model spans appear, run the script with `LANGFUSE_DEBUG=true` and check for dropped spans. Match the filter against the instrumentation scope `chat`, not the span name `chat.webhook`.
+
+---
+
+For a semantic overview of all documentation, see [/sitemap.md](/sitemap.md)
+
+For an index of all available documentation, see [/llms.txt](/llms.txt)
+
+For agent-facing discovery, including API and MCP surfaces, see [/agents.md](/agents.md)

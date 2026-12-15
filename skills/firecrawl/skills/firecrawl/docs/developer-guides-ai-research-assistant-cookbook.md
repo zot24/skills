@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/cookbooks/ai-research-assistant-cookbook.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -157,8 +165,8 @@ Create the main page at `app/page.tsx` and copy the code from the Code tab below
 >     value: "gpt-5-mini",
 >   },
 >   {
->     name: "GPT 4o Mini",
->     value: "gpt-4o-mini",
+>     name: "GPT 5.6 Luna",
+>     value: "gpt-5.6-luna",
 >   },
 > ];
 >
@@ -233,7 +241,7 @@ Create the main page at `app/page.tsx` and copy the code from the Code tab below
 >                             </MessageContent>
 >                           </Message>
 >                           {message.role === "assistant" &&
->                             i === messages.length - 1 && (
+>                             i === message.parts.length - 1 && (
 >                               <MessageActions className="mt-2">
 >                                 <MessageAction
 >                                   onClick={() => regenerate()}
@@ -415,7 +423,7 @@ export async function POST(req: Request) {
 
   const result = streamText({
     model: openai(model),
-    messages: convertToModelMessages(messages),
+    messages: await convertToModelMessages(messages),
     system:
       "You are a helpful assistant that can answer questions and help with tasks.",
   });
@@ -517,7 +525,7 @@ export const searchWebTool = tool({
     location: z.string().optional().describe('Location for localized results'),
     tbs: z.string().optional().describe('Time filter (qdr:h, qdr:d, qdr:w, qdr:m, qdr:y)'),
     sources: z.array(z.enum(['web', 'news', 'images'])).optional().describe('Result types'),
-    categories: z.array(z.enum(['developer', 'research', 'pdf'])).optional().describe('Filter categories'),
+    categories: z.array(z.enum(['developer', 'research', 'pdf', 'gov'])).optional().describe('Filter categories (note: developer cannot be combined with other categories)'),
   }),
   execute: async ({ query, limit, location, tbs, sources, categories }) => {
     console.log('Searching:', query);
@@ -589,7 +597,7 @@ Now update your `app/api/chat/route.ts` to include the Firecrawl tools we just c
 >
 >   const result = streamText({
 >     model: openai(model),
->     messages: convertToModelMessages(messages),
+>     messages: await convertToModelMessages(messages),
 >     system:
 >       "You are a helpful assistant that can answer questions and help with tasks.",
 >     // Add the Firecrawl tools here
@@ -678,7 +686,7 @@ This all happens automatically within a single `streamText` call, with results s
 The application supports multiple OpenAI models:
 
 * **GPT-5 Mini (Thinking)**: Recent OpenAI model with advanced reasoning capabilities
-* **GPT-4o Mini**: Fast and cost-effective model
+* **GPT-5.6 Luna**: Fast general-purpose OpenAI model
 
 Users can switch between models using the dropdown selector.
 

@@ -4,7 +4,7 @@
 title: Overlapping Messages
 description: Control how overlapping messages on the same thread are handled, with the burst, queue, debounce, drop, and concurrent strategies.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/handling-events
@@ -17,6 +17,8 @@ related:
 > For an index of all documentation, see [/llms.txt](/llms.txt).
 
 When a message arrives on a thread while a handler is still processing an earlier one, the SDK drops the new message by default. The `concurrency` option on `ChatConfig` lets you choose a different strategy.
+
+The [Web adapter](/adapters/official/web#overlapping-messages) uses `"concurrent"` instead of `"queue"`, `"debounce"`, or `"burst"` so each reply streams over the original HTTP response.
 
 ## Strategies
 
@@ -127,7 +129,7 @@ C arrives  → lock busy → overwrite pending with C (B dropped)
            → process C → release lock
 ```
 
-Debounce also works well for rapid corrections ("wait, I meant...") and multi-part messages on any platform.
+Debounce also works well for rapid corrections ("wait, I meant...") and multi-part messages.
 
 ### Concurrent
 
@@ -242,17 +244,19 @@ All built-in state adapters (`@chat-adapter/state-memory`, `@chat-adapter/state-
 
 ## Observability
 
-All strategies emit structured log events at `info` level:
+Use [lock and queue metrics](/docs/observability/reference#metrics) to measure contention across deliveries. To investigate one conversation, look for these `info` logs from the queue, debounce, and burst strategies:
 
 | Event                    | Strategy               | Data                                              |
 | ------------------------ | ---------------------- | ------------------------------------------------- |
 | `message-queued`         | queue, burst           | threadId, messageId, queueDepth                   |
 | `message-dequeued`       | queue, debounce, burst | threadId, messageId, skippedCount for queue/burst |
-| `message-dropped`        | drop, queue, burst     | threadId, messageId, reason                       |
+| `message-dropped`        | queue, burst           | threadId, messageId, reason                       |
 | `message-expired`        | queue, debounce, burst | threadId, messageId                               |
 | `message-superseded`     | debounce               | threadId, droppedId                               |
 | `message-debouncing`     | debounce, burst        | threadId, messageId, debounceMs                   |
 | `message-debounce-reset` | debounce               | threadId, messageId                               |
+
+With `drop`, a busy lock that the SDK can't acquire produces a warning and a `LockError`. See [Debugging](/docs/observability/debugging#messages-are-dropped-or-delayed).
 
 ## Choosing a strategy
 

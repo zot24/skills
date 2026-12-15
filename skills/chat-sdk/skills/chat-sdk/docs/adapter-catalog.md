@@ -4,7 +4,7 @@
 title: Adapter Catalog
 description: "Use @chat-adapter/catalog to list Chat SDK adapters, check their capabilities, and read setup requirements without importing adapter packages."
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 prerequisites:
   - /docs/adapters
@@ -58,6 +58,12 @@ console.log(slack.name, slack.factoryExport, secrets);
 
 Community entries carry listing metadata and capabilities only, so `listEnvVars()` and `getSecretEnvVars()` return an empty array for them.
 
+### Vercel Connect
+
+Check `adapter.vercelConnect` to see whether an adapter supports [Vercel Connect](/docs/vercel-connect). For example, `getAdapter("resend").vercelConnect` identifies `connectResendAdapter` as the helper to import from `@vercel/connect/chat`.
+
+`listEnvVars()` and `getSecretEnvVars()` describe the adapter's native setup. For Connect, use `connectorEnvVar` and `extraEnv` instead. The connector supplies outbound credentials, but some adapters still need a native webhook secret.
+
 ## Capabilities
 
 Each entry's `features` field records which Chat SDK capabilities the adapter supports. These are the same values the feature tables on each adapter page show. A value is either a status (`"yes"`, `"no"`, or `"partial"`) or an object with a `status` and a short `label`, such as `{ status: "yes", label: "Native" }`. Omitted keys mean `"no"`.
@@ -66,7 +72,7 @@ Each entry's `features` field records which Chat SDK capabilities the adapter su
 
 ## Environment specs
 
-Each official and vendor-official entry includes an `env` spec:
+Each official and vendor-official entry includes an `env` spec for native setup:
 
 - `required` lists variables needed regardless of auth mode.
 - `credentialModes` groups mutually exclusive ways to authenticate, such as a bot token or OAuth client credentials.
@@ -92,18 +98,30 @@ Official and vendor-official entries are `CatalogAdapter` objects, and community
 
 `CatalogAdapter` adds the fields setup tools need:
 
-| Property        | Type                | Description                                                                                                             |
-| --------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `factoryExport` | `string`            | Named factory export from \`packageName\`, such as \`createSlackAdapter\`.                                              |
-| `importPath`    | `string`            | Module specifier to import the factory from when it ships on a subpath of \`packageName\`. Defaults to \`packageName\`. |
-| `peerDeps`      | `readonly string[]` | Runtime packages the adapter expects the consuming app to provide or install alongside it.                              |
-| `env`           | `AdapterEnvSpec`    | Environment variables and constructor-only configuration.                                                               |
+| Property        | Type                             | Description                                                                                                             |
+| --------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `factoryExport` | `string`                         | Named factory export from \`packageName\`, such as \`createSlackAdapter\`.                                              |
+| `importPath`    | `string`                         | Module specifier to import the factory from when it ships on a subpath of \`packageName\`. Defaults to \`packageName\`. |
+| `peerDeps`      | `readonly string[]`              | Runtime packages the adapter expects the consuming app to provide or install alongside it.                              |
+| `vercelConnect` | `VercelConnectSpec \| undefined` | Setup metadata for adapters that support Vercel Connect.                                                                |
+| `env`           | `AdapterEnvSpec`                 | Environment variables and constructor-only configuration.                                                               |
+
+`VercelConnectSpec` describes the `vercelConnect` field:
+
+| Field              | Type                               | Description                                                                                                            |
+| ------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `helper`           | `string`                           | Named export from `@vercel/connect/chat` to spread into the adapter factory.                                           |
+| `connectorEnvVar`  | `string`                           | Environment variable the CLI uses for the connector UID, such as `RESEND_CONNECTOR`.                                   |
+| `connectorService` | `string` (optional)                | Connector service prefix. Defaults to the adapter slug. For Microsoft Teams, use `microsoft-teams` instead of `teams`. |
+| `inbound`          | `"connect-triggers"` or `"native"` | Whether Connect forwards webhooks or the provider delivers them directly.                                              |
+| `outboundFields`   | `readonly string[]`                | Factory options the helper supplies for outbound requests.                                                             |
+| `extraEnv`         | `readonly EnvVar[]` (optional)     | Additional variables to configure with the connector, such as `NOTION_VERIFICATION_TOKEN`.                             |
 
 `AdapterEnvSpec` describes the `env` field:
 
 | Property          | Type                  | Description                                                                         |
 | ----------------- | --------------------- | ----------------------------------------------------------------------------------- |
-| `required`        | `readonly EnvVar[]`   | Variables needed regardless of credential mode.                                     |
+| `required`        | `readonly EnvVar[]`   | Variables needed for every native credential mode.                                  |
 | `credentialModes` | `readonly EnvGroup[]` | Mutually exclusive credential groups. A caller usually satisfies exactly one group. |
 | `optional`        | `readonly EnvVar[]`   | Optional environment variables that tune behavior.                                  |
 | `config`          | `readonly string[]`   | Constructor options that have no environment-variable equivalent.                   |
@@ -193,7 +211,7 @@ for (const warning of warnings) {
 
 For Slack, Microsoft Teams, and Redis, the install command includes each adapter's peer dependencies, such as `@slack/web-api` and `redis`, and the script warns that Microsoft Teams streaming is `partial`.
 
-`listEnvVars()` returns every variable an adapter reads, including optional ones and the variables for every credential mode. To show only what a user must set, read `adapter.env.required`, let the user choose one entry from `adapter.env.credentialModes`, and list `adapter.env.optional` separately.
+For native setup, `listEnvVars()` returns every variable an adapter reads, including optional ones and the variables for every credential mode. To show only what a user must set, read `adapter.env.required`, let the user choose one entry from `adapter.env.credentialModes`, and list `adapter.env.optional` separately.
 
 ---
 

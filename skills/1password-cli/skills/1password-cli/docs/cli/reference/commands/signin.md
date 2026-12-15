@@ -13,7 +13,7 @@ op signin [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_59deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_59deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -32,7 +32,7 @@ op signin [flags]
 3.  The account you most recently signed in to with `op signin` in any terminal window.
 
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki

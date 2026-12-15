@@ -29,7 +29,7 @@
 
 - [Billing](https://docs.firecrawl.dev/billing.md): How Firecrawl billing, credits, and plans work
 - [Rate Limits](https://docs.firecrawl.dev/rate-limits.md): Rate limits for different pricing plans and API requests
-- [Partner Credits](https://docs.firecrawl.dev/partner-credits.md): How Firecrawl partner credits work, including eligibility, expiration, and plan limits
+- [Partner Credits](https://docs.firecrawl.dev/partner-credits.md): How promotional credits from a Firecrawl partner platform work
 
 #### Enterprise
 
@@ -37,9 +37,9 @@
 - [Security overview](https://docs.firecrawl.dev/security.md): How Firecrawl protects your data: SOC 2 Type II, zero data retention, DPA, SSO, access controls, and data residency, in one place for your security review.
 - [SSO and SCIM](https://docs.firecrawl.dev/features/sso.md): Set up single sign-on (SSO) and SCIM directory sync so your team signs in through your identity provider and user access stays in sync with your directory.
 - [IP Restrictions](https://docs.firecrawl.dev/features/ip-restrictions.md): Restrict your team's API keys to an allowlist of IP addresses or CIDR ranges, so they only work from approved networks. Enforced server-side.
-- [Key Restrictions](https://docs.firecrawl.dev/features/key-restrictions.md): Lock an individual API key to specific output formats and endpoints. Enforced server-side, with no way for a request to override it.
+- [Key Restrictions](https://docs.firecrawl.dev/features/key-restrictions.md): Limit individual API keys to specific endpoint permissions and output formats. Enforced server-side, with no way for a request to override it.
 - [Threat Protection](https://docs.firecrawl.dev/features/threat-protection.md): Block requests to risky URLs across every endpoint, using a policy your organization controls. Enforced server-side.
-- [SIEM Audit Logging](https://docs.firecrawl.dev/features/siem.md): Stream a structured audit event for every scrape your team runs to your own SIEM, starting with Microsoft Sentinel. Delivered server-side.
+- [SIEM Audit Logging](https://docs.firecrawl.dev/features/siem.md): Stream a structured audit event for every scrape your team runs to your own SIEM, including Microsoft Sentinel and Cribl. Delivered server-side.
 
 ### Core Endpoints
 
@@ -202,20 +202,20 @@
 
 ### Use Cases
 
-- [Use Cases](https://docs.firecrawl.dev/use-cases/overview.md): Give your applications and AI agents live web context
+- [Use Cases](https://docs.firecrawl.dev/use-cases/overview.md): Give your applications and AI agents live web context and source data from Firecrawl Alexandria
 - [AI Platforms](https://docs.firecrawl.dev/use-cases/ai-platforms.md): Power AI assistants and let customers build AI apps
-- [Lead Enrichment](https://docs.firecrawl.dev/use-cases/lead-enrichment.md): Extract and filter leads from websites to power your sales pipeline
-- [SEO Platforms](https://docs.firecrawl.dev/use-cases/seo-platforms.md): Optimize websites for AI assistants and search engines
-- [Deep Research](https://docs.firecrawl.dev/use-cases/deep-research.md): Build agentic research tools with deep web search capabilities
+- [Lead Enrichment](https://docs.firecrawl.dev/use-cases/lead-enrichment.md): Find and enrich companies with Firecrawl Alexandria, and extract leads from any website with the Search and Scrape endpoints.
+- [SEO Platforms](https://docs.firecrawl.dev/use-cases/seo-platforms.md): Audit websites for search engines and AI assistants with the Crawl and Scrape endpoints, and add rankings, keyword, backlink and traffic data from Firecrawl Alexandria.
+- [Deep Research](https://docs.firecrawl.dev/use-cases/deep-research.md): Build research agents on papers, clinical trials and official records from Firecrawl Alexandria, and on the open web with the Search and Scrape endpoints.
 
 #### View more
 
-- [Product & E-commerce](https://docs.firecrawl.dev/use-cases/product-ecommerce.md): Monitor pricing and track inventory across e-commerce sites
+- [Product & E-commerce](https://docs.firecrawl.dev/use-cases/product-ecommerce.md): Compare product prices across retailers with Firecrawl Alexandria, and extract catalog, pricing and inventory data from any store with the Scrape and Crawl endpoints.
 - [Content Generation](https://docs.firecrawl.dev/use-cases/content-generation.md): Generate AI content based on website data, images, and news
 - [Developers & MCP](https://docs.firecrawl.dev/use-cases/developers-mcp.md): Build powerful integrations with Model Context Protocol support
-- [Investment & Finance](https://docs.firecrawl.dev/use-cases/investment-finance.md): Track companies and extract financial insights from web data
+- [Investment & Finance](https://docs.firecrawl.dev/use-cases/investment-finance.md): Read SEC filings and company data with Firecrawl Alexandria, and track financial signals across the web with the Search and Scrape endpoints.
 - [Sports & Fantasy Data API](https://docs.firecrawl.dev/use-cases/sports-fantasy.md): Sports data API for AI agents: live scores, NFL injury reports, fantasy football projections and Sleeper league data from Firecrawl Alexandria on one API key
-- [Competitive Intelligence](https://docs.firecrawl.dev/use-cases/competitive-intelligence.md): Monitor competitor websites and track changes in real-time
+- [Competitive Intelligence](https://docs.firecrawl.dev/use-cases/competitive-intelligence.md): Monitor competitor websites with the Scrape and Crawl endpoints, and add company data such as headcount, funding and technologies from Firecrawl Alexandria.
 - [Data Migration](https://docs.firecrawl.dev/use-cases/data-migration.md): Transfer web data efficiently between platforms and systems
 - [Observability & Monitoring](https://docs.firecrawl.dev/use-cases/observability.md): Monitor websites, track uptime, and detect changes in real-time
 

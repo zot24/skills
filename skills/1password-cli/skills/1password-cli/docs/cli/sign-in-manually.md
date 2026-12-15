@@ -8,9 +8,9 @@ Sign in
 # Sign in to your 1Password account manually
 
 
-## <a href="#sign-in-manually" class="anchor-link" aria-label="Navigate to header: Sign in manually"></a><span id="_R_99deehkd74t9_" class="cursor-pointer">Sign in manually</span>
+## <a href="#sign-in-manually" class="anchor-link" aria-label="Navigate to header: Sign in manually"></a><span id="_R_99deehld74t9_" class="cursor-pointer">Sign in manually</span>
 
-### <a href="#step-1-add-an-account" class="anchor-link" aria-label="Navigate to header: Step 1: Add an account"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Step 1: Add an account</span>
+### <a href="#step-1-add-an-account" class="anchor-link" aria-label="Navigate to header: Step 1: Add an account"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Step 1: Add an account</span>
 
 
 ``` shiki
@@ -18,7 +18,7 @@ op account add
 ```
 
 
-#### <a href="#set-a-custom-account-shorthand" class="anchor-link" aria-label="Navigate to header: Set a custom account shorthand"></a><span id="_R_l9deehkd74t9_" class="cursor-pointer">Set a custom account shorthand</span>
+#### <a href="#set-a-custom-account-shorthand" class="anchor-link" aria-label="Navigate to header: Set a custom account shorthand"></a><span id="_R_l9deehld74t9_" class="cursor-pointer">Set a custom account shorthand</span>
 
 
 ``` shiki
@@ -26,7 +26,7 @@ op account add --shorthand personal
 ```
 
 
-### <a href="#step-2-sign-in" class="anchor-link" aria-label="Navigate to header: Step 2: Sign in"></a><span id="_R_t9deehkd74t9_" class="cursor-pointer">Step 2: Sign in</span>
+### <a href="#step-2-sign-in" class="anchor-link" aria-label="Navigate to header: Step 2: Sign in"></a><span id="_R_t9deehld74t9_" class="cursor-pointer">Step 2: Sign in</span>
 
 
 - <div id="bash%2C-zsh%2C-sh%2C-fish">
@@ -60,7 +60,7 @@ Invoke-Expression "$(op signin)"
 ```
 
 
-### <a href="#optional-switch-between-accounts-with-the-account-flag" class="anchor-link" aria-label="Navigate to header: Optional: Switch between accounts with the --account flag"></a><span id="_R_1b9deehkd74t9_" class="cursor-pointer">Optional: Switch between accounts with the `--account` flag</span>
+### <a href="#optional-switch-between-accounts-with-the-account-flag" class="anchor-link" aria-label="Navigate to header: Optional: Switch between accounts with the --account flag"></a><span id="_R_1b9deehld74t9_" class="cursor-pointer">Optional: Switch between accounts with the `--account` flag</span>
 
 
 - <div id="bash%2C-zsh%2C-sh%2C-fish-2">
@@ -166,15 +166,15 @@ op vault list --account agilebits
 ```
 
 
-## <a href="#troubleshooting" class="anchor-link" aria-label="Navigate to header: Troubleshooting"></a><span id="_R_279deehkd74t9_" class="min-w-0 break-words cursor-pointer">Troubleshooting</span>
+## <a href="#troubleshooting" class="anchor-link" aria-label="Navigate to header: Troubleshooting"></a><span id="_R_279deehld74t9_" class="min-w-0 break-words cursor-pointer">Troubleshooting</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_2b9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_2b9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/app-integration/" class="link">Integrate 1Password CLI with the 1Password desktop app</a>
 - <a href="/cli/app-integration-security/" class="link">About the security of the 1Password desktop app integration</a>
 
-## <a href="#appendix-find-an-account-shorthand-or-id" class="anchor-link" aria-label="Navigate to header: Appendix: Find an account shorthand or ID"></a><span id="_R_2f9deehkd74t9_" class="cursor-pointer">Appendix: Find an account shorthand or ID</span>
+## <a href="#appendix-find-an-account-shorthand-or-id" class="anchor-link" aria-label="Navigate to header: Appendix: Find an account shorthand or ID"></a><span id="_R_2f9deehld74t9_" class="cursor-pointer">Appendix: Find an account shorthand or ID</span>
 
 
 Was this page helpful?

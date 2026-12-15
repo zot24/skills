@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/features/parse.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -432,7 +440,7 @@ All PDF behavior is controlled through the `parsers` option — on `/parse` and
 | `pageMarkers` | `boolean` | `false` | Annotate page breaks in the document markdown with [`<!-- page N -->` markers](#page-markers-pdf). No additional cost. |
 
 Passing `parsers: []` skips parsing entirely and returns the PDF as base64
-(1 credit flat).
+(1 credit flat, or 1 credit per page when the PDF is larger than 10 MB).
 
 ### Parsing modes
 

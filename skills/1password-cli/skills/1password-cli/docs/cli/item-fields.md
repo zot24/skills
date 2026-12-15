@@ -8,7 +8,7 @@ Concepts
 # Item fields
 
 
-## <a href="#built-in-fields" class="anchor-link" aria-label="Navigate to header: Built-in fields"></a><span id="_R_59deehkd74t9_" class="cursor-pointer">Built-in fields</span>
+## <a href="#built-in-fields" class="anchor-link" aria-label="Navigate to header: Built-in fields"></a><span id="_R_59deehld74t9_" class="cursor-pointer">Built-in fields</span>
 
 
 ``` shiki
@@ -85,7 +85,7 @@ View a Login item JSON template
 ```
 
 
-## <a href="#custom-fields" class="anchor-link" aria-label="Navigate to header: Custom fields"></a><span id="_R_n9deehkd74t9_" class="cursor-pointer">Custom fields</span>
+## <a href="#custom-fields" class="anchor-link" aria-label="Navigate to header: Custom fields"></a><span id="_R_n9deehld74t9_" class="cursor-pointer">Custom fields</span>
 
 
 | `fieldType` | `type` | description |
@@ -101,7 +101,7 @@ View a Login item JSON template
 | `file` | N/A | A file attachment. Accepts the path to the file as the value. Can only be added with <a href="/cli/item-create/#with-assignment-statements" class="link">assignment statements</a>. |
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_t9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_t9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/reference/management-commands/item/" class="link"><code>op item</code> reference documentation</a>
 - <a href="/cli/item-create/" class="link">Create an item</a>

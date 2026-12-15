@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/features/enhanced-mode.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -61,7 +69,7 @@ console.log(doc.warning || 'ok');
 
 ```bash cURL theme={null}
 
-// Choose proxy strategy: 'basic' | 'enhanced' | 'auto'
+# Choose proxy strategy: 'basic' | 'enhanced' | 'auto'
 # No API key needed to get started — add -H "Authorization: Bearer fc-YOUR-API-KEY" for higher rate limits:
 curl -X POST https://api.firecrawl.dev/v2/scrape \
     -H 'Content-Type: application/json' \

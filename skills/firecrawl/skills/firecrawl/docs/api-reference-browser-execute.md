@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/api-reference/endpoint/browser-execute.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -33,7 +41,12 @@
 | `stderr` | string | Standard error output from the code execution |
 | `exitCode` | number | Exit code of the executed process |
 | `killed` | boolean | Whether the process was killed due to timeout |
+| `truncated` | boolean | Whether `stdout` or `stderr` was cut at the 1 MB output limit |
 | `error` | string | Error message if execution failed (only present on failure) |
+
+> [!NOTE]
+>
+> Each stream is capped at 1 MB per call. Output past the limit is dropped and `truncated` is `true`, so a large JSON payload can arrive incomplete. The page persists between calls in the same session, so event listeners added with `page.on` keep firing on later calls until you remove them with `page.remove_listener` (Python) or `page.off` (Node).
 
 ### Example Request
 

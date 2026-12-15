@@ -569,6 +569,9 @@ The timer period can be different for Usenet and Torrents. Each profile can be a
 - Must Contain - The release must contain at least one of these terms (case insensitive)
 - Must Not Contain - The release will be rejected if it contains one or more of terms (case insensitive)
 - Indexer - Specify what indexer the profile applies to.
+- Reject Unaired Releases - Sonarr v5 only. Rejects releases for episodes that have not aired yet. A release is rejected when its publish date is before the episode air date plus the grace period
+  - Air Date Grace Period - Sonarr v5 only. Shown when Reject Unaired Releases is on. Measured in hours, and negative values allow grabbing before the air date
+- Allow Season Pack Before All Episodes Have Aired - Sonarr v5 only. Allows season pack releases that match this profile even if not all episodes in the season have aired, or an episode has no air date. If another release profile for the series leaves this off, the more restrictive setting wins
 
 > This is useful if you only want specific releases from a given indexer/tracker
 
@@ -586,6 +589,8 @@ The timer period can be different for Usenet and Torrents. Each profile can be a
 - Size Limit - Self Explanatory
 - Min - The minimum Megabytes per Minute (MB/min) a quality can have.
 - Max - The maximum Megabytes per Minute (MB/min) a quality can have.
+
+> In Sonarr v5 the size limits (Minimum, Preferred, and Maximum, in MiB per minute) are set per quality inside each Quality Profile instead of on this page. Only the Title remains here.
 
 ## <a href="#qualities-defined" class="toc-anchor">¶</a> Qualities Defined
 
@@ -959,13 +964,12 @@ If you download using a BitTorrent client, the process is slightly different:
 > Note: If using a reverse proxy (example: <a href="http://mydomain.com/sonarr" class="is-external-link">mydomain.com/sonarr</a>) you would enter '/sonarr' for URL Base.
 
 - Allowed Hosts - Which hostnames (including FQDN, Fully Qualified Domain Names) or IP Addresses Sonarr will accept as a valid host. This setting is required if Authentication Required is not set to `Enabled`. This is the host portion of the address you enter in your address bar of your browser to access Sonarr.
+
   - IP Address: `192.168.50.1`
   - Hostname: `sonarr`
   - FQDN: `sonarr.example.com`
   - Wildcard subdomain: `*.example.com` - For example `sonarr.example.com`, `tv.example.com` or any other subdomain would be accepted.
   - Docker with a `.internal` suffix: `*.internal` - accepts container hostnames such as `sonarr.internal` when you name your containers with a `.internal` suffix.
-
-> Note: This setting is **not** a list of ips of devices allowed to access Sonarr, its the addresses and ips you to access Sonarr through (i.e. what you type in your browser window, and how other programs connect to Sonarr.)
 
 - Instance Name - Instance name in tab and for Syslog app name
 
@@ -978,10 +982,12 @@ If you download using a BitTorrent client, the process is slightly different:
 ## <a href="#security" class="toc-anchor">¶</a> Security
 
 - Authentication - How would you like to authenticate to access your Sonarr instance
-  - None - No authentication is required to access Sonarr. No longer selectable in the UI for new configurations; existing installs still using it should switch to Basic or Forms
-  - Basic (Browser pop-up) - This option when accessing your Sonarr will show a small pop-up allowing you to input a Username and Password
-  - Forms (Login Page) - This option will have a familiar looking login screen much like other websites have to allow you to log onto your Sonarr
+  - None - No authentication is required to access Sonarr. No longer selectable in the UI for new configurations; existing installs still using it should switch to Basic or Forms. In Sonarr v5, None is treated as Forms
+  - Basic (Browser pop-up) - This option when accessing your Sonarr will show a small pop-up allowing you to input a Username and Password. Sonarr v4 only: v5 treats Basic as Forms
+  - Forms (Login Page) - This option will have a familiar looking login screen much like other websites have to allow you to log onto your Sonarr. Default in Sonarr v5
+  - OpenID Connect (OIDC) - Sonarr v5 only. Sign in through an external OpenID Connect identity provider
   - External - Hands authentication off entirely to a reverse proxy (e.g. Authelia, Organizr) placed in front of Sonarr. Not selectable in the UI; set it via `config.xml` or the `SONARR__AUTH__METHOD` environment variable. Sonarr performs no authentication of its own in this mode, so Authentication Required and Trust CGNAT IP Addresses below have no effect
+- Sonarr v5 generates a 20-character password on first setup when the password is left blank
 - Authentication Required - Controls when the Authentication setting above is enforced
   - Enabled - Always require authentication (recommended)
   - Disabled for Local Addresses - Skip authentication for requests Sonarr identifies as coming from localhost or the LAN

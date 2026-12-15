@@ -8,7 +8,7 @@ Sign in
 # Unlock 1Password CLI with Microsoft
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_b9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_b9deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 1.  <a href="https://support.1password.com/cs/sso-get-started-azure/#join-your-team" class="link" target="_blank" rel="noreferrer">Join your team</a>, or <a href="https://support.1password.com/cs/sso-get-started-azure/#switch-to-unlock-with-microsoft" class="link" target="_blank" rel="noreferrer">switch to unlock with Microsoft</a>.
@@ -16,7 +16,7 @@ Sign in
 3.  Sign in to 1Password for <a href="https://support.1password.com/cs/sso-sign-in-azure/#in-the-apps/" class="link" target="_blank" rel="noreferrer">Mac</a>, <a href="https://support.1password.com/cs/sso-sign-in-azure/#in-the-apps/" class="link" target="_blank" rel="noreferrer">Windows</a>, or <a href="https://support.1password.com/cs/sso-sign-in-azure/#in-the-apps/" class="link" target="_blank" rel="noreferrer">Linux</a> using Microsoft.
 4.  Install <a href="https://app-updates.agilebits.com/product_history/CLI2#beta" class="link" target="_blank" rel="noreferrer">the latest 1Password CLI beta build</a>.
 
-## <a href="#step-1-connect-1password-cli-with-the-1password-app" class="anchor-link" aria-label="Navigate to header: Step 1: Connect 1Password CLI with the 1Password app"></a><span id="_R_h9deehkd74t9_" class="cursor-pointer">Step 1: Connect 1Password CLI with the 1Password app</span>
+## <a href="#step-1-connect-1password-cli-with-the-1password-app" class="anchor-link" aria-label="Navigate to header: Step 1: Connect 1Password CLI with the 1Password app"></a><span id="_R_h9deehld74t9_" class="cursor-pointer">Step 1: Connect 1Password CLI with the 1Password app</span>
 
 
 - <div id="mac">
@@ -72,7 +72,7 @@ Sign in
 6.  Select **Integrate with 1Password CLI**.
 
 
-## <a href="#step-2-sign-in-with-microsoft" class="anchor-link" aria-label="Navigate to header: Step 2: Sign in with Microsoft"></a><span id="_R_n9deehkd74t9_" class="cursor-pointer">Step 2: Sign in with Microsoft</span>
+## <a href="#step-2-sign-in-with-microsoft" class="anchor-link" aria-label="Navigate to header: Step 2: Sign in with Microsoft"></a><span id="_R_n9deehld74t9_" class="cursor-pointer">Step 2: Sign in with Microsoft</span>
 
 
 ``` shiki
@@ -88,10 +88,10 @@ Select account  [Use arrows to move, type to filter]
 ```
 
 
-## <a href="#get-help" class="anchor-link" aria-label="Navigate to header: Get help"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">Get help</span>
+## <a href="#get-help" class="anchor-link" aria-label="Navigate to header: Get help"></a><span id="_R_139deehld74t9_" class="cursor-pointer">Get help</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_179deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_179deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="https://support.1password.com/cs/sso-azure/" class="link" target="_blank" rel="noreferrer">About Unlock with Microsoft</a>
 - <a href="https://support.1password.com/cs/sso-configure-azure/" class="link" target="_blank" rel="noreferrer">Configure Unlock 1Password with Microsoft</a>

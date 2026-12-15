@@ -21,5 +21,5 @@
 - [Sandbox](https://firecrawl.dev/playground)
 - [Blog](https://firecrawl.dev/blog)
 - [Communauté](https://community.firecrawl.dev/)
-- [Journal des modifications](https://firecrawl.dev/changelog)
+- [Journal des modifications](https://www.firecrawl.dev/changelog)
 - [Intégrations](https://www.firecrawl.dev/app)

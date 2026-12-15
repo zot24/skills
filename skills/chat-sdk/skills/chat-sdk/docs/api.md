@@ -4,13 +4,13 @@
 title: Overview
 description: API reference for the Chat SDK core package.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: overview
 ---
 
 > For an index of all documentation, see [/llms.txt](/llms.txt).
 
-API reference for the `chat` package. All exports are available from the top-level import:
+API reference for the `chat` package. Import the core types and functions from `chat`:
 
 ```typescript
 import { Chat, root, paragraph, text, Card, Button, emoji } from "chat";
@@ -49,6 +49,10 @@ import { Chat, root, paragraph, text, Card, Button, emoji } from "chat";
 ## AI utilities
 
 `toAiMessages`, `createChatTools`, and the supporting types live in the [`chat/ai`](/docs/ai) subpath. See the [AI section](/docs/ai) for the full reference.
+
+## Observability
+
+Import `OpenTelemetry` from `chat/otel` to use your application's providers. See the [observability reference](/docs/observability/reference) for span names, metric units, and the `ChatTelemetry` interface.
 
 ---
 

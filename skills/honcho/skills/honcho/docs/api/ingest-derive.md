@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/ingest/derive.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -9,9 +17,11 @@
 > Derive records that were ingested with `derive: "later"`.
 
 Each call releases up to 1,000 deferred records, a session at a time, and
-queues their derivation. Call again until `remaining` is 0. Configuration
-and observers are resolved when a record is queued, not when it was
-ingested. Only workspace and admin keys may call it.
+queues their derivation. Call again until `remaining` is 0. The body, when
+given, narrows what is released and counted: one source's sessions, whole,
+and records stored before a time. Any derive ends the workspace's dry run,
+for every source. Configuration and observers are resolved when a record is
+queued, not when it was ingested. Only workspace and admin keys may call it.
 
 Experimental: ingest may change or stop working without notice.
 
@@ -37,7 +47,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -55,12 +65,20 @@ paths:
         Each call releases up to 1,000 deferred records, a session at a time,
         and
 
-        queues their derivation. Call again until `remaining` is 0.
-        Configuration
+        queues their derivation. Call again until `remaining` is 0. The body,
+        when
 
-        and observers are resolved when a record is queued, not when it was
+        given, narrows what is released and counted: one source's sessions,
+        whole,
 
-        ingested. Only workspace and admin keys may call it.
+        and records stored before a time. Any derive ends the workspace's dry
+        run,
+
+        for every source. Configuration and observers are resolved when a record
+        is
+
+        queued, not when it was ingested. Only workspace and admin keys may call
+        it.
 
 
         Experimental: ingest may change or stop working without notice.
@@ -74,6 +92,14 @@ paths:
             description: ID of the workspace
             title: Workspace Id
           description: ID of the workspace
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - $ref: '#/components/schemas/IngestDeriveRequest'
+                - type: 'null'
+              title: Body
       responses:
         '200':
           description: Successful Response
@@ -83,6 +109,12 @@ paths:
                 $ref: '#/components/schemas/IngestDeriveResponse'
         '404':
           description: Workspace not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: Auto workspaces are off on this server
           content:
             application/json:
               schema:
@@ -105,6 +137,34 @@ paths:
         - HTTPBearer: []
 components:
   schemas:
+    IngestDeriveRequest:
+      properties:
+        source:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Source
+          description: >-
+            Release the deferred records of every session holding a record of
+            this source, whole: its other sources' records in those sessions too
+        source_instance:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Source Instance
+          description: 'With `source`: only this instance of it'
+        created_before:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Created Before
+          description: >-
+            Only records stored before this time, such as an estimate's `as_of`,
+            so a confirmed estimate covers what is released
+      type: object
+      title: IngestDeriveRequest
+      description: Which deferred records a derive call releases; all of them when empty.
     IngestDeriveResponse:
       properties:
         pending:

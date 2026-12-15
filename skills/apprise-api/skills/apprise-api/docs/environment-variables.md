@@ -35,8 +35,12 @@ The Apprise API container is highly configurable via environment variables.
 | `APPRISE_WEB_AUTH_SECRET`  | _(Generated)_    | Optional key that signs browser logins and the Review page's test sends. When unset, a random key is created once and saved as `.web_auth_secret` in the configuration directory while logins are required, or made at each start otherwise. Servers that share one configuration directory need the same value. Changing it signs browsers out without moving hash-mode configurations. |
 | `APPRISE_TRUSTED_ORIGINS`  | _(None)_         | Public addresses allowed to make browser changes, separated by commas. Use the full `scheme://host[:port]`, such as `https://apprise.example.com`. Direct API clients such as `curl` are unaffected.                                                                                                                                                                                     |
 | `ALLOWED_HOSTS`            | `*`              | Space-delimited list of allowed `Host` headers.                                                                                                                                                                                                                                                                                                                                          |
-| `APPRISE_DENY_SERVICES`    | _(Default List)_ | Comma-separated list of schemas to block (e.g., `dbus`, `windows`, `macosx`, `gnome`, `syslog` are blocked by default in Docker).                                                                                                                                                                                                                                                        |
+| `APPRISE_DENY_SERVICES`    | _(Default List)_ | Comma-separated list of schemas to block (e.g., `dbus`, `windows`, `macosx`, `gnome`, `syslog`, `cups`, `ipp` are blocked by default in Docker).                                                                                                                                                                                                                                         |
 | `APPRISE_ALLOW_SERVICES`   | _(All)_          | Comma-separated list of allowed schemas. If set, only these services will work.                                                                                                                                                                                                                                                                                                          |
+
+:::note
+An entry that is not a known schema, such as a typo or a service your version of Apprise does not have, is ignored. The Apprise API logs a warning for it once and keeps running.
+:::
 
 ### Memory Impact of Service Filtering
 
@@ -54,7 +58,7 @@ The libraries subject to eviction and their estimated savings:
 APPRISE_ALLOW_SERVICES=tgram,ntfy
 ```
 
-This disables every other plugin, causing `slixmpp`, `paho`, `gntp`, `smpplib`, and the `cryptography` wrappers to be evicted. Combined with `APPRISE_WORKER_COUNT=1`, this brings a single-worker container from the typical ~180 MB baseline down to approximately **~145 MB**.
+This disables every other plugin, causing `slixmpp`, `paho`, `gntp`, `smpplib`, and the `cryptography` wrappers to be evicted. Combined with `APPRISE_WORKER_COUNT=1`, this brings a single-worker container from the typical ~180 MB baseline down to approximately **~145 MB**, before the [reminder scheduler](../../../qa/resource-usage/#reminders).
 
 :::note
 This eviction behaviour is specific to the **Apprise API**. The Apprise Python library used directly or embedded in third-party projects does not evict libraries. Disabled plugins simply become inactive, leaving all loaded modules intact.

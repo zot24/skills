@@ -1,5 +1,13 @@
 > Source: https://beads.gascity.com/workflows/wisps.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://beads.gascity.com/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://beads.gascity.com/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -51,6 +59,17 @@ bd mol squash <wisp-id>
 
 # 3b. Or burn: delete without creating a digest
 bd mol burn <wisp-id>
+```
+
+### Keeping a no-history bead
+
+`bd promote <wisp-id>` turns an ephemeral wisp into a permanent bead. It
+refuses a no-history bead that is not ephemeral (for example, one created with
+`--no-history`), even though that bead may be stored in the wisps table. To
+make such a bead durable, use the persistence move instead:
+
+```bash theme={null}
+bd update <id> --persistent
 ```
 
 ## Managing Wisps

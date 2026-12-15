@@ -13,7 +13,7 @@ Build Your First Addon
 Create your first Wealthfolio addon in 5 minutes.
 
 
-Last updated December 1, 2026
+Last updated November 11, 2026
 
 
 ## Prerequisites

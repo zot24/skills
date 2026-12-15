@@ -135,6 +135,7 @@ See <a href="/latest/compaction" class="link-module_root__svb26">Compaction Refe
 | `images.blockImages` | boolean | `false` | Prevent images from being sent to models. |
 | `markdown.codeBlockIndent` | string | `" "` | Prefix used to indent rendered code blocks. |
 | `markdown.mermaid` | `"off" | "final" | "streaming"` | `"streaming"` | Mermaid rendering mode. |
+| `markdown.showLinkUrls` | boolean | `false` | Print link targets after link text, also when the terminal makes links clickable. |
 
 
 See <a href="/latest/themes" class="link-module_root__svb26">Themes</a> and <a href="/latest/terminal-setup" class="link-module_root__svb26">Terminal Setup</a> for format and platform details.

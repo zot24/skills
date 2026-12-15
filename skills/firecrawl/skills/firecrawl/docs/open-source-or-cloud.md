@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/contributing/open-source-or-cloud.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -29,7 +37,7 @@ Choose open source when you need source or infrastructure control. Choose Firecr
 ### Use Firecrawl Cloud when
 
 * **You want the fastest supported path to production.** Firecrawl operates the infrastructure and managed services.
-* **You need Cloud-only product surfaces.** Agent, Browser, managed dashboards, enhanced proxy paths, and enterprise controls are delivered through Cloud.
+* **You need Cloud-only product surfaces.** Agent, Browser, [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data providers, managed dashboards, enhanced proxy paths, and enterprise controls are delivered through Cloud.
 * **You want one account for usage and support.** API keys, credits, limits, and operational support stay in the managed service.
 
 **Our recommendation:** start with Firecrawl Cloud unless source access or infrastructure control is worth the operational work. If you self-host, prove one scrape first and add services only when your use case requires them.
@@ -43,6 +51,7 @@ Choose open source when you need source or infrastructure control. Choose Firecr
 | LLM-backed extraction and formats | Connect an OpenAI-compatible provider or Ollama | Managed provider path |
 | Advanced anti-bot or specialized extraction services | Run and configure the required service separately | Managed where the Cloud product supports it |
 | Agent, Browser, Interact, dashboard, and enterprise controls | Not included in the default stack | Included by product and plan availability |
+| [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data providers (filings, court records, research papers and more) | Not included; providers run on Firecrawl Cloud | Included, priced per tool |
 | Security, persistence, availability, and upgrades | You own them | Firecrawl operates them |
 | Usage, limits, and billing | Your infrastructure and provider costs | Firecrawl plan and credit model |
 

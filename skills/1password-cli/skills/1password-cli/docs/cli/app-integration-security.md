@@ -8,23 +8,23 @@ Reference
 # 1Password app integration security
 
 
-## <a href="#security-model" class="anchor-link" aria-label="Navigate to header: Security model"></a><span id="_R_19deehkd74t9_" class="cursor-pointer">Security model</span>
+## <a href="#security-model" class="anchor-link" aria-label="Navigate to header: Security model"></a><span id="_R_19deehld74t9_" class="cursor-pointer">Security model</span>
 
 
-## <a href="#authorization-model" class="anchor-link" aria-label="Navigate to header: Authorization model"></a><span id="_R_99deehkd74t9_" class="cursor-pointer">Authorization model</span>
+## <a href="#authorization-model" class="anchor-link" aria-label="Navigate to header: Authorization model"></a><span id="_R_99deehld74t9_" class="cursor-pointer">Authorization model</span>
 
 
 - On macOS and Linux, authorization is confined to a terminal session but extends to sub-shell processes in that window.
 - On Windows, commands executed in a sub-shell require separate authorization.
 
-## <a href="#accepted-risks" class="anchor-link" aria-label="Navigate to header: Accepted risks"></a><span id="_R_j9deehkd74t9_" class="cursor-pointer">Accepted risks</span>
+## <a href="#accepted-risks" class="anchor-link" aria-label="Navigate to header: Accepted risks"></a><span id="_R_j9deehld74t9_" class="cursor-pointer">Accepted risks</span>
 
 - A user or application with root/administrator level privileges on the same system may be able to circumvent one or more security measures and could obtain access to 1Password accounts through 1Password CLI without authorization if (and only if) the 1Password app is unlocked.
 - Applications that are granted accessibility permissions on macOS may be able to circumvent the authorization prompt.
 
-## <a href="#technical-design" class="anchor-link" aria-label="Navigate to header: Technical design"></a><span id="_R_n9deehkd74t9_" class="cursor-pointer">Technical design</span>
+## <a href="#technical-design" class="anchor-link" aria-label="Navigate to header: Technical design"></a><span id="_R_n9deehld74t9_" class="cursor-pointer">Technical design</span>
 
-### <a href="#session-credentials" class="anchor-link" aria-label="Navigate to header: Session credentials"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Session credentials</span>
+### <a href="#session-credentials" class="anchor-link" aria-label="Navigate to header: Session credentials"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Session credentials</span>
 
 
 - <div id="mac">
@@ -58,7 +58,7 @@ Reference
   </div>
 
 
-### <a href="#how-does-1password-cli-communicate-with-the-1password-app" class="anchor-link" aria-label="Navigate to header: How does 1Password CLI communicate with the 1Password app?"></a><span id="_R_v9deehkd74t9_" class="cursor-pointer">How does 1Password CLI communicate with the 1Password app?</span>
+### <a href="#how-does-1password-cli-communicate-with-the-1password-app" class="anchor-link" aria-label="Navigate to header: How does 1Password CLI communicate with the 1Password app?"></a><span id="_R_v9deehld74t9_" class="cursor-pointer">How does 1Password CLI communicate with the 1Password app?</span>
 
 
 - <div id="mac-2">
@@ -92,7 +92,7 @@ Reference
   </div>
 
 
-### <a href="#authorization-prompts" class="anchor-link" aria-label="Navigate to header: Authorization prompts"></a><span id="_R_159deehkd74t9_" class="cursor-pointer">Authorization prompts</span>
+### <a href="#authorization-prompts" class="anchor-link" aria-label="Navigate to header: Authorization prompts"></a><span id="_R_159deehld74t9_" class="cursor-pointer">Authorization prompts</span>
 
 
 - <div id="mac-3">

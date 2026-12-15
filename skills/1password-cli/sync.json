@@ -422,6 +422,18 @@
       "target": "skills/1password-cli/docs/cli/reference/management-commands/provisioning.md",
       "type": "extract-content",
       "freshness_days": 14
+    },
+    {
+      "url": "https://www.1password.dev/cli/manage-environments/",
+      "target": "skills/1password-cli/docs/cli/manage-environments.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://www.1password.dev/cli/rotate-environment-secret/",
+      "target": "skills/1password-cli/docs/cli/rotate-environment-secret.md",
+      "type": "extract-content",
+      "freshness_days": 14
     }
   ],
   "cache_dir": ".cache",

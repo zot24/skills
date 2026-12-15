@@ -19,15 +19,18 @@ Turn any URL into clean Markdown or structured data
 ## Try it in the Playground
 
 
+Need records rather than a page, such as company data or public filings? Run a <a href="#alexandria-data-tools" class="link">Firecrawl Alexandria</a> data tool with the same scrape call.
+
+
 If a request fails, see <a href="/api-reference/errors" class="link">Errors</a> for the full catalog of error codes, causes, remedies, and retry guidance.
 
 
-## <a href="#scraping-a-url-with-firecrawl" class="anchor-link" aria-label="Navigate to header: Scraping a URL with Firecrawl"></a><span id="_R_f9crmhkd74t9_" class="cursor-pointer">Scraping a URL with Firecrawl</span>
+## <a href="#scraping-a-url-with-firecrawl" class="anchor-link" aria-label="Navigate to header: Scraping a URL with Firecrawl"></a><span id="_R_h9crmhld74t9_" class="cursor-pointer">Scraping a URL with Firecrawl</span>
 
-### <a href="#/scrape-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape endpoint"></a><span id="_R_h9crmhkd74t9_" class="cursor-pointer">/scrape endpoint</span>
+### <a href="#/scrape-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape endpoint"></a><span id="_R_j9crmhld74t9_" class="cursor-pointer">/scrape endpoint</span>
 
 
-### <a href="#installation" class="anchor-link" aria-label="Navigate to header: Installation"></a><span id="_R_l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Installation</span>
+### <a href="#installation" class="anchor-link" aria-label="Navigate to header: Installation"></a><span id="_R_n9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Installation</span>
 
 
 Python
@@ -72,7 +75,7 @@ firecrawl login
 ```
 
 
-### <a href="#usage" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_p9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#usage" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_r9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 Python
@@ -141,7 +144,12 @@ print(doc.markdown)
 ```
 
 
-### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_139crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+``` shiki
+"parsers": [{ "type": "pdf", "maxPages": 10 }]
+```
+
+
+### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_159crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -171,14 +179,14 @@ print(doc.markdown)
 ```
 
 
-### <a href="#response-metadata-and-status-codes" class="anchor-link" aria-label="Navigate to header: Response metadata and status codes"></a><span id="_R_199crmhkd74t9_" class="cursor-pointer">Response metadata and status codes</span>
+### <a href="#response-metadata-and-status-codes" class="anchor-link" aria-label="Navigate to header: Response metadata and status codes"></a><span id="_R_1b9crmhld74t9_" class="cursor-pointer">Response metadata and status codes</span>
 
 
 - **API request status**: the HTTP status of the Firecrawl API call itself, alongside the `success` boolean in the response body. An accepted and processed request returns HTTP `200` with `success: true`, even if the target page underneath returned a non-2xx code.
 - **Page status** (`data.metadata.statusCode`): the HTTP status the target website returned for that page (e.g. `200`, `301`, `404`, `403`, `500`). This is what tells you how the page itself responded.
 
 
-## <a href="#scrape-formats" class="anchor-link" aria-label="Navigate to header: Scrape Formats"></a><span id="_R_1j9crmhkd74t9_" class="cursor-pointer">Scrape Formats</span>
+## <a href="#scrape-formats" class="anchor-link" aria-label="Navigate to header: Scrape Formats"></a><span id="_R_1l9crmhld74t9_" class="cursor-pointer">Scrape Formats</span>
 
 
 - Markdown (`markdown`)
@@ -193,13 +201,13 @@ print(doc.markdown)
 - Branding (`branding`) - extract brand identity and design system
 - Product (`product`) - extract a structured product (title, price, availability, variants) from product pages
 - Audio (`audio`) - extract MP3 audio from supported video URLs, e.g. YouTube (returns a signed GCS URL, expires after 1 hour)
-- Video (`video`) - extract best-quality video from supported video URLs, e.g. YouTube (returns a signed GCS URL, expires after 1 hour)
+- Video (`video`) - extract video from supported video URLs, e.g. YouTube, at best quality or capped with `maxResolution` (returns a signed GCS URL, expires after 1 hour)
 - Query (`query`, with `prompt` and optional `mode`) - ask a natural-language question about the page; the answer is returned in the `answer` field
 
 
-## <a href="#extract-structured-data" class="anchor-link" aria-label="Navigate to header: Extract structured data"></a><span id="_R_1t9crmhkd74t9_" class="cursor-pointer">Extract structured data</span>
+## <a href="#extract-structured-data" class="anchor-link" aria-label="Navigate to header: Extract structured data"></a><span id="_R_1v9crmhld74t9_" class="cursor-pointer">Extract structured data</span>
 
-### <a href="#/scrape-with-json-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape (with json) endpoint"></a><span id="_R_1v9crmhkd74t9_" class="cursor-pointer">/scrape (with json) endpoint</span>
+### <a href="#/scrape-with-json-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape (with json) endpoint"></a><span id="_R_219crmhld74t9_" class="cursor-pointer">/scrape (with json) endpoint</span>
 
 
 Python
@@ -325,13 +333,13 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
 
 
-### <a href="#extracting-without-schema" class="anchor-link" aria-label="Navigate to header: Extracting without schema"></a><span id="_R_2b9crmhkd74t9_" class="cursor-pointer">Extracting without schema</span>
+### <a href="#extracting-without-schema" class="anchor-link" aria-label="Navigate to header: Extracting without schema"></a><span id="_R_2d9crmhld74t9_" class="cursor-pointer">Extracting without schema</span>
 
 
 Python
@@ -403,7 +411,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
     "success": true,
     "data": {
       "json": {
-        "company_mission": "AI-powered web scraping and data extraction",
+        "company_mission": "AI-powered web scraping and data extraction"
       },
       "metadata": {
         "title": "Firecrawl",
@@ -416,21 +424,21 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
 
 
-### <a href="#json-format-options" class="anchor-link" aria-label="Navigate to header: JSON format options"></a><span id="_R_2l9crmhkd74t9_" class="cursor-pointer">JSON format options</span>
+### <a href="#json-format-options" class="anchor-link" aria-label="Navigate to header: JSON format options"></a><span id="_R_2n9crmhld74t9_" class="cursor-pointer">JSON format options</span>
 
 
 - `schema`: JSON Schema for the structured output.
 - `prompt`: Optional prompt to help guide extraction when a schema is present or when you prefer light guidance.
 
-## <a href="#extract-brand-identity" class="anchor-link" aria-label="Navigate to header: Extract brand identity"></a><span id="_R_2r9crmhkd74t9_" class="cursor-pointer">Extract brand identity</span>
+## <a href="#extract-brand-identity" class="anchor-link" aria-label="Navigate to header: Extract brand identity"></a><span id="_R_2t9crmhld74t9_" class="cursor-pointer">Extract brand identity</span>
 
-### <a href="#/scrape-with-branding-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape (with branding) endpoint"></a><span id="_R_2t9crmhkd74t9_" class="cursor-pointer">/scrape (with branding) endpoint</span>
+### <a href="#/scrape-with-branding-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape (with branding) endpoint"></a><span id="_R_2v9crmhld74t9_" class="cursor-pointer">/scrape (with branding) endpoint</span>
 
 
 Python
@@ -455,7 +463,7 @@ result = firecrawl.scrape(
     formats=['branding']
 )
 
-print(result['branding'])
+print(result.branding)
 ```
 
 
@@ -486,7 +494,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-### <a href="#response-2" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_339crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response-2" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_359crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -494,6 +502,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
   "success": true,
   "data": {
     "branding": {
+      "brandName": "Firecrawl",
       "colorScheme": "dark",
       "logo": "https://firecrawl.dev/logo.svg",
       "colors": {
@@ -502,14 +511,17 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
         "accent": "#F77F00",
         "background": "#1A1A1A",
         "textPrimary": "#FFFFFF",
-        "textSecondary": "#B0B0B0"
+        "textSecondary": "#B0B0B0",
+        "link": "#FF6B35"
       },
       "fonts": [
         {
-          "family": "Inter"
+          "family": "Inter",
+          "role": "body"
         },
         {
-          "family": "Roboto Mono"
+          "family": "Roboto Mono",
+          "role": "code"
         }
       ],
       "typography": {
@@ -550,24 +562,36 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
       "images": {
         "logo": "https://firecrawl.dev/logo.svg",
         "favicon": "https://firecrawl.dev/favicon.ico",
-        "ogImage": "https://firecrawl.dev/og-image.png"
+        "ogImage": "https://firecrawl.dev/og-image.png",
+        "logoHref": "/",
+        "logoAlt": "Firecrawl logo"
+      },
+      "personality": {
+        "tone": "modern",
+        "energy": "medium",
+        "targetAudience": "developers"
       }
+    },
+    "metadata": {
+      "sourceURL": "https://firecrawl.dev",
+      "statusCode": 200
     }
   }
 }
 ```
 
 
-### <a href="#branding-profile-structure" class="anchor-link" aria-label="Navigate to header: Branding Profile Structure"></a><span id="_R_399crmhkd74t9_" class="cursor-pointer">Branding Profile Structure</span>
+### <a href="#branding-profile-structure" class="anchor-link" aria-label="Navigate to header: Branding Profile Structure"></a><span id="_R_3b9crmhld74t9_" class="cursor-pointer">Branding Profile Structure</span>
 
 
+- `brandName`: The site or brand name
 - `colorScheme`: The detected color scheme (`"light"` or `"dark"`)
-- `logo`: URL of the primary logo
+- `logo`: URL of the primary logo. This can be a `data:` URI when the logo is an inline SVG.
 - `colors`: Object containing brand colors:
   - `primary`, `secondary`, `accent`: Main brand colors
   - `background`, `textPrimary`, `textSecondary`: UI colors
   - `link`, `success`, `warning`, `error`: Semantic colors
-- `fonts`: Array of font families used on the page
+- `fonts`: Array of font objects, each with a `family` and, when detected, a `role` (for example `body` or `heading`)
 - `typography`: Detailed typography information:
   - `fontFamilies`: Primary, heading, and code font families
   - `fontSizes`: Size definitions for headings and body text
@@ -581,12 +605,13 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
   - `buttonPrimary`, `buttonSecondary`: Button styles
   - `input`: Input field styles
 - `icons`: Icon style information
-- `images`: Brand images (logo, favicon, og:image)
+- `images`: Brand images (`logo`, `favicon`, `ogImage`), plus `logoHref` and `logoAlt` when the logo is a link or has alt text
 - `animations`: Animation and transition settings
 - `layout`: Layout configuration (grid, header/footer heights)
 - `personality`: Brand personality traits (tone, energy, target audience)
 
-### <a href="#combining-with-other-formats" class="anchor-link" aria-label="Navigate to header: Combining with other formats"></a><span id="_R_3f9crmhkd74t9_" class="cursor-pointer">Combining with other formats</span>
+
+### <a href="#combining-with-other-formats" class="anchor-link" aria-label="Navigate to header: Combining with other formats"></a><span id="_R_3j9crmhld74t9_" class="cursor-pointer">Combining with other formats</span>
 
 
 Python
@@ -611,9 +636,9 @@ result = firecrawl.scrape(
     formats=['markdown', 'branding', 'screenshot']
 )
 
-print(result['markdown'])
-print(result['branding'])
-print(result['screenshot'])
+print(result.markdown)
+print(result.branding)
+print(result.screenshot)
 ```
 
 
@@ -646,10 +671,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#extract-product-data" class="anchor-link" aria-label="Navigate to header: Extract product data"></a><span id="_R_3l9crmhkd74t9_" class="cursor-pointer">Extract product data</span>
+## <a href="#extract-product-data" class="anchor-link" aria-label="Navigate to header: Extract product data"></a><span id="_R_3p9crmhld74t9_" class="cursor-pointer">Extract product data</span>
 
 
-### <a href="#/scrape-with-product-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape (with product) endpoint"></a><span id="_R_3r9crmhkd74t9_" class="cursor-pointer">/scrape (with product) endpoint</span>
+### <a href="#/scrape-with-product-endpoint" class="anchor-link" aria-label="Navigate to header: /scrape (with product) endpoint"></a><span id="_R_3v9crmhld74t9_" class="cursor-pointer">/scrape (with product) endpoint</span>
 
 
 Python
@@ -674,7 +699,7 @@ result = firecrawl.scrape(
     formats=['product']
 )
 
-print(result['product'])
+print(result.product)
 ```
 
 
@@ -705,7 +730,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-### <a href="#response-3" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_3v9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response-3" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_439crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -759,7 +784,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-### <a href="#product-object-structure" class="anchor-link" aria-label="Navigate to header: Product object structure"></a><span id="_R_459crmhkd74t9_" class="cursor-pointer">Product object structure</span>
+### <a href="#product-object-structure" class="anchor-link" aria-label="Navigate to header: Product object structure"></a><span id="_R_499crmhld74t9_" class="cursor-pointer">Product object structure</span>
 
 
 - `title`: The product name
@@ -795,10 +820,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 - .NET 1.16.0
 
 
-### <a href="#how-product-extraction-works" class="anchor-link" aria-label="Navigate to header: How product extraction works"></a><span id="_R_4d9crmhkd74t9_" class="cursor-pointer">How product extraction works</span>
+### <a href="#how-product-extraction-works" class="anchor-link" aria-label="Navigate to header: How product extraction works"></a><span id="_R_4h9crmhld74t9_" class="cursor-pointer">How product extraction works</span>
 
 
-### <a href="#combining-with-other-formats-2" class="anchor-link" aria-label="Navigate to header: Combining with other formats"></a><span id="_R_4l9crmhkd74t9_" class="cursor-pointer">Combining with other formats</span>
+### <a href="#combining-with-other-formats-2" class="anchor-link" aria-label="Navigate to header: Combining with other formats"></a><span id="_R_4p9crmhld74t9_" class="cursor-pointer">Combining with other formats</span>
 
 
 Python
@@ -823,8 +848,8 @@ result = firecrawl.scrape(
     formats=['markdown', 'product']
 )
 
-print(result['markdown'])
-print(result['product'])
+print(result.markdown)
+print(result.product)
 ```
 
 
@@ -856,7 +881,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#audio-extraction" class="anchor-link" aria-label="Navigate to header: Audio extraction"></a><span id="_R_4r9crmhkd74t9_" class="cursor-pointer">Audio extraction</span>
+## <a href="#audio-extraction" class="anchor-link" aria-label="Navigate to header: Audio extraction"></a><span id="_R_4v9crmhld74t9_" class="cursor-pointer">Audio extraction</span>
 
 
 Python
@@ -908,7 +933,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#video-extraction" class="anchor-link" aria-label="Navigate to header: Video extraction"></a><span id="_R_539crmhkd74t9_" class="cursor-pointer">Video extraction</span>
+## <a href="#video-extraction" class="anchor-link" aria-label="Navigate to header: Video extraction"></a><span id="_R_579crmhld74t9_" class="cursor-pointer">Video extraction</span>
 
 
 Python
@@ -960,7 +985,18 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#question-format" class="anchor-link" aria-label="Navigate to header: Question format"></a><span id="_R_5d9crmhkd74t9_" class="cursor-pointer">Question format</span>
+### <a href="#capping-the-resolution" class="anchor-link" aria-label="Navigate to header: Capping the resolution"></a><span id="_R_5f9crmhld74t9_" class="cursor-pointer">Capping the resolution</span>
+
+
+``` shiki
+{
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "formats": [{ "type": "video", "maxResolution": "480p" }]
+}
+```
+
+
+## <a href="#question-format" class="anchor-link" aria-label="Navigate to header: Question format"></a><span id="_R_5r9crmhld74t9_" class="cursor-pointer">Question format</span>
 
 
 - `question` (required for `type: "question"`): the question to answer. Maximum 10,000 characters.
@@ -1020,7 +1056,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#highlights-format" class="anchor-link" aria-label="Navigate to header: Highlights format"></a><span id="_R_5v9crmhkd74t9_" class="cursor-pointer">Highlights format</span>
+## <a href="#highlights-format" class="anchor-link" aria-label="Navigate to header: Highlights format"></a><span id="_R_6d9crmhld74t9_" class="cursor-pointer">Highlights format</span>
 
 
 - `query` (required for `type: "highlights"`): the source-text selection request. Maximum 10,000 characters.
@@ -1080,17 +1116,17 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#pii-redaction" class="anchor-link" aria-label="Navigate to header: PII redaction"></a><span id="_R_6f9crmhkd74t9_" class="cursor-pointer">PII redaction</span>
+## <a href="#pii-redaction" class="anchor-link" aria-label="Navigate to header: PII redaction"></a><span id="_R_6t9crmhld74t9_" class="cursor-pointer">PII redaction</span>
 
 
-## <a href="#interacting-with-the-page-with-actions" class="anchor-link" aria-label="Navigate to header: Interacting with the page with Actions"></a><span id="_R_6l9crmhkd74t9_" class="cursor-pointer">Interacting with the page with Actions</span>
+## <a href="#interacting-with-the-page-with-actions" class="anchor-link" aria-label="Navigate to header: Interacting with the page with Actions"></a><span id="_R_739crmhld74t9_" class="cursor-pointer">Interacting with the page with Actions</span>
 
 
 - **Natural language** for flexible, non-deterministic flows. e.g. *“search for ‘wireless headphones’, filter to 4+ stars under \$200, and return the results”*.
 - **Playwright or agent-browser code** for deterministic steps. e.g. `await page.click('#export')`.
 
 
-### <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_6v9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
+### <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_7d9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
 
 
 Python
@@ -1170,7 +1206,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 ```
 
 
-### <a href="#output" class="anchor-link" aria-label="Navigate to header: Output"></a><span id="_R_739crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Output</span>
+### <a href="#output" class="anchor-link" aria-label="Navigate to header: Output"></a><span id="_R_7h9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Output</span>
 
 
 JSON
@@ -1212,13 +1248,13 @@ JSON
 ```
 
 
-## <a href="#location-and-language" class="anchor-link" aria-label="Navigate to header: Location and Language"></a><span id="_R_799crmhkd74t9_" class="cursor-pointer">Location and Language</span>
+## <a href="#location-and-language" class="anchor-link" aria-label="Navigate to header: Location and Language"></a><span id="_R_7n9crmhld74t9_" class="cursor-pointer">Location and Language</span>
 
 
-### <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_7d9crmhkd74t9_" class="cursor-pointer">How it works</span>
+### <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_7r9crmhld74t9_" class="cursor-pointer">How it works</span>
 
 
-### <a href="#usage-2" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_7h9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#usage-2" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_7v9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 - `country`: ISO 3166-1 alpha-2 country code (e.g., ‘US’, ‘AU’, ‘DE’, ‘JP’). Defaults to ‘US’.
@@ -1283,7 +1319,7 @@ curl -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-## <a href="#caching-and-maxage" class="anchor-link" aria-label="Navigate to header: Caching and maxAge"></a><span id="_R_7r9crmhkd74t9_" class="cursor-pointer">Caching and maxAge</span>
+## <a href="#caching-and-maxage" class="anchor-link" aria-label="Navigate to header: Caching and maxAge"></a><span id="_R_899crmhld74t9_" class="cursor-pointer">Caching and maxAge</span>
 
 
 - **Default freshness window**: `maxAge = 172800000` ms (2 days). If a cached page is newer than this, it’s returned instantly; otherwise, the page is scraped and then cached.
@@ -1374,10 +1410,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
 ```
 
 
-### <a href="#freshness-and-item-status" class="anchor-link" aria-label="Navigate to header: Freshness and item status"></a><span id="_R_899crmhkd74t9_" class="cursor-pointer">Freshness and item status</span>
+### <a href="#freshness-and-item-status" class="anchor-link" aria-label="Navigate to header: Freshness and item status"></a><span id="_R_8n9crmhld74t9_" class="cursor-pointer">Freshness and item status</span>
 
 
-## <a href="#alexandria-data-tools" class="anchor-link" aria-label="Navigate to header: Alexandria data tools"></a><span id="_R_8f9crmhkd74t9_" class="cursor-pointer">Alexandria data tools</span>
+## <a href="#alexandria-data-tools" class="anchor-link" aria-label="Navigate to header: Alexandria data tools"></a><span id="_R_8t9crmhld74t9_" class="cursor-pointer">Alexandria data tools</span>
 
 
 Python
@@ -1430,29 +1466,37 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 
 
 - The response has one item for each call in `data.alexandria`. Each item has `data` or an `error`. Examine each item, because one call can fail when the request succeeds.
-- Send an array of up to 10 calls to run them in one request. You cannot use `alexandria` together with `url` or other scrape options.
+- Send an array of up to 20 calls to run them in one request. You cannot use `alexandria` together with `url` or other scrape options.
 - Each call costs the price listed on its tool. `data.creditsCost` shows the total.
-- To retry, send the same `x-request-id` header with the same body. A completed request replays its result and does not run again. Without this header, a retry is a new charge. This replay applies to `alexandria` calls only. A URL scrape that a third-party data provider serves (for example, a LinkedIn URL) is charged on every request, so a retry pays the full cost of its provider steps again: 30 credits when Apollo is first in your order and has the record.
+- To retry, send the same `x-request-id` header with the same body. A completed request replays its result and does not run again. Without this header, a retry is a new charge. This replay applies to `alexandria` calls only. A URL scrape that a third-party data provider serves (for example, a LinkedIn URL) is charged on every request, so a retry pays the full cost of its provider steps again: for a LinkedIn profile when Apollo is first in your order and has the record. See <a href="/billing#provider-routed-urls" class="link">Provider-routed URLs</a> for each provider’s price.
 - Some providers need an org admin to accept their terms first. Then the request fails with <a href="/api-reference/errors" class="link"><code>THIRD_PARTY_DATA_TERMS_REQUIRED</code></a>.
 
 
-## <a href="#provider-routed-urls" class="anchor-link" aria-label="Navigate to header: Provider-routed URLs"></a><span id="_R_8p9crmhkd74t9_" class="cursor-pointer">Provider-routed URLs</span>
+## <a href="#provider-routed-urls" class="anchor-link" aria-label="Navigate to header: Provider-routed URLs"></a><span id="_R_979crmhld74t9_" class="cursor-pointer">Provider-routed URLs</span>
 
 
-- **Setup**: an org admin turns on enrichment and chooses providers, in order, in the dashboard’s enrichment settings. Some providers also need their terms accepted first (<a href="/api-reference/errors" class="link"><code>THIRD_PARTY_DATA_TERMS_REQUIRED</code></a>).
-- **First match wins**: providers are tried in the saved order. The first one that returns a record answers the request, and the rest don’t run. A provider with no record for the URL passes to the next one. When none has a record, the request fails with `THIRD_PARTY_DATA_NOT_FOUND` (404).
-- **Only the page itself**: a profile or company root page is served, not the pages under it. A company’s `/company/<slug>/about` page is served as the company record. Other sub-pages such as `/in/<handle>/details/experience` or `/company/<slug>/jobs` fail with `THIRD_PARTY_DATA_UNSUPPORTED_URL` (400).
-- **Options that turn routing off**: these URLs can’t be served with `actions`, `profile`, `minAge`, `zeroDataRetention`, `lockdown`, `redactPII`, or any format other than `markdown`, `html`, `rawHtml`, `links`, `images`, `json`, `summary`, `question`, `highlights` and `query`. Such a request fails with `THIRD_PARTY_DATA_UNSUPPORTED_OPTION` (400), and `error` names the option. Remove it and send the request again. If your team’s policy enforces zero data retention, these URLs can’t be served. Page rendering options such as `headers`, `waitFor`, `mobile`, `location`, `proxy`, `includeTags` and `excludeTags` are ignored for these URLs.
-- **Billing**: the request costs the sum of the credits its provider steps charged (`metadata.provider.creditsCost`, broken down in `steps`), in place of the 1-credit scrape base. A provider with no record charges nothing, so a request normally costs the price of the provider that matched. Format surcharges such as `json` still apply. Every request is charged, because `x-request-id` doesn’t replay URL scrapes. See <a href="/billing#provider-routed-urls" class="link">Billing</a> for prices.
+- **LinkedIn profiles and company pages** (`linkedin.com/in/<handle>`, `linkedin.com/company/<slug>`, including country and mobile subdomains such as `uk.linkedin.com` and `m.linkedin.com`)
+- **LinkedIn posts and Pulse articles** (`linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `linkedin.com/pulse/…`)
+- **Instagram profiles, posts, and reels** (`instagram.com/<handle>`, `/p/…`, `/reel/…`)
+- **TikTok video pages** (`tiktok.com/@<handle>/video/<id>`)
+- **X / Twitter posts and profiles** (`x.com`, `twitter.com`, and `mobile.twitter.com`)
 
 
-## <a href="#batch-scraping-multiple-urls" class="anchor-link" aria-label="Navigate to header: Batch scraping multiple URLs"></a><span id="_R_919crmhkd74t9_" class="cursor-pointer">Batch scraping multiple URLs</span>
+- **Default routing and settings**: provider-routed URLs run automatically by default with no separate setup required. For LinkedIn profile and company pages, teams with no saved enrichment configuration use the default provider order automatically; an org admin can customize the provider order or turn enrichment off in the dashboard’s enrichment settings. Providers that require terms acceptance still return <a href="/api-reference/errors" class="link"><code>THIRD_PARTY_DATA_TERMS_REQUIRED</code></a> until accepted.
+- **First match wins**: when multiple providers are configured in a waterfall, they are tried in order. The first one that returns a record answers the request, and the rest don’t run. A provider with no record passes to the next one. When none has a record, the request fails with `THIRD_PARTY_DATA_NOT_FOUND` (404) and costs nothing.
+- **Supported paths**: for LinkedIn profiles and companies, only the root page (and `/company/<slug>/about`) is served; other sub-pages such as `/in/<handle>/details/experience` or `/company/<slug>/jobs` fail with `THIRD_PARTY_DATA_UNSUPPORTED_URL` (400). For TikTok, only `/@<handle>/video/<id>` pages route through providers.
+- **Options that turn routing off**: these URLs can’t be served with `actions`, `profile`, `minAge`, `zeroDataRetention`, `lockdown`, `redactPII`, or any format other than `markdown`, `html`, `rawHtml`, `links`, `images`, `json`, `summary`, `question`, `highlights` and `query`. Such a request fails with `THIRD_PARTY_DATA_UNSUPPORTED_OPTION` (400), and `error` names the option. If your team’s policy enforces zero data retention, these URLs aren’t routed through providers. Page rendering options such as `headers`, `waitFor`, `mobile`, `location`, `proxy`, `includeTags` and `excludeTags` are ignored for these URLs.
+- **Search `scrapeOptions`**: `/search` with `scrapeOptions` routes matching result URLs through providers even when `sources: ["web"]` is set. Pass domains in `excludeDomains` if you want `/search` to omit provider-routed sites.
+- **Billing**: the request costs the sum of the credits its provider steps charged (`metadata.provider.creditsCost`, broken down in `steps`), in place of the 1-credit scrape base. Providers that return no record normally charge nothing, and format surcharges such as `json` still apply. Every request is charged, because `x-request-id` doesn’t replay URL scrapes. See <a href="/billing#provider-routed-urls" class="link">Billing</a> for current prices.
 
 
-### <a href="#how-it-works-2" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_959crmhkd74t9_" class="cursor-pointer">How it works</span>
+## <a href="#batch-scraping-multiple-urls" class="anchor-link" aria-label="Navigate to header: Batch scraping multiple URLs"></a><span id="_R_9j9crmhld74t9_" class="cursor-pointer">Batch scraping multiple URLs</span>
 
 
-### <a href="#usage-3" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_9b9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#how-it-works-2" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_9n9crmhld74t9_" class="cursor-pointer">How it works</span>
+
+
+### <a href="#usage-3" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_9t9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 Python
@@ -1503,10 +1547,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-### <a href="#response-4" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_9f9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response-4" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_a19crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
-#### <a href="#synchronous" class="anchor-link" aria-label="Navigate to header: Synchronous"></a><span id="_R_9j9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Synchronous</span>
+#### <a href="#synchronous" class="anchor-link" aria-label="Navigate to header: Synchronous"></a><span id="_R_a59crmhld74t9_" class="min-w-0 break-words cursor-pointer">Synchronous</span>
 
 
 ``` shiki
@@ -1536,7 +1580,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-#### <a href="#asynchronous" class="anchor-link" aria-label="Navigate to header: Asynchronous"></a><span id="_R_9n9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Asynchronous</span>
+#### <a href="#asynchronous" class="anchor-link" aria-label="Navigate to header: Asynchronous"></a><span id="_R_a99crmhld74t9_" class="min-w-0 break-words cursor-pointer">Asynchronous</span>
 
 
 ``` shiki
@@ -1548,10 +1592,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-## <a href="#enhanced-mode" class="anchor-link" aria-label="Navigate to header: Enhanced Mode"></a><span id="_R_9t9crmhkd74t9_" class="cursor-pointer">Enhanced Mode</span>
+## <a href="#enhanced-mode" class="anchor-link" aria-label="Navigate to header: Enhanced Mode"></a><span id="_R_af9crmhld74t9_" class="cursor-pointer">Enhanced Mode</span>
 
 
-## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_a39crmhkd74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
+## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_al9crmhld74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
 
 
 ``` shiki

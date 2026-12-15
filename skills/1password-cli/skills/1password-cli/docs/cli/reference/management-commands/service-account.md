@@ -8,12 +8,12 @@ Management commands
 # service-account
 
 
-### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#service-account-create" class="link">service-account create</a>: Create a service account
 - <a href="#service-account-ratelimit" class="link">service-account ratelimit</a>: Retrieve rate limit usage for a service account
 
-## <a href="#service-account-create" class="anchor-link" aria-label="Navigate to header: service-account create"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">service-account create</span>
+## <a href="#service-account-create" class="anchor-link" aria-label="Navigate to header: service-account create"></a><span id="_R_79deehld74t9_" class="cursor-pointer">service-account create</span>
 
 
 ``` shiki
@@ -21,7 +21,7 @@ op service-account create <serviceAccountName> [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -44,7 +44,7 @@ op service-account create <serviceAccountName> [flags]
 - `share_items` (requires `read_items`)
 
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_119deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_119deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -62,7 +62,7 @@ op service-account create my-service-account --can-create-vaults
 ```
 
 
-## <a href="#service-account-ratelimit" class="anchor-link" aria-label="Navigate to header: service-account ratelimit"></a><span id="_R_1f9deehkd74t9_" class="cursor-pointer">service-account ratelimit</span>
+## <a href="#service-account-ratelimit" class="anchor-link" aria-label="Navigate to header: service-account ratelimit"></a><span id="_R_1f9deehld74t9_" class="cursor-pointer">service-account ratelimit</span>
 
 
 ``` shiki

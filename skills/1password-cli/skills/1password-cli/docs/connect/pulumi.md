@@ -8,7 +8,7 @@ Infrastructure tools
 # Use the 1Password provider for Pulumi
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <div id="service-account">
@@ -57,9 +57,9 @@ Infrastructure tools
 - <a href="/cli/get-started#step-2-turn-on-the-1password-desktop-app-integration" class="link">1Password app integration*</a>
 
 
-## <a href="#step-1-install-the-1password-provider-for-pulumi" class="anchor-link" aria-label="Navigate to header: Step 1: Install the 1Password provider for Pulumi"></a><span id="_R_99deehkd74t9_" class="cursor-pointer">Step 1: Install the 1Password provider for Pulumi</span>
+## <a href="#step-1-install-the-1password-provider-for-pulumi" class="anchor-link" aria-label="Navigate to header: Step 1: Install the 1Password provider for Pulumi"></a><span id="_R_99deehld74t9_" class="cursor-pointer">Step 1: Install the 1Password provider for Pulumi</span>
 
-### <a href="#with-a-package-manager" class="anchor-link" aria-label="Navigate to header: With a package manager"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">With a package manager</span>
+### <a href="#with-a-package-manager" class="anchor-link" aria-label="Navigate to header: With a package manager"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">With a package manager</span>
 
 
 - <div id="node-js">
@@ -117,7 +117,7 @@ go get github.com/1Password/pulumi-onepassword/sdk/go/...
 ```
 
 
-### <a href="#with-the-provider-binary" class="anchor-link" aria-label="Navigate to header: With the provider binary"></a><span id="_R_f9deehkd74t9_" class="cursor-pointer">With the provider binary</span>
+### <a href="#with-the-provider-binary" class="anchor-link" aria-label="Navigate to header: With the provider binary"></a><span id="_R_f9deehld74t9_" class="cursor-pointer">With the provider binary</span>
 
 
 ``` shiki
@@ -125,7 +125,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 ```
 
 
-## <a href="#step-2-configure-the-provider-with-your-credentials" class="anchor-link" aria-label="Navigate to header: Step 2: Configure the provider with your credentials"></a><span id="_R_l9deehkd74t9_" class="cursor-pointer">Step 2: Configure the provider with your credentials</span>
+## <a href="#step-2-configure-the-provider-with-your-credentials" class="anchor-link" aria-label="Navigate to header: Step 2: Configure the provider with your credentials"></a><span id="_R_l9deehld74t9_" class="cursor-pointer">Step 2: Configure the provider with your credentials</span>
 
 
 - <div id="service-account-2">
@@ -163,7 +163,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
 2.  <span data-as="p">Provide the token to Pulumi using either an environment variable or your Pulumi configuration.</span>
 
-    #### <a href="#environment-variable" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_14cp9deehkd74t9_" class="cursor-pointer">Environment variable</span>
+    #### <a href="#environment-variable" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_14cp9deehld74t9_" class="cursor-pointer">Environment variable</span>
 
     <div class="code-group p-0.5 mt-5 mb-8 flex flex-col not-prose relative rounded-2xl border border-gray-950/10 dark:border-white/10 min-w-0 bg-gray-50 dark:bg-white/5 dark:codeblock-dark text-gray-950 dark:text-gray-50 codeblock-light" orientation="horizontal" activation-direction="none">
 
@@ -171,7 +171,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="min-w-0 flex-1 w-0 rounded-tl-xl" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px" component-part="scroll-area">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_2lkcp9deehkd74t9_-viewport" tabindex="-1" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_2lkcp9deehld74t9_-viewport" tabindex="-1" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -209,17 +209,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="flex items-center justify-end shrink-0 gap-1.5">
 
-    <div id="base-ui-_R_uklkcp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uklkcp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_uslkcp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uslkcp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_v4lkcp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v4lkcp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -229,11 +229,11 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="flex flex-1 overflow-hidden">
 
-    <div id="base-ui-_R_35kcp9deehkd74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" orientation="horizontal" activation-direction="none" role="tabpanel" tabindex="0" index="-1">
+    <div id="base-ui-_R_35kcp9deehld74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" orientation="horizontal" activation-direction="none" role="tabpanel" tabindex="0" index="-1">
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:100%;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_r5kcp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_r5kcp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -257,11 +257,11 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    <div id="base-ui-_R_55kcp9deehkd74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
+    <div id="base-ui-_R_55kcp9deehld74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:100%;background-color:#FFFFFF;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_t5kcp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_t5kcp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -283,11 +283,11 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    <div id="base-ui-_R_75kcp9deehkd74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
+    <div id="base-ui-_R_75kcp9deehld74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:100%;background-color:#FFFFFF;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_v5kcp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_v5kcp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -313,13 +313,13 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    #### <a href="#pulumi-configuration" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_24cp9deehkd74t9_" class="cursor-pointer">Pulumi configuration</span>
+    #### <a href="#pulumi-configuration" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_24cp9deehld74t9_" class="cursor-pointer">Pulumi configuration</span>
 
     <span data-as="p">Make sure to pass `--secret` when setting sensitive data.</span>
 
 3.  <span data-as="p">Install <a href="/cli/get-started" class="link">1Password CLI</a> in your PATH. If you install the CLI outside of your PATH, specify the path to your 1Password CLI binary using either an environment variable or your Pulumi configuration.</span>
 
-    #### <a href="#environment-variable-2" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_16cp9deehkd74t9_" class="cursor-pointer">Environment variable</span>
+    #### <a href="#environment-variable-2" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_16cp9deehld74t9_" class="cursor-pointer">Environment variable</span>
 
     <div class="code-group p-0.5 mt-5 mb-8 flex flex-col not-prose relative rounded-2xl border border-gray-950/10 dark:border-white/10 min-w-0 bg-gray-50 dark:bg-white/5 dark:codeblock-dark text-gray-950 dark:text-gray-50 codeblock-light" orientation="horizontal" activation-direction="none">
 
@@ -327,7 +327,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="min-w-0 flex-1 w-0 rounded-tl-xl" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px" component-part="scroll-area">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_2lmcp9deehkd74t9_-viewport" tabindex="-1" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_2lmcp9deehld74t9_-viewport" tabindex="-1" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -365,17 +365,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="flex items-center justify-end shrink-0 gap-1.5">
 
-    <div id="base-ui-_R_uklmcp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uklmcp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_uslmcp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uslmcp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_v4lmcp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v4lmcp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -385,11 +385,11 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="flex flex-1 overflow-hidden">
 
-    <div id="base-ui-_R_35mcp9deehkd74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" orientation="horizontal" activation-direction="none" role="tabpanel" tabindex="0" index="-1">
+    <div id="base-ui-_R_35mcp9deehld74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" orientation="horizontal" activation-direction="none" role="tabpanel" tabindex="0" index="-1">
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:100%;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_r5mcp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_r5mcp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -413,11 +413,11 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    <div id="base-ui-_R_55mcp9deehkd74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
+    <div id="base-ui-_R_55mcp9deehld74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:100%;background-color:#FFFFFF;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_t5mcp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_t5mcp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -439,11 +439,11 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    <div id="base-ui-_R_75mcp9deehkd74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
+    <div id="base-ui-_R_75mcp9deehld74t9_" class="w-full min-w-full max-w-full h-full max-h-full relative focus-visible:outline-hidden before:content-[''] before:absolute before:inset-0 before:z-10 before:pointer-events-none before:rounded-xt focus-visible:before:outline focus-visible:before:outline-1 focus-visible:before:-outline-offset-2 focus-visible:before:outline-primary dark:focus-visible:before:outline-primary-light data-hidden:hidden [&_[data-component-part=code-block-root]]:rounded-xt!" data-hidden="" orientation="horizontal" activation-direction="none" hidden="" role="tabpanel" tabindex="0" inert="" index="-1">
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:100%;background-color:#FFFFFF;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_v5mcp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light base-ui-disable-scrollbar" data-id="base-ui-_R_v5mcp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -469,14 +469,14 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    #### <a href="#pulumi-configuration-2" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_26cp9deehkd74t9_" class="cursor-pointer">Pulumi configuration</span>
+    #### <a href="#pulumi-configuration-2" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_26cp9deehld74t9_" class="cursor-pointer">Pulumi configuration</span>
 
 
 1.  <span data-as="p"><a href="/connect/get-started/#step-1" class="link">Create a Connect server</a> or find the host URL and token for an existing Connect server.</span>
 
 2.  <span data-as="p">Provide the host URL and token to Pulumi using either environment variables or your Pulumi configuration.</span>
 
-    #### <a href="#environment-variables" class="anchor-link" aria-label="Navigate to header: Environment variables"></a><span id="_R_14kp9deehkd74t9_" class="cursor-pointer">Environment variables</span>
+    #### <a href="#environment-variables" class="anchor-link" aria-label="Navigate to header: Environment variables"></a><span id="_R_14kp9deehld74t9_" class="cursor-pointer">Environment variables</span>
 
     <div class="tabs tabs tab-container">
 
@@ -519,17 +519,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ul9hkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ul9hkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v59hkkp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v59hkkp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vl9hkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vl9hkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -537,7 +537,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_p9hkkp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_p9hkkp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -566,17 +566,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulhhkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulhhkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5hhkkp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5hhkkp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlhhkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlhhkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -584,7 +584,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_phhkkp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_phhkkp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -617,17 +617,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulahkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulahkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5ahkkp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5ahkkp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlahkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlahkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -635,7 +635,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pahkkp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pahkkp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -664,17 +664,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulihkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulihkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5ihkkp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5ihkkp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlihkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlihkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -682,7 +682,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pihkkp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pihkkp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -715,17 +715,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulbhkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulbhkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5bhkkp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5bhkkp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlbhkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlbhkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -733,7 +733,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pbhkkp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pbhkkp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -762,17 +762,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_uljhkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uljhkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5jhkkp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5jhkkp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vljhkkp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vljhkkp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -780,7 +780,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pjhkkp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pjhkkp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -810,7 +810,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    #### <a href="#pulumi-configuration-3" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_24kp9deehkd74t9_" class="cursor-pointer">Pulumi configuration</span>
+    #### <a href="#pulumi-configuration-3" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_24kp9deehld74t9_" class="cursor-pointer">Pulumi configuration</span>
 
     <span data-as="p">**Host URL**</span> <span data-as="p">**Token**</span> <span data-as="p">Make sure to pass `--secret` when setting sensitive data.</span>
 
@@ -819,7 +819,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
 2.  <span data-as="p">Provide your account sign-in address or identifier to Pulumi using an environment variable or your Pulumi configuration.</span>
 
-    #### <a href="#environment-variable-3" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_24sp9deehkd74t9_" class="cursor-pointer">Environment variable</span>
+    #### <a href="#environment-variable-3" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_24sp9deehld74t9_" class="cursor-pointer">Environment variable</span>
 
     <div class="tabs tabs tab-container">
 
@@ -861,17 +861,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qlj4sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qlj4sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3slj4sp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3slj4sp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3ulj4sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3ulj4sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -879,7 +879,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35j4sp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35j4sp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -911,17 +911,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qmj4sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qmj4sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3smj4sp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3smj4sp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3umj4sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3umj4sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -929,7 +929,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_36j4sp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_36j4sp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -961,17 +961,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qnj4sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qnj4sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3snj4sp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3snj4sp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3unj4sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3unj4sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -979,7 +979,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_37j4sp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_37j4sp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1009,13 +1009,13 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    #### <a href="#pulumi-configuration-4" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_44sp9deehkd74t9_" class="cursor-pointer">Pulumi configuration</span>
+    #### <a href="#pulumi-configuration-4" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_44sp9deehld74t9_" class="cursor-pointer">Pulumi configuration</span>
 
     <span data-as="p">Make sure to pass `--secret` when setting sensitive data.</span>
 
 3.  <span data-as="p">Install <a href="/cli/get-started" class="link">1Password CLI</a> in your PATH. If you install the CLI outside of your PATH, specify the path to your 1Password CLI binary using either an environment variable or your Pulumi configuration.</span>
 
-    #### <a href="#environment-variable-4" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_26sp9deehkd74t9_" class="cursor-pointer">Environment variable</span>
+    #### <a href="#environment-variable-4" class="anchor-link" aria-label="Navigate to header: Environment variable"></a><span id="_R_26sp9deehld74t9_" class="cursor-pointer">Environment variable</span>
 
     <div class="tabs tabs tab-container">
 
@@ -1057,17 +1057,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qlj6sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qlj6sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3slj6sp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3slj6sp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3ulj6sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3ulj6sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1075,7 +1075,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35j6sp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35j6sp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1107,17 +1107,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qmj6sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qmj6sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3smj6sp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3smj6sp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3umj6sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3umj6sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1125,7 +1125,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_36j6sp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_36j6sp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1157,17 +1157,17 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qnj6sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qnj6sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3snj6sp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3snj6sp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3unj6sp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3unj6sp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1175,7 +1175,7 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_37j6sp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_37j6sp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1205,15 +1205,15 @@ pulumi plugin install resource onepassword <version> --server github://api.githu
 
     </div>
 
-    #### <a href="#pulumi-configuration-5" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_46sp9deehkd74t9_" class="cursor-pointer">Pulumi configuration</span>
+    #### <a href="#pulumi-configuration-5" class="anchor-link" aria-label="Navigate to header: Pulumi configuration"></a><span id="_R_46sp9deehld74t9_" class="cursor-pointer">Pulumi configuration</span>
 
 4.  <span data-as="p">To use Touch ID, Windows Hello, or another system authentication option with the provider, <a href="/cli/get-started#step-2-turn-on-the-1password-desktop-app-integration" class="link">turn on the 1Password CLI app integration</a>.</span>
 
 
-## <a href="#step-3-use-the-provider" class="anchor-link" aria-label="Navigate to header: Step 3: Use the provider"></a><span id="_R_r9deehkd74t9_" class="cursor-pointer">Step 3: Use the provider</span>
+## <a href="#step-3-use-the-provider" class="anchor-link" aria-label="Navigate to header: Step 3: Use the provider"></a><span id="_R_r9deehld74t9_" class="cursor-pointer">Step 3: Use the provider</span>
 
 
-## <a href="#reference" class="anchor-link" aria-label="Navigate to header: Reference"></a><span id="_R_v9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Reference</span>
+## <a href="#reference" class="anchor-link" aria-label="Navigate to header: Reference"></a><span id="_R_v9deehld74t9_" class="min-w-0 break-words cursor-pointer">Reference</span>
 
 
 <table class="m-0 min-w-full w-full max-w-none table [&amp;_th]:text-left [&amp;_td[data-numeric]]:tabular-nums [&amp;_td]:min-w-[150px]">

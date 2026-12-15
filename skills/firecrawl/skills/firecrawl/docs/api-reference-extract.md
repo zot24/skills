@@ -1,10 +1,24 @@
 > Source: https://docs.firecrawl.dev/api-reference/endpoint/extract.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # Extract
+
+> Deprecated and shutting down (removed for free plans on December 10, 2026; permanent removal on December 17, 2026, 15:00 UTC). Use `POST /v2/scrape` with a `json` format for a single page, `POST /v2/batch/scrape` with a `json` format for per-page results across known URLs, or `POST /v2/agent` for wildcard URLs, combined multi-page answers, or web search. See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
+
+> [!WARNING]
+>
+> `POST /v2/extract` is deprecated and shutting down (removed for free plans on December 10, 2026; permanent removal on December 17, 2026, 15:00 UTC). Move single-page extracts to [`POST /v2/scrape`](https://docs.firecrawl.dev/api-reference/endpoint/scrape) with a JSON format, per-page multi-URL extracts to [`POST /v2/batch/scrape`](https://docs.firecrawl.dev/api-reference/endpoint/batch-scrape) with a JSON format, and wildcard, combined multi-page, or web-search extracts to [`POST /v2/agent`](https://docs.firecrawl.dev/api-reference/endpoint/agent). See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
 
 > Are you an AI agent that needs a Firecrawl API key? See [firecrawl.dev/agent-onboarding/SKILL.md](https://www.firecrawl.dev/agent-onboarding/SKILL.md) for automated onboarding instructions.
 
@@ -33,6 +47,14 @@ paths:
       tags:
         - Extraction
       summary: Extract structured data from pages using LLMs
+      description: >-
+        Deprecated and shutting down (removed for free plans on December 10,
+        2026; permanent removal on December 17, 2026, 15:00 UTC). Use `POST
+        /v2/scrape` with a `json` format for a single page, `POST
+        /v2/batch/scrape` with a `json` format for per-page results across known
+        URLs, or `POST /v2/agent` for wildcard URLs, combined multi-page
+        answers, or web search. See [Migrating from
+        /extract](https://docs.firecrawl.dev/migrating-from-extract).
       operationId: extractData
       requestBody:
         required: true
@@ -123,6 +145,7 @@ paths:
                   error:
                     type: string
                     example: An unexpected error occurred on the server.
+      deprecated: true
       security:
         - bearerAuth: []
 components:
@@ -227,7 +250,7 @@ components:
             example, `["pdf"]` turns off image OCR, so image URLs fail as
             unsupported files. When an empty array is passed, the PDF file is
             returned in base64 encoding with a flat rate of 1 credit for the
-            entire PDF.
+            entire PDF, or 1 credit per page when the PDF is larger than 10 MB.
           items:
             oneOf:
               - title: Parser name
@@ -965,13 +988,28 @@ components:
           - type: object
             title: Video
             description: >-
-              Extract best-quality video from supported video URLs, e.g.
-              YouTube. Returns a signed GCS URL.
+              Extract video from supported video URLs, e.g. YouTube. Returns a
+              signed GCS URL.
             properties:
               type:
                 type: string
                 enum:
                   - video
+              maxResolution:
+                type: string
+                enum:
+                  - 144p
+                  - 240p
+                  - 360p
+                  - 480p
+                  - 720p
+                  - 1080p
+                  - 1440p
+                  - 2160p
+                description: >-
+                  Highest rendition to download. Omit it for best quality. If no
+                  rendition fits under the cap, the smallest available rendition
+                  is returned. Any other value returns a 400 error.
             required:
               - type
           - type: object

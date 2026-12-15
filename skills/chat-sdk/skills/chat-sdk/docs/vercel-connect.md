@@ -2,9 +2,9 @@
 
 ---
 title: Vercel Connect
-description: Authenticate Slack, Microsoft Teams, GitHub, Linear, Discord, Notion, and Telegram adapters with Vercel Connect, using short-lived runtime tokens for outbound calls and OIDC-verified inbound webhooks where supported.
+description: Authenticate Chat SDK adapters with Vercel Connect. Resolve credentials at runtime and verify forwarded webhooks with OIDC where supported.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: overview
 related:
   - /docs/usage
@@ -13,31 +13,33 @@ related:
   - /adapters/official/github
   - /adapters/official/linear
   - /adapters/official/discord
+  - /adapters/vendor-official/resend
   - /adapters/official/notion
   - /adapters/official/telegram
 ---
 
 > For an index of all documentation, see [/llms.txt](/llms.txt).
 
-[Vercel Connect](https://vercel.com/docs/connect) lets your bot use a registered connector for adapter authentication instead of storing long-lived provider secrets. You register a connector once, link it to your project and environments, and your code requests scoped, short-lived tokens at runtime.
+[Vercel Connect](https://vercel.com/docs/connect) lets your bot use a registered connector for adapter authentication instead of storing long-lived provider secrets. You register a connector once, link it to your project and environments, and your code requests credentials at runtime.
 
 The `@vercel/connect/chat` subpath ships a helper per platform that you spread into the matching `create*Adapter` factory.
 
 ## Adapter support
 
-| Adapter                                     | Helper                   | Outbound field              |
-| ------------------------------------------- | ------------------------ | --------------------------- |
-| [Slack](/adapters/official/slack)           | `connectSlackAdapter`    | `botToken`                  |
-| [Microsoft Teams](/adapters/official/teams) | `connectTeamsAdapter`    | `appId`, `token`            |
-| [GitHub](/adapters/official/github)         | `connectGitHubAdapter`   | `installationToken`         |
-| [Linear](/adapters/official/linear)         | `connectLinearAdapter`   | `accessToken`               |
-| [Discord](/adapters/official/discord)       | `connectDiscordAdapter`  | `botToken`, `applicationId` |
-| [Notion](/adapters/official/notion)         | `connectNotionAdapter`   | `token`                     |
-| [Telegram](/adapters/official/telegram)     | `connectTelegramAdapter` | `botToken`                  |
+| Adapter                                     | Helper                   | Outbound fields             | Inbound          | Connector environment variable |
+| ------------------------------------------- | ------------------------ | --------------------------- | ---------------- | ------------------------------ |
+| [Discord](/adapters/official/discord)       | `connectDiscordAdapter`  | `botToken`, `applicationId` | Connect triggers | `DISCORD_CONNECTOR`            |
+| [GitHub](/adapters/official/github)         | `connectGitHubAdapter`   | `installationToken`         | Connect triggers | `GITHUB_CONNECTOR`             |
+| [Linear](/adapters/official/linear)         | `connectLinearAdapter`   | `accessToken`               | Connect triggers | `LINEAR_CONNECTOR`             |
+| [Notion](/adapters/official/notion)         | `connectNotionAdapter`   | `token`                     | Native           | `NOTION_CONNECTOR`             |
+| [Resend](/adapters/vendor-official/resend)  | `connectResendAdapter`   | `apiKey`                    | Connect triggers | `RESEND_CONNECTOR`             |
+| [Slack](/adapters/official/slack)           | `connectSlackAdapter`    | `botToken`                  | Connect triggers | `SLACK_CONNECTOR`              |
+| [Microsoft Teams](/adapters/official/teams) | `connectTeamsAdapter`    | `appId`, `token`            | Connect triggers | `TEAMS_CONNECTOR`              |
+| [Telegram](/adapters/official/telegram)     | `connectTelegramAdapter` | `botToken`                  | Native           | `TELEGRAM_CONNECTOR`           |
 
 Every helper wires outbound credentials. Helpers for trigger-capable providers also wire inbound traffic:
 
-- Outbound, when your bot calls the provider API: the helper sets a function-form token field that resolves a fresh, short-lived token per call via `getToken`.
+- Outbound, when your bot calls the provider API: the helper uses `getToken` to resolve the provider credential, such as a short-lived token or a Resend API key.
 - Inbound, when the provider calls your bot: trigger-capable helpers include a `webhookVerifier` that validates the Vercel OIDC token Connect attaches to [trigger-forwarded](https://vercel.com/docs/connect/concepts/triggers) webhooks. It replaces the provider's native signature check.
 
 Each helper accepts `(connector, params?, options?)`, where `params` is the [`getToken`](https://vercel.com/docs/connect/ts-sdk-reference) parameters minus `subject`, which is pinned to `{ type: "app" }`. Use `params` to pass supported token parameters such as `installationId` or `validityBufferMs`.
@@ -54,6 +56,8 @@ pnpm add @vercel/connect
 
 To start a new project with Connect already wired, pass `--connect` to [`create-chat-sdk`](/docs/create-chat-sdk#vercel-connect). The generated bot reads each connector UID from an environment variable such as `SLACK_CONNECTOR`:
 
+For [Resend](#resend), replace the generated `fromAddress` placeholder with your verified sender address.
+
 ## Set up a connector
 
 Create a connector in the [Vercel dashboard](https://vercel.com/d?to=%2F%5Bteam%5D%2F~%2Fconnect) or with the [Vercel CLI](https://vercel.com/docs/cli/connect), then attach it to your project.
@@ -64,7 +68,7 @@ Create a connector in the [Vercel dashboard](https://vercel.com/d?to=%2F%5Bteam%
 vercel link
 ```
 
-2. Create the connector and attach it to the linked project. For Slack, Microsoft Teams, GitHub, Linear, and Discord, enable trigger forwarding and register your Chat SDK webhook route (`/api/webhooks/{platform}`) as the trigger destination. Notion and Telegram webhooks go directly to your app, so create and attach those connectors without triggers and use native webhook verification or polling.
+2. Create the connector and attach it to the linked project. Check the [Inbound column](#adapter-support) for your adapter. For **Connect triggers**, enable trigger forwarding and register your Chat SDK webhook route (`/api/webhooks/{platform}`) as the trigger destination. For **Native**, omit triggers and use the provider's webhook verification or polling where supported.
 
 **Slack**
 
@@ -99,6 +103,13 @@ vercel connect attach linear/acme-linear --triggers --trigger-path /api/webhooks
 ```bash
 vercel connect create discord --name acme-discord --triggers
 vercel connect attach discord/acme-discord --triggers --trigger-path /api/webhooks/discord
+```
+
+**Resend**
+
+```bash
+vercel connect create resend --name acme-resend --triggers
+vercel connect attach resend/acme-resend --triggers --trigger-path /api/webhooks/resend
 ```
 
 **Notion**
@@ -217,6 +228,22 @@ The helper resolves `botToken` and `applicationId` from one Connect token
 response. Omit `DISCORD_BOT_TOKEN`, `DISCORD_PUBLIC_KEY`, and
 `DISCORD_APPLICATION_ID`. Connect OIDC verification replaces Discord's
 Ed25519 public-key check for trigger-forwarded interactions.
+
+### Resend
+
+Use `@resend/chat-sdk-adapter` 0.6.0 or later and set `fromAddress` to a sender address on a domain you've verified in Resend:
+
+```typescript title="lib/bot.ts" lineNumbers
+import { createResendAdapter } from "@resend/chat-sdk-adapter";
+import { connectResendAdapter } from "@vercel/connect/chat";
+
+createResendAdapter({
+  ...connectResendAdapter("resend/acme-resend"),
+  fromAddress: "bot@yourdomain.com",
+});
+```
+
+The helper resolves `apiKey` at runtime, so you can omit `RESEND_API_KEY`. Connect verifies Resend's Svix signature before forwarding inbound email events to `/api/webhooks/resend`. The adapter verifies the OIDC token that Connect attaches instead of using `RESEND_WEBHOOK_SECRET`. See the [Resend adapter setup](/adapters/vendor-official/resend#vercel-connect).
 
 ### Notion
 

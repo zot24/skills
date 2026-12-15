@@ -21,5 +21,5 @@
 - [沙盒](https://firecrawl.dev/playground)
 - [博客](https://firecrawl.dev/blog)
 - [社区](https://community.firecrawl.dev/)
-- [更新日志](https://firecrawl.dev/changelog)
+- [更新日志](https://www.firecrawl.dev/changelog)
 - [集成](https://www.firecrawl.dev/app)

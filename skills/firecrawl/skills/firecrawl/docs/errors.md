@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/api-reference/errors.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -61,6 +69,7 @@ Errors raised before a job is created (such as validation, authentication, permi
 | 429 | `Rate limit exceeded` | Too many requests for your plan's per-minute limit. | Back off and retry after `Retry-After` seconds. See [Rate Limits](https://docs.firecrawl.dev/rate-limits.md). | Yes, with backoff |
 | 429 | `Concurrency limit reached` | Concurrent browser limit for your plan reached. | Wait for in-flight jobs to finish, lower concurrency, or upgrade your plan. | Yes, with backoff |
 | 500 | `Internal Server Error` | Unhandled server-side failure. | Retry with exponential backoff. If it persists, contact support with the request ID. | Yes, with backoff |
+| 500 | `SCRAPE_REDACT_PII_FAILED` | PII redaction could not complete (redaction failure, timeout, or page content exceeding the 250 KB redaction size limit), so the scrape was aborted instead of returning unredacted or empty content. The response has this value in `code` and is not billed for scrape or redaction credits. | Retry with backoff on transient failures or timeouts. Do not retry if the error says the page content is too large for PII redaction. See [PII redaction](https://docs.firecrawl.dev/features/pii-redaction.md#error-handling). | Yes, except when too large |
 | 502 | `Bad Gateway` | Upstream proxy or worker returned an invalid response. | Retry with backoff. | Yes, with backoff |
 | 503 | `Service Unavailable` | Service temporarily unable to handle the request. | Retry with backoff. | Yes, with backoff |
 | 504 | `Gateway Timeout` | Request exceeded the gateway's timeout (typically long crawls). | Use the async crawl/batch endpoints and poll status instead. | Yes, with backoff |

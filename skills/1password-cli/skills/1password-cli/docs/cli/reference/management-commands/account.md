@@ -8,14 +8,14 @@ Management commands
 # account
 
 
-### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#account-add" class="link">account add</a>: Add an account to sign in to for the first time
 - <a href="#account-forget" class="link">account forget</a>: Remove a 1Password account from this device
 - <a href="#account-get" class="link">account get</a>: Get details about your account
 - <a href="#account-list" class="link">account list</a>: List users and accounts set up on this device
 
-## <a href="#account-add" class="anchor-link" aria-label="Navigate to header: account add"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">account add</span>
+## <a href="#account-add" class="anchor-link" aria-label="Navigate to header: account add"></a><span id="_R_79deehld74t9_" class="cursor-pointer">account add</span>
 
 
 ``` shiki
@@ -23,7 +23,7 @@ op account add [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -70,7 +70,7 @@ Invoke-Expression $(op signin)
 2.  An account specified with the `OP_ACCOUNT` environment variable.
 3.  The account most recently signed in to with `op signin` in the current terminal window.
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_r9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_r9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -140,7 +140,7 @@ Invoke-Expression $(op signin --account my)
 ```
 
 
-## <a href="#account-forget" class="anchor-link" aria-label="Navigate to header: account forget"></a><span id="_R_199deehkd74t9_" class="cursor-pointer">account forget</span>
+## <a href="#account-forget" class="anchor-link" aria-label="Navigate to header: account forget"></a><span id="_R_199deehld74t9_" class="cursor-pointer">account forget</span>
 
 
 ``` shiki
@@ -148,7 +148,7 @@ op account forget [ <account> ] [flags]
 ```
 
 
-### <a href="#flags-2" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_1f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-2" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_1f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -156,7 +156,7 @@ op account forget [ <account> ] [flags]
 ```
 
 
-## <a href="#account-get" class="anchor-link" aria-label="Navigate to header: account get"></a><span id="_R_1j9deehkd74t9_" class="cursor-pointer">account get</span>
+## <a href="#account-get" class="anchor-link" aria-label="Navigate to header: account get"></a><span id="_R_1j9deehld74t9_" class="cursor-pointer">account get</span>
 
 
 ``` shiki
@@ -164,7 +164,7 @@ op account get [flags]
 ```
 
 
-## <a href="#account-list" class="anchor-link" aria-label="Navigate to header: account list"></a><span id="_R_1p9deehkd74t9_" class="cursor-pointer">account list</span>
+## <a href="#account-list" class="anchor-link" aria-label="Navigate to header: account list"></a><span id="_R_1p9deehld74t9_" class="cursor-pointer">account list</span>
 
 
 ``` shiki

@@ -4,7 +4,7 @@
 title: PostableMessage
 description: The union type accepted by thread.post() for sending messages.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/posting-messages
@@ -41,12 +41,13 @@ Explicit raw text. Behaves the same as a plain string.
 await thread.post({ raw: "Hello world" });
 ```
 
-| Property      | Type                   | Description                                                                                                    |
-| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `raw`         | `string`               | Text passed through as-is to the platform.                                                                     |
-| `attachments` | `Attachment[]`         | Typed media attachments for adapters that support outgoing attachments.                                        |
-| `files`       | `FileUpload[]`         | Files to upload.                                                                                               |
-| `aiGenerated` | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it. |
+| Property          | Type                   | Description                                                                                                                                                                                         |
+| ----------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `raw`             | `string`               | Text passed through as-is to the platform.                                                                                                                                                          |
+| `attachments`     | `Attachment[]`         | Typed media attachments for adapters that support outgoing attachments.                                                                                                                             |
+| `files`           | `FileUpload[]`         | Files to upload.                                                                                                                                                                                    |
+| `aiGenerated`     | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it.                                                                                      |
+| `feedbackButtons` | `boolean \| undefined` | Show native thumbs up/down feedback buttons. Adapters that support them per message (currently Teams) show them; others ignore it. Clicks dispatch through \`onAction\` as \`"message\_feedback"\`. |
 
 ## PostableMarkdown
 
@@ -56,12 +57,13 @@ Markdown converted to each platform's native format.
 await thread.post({ markdown: "**Bold** and _italic_" });
 ```
 
-| Property      | Type                   | Description                                                                                                    |
-| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `markdown`    | `string`               | Markdown text, converted to platform format via mdast.                                                         |
-| `attachments` | `Attachment[]`         | Typed media attachments for adapters that support outgoing attachments.                                        |
-| `files`       | `FileUpload[]`         | Files to upload.                                                                                               |
-| `aiGenerated` | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it. |
+| Property          | Type                   | Description                                                                                                                                                                                         |
+| ----------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `markdown`        | `string`               | Markdown text, converted to platform format via mdast.                                                                                                                                              |
+| `attachments`     | `Attachment[]`         | Typed media attachments for adapters that support outgoing attachments.                                                                                                                             |
+| `files`           | `FileUpload[]`         | Files to upload.                                                                                                                                                                                    |
+| `aiGenerated`     | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it.                                                                                      |
+| `feedbackButtons` | `boolean \| undefined` | Show native thumbs up/down feedback buttons. Adapters that support them per message (currently Teams) show them; others ignore it. Clicks dispatch through \`onAction\` as \`"message\_feedback"\`. |
 
 ## PostableAst
 
@@ -75,12 +77,13 @@ await thread.post({
 });
 ```
 
-| Property      | Type                   | Description                                                                                                    |
-| ------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `ast`         | `Root`                 | mdast AST root node.                                                                                           |
-| `attachments` | `Attachment[]`         | Typed media attachments for adapters that support outgoing attachments.                                        |
-| `files`       | `FileUpload[]`         | Files to upload.                                                                                               |
-| `aiGenerated` | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it. |
+| Property          | Type                   | Description                                                                                                                                                                                         |
+| ----------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ast`             | `Root`                 | mdast AST root node.                                                                                                                                                                                |
+| `attachments`     | `Attachment[]`         | Typed media attachments for adapters that support outgoing attachments.                                                                                                                             |
+| `files`           | `FileUpload[]`         | Files to upload.                                                                                                                                                                                    |
+| `aiGenerated`     | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it.                                                                                      |
+| `feedbackButtons` | `boolean \| undefined` | Show native thumbs up/down feedback buttons. Adapters that support them per message (currently Teams) show them; others ignore it. Clicks dispatch through \`onAction\` as \`"message\_feedback"\`. |
 
 ## PostableCard
 
@@ -101,12 +104,13 @@ await thread.post({
 });
 ```
 
-| Property       | Type                   | Description                                                                                                    |
-| -------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `card`         | `CardElement`          | Rich card element.                                                                                             |
-| `fallbackText` | `string \| undefined`  | Plain text fallback for clients that cannot render cards.                                                      |
-| `files`        | `FileUpload[]`         | Files to upload.                                                                                               |
-| `aiGenerated`  | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it. |
+| Property          | Type                   | Description                                                                                                                                                                                         |
+| ----------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `card`            | `CardElement`          | Rich card element.                                                                                                                                                                                  |
+| `fallbackText`    | `string \| undefined`  | Plain text fallback for clients that cannot render cards.                                                                                                                                           |
+| `files`           | `FileUpload[]`         | Files to upload.                                                                                                                                                                                    |
+| `aiGenerated`     | `boolean \| undefined` | Mark the message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it.                                                                                      |
+| `feedbackButtons` | `boolean \| undefined` | Show native thumbs up/down feedback buttons. Adapters that support them per message (currently Teams) show them; others ignore it. Clicks dispatch through \`onAction\` as \`"message\_feedback"\`. |
 
 ## Plan
 
@@ -139,11 +143,13 @@ const planned = new StreamingPlan(stream, {
 await thread.post(planned);
 ```
 
-| Property           | Type                                | Description                                                                                                       |
-| ------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `groupTasks`       | `"plan" \| "timeline" \| undefined` | Slack: render task\_update chunks as \`"plan"\` (single grouped block) or \`"timeline"\` (inline cards, default). |
-| `endWith`          | `unknown[] \| undefined`            | Slack: Block Kit elements appended when the stream stops (e.g. retry / feedback buttons).                         |
-| `updateIntervalMs` | `number \| undefined`               | Post+edit adapters: minimum interval between update cycles in ms.                                                 |
+| Property           | Type                                | Description                                                                                                                                                                                                                                          |
+| ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `groupTasks`       | `"plan" \| "timeline" \| undefined` | Slack: render task\_update chunks as \`"plan"\` (single grouped block) or \`"timeline"\` (inline cards, default).                                                                                                                                    |
+| `endWith`          | `unknown[] \| undefined`            | Slack: Block Kit elements appended when the stream stops (e.g. retry / feedback buttons).                                                                                                                                                            |
+| `updateIntervalMs` | `number \| undefined`               | Post+edit adapters: minimum interval between update cycles in ms.                                                                                                                                                                                    |
+| `aiGenerated`      | `boolean \| undefined`              | Mark the streamed message as AI-generated. Adapters with a native AI label (currently Teams) show it; others ignore it.                                                                                                                              |
+| `feedbackButtons`  | `boolean \| undefined`              | Show native thumbs up/down feedback buttons on the streamed message once the stream finishes. Adapters that support them per message (currently Teams) show them; others ignore it. Clicks dispatch through \`onAction\` as \`"message\_feedback"\`. |
 
 ## AsyncIterable (streaming)
 
@@ -153,15 +159,20 @@ You can yield structured `StreamChunk` objects for rich content like task progre
 
 Both AI SDK stream types and TanStack AI streams are supported:
 
+**AI SDK**
+
 ```typescript
 // fullStream (recommended): preserves step boundaries in multi-step agents
 const result = await agent.stream({ prompt: message.text });
 await thread.post(result.fullStream);
 
-// textStream: plain string chunks
-await thread.post(result.textStream);
+// For plain string chunks, use this instead:
+// await thread.post(result.textStream);
+```
 
-// TanStack AI: the stream returned by chat()
+**TanStack AI**
+
+```typescript
 await thread.post(chat({ adapter, messages }));
 ```
 

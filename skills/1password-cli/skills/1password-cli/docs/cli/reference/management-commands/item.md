@@ -8,7 +8,7 @@ Management commands
 # item
 
 
-### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#item-create" class="link">item create</a>: Create an item
 - <a href="#item-delete" class="link">item delete</a>: Delete or archive an item
@@ -19,7 +19,7 @@ Management commands
 - <a href="#item-share" class="link">item share</a>: Share an item
 - <a href="#item-template" class="link">item template</a>: Manage templates
 
-## <a href="#item-create" class="anchor-link" aria-label="Navigate to header: item create"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">item create</span>
+## <a href="#item-create" class="anchor-link" aria-label="Navigate to header: item create"></a><span id="_R_79deehld74t9_" class="cursor-pointer">item create</span>
 
 
 ``` shiki
@@ -27,7 +27,7 @@ op item create [ - ] [ <assignment>... ] [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -53,7 +53,7 @@ op item template list
 ```
 
 
-#### <a href="#generate-a-password" class="anchor-link" aria-label="Navigate to header: Generate a password"></a><span id="_R_r9deehkd74t9_" class="cursor-pointer">Generate a password</span>
+#### <a href="#generate-a-password" class="anchor-link" aria-label="Navigate to header: Generate a password"></a><span id="_R_r9deehld74t9_" class="cursor-pointer">Generate a password</span>
 
 
 ``` shiki
@@ -61,7 +61,7 @@ op item template list
 ```
 
 
-#### <a href="#set-additional-fields-with-assignment-statements" class="anchor-link" aria-label="Navigate to header: Set additional fields with assignment statements"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">Set additional fields with assignment statements</span>
+#### <a href="#set-additional-fields-with-assignment-statements" class="anchor-link" aria-label="Navigate to header: Set additional fields with assignment statements"></a><span id="_R_139deehld74t9_" class="cursor-pointer">Set additional fields with assignment statements</span>
 
 
 ``` shiki
@@ -74,7 +74,7 @@ DatabaseCredentials.host[text]=33.166.240.221
 ```
 
 
-#### <a href="#create-an-item-using-a-json-template" class="anchor-link" aria-label="Navigate to header: Create an item using a json template"></a><span id="_R_1l9deehkd74t9_" class="cursor-pointer">Create an item using a json template</span>
+#### <a href="#create-an-item-using-a-json-template" class="anchor-link" aria-label="Navigate to header: Create an item using a json template"></a><span id="_R_1l9deehld74t9_" class="cursor-pointer">Create an item using a json template</span>
 
 
 1.  <span data-as="p">Save the appropriate item category template to a file:</span>
@@ -82,17 +82,17 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_1tb11p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1tb11p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_1ub11p9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1ub11p9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_1vb11p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1vb11p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -100,7 +100,7 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j11p9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j11p9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -129,17 +129,17 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_1tb31p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1tb31p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_1ub31p9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1ub31p9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_1vb31p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1vb31p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -147,7 +147,7 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j31p9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j31p9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -175,17 +175,17 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qm41p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qm41p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3sm41p9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3sm41p9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3um41p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3um41p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -193,7 +193,7 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_3641p9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_3641p9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -219,7 +219,7 @@ DatabaseCredentials.host[text]=33.166.240.221
 
     <span data-as="p">You can’t use both piping and the `--template` flag in the same command, to avoid collisions.</span>
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_1r9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_1r9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -245,7 +245,7 @@ op item create --account work -
 ```
 
 
-## <a href="#item-delete" class="anchor-link" aria-label="Navigate to header: item delete"></a><span id="_R_299deehkd74t9_" class="cursor-pointer">item delete</span>
+## <a href="#item-delete" class="anchor-link" aria-label="Navigate to header: item delete"></a><span id="_R_299deehld74t9_" class="cursor-pointer">item delete</span>
 
 
 ``` shiki
@@ -253,7 +253,7 @@ op item delete [{ <itemName> | <itemID> | <shareLink> | - }] [flags]
 ```
 
 
-### <a href="#flags-2" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_2f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-2" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_2f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -262,10 +262,10 @@ op item delete [{ <itemName> | <itemID> | <shareLink> | - }] [flags]
 ```
 
 
-#### <a href="#specify-items-on-standard-input" class="anchor-link" aria-label="Navigate to header: Specify items on standard input"></a><span id="_R_2p9deehkd74t9_" class="cursor-pointer">Specify items on standard input</span>
+#### <a href="#specify-items-on-standard-input" class="anchor-link" aria-label="Navigate to header: Specify items on standard input"></a><span id="_R_2p9deehld74t9_" class="cursor-pointer">Specify items on standard input</span>
 
 
-### <a href="#examples-2" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_2v9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-2" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_2v9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -278,7 +278,7 @@ op item delete "Defunct Login" --archive
 ```
 
 
-## <a href="#item-edit" class="anchor-link" aria-label="Navigate to header: item edit"></a><span id="_R_399deehkd74t9_" class="cursor-pointer">item edit</span>
+## <a href="#item-edit" class="anchor-link" aria-label="Navigate to header: item edit"></a><span id="_R_399deehld74t9_" class="cursor-pointer">item edit</span>
 
 
 ``` shiki
@@ -286,7 +286,7 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 ```
 
 
-### <a href="#flags-3" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_3f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-3" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_3f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -304,7 +304,7 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 ```
 
 
-#### <a href="#edit-an-item-using-assignment-statements" class="anchor-link" aria-label="Navigate to header: Edit an item using assignment statements"></a><span id="_R_3n9deehkd74t9_" class="cursor-pointer">Edit an item using assignment statements</span>
+#### <a href="#edit-an-item-using-assignment-statements" class="anchor-link" aria-label="Navigate to header: Edit an item using assignment statements"></a><span id="_R_3n9deehld74t9_" class="cursor-pointer">Edit an item using assignment statements</span>
 
 
 ``` shiki
@@ -312,7 +312,7 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 ```
 
 
-#### <a href="#edit-an-item-using-a-template" class="anchor-link" aria-label="Navigate to header: Edit an item using a template"></a><span id="_R_459deehkd74t9_" class="cursor-pointer">Edit an item using a template</span>
+#### <a href="#edit-an-item-using-a-template" class="anchor-link" aria-label="Navigate to header: Edit an item using a template"></a><span id="_R_459deehld74t9_" class="cursor-pointer">Edit an item using a template</span>
 
 
 1.  <span data-as="p">Get the item you want to edit in JSON format and save it to a file:</span>
@@ -320,17 +320,17 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_1tb14b9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1tb14b9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_1ub14b9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1ub14b9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_1vb14b9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1vb14b9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -338,7 +338,7 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j14b9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j14b9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -368,17 +368,17 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_1tbk4b9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1tbk4b9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_1ubk4b9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1ubk4b9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_1vbk4b9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1vbk4b9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -386,7 +386,7 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1jk4b9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1jk4b9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -411,7 +411,7 @@ op item edit { <itemName> | <itemID> | <shareLink> } [ <assignment> ... ] [flags
     </div>
 
 
-### <a href="#examples-3" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_4f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-3" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_4f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -454,7 +454,7 @@ op item edit oldLogin --vault Private 'username=Lucky' --template=updatedLogin.j
 ```
 
 
-## <a href="#item-get" class="anchor-link" aria-label="Navigate to header: item get"></a><span id="_R_5h9deehkd74t9_" class="cursor-pointer">item get</span>
+## <a href="#item-get" class="anchor-link" aria-label="Navigate to header: item get"></a><span id="_R_5h9deehld74t9_" class="cursor-pointer">item get</span>
 
 
 ``` shiki
@@ -462,7 +462,7 @@ op item get [{ <itemName> | <itemID> | <shareLink> | - }] [flags]
 ```
 
 
-### <a href="#flags-4" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_5n9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-4" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_5n9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -476,13 +476,13 @@ op item get [{ <itemName> | <itemID> | <shareLink> | - }] [flags]
 ```
 
 
-#### <a href="#specify-items-on-standard-input-2" class="anchor-link" aria-label="Navigate to header: Specify items on standard input"></a><span id="_R_619deehkd74t9_" class="cursor-pointer">Specify items on standard input</span>
+#### <a href="#specify-items-on-standard-input-2" class="anchor-link" aria-label="Navigate to header: Specify items on standard input"></a><span id="_R_619deehld74t9_" class="cursor-pointer">Specify items on standard input</span>
 
 
-#### <a href="#items-in-the-archive" class="anchor-link" aria-label="Navigate to header: Items in the archive"></a><span id="_R_679deehkd74t9_" class="cursor-pointer">Items in the archive</span>
+#### <a href="#items-in-the-archive" class="anchor-link" aria-label="Navigate to header: Items in the archive"></a><span id="_R_679deehld74t9_" class="cursor-pointer">Items in the archive</span>
 
 
-### <a href="#examples-4" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_6b9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-4" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_6b9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -515,7 +515,7 @@ op item get kiramv6tpjijkuci7fig4lndta --vault "Ops Secrets" --share-link
 ```
 
 
-## <a href="#item-list" class="anchor-link" aria-label="Navigate to header: item list"></a><span id="_R_759deehkd74t9_" class="cursor-pointer">item list</span>
+## <a href="#item-list" class="anchor-link" aria-label="Navigate to header: item list"></a><span id="_R_759deehld74t9_" class="cursor-pointer">item list</span>
 
 
 ``` shiki
@@ -523,7 +523,7 @@ op item list [flags]
 ```
 
 
-### <a href="#flags-5" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_7b9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-5" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_7b9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -557,7 +557,7 @@ op item list [flags]
 - Software License
 - Wireless Router
 
-### <a href="#examples-5" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_7l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-5" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_7l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -570,7 +570,7 @@ op item list --categories Login --vault Staging --format=json | op item get - --
 ```
 
 
-## <a href="#item-move" class="anchor-link" aria-label="Navigate to header: item move"></a><span id="_R_819deehkd74t9_" class="cursor-pointer">item move</span>
+## <a href="#item-move" class="anchor-link" aria-label="Navigate to header: item move"></a><span id="_R_819deehld74t9_" class="cursor-pointer">item move</span>
 
 
 ``` shiki
@@ -578,7 +578,7 @@ op item move [{ <itemName> | <itemID> | <shareLink> | - }] [flags]
 ```
 
 
-### <a href="#flags-6" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_899deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-6" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_899deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -588,7 +588,7 @@ op item move [{ <itemName> | <itemID> | <shareLink> | - }] [flags]
 ```
 
 
-### <a href="#examples-6" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_8h9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-6" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_8h9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -596,7 +596,7 @@ op item move "My Example Item" --current-vault Private --destination-vault Share
 ```
 
 
-## <a href="#item-share" class="anchor-link" aria-label="Navigate to header: item share"></a><span id="_R_8n9deehkd74t9_" class="cursor-pointer">item share</span>
+## <a href="#item-share" class="anchor-link" aria-label="Navigate to header: item share"></a><span id="_R_8n9deehld74t9_" class="cursor-pointer">item share</span>
 
 
 ``` shiki
@@ -604,7 +604,7 @@ op item share { <itemName> | <itemID> } [flags]
 ```
 
 
-### <a href="#flags-7" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_8t9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-7" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_8t9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -616,14 +616,14 @@ op item share { <itemName> | <itemID> } [flags]
 ```
 
 
-## <a href="#item-template" class="anchor-link" aria-label="Navigate to header: item template"></a><span id="_R_999deehkd74t9_" class="cursor-pointer">item template</span>
+## <a href="#item-template" class="anchor-link" aria-label="Navigate to header: item template"></a><span id="_R_999deehld74t9_" class="cursor-pointer">item template</span>
 
-### <a href="#subcommands-2" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_9b9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands-2" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_9b9deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#item-template-get" class="link">item template get</a>: Get an item template
 - <a href="#item-template-list" class="link">item template list</a>: Get a list of templates
 
-## <a href="#item-template-get" class="anchor-link" aria-label="Navigate to header: item template get"></a><span id="_R_9f9deehkd74t9_" class="cursor-pointer">item template get</span>
+## <a href="#item-template-get" class="anchor-link" aria-label="Navigate to header: item template get"></a><span id="_R_9f9deehld74t9_" class="cursor-pointer">item template get</span>
 
 
 ``` shiki
@@ -631,7 +631,7 @@ op item template get [{ <category> | - }] [flags]
 ```
 
 
-### <a href="#flags-8" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_9l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-8" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_9l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -661,7 +661,7 @@ op item template get [{ <category> | - }] [flags]
 - Software License
 - Wireless Router
 
-## <a href="#item-template-list" class="anchor-link" aria-label="Navigate to header: item template list"></a><span id="_R_9v9deehkd74t9_" class="cursor-pointer">item template list</span>
+## <a href="#item-template-list" class="anchor-link" aria-label="Navigate to header: item template list"></a><span id="_R_9v9deehld74t9_" class="cursor-pointer">item template list</span>
 
 
 ``` shiki

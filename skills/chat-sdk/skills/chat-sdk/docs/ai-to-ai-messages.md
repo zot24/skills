@@ -4,7 +4,7 @@
 title: toAiMessages
 description: Convert Chat SDK messages to AI SDK conversation format.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/ai
@@ -17,9 +17,7 @@ related:
 
 Convert an array of [`Message`](/docs/api/message) objects into the `{ role, content }[]` format expected by the AI SDK. The output is structurally compatible with AI SDK's `ModelMessage[]`.
 
-> Using TanStack AI? `toTanStackMessages` in `chat/ai/tanstack` converts the
-> same history into the `ModelMessage[]` shape that `chat()` expects. See
-> [TanStack AI](/docs/ai/tanstack-ai).
+For TanStack AI, use [`toTanStackMessages`](/docs/ai/tanstack-ai#converting-history). The [usage example](#usage) shows both formats.
 
 ```typescript
 import { toAiMessages } from "chat/ai";
@@ -33,14 +31,35 @@ import { toAiMessages } from "chat/ai";
 
 ## Usage
 
+Convert the most recent messages before streaming a reply. The AI SDK example uses a [configured agent](/docs/ai#typical-flow). For TanStack AI, see [setup and message conversion](/docs/ai/tanstack-ai).
+
+**AI SDK**
+
 ```typescript title="lib/bot.ts" lineNumbers
 import { toAiMessages } from "chat/ai";
 
-bot.onSubscribedMessage(async (thread, message) => {
+bot.onSubscribedMessage(async (thread) => {
   const result = await thread.adapter.fetchMessages(thread.id, { limit: 20 });
   const history = await toAiMessages(result.messages);
   const response = await agent.stream({ prompt: history });
   await thread.post(response.fullStream);
+});
+```
+
+**TanStack AI**
+
+```typescript title="lib/bot.ts" lineNumbers
+import { chat } from "@tanstack/ai";
+import { vercelGatewayText } from "@tanstack/ai-vercel-gateway";
+import { toTanStackMessages } from "chat/ai/tanstack";
+
+bot.onSubscribedMessage(async (thread) => {
+  const result = await thread.adapter.fetchMessages(thread.id, { limit: 20 });
+  const stream = chat({
+    adapter: vercelGatewayText("openai/gpt-6-astra"),
+    messages: await toTanStackMessages(result.messages),
+  });
+  await thread.post(stream);
 });
 ```
 

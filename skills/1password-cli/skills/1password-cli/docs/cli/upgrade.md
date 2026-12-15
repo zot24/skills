@@ -8,10 +8,10 @@ Install and sign in
 # Upgrade to 1Password CLI 2
 
 
-### <a href="#about-1password-cli-2" class="anchor-link" aria-label="Navigate to header: About 1Password CLI 2"></a><span id="_R_59deehkd74t9_" class="cursor-pointer">About 1Password CLI 2</span>
+### <a href="#about-1password-cli-2" class="anchor-link" aria-label="Navigate to header: About 1Password CLI 2"></a><span id="_R_59deehld74t9_" class="cursor-pointer">About 1Password CLI 2</span>
 
 
-#### <a href="#new-schema" class="anchor-link" aria-label="Navigate to header: New schema"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">New schema</span>
+#### <a href="#new-schema" class="anchor-link" aria-label="Navigate to header: New schema"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">New schema</span>
 
 
 - <a href="/cli/reference/management-commands/vault/" class="link">vault</a>
@@ -30,22 +30,22 @@ Install and sign in
 - Improved stdin processing allows you to chain more commands together.
 - The new schema uses flags instead of positional arguments.
 
-#### <a href="#secrets-provisioning" class="anchor-link" aria-label="Navigate to header: Secrets provisioning"></a><span id="_R_l9deehkd74t9_" class="cursor-pointer">Secrets provisioning</span>
+#### <a href="#secrets-provisioning" class="anchor-link" aria-label="Navigate to header: Secrets provisioning"></a><span id="_R_l9deehld74t9_" class="cursor-pointer">Secrets provisioning</span>
 
 
-#### <a href="#integrate-1password-cli-with-the-1password-desktop-app" class="anchor-link" aria-label="Navigate to header: Integrate 1Password CLI with the 1Password desktop app"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Integrate 1Password CLI with the 1Password desktop app</span>
+#### <a href="#integrate-1password-cli-with-the-1password-desktop-app" class="anchor-link" aria-label="Navigate to header: Integrate 1Password CLI with the 1Password desktop app"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Integrate 1Password CLI with the 1Password desktop app</span>
 
 
-#### <a href="#shell-plugins" class="anchor-link" aria-label="Navigate to header: Shell plugins"></a><span id="_R_t9deehkd74t9_" class="cursor-pointer">Shell plugins</span>
+#### <a href="#shell-plugins" class="anchor-link" aria-label="Navigate to header: Shell plugins"></a><span id="_R_t9deehld74t9_" class="cursor-pointer">Shell plugins</span>
 
 
-#### <a href="#package-manager-installation" class="anchor-link" aria-label="Navigate to header: Package manager installation"></a><span id="_R_119deehkd74t9_" class="cursor-pointer">Package manager installation</span>
+#### <a href="#package-manager-installation" class="anchor-link" aria-label="Navigate to header: Package manager installation"></a><span id="_R_119deehld74t9_" class="cursor-pointer">Package manager installation</span>
 
 
-## <a href="#step-1-choose-an-upgrade-strategy" class="anchor-link" aria-label="Navigate to header: Step 1: Choose an upgrade strategy"></a><span id="_R_199deehkd74t9_" class="cursor-pointer">Step 1: Choose an upgrade strategy</span>
+## <a href="#step-1-choose-an-upgrade-strategy" class="anchor-link" aria-label="Navigate to header: Step 1: Choose an upgrade strategy"></a><span id="_R_199deehld74t9_" class="cursor-pointer">Step 1: Choose an upgrade strategy</span>
 
 
-### <a href="#upgrade-immediately" class="anchor-link" aria-label="Navigate to header: Upgrade immediately"></a><span id="_R_1d9deehkd74t9_" class="cursor-pointer">Upgrade immediately</span>
+### <a href="#upgrade-immediately" class="anchor-link" aria-label="Navigate to header: Upgrade immediately"></a><span id="_R_1d9deehld74t9_" class="cursor-pointer">Upgrade immediately</span>
 
 
 1.  <span data-as="p">Use `which op` (or `(Get-Command op).Path` on Windows) to get the directory of the current installation.</span>
@@ -55,17 +55,17 @@ Install and sign in
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faoph9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faoph9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fioph9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fioph9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqoph9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqoph9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -73,7 +73,7 @@ Install and sign in
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coph9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coph9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -99,10 +99,10 @@ Install and sign in
 4.  <span data-as="p"><a href="#step-2-update-your-scripts" class="link">Update your scripts to use the 1Password CLI 2 syntax.</a></span>
 
 
-### <a href="#upgrade-gradually" class="anchor-link" aria-label="Navigate to header: Upgrade gradually"></a><span id="_R_1l9deehkd74t9_" class="cursor-pointer">Upgrade gradually</span>
+### <a href="#upgrade-gradually" class="anchor-link" aria-label="Navigate to header: Upgrade gradually"></a><span id="_R_1l9deehld74t9_" class="cursor-pointer">Upgrade gradually</span>
 
 
-#### <a href="#use-docker-to-upgrade-individual-projects" class="anchor-link" aria-label="Navigate to header: Use Docker to upgrade individual projects"></a><span id="_R_1p9deehkd74t9_" class="cursor-pointer">Use Docker to upgrade individual projects</span>
+#### <a href="#use-docker-to-upgrade-individual-projects" class="anchor-link" aria-label="Navigate to header: Use Docker to upgrade individual projects"></a><span id="_R_1p9deehld74t9_" class="cursor-pointer">Use Docker to upgrade individual projects</span>
 
 
 1.  <span data-as="p"><a href="https://hub.docker.com/r/1password/op" class="link" target="_blank" rel="noreferrer">Use the 1Password CLI Docker image</a> or use your own image and <a href="/cli/get-started/" class="link">add the CLI</a>. Your Dockerfile should look like this:</span>
@@ -110,17 +110,17 @@ Install and sign in
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lc9t9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lc9t9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pc9t9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pc9t9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tc9t9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tc9t9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -128,7 +128,7 @@ Install and sign in
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6c9t9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6c9t9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -156,7 +156,7 @@ Install and sign in
 2.  <span data-as="p">After upgrading to 1Password CLI 2, <a href="#step-2-update-your-scripts" class="link">update your scripts</a> to use the new command syntax.</span>
 
 
-#### <a href="#use-both-versions-of-1password-cli" class="anchor-link" aria-label="Navigate to header: Use both versions of 1Password CLI"></a><span id="_R_219deehkd74t9_" class="cursor-pointer">Use both versions of 1Password CLI</span>
+#### <a href="#use-both-versions-of-1password-cli" class="anchor-link" aria-label="Navigate to header: Use both versions of 1Password CLI"></a><span id="_R_219deehld74t9_" class="cursor-pointer">Use both versions of 1Password CLI</span>
 
 
 1.  Rename the earlier version of 1Password CLI `op1`.
@@ -171,7 +171,7 @@ For Linux, it is recommended to be moved to `/usr/local/bin/op`.</span>
 5.  When you’ve updated all your scripts and are ready to upgrade, uninstall the earlier version of 1Password CLI.
 6.  Find and replace all occurrences of `op1` in your scripts to `op`.
 
-## <a href="#step-2-update-your-scripts" class="anchor-link" aria-label="Navigate to header: Step 2: Update your scripts"></a><span id="_R_2d9deehkd74t9_" class="cursor-pointer">Step 2: Update your scripts</span>
+## <a href="#step-2-update-your-scripts" class="anchor-link" aria-label="Navigate to header: Step 2: Update your scripts"></a><span id="_R_2d9deehld74t9_" class="cursor-pointer">Step 2: Update your scripts</span>
 
 
 <table class="m-0 min-w-full w-full max-w-none table [&amp;_th]:text-left [&amp;_td[data-numeric]]:tabular-nums [&amp;_td]:min-w-[150px]">
@@ -521,13 +521,13 @@ For Linux, it is recommended to be moved to `/usr/local/bin/op`.</span>
 </table>
 
 
-## <a href="#appendix-change-default-output-to-json" class="anchor-link" aria-label="Navigate to header: Appendix: Change default output to JSON"></a><span id="_R_2l9deehkd74t9_" class="cursor-pointer">Appendix: Change default output to JSON</span>
+## <a href="#appendix-change-default-output-to-json" class="anchor-link" aria-label="Navigate to header: Appendix: Change default output to JSON"></a><span id="_R_2l9deehld74t9_" class="cursor-pointer">Appendix: Change default output to JSON</span>
 
 
 - For a single command, include the `--format json` flag with your command. For example, `op item get <name> --format json`.
 - To always default to JSON, set the `$OP_FORMAT` environment variable to `json`.
 
-## <a href="#appendix-json" class="anchor-link" aria-label="Navigate to header: Appendix: Item JSON template"></a><span id="_R_2r9deehkd74t9_" class="cursor-pointer">Appendix: Item JSON template</span>
+## <a href="#appendix-json" class="anchor-link" aria-label="Navigate to header: Appendix: Item JSON template"></a><span id="_R_2r9deehld74t9_" class="cursor-pointer">Appendix: Item JSON template</span>
 
 
 ``` shiki
@@ -607,10 +607,10 @@ For Linux, it is recommended to be moved to `/usr/local/bin/op`.</span>
 | \-              | `section`       |
 
 
-## <a href="#get-help" class="anchor-link" aria-label="Navigate to header: Get help"></a><span id="_R_3f9deehkd74t9_" class="cursor-pointer">Get help</span>
+## <a href="#get-help" class="anchor-link" aria-label="Navigate to header: Get help"></a><span id="_R_3f9deehld74t9_" class="cursor-pointer">Get help</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3j9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3j9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/get-started/" class="link">Get started with 1Password CLI 2</a>
 - <a href="https://releases.1password.com/developers/cli/" class="link" target="_blank" rel="noreferrer">1Password CLI 2 release notes</a>

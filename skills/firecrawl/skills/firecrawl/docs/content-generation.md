@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/use-cases/content-generation.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -46,7 +54,7 @@ Surface relevant news stories as part of your request to keep generated content 
 
 > [accordion] How does Firecrawl ensure data accuracy for content creation?
 >
-> Firecrawl extracts data directly from source websites, preserving the original content structure and context. All extracted data includes source URLs and timestamps for verification.
+> Firecrawl extracts data directly from source websites, preserving the original content structure and context. All extracted data includes source URLs and page metadata (such as publication dates when present on the page) for verification.
 
 > [accordion] What data can Firecrawl provide for content generation?
 >

@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/llm-sdks-and-frameworks/google-adk.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -75,7 +83,7 @@ root_agent = Agent(
                     command='npx',
                     args=[
                         "-y",
-                        "firecrawl-mcp@3.40.0",
+                        "firecrawl-mcp@latest",
                     ],
                     env={
                         "FIRECRAWL_API_KEY": os.environ["FIRECRAWL_API_KEY"],

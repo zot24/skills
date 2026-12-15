@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/llm-sdks-and-frameworks/elevenagents.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -171,7 +179,7 @@ The agent will call `search_web`, receive results from Firecrawl, and respond wi
 
 ## Tips
 
-* **Model selection**: For reliable tool calling, use a high-intelligence model such as GPT-4o, Claude Sonnet 5, or Gemini 2.5 Flash. Smaller models may struggle to extract the correct parameters.
+* **Model selection**: For reliable tool calling, use a high-intelligence model such as GPT-5.6 Luna, Claude Sonnet 5.5, or Gemini 3.8 Flash. Smaller models may struggle to extract the correct parameters.
 * **Keep prompts specific**: Tell the agent exactly when to use each tool. Vague instructions lead to missed or incorrect tool calls.
 * **Limit response size**: For voice agents, long scraped pages can overwhelm the LLM context. Scrape already returns only the main content by default (`onlyMainContent: true`), so also instruct the agent to summarize aggressively to keep responses concise.
 * **Tool call sounds**: In the webhook or MCP tool settings, you can configure a **Tool call sound** to play ambient audio while a tool runs. This signals to the user that the agent is working.

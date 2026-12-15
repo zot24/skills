@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/workspaces/get-queue-status.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -32,7 +40,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -124,6 +132,12 @@ components:
           type: integer
           title: Completed Work Units
           description: Completed work units (since last periodic cleanup)
+        failed_work_units:
+          type: integer
+          title: Failed Work Units
+          description: >-
+            Work units that ended in an error and won't be retried (within the
+            error retention window)
         in_progress_work_units:
           type: integer
           title: In Progress Work Units
@@ -144,6 +158,7 @@ components:
       required:
         - total_work_units
         - completed_work_units
+        - failed_work_units
         - in_progress_work_units
         - pending_work_units
       title: QueueStatus
@@ -159,7 +174,12 @@ components:
 
         Note: completed_work_units reflects items since the last periodic queue
 
-        cleanup, not lifetime totals.
+        cleanup, and failed_work_units items within the error retention window
+
+        (DERIVER_QUEUE_ERROR_RETENTION_SECONDS, 30 days by default), not
+        lifetime
+
+        totals.
     HTTPValidationError:
       properties:
         detail:
@@ -185,6 +205,10 @@ components:
           type: integer
           title: Completed Work Units
           description: Completed work units
+        failed_work_units:
+          type: integer
+          title: Failed Work Units
+          description: Work units that ended in an error and won't be retried
         in_progress_work_units:
           type: integer
           title: In Progress Work Units
@@ -197,6 +221,7 @@ components:
       required:
         - total_work_units
         - completed_work_units
+        - failed_work_units
         - in_progress_work_units
         - pending_work_units
       title: SessionQueueStatus

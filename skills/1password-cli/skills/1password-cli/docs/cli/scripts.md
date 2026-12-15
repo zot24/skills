@@ -18,7 +18,7 @@ CLI
 ## Building an integration or automated workflow?
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/secret-references/" class="link">Get started with secret references</a>
 - <a href="/cli/secrets-scripts/" class="link">Load secrets into scripts</a>

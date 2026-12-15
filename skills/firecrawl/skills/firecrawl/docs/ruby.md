@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/ruby.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -15,7 +23,7 @@
 
 ## Search the web
 
-Firecrawl works with Ruby through the REST API using `net/http`.
+You can use the official [Ruby SDK](https://docs.firecrawl.dev/sdks/ruby.md) (`gem "firecrawl-sdk"`), or call the REST API directly with `net/http` as shown below.
 
 ```ruby theme={null}
 require "net/http"

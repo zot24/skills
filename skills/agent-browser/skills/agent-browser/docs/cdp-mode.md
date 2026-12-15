@@ -53,12 +53,13 @@ agent-browser --cdp "wss://api.cloudflare.com/.../devtools/browser" \
 ```
 
 
-The `--cdp` flag accepts either:
+The `--cdp` flag and `connect` accept:
 
-- A port number (e.g., `9222`) for local connections via `http://localhost:{port}`
-- A full WebSocket URL (e.g., `wss://...` or `ws://...`) for remote browser services
+- A port number (e.g., `9222`), which maps to `http://127.0.0.1:{port}/`
+- An `http://` or `https://` URL
+- A WebSocket URL (`ws://` or `wss://`) for remote browser services
 
-Use `--cdp-headers` (or `AGENT_BROWSER_CDP_HEADERS`) when the service authenticates the WebSocket handshake instead of the URL. It takes a JSON object with string values and is sent on HTTP discovery (`/json/version`, `/json/list`) and on the WebSocket handshake, for URLs and port numbers alike. It is separate from `--headers`, which sets HTTP headers on page requests. Headers go only to the endpoint they were given for: `AGENT_BROWSER_CDP_HEADERS` follows `AGENT_BROWSER_CDP`, so `--cdp <other>` or `connect <other>` does not send them to `<other>`. `--cdp-headers` goes with the endpoint the same command names, and alone it updates the endpoint the session is attached to. If the endpoint a command names is skipped because the session stays attached to another, its headers are dropped rather than sent to the attached endpoint.
+Use `--cdp-headers` (or `AGENT_BROWSER_CDP_HEADERS`) when the service authenticates the WebSocket handshake instead of the URL. It takes a JSON object with string values and is sent on CDP HTTP discovery (`/json/version`, `/json/list`) and the WebSocket handshake, on direct BiDi WebSocket handshakes, and on WebDriver `/status` and session HTTP requests, for URLs and port numbers alike. It is separate from `--headers`, which sets HTTP headers on page requests. Headers go only to the endpoint they were given for: `AGENT_BROWSER_CDP_HEADERS` follows `AGENT_BROWSER_CDP`, so `--cdp <other>` or `connect <other>` does not send them to `<other>`. `--cdp-headers` goes with the endpoint the same command names, and alone it updates the endpoint the session is attached to. If the endpoint a command names is skipped because the session stays attached to another, its headers are dropped rather than sent to the attached endpoint.
 
 A CDP target set in the environment (`AGENT_BROWSER_CDP`) or config (`cdp`) is a session default: it does not replace a browser that `connect` attached the session to.
 
@@ -66,27 +67,32 @@ For an `https://` CDP URL, discovery keeps the encryption of the input: requests
 
 Root WebSocket endpoints accept query strings with or without an explicit slash, so both `wss://browser-service.com?token=...` and `wss://browser-service.com/?token=...` work.
 
-## <a href="#attach-to-firefox" class="peer" data-card="">Attach to Firefox</a>
+## <a href="#webdriver-servers" class="peer" data-card="">WebDriver servers</a>
 
-Firefox 150 or newer exposes WebDriver BiDi. Enable its remote debugging preferences in the profile's `user.js`, then start Firefox with both debugging ports:
+WebDriver Classic servers, such as Selenium Grid or Appium, work with `connect` and `--cdp` too. Pass the W3C WebDriver capabilities the server needs with `--capabilities <json>`:
 
 
 ``` m-0
-user_pref("devtools.debugger.remote-enabled", true);
-user_pref("devtools.chrome.enabled", true);
-user_pref("devtools.debugger.prompt-connection", false);
+agent-browser connect "http://grid.example.com:4444" --capabilities '{"browserName":"firefox"}'
 ```
 
 
+agent-browser asks a WebDriver server for a BiDi session first and falls back to WebDriver Classic when the server does not offer BiDi. Classic sessions cover the core agent loop, including `set viewport`. Network interception, console and error streaming, and emulation beyond `set viewport` need CDP or WebDriver BiDi, while tracing and profiling require CDP. `AGENT_BROWSER_CAPABILITIES` (and config `capabilities`) applies only to the configured default `--cdp` or `--provider` endpoint; an ad hoc `connect <target>` needs an explicit `--capabilities <json>`.
+
+## <a href="#attach-to-firefox" class="peer" data-card="">Attach to Firefox</a>
+
+Firefox 150 or newer exposes WebDriver BiDi. Start it with a remote debugging port, then connect to that port. No Firefox preferences are needed:
+
+
 ``` m-0
-firefox --remote-debugging-port 9222 --start-debugger-server 6000 -profile <dir>
+firefox --remote-debugging-port 9222
 agent-browser connect 9222
 ```
 
 
-A WebSocket URL whose path is `/session` is treated as Firefox BiDi. Other targets try CDP first, then probe for Firefox. Pass `--engine firefox` to skip the CDP attempt. Firefox uses DevTools port 6000 unless the URL sets `?devtools=<port>`. The session starts on the tab selected in Firefox, or on the first tab when none reports itself visible. `close` ends the BiDi session but leaves Firefox running. Firefox allows one BiDi client at a time, and `--auto-connect` does not support Firefox.
+agent-browser detects the protocol on the wire, so you do not name it. A `ws://` or `wss://` URL is probed as CDP or BiDi. A port, or an `http://` URL with an explicit port, probes CDP discovery, then WebDriver `/status`, then a direct BiDi `/session` WebSocket. A root `http://` URL without an explicit port tries the root as a WebSocket first, then the same sequence. The session starts on the tab selected in Firefox, or on the first tab when none reports itself visible. `close` ends the BiDi session but leaves Firefox running. Firefox allows one BiDi client at a time, and `--auto-connect` does not support Firefox.
 
-The Firefox DevTools companion uses unencrypted RDP. For remote Firefox, forward both ports through an encrypted tunnel and connect to `127.0.0.1`. Firefox attach rejects `--allowed-domains`, `--pin-tab`, and `--ca-cert`, and ignores the options that describe a browser agent-browser launches (`--profile`, `--args`, `--extension`, `--allow-file-access`, `--webgpu`, `--headed`, `--executable-path`, `--no-xvfb`). `--user-agent` and `--download-path` apply to the attached Firefox in place, and `close` puts Firefox's own user agent and download location back.
+The BiDi connection is unencrypted. For remote Firefox, forward its port through an encrypted tunnel and connect to `127.0.0.1`. Firefox attach rejects `--allowed-domains`, `--pin-tab`, and `--ca-cert`, and ignores the options that describe a browser agent-browser launches (`--profile`, `--args`, `--extension`, `--allow-file-access`, `--webgpu`, `--headed`, `--executable-path`, `--no-xvfb`). `--user-agent` and `--download-path` apply to the attached Firefox in place, and `close` puts Firefox's own user agent and download location back.
 
 ## <a href="#auto-connect" class="peer" data-card="">Auto-Connect</a>
 
@@ -192,10 +198,11 @@ This enables control of:
 | `--name, -n` | Locator name filter |
 | `--exact` | Exact, case-sensitive match (accessible name for role) |
 | `--headed` | Show browser window |
-| `--cdp <port|url>` | CDP or Firefox WebDriver BiDi connection (port or WebSocket URL; Firefox accepts `?devtools=<port>`) |
+| `--cdp <port|url>` | CDP, WebDriver BiDi, or WebDriver Classic connection (port, `http(s)` URL, or WebSocket URL) |
+| `--capabilities <json>` | W3C WebDriver capabilities for a WebDriver server, such as Selenium Grid or Appium |
 | `--auto-connect` | Auto-discover and connect to running Chrome |
 | `--no-auto-connect` | Return a session attached with `--auto-connect` to a local launch; also `--auto-connect false`. Overrides `AGENT_BROWSER_AUTO_CONNECT` and config `autoConnect` |
-| `--pin-tab` | Pin the session to its bound tab (CDP only; Firefox attach rejects it) |
+| `--pin-tab` | Pin the session to its bound tab (CDP, owned Firefox/BiDi and local Classic launches; rejected on attached external BiDi or WebDriver sessions) |
 | `--no-pin-tab` | Disable a sticky pin previously enabled with `--pin-tab` |
 | `--color-scheme <scheme>` | Persistent color scheme (`dark`, `light`, `no-preference`) |
 | `--debug` | Debug output |

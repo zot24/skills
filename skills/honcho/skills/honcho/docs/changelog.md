@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/changelog/introduction.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -31,7 +39,43 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 
 > [tab] Honcho API
 >
-> **v3.7.0 (Current)**
+> **v3.8.0 (Current)**
+>
+> December 4, 2026
+>
+> ### Added
+>
+> * Each message write records a receipt of the background work it queued: one entry per representation it updates (each observer and observed peer) and per summary tier, each ending `applied` or `failed`. A failure that is retried keeps the entry pending, and a representation saved for some observers but not others fails only theirs. A summary that fell back and saved nothing fails its tier, though its queue item completes. Receipts aren't returned by the API yet. They are kept for `DERIVER_RECEIPT_RETENTION_SECONDS` (default 6 days, so with the 12-hour cleanup pass a receipt is deleted within 7 days of its write). Migration `920fda077c7e` adds the `write_receipts` and `write_receipt_entries` tables and the nullable `queue.receipt_id` column (#1651)
+> * The conclusion graph, experimental, returns a workspace's conclusions and the links between them, for drawing. `GET /workspaces/{workspace_id}/graph/overview` lists each observer and observed pair with its conclusion count. `GET /workspaces/{workspace_id}/graph`, optionally narrowed by `observer` and `observed`, returns the graph's structure as an Apache Arrow IPC stream (`application/vnd.apache.arrow.stream`) with an `ETag`; a request whose `If-None-Match` matches gets a 304. `POST /workspaces/{workspace_id}/graph/text` returns the text, session and cited message IDs (`source_message_ids`, `null` for a conclusion that cites no message) of up to 20,000 conclusion IDs. Only admin and workspace keys reach them, and a missing workspace or peer is a 404. A graph with more than `GRAPH_MAX_CONCLUSIONS` conclusions (default 150,000) is a 422 before any rows load, and the caller narrows it by observer or observed. Each process builds one graph at a time, and a build delays other requests on that process while it runs, about 280 ms at 150,000 conclusions in a local measurement. The server now depends on `arro3-core` and `arro3-io`. The graph routes may change or stop working without notice (#1625, #1663)
+> * Dreams edit the peer card one entry at a time. A new `edit_peer_card` tool adds, removes or replaces entries without resending the card, and the deduction specialist is asked, every dream, to check the conclusions it reviewed against the card. Before, the only write was `update_peer_card` with the complete list, and dreams almost never rewrote a long card: a card at the 40-entry limit stayed unchanged. An edit that would take the card past 40 entries is refused, so the dreamer makes room by removing the entries that matter least. `update_peer_card` remains for rewriting the whole card, and a card rebuild still uses it (#1618)
+> * Card rebuilds read session summaries: the `get_session_summaries` tool lists the summaries of the sessions the peer took part in, newest first, with `offset` to page back. A rebuild surveys summaries, recent conclusions and a search per entry kind before writing the card, with up to 20 tool rounds instead of 6 (#1618)
+> * Offset list pages carry two new fields. `total_kind` says how to read `total`: `exact`, `estimate` (a full count taken in the background), `at_least` (the `PAGINATION_COUNT_LIMIT` cap of 100,001, or one more than the page's last row while a next page exists) or `at_most`, so a display can show `950,040`, `~950,000` or `100,000+` instead of an exact-looking `100001`. `next_cursor` is the cursor-mode position after the page's last row: send it as `cursor` to read the rest of the list without offsets or counts. A walk that follows it does not skip or repeat rows while the list changes, which an offset walk does without the cache (2.6% of rows skipped in a 47,500-row walk with concurrent writes). Both fields are additive; installed SDKs ignore them (#1619)
+> * With the cache enabled, a list longer than `PAGINATION_COUNT_LIMIT` reports a full count instead of the limit plus one, so its `total` keeps growing past 100,000. The full count runs in the background after a response, at most once per `CACHE_PAGINATION_ESTIMATE_REFRESH_SECONDS` (default 600) per distinct list query, under a cache lock so one process counts at a time, and is abandoned after 30 seconds. While it is fresh, requests report it without running the capped count: page 1 of a 950,000-conclusion workspace went from a \~30 ms count to 7.9 ms in total in a local measurement (#1619)
+> * Ingest suggests which imported accounts are one person, experimental. `POST /workspaces/{workspace_id}/ingest/suggestions/refresh` queues a deriver task that scores pairs of imported accounts by their names, their emails, a person saying they are another account ("on GitHub as alexdev") and links to their own work in another source, and stores what it suggests. `GET .../ingest/suggestions` lists the open suggestions strongest first, with each account and the person it maps to now. `POST .../ingest/suggestions/{suggestion_id}/accept` links the accounts the way `POST .../ingest/link` does, and `.../dismiss` keeps them apart for good: a refresh adds and updates open suggestions but never reopens a dismissed one. `GET .../ingest/status` counts the open ones and says when a refresh is running. A person on an ingest record can carry `handle`, `aliases` (up to 10) and `email`, used only to make suggestions; the email is stored as a digest scoped to the tenant and workspace, never as text. Workspace and admin keys only. Migration `b8c2e4f1a9d3` adds the `ingest_suggestions` table (#1626)
+> * `GET /v3/experimental` lists the server's experimental features, each with its description and whether the server has it on, so a client can tell a feature that is off (405) from one the server doesn't have. Admin, workspace, peer and session keys can read it; a named-scope key cannot (#1662)
+> * Slack connector (experimental), `connectors/slack`: `honcho ingest from slack` imports a Slack workspace's channels through the CLI, and `honcho-slack export` writes them to JSONL files. It reads the public channels the app is in, or the channels named; a private channel only when named. A thread's replies stay in their channel, merged in by time and linked to the thread's parent (`metadata.reply_to`, `metadata.thread`), and each account carries its profile email, so a Slack account links to the same person on other sources. It doesn't follow a workspace live yet (#1673)
+> * Ingest suggestions (experimental) have model work past the identity rules: one model call over the workspace's roster (each account's tool, names and handle, an email marker, how much it wrote and a few messages that link elsewhere) groups the accounts that are one person, with `ORGANIZER_MODEL_CONFIG` (Claude Sonnet 5.5). `ORGANIZER_MODEL_ENABLED=false` turns it off for the server, and `{"organizer": {"model_enabled": false}}` for a workspace, leaving the rules alone. The model's pairs go through the rules' conflict check, and two accounts of one source are never linked by a model alone. A model suggestion a later call no longer makes is withdrawn. With no API key and no base URL for the model's transport, the rules run alone. On one team's real data (four sources, 98 known pairs), it linked 74 to 94 of them over five runs, with no wrong link, where the rules alone link 28, for about 8,600 model tokens per million ingested. Every model call's tokens count toward the Prometheus counter `organizer_tokens_processed` (by tenant, decision and token type), so organizer spend is exact per tenant (#1630, #1670)
+> * Ingest suggestions (experimental) also name accounts that look like bots their source didn't flag (`kind: "bot"`) and sessions whose records come mostly from bots (`kind: "noisy_session"`), with the evidence: a name that says it's automated, templated messages, posting on a fixed schedule, and never replying. Accepting a bot turns `observe_me` off for its person (refused when that person holds other accounts); accepting a noisy session turns its reasoning off. `GET .../ingest/suggestions` takes `kind`; suggestions carry `excluded` and, for a noisy session, `session`; `GET .../ingest/status` counts `bots` and `noisy_sessions`, and `rules` and `model` now count same-person suggestions only. Migration `34f66b471abf` lets `ingest_suggestions.kind` hold the two new kinds (#1630)
+> * Ingest (experimental): during the dry run a link moves the records already stored for review, with their sessions, so linking needs no reset; `POST .../ingest/link`, `unlink` and accepting a same-person suggestion return `moved_records` and `sessions`, and the dry-run link is refused when a person being merged has messages that aren't stored records. After each suggestion refresh in the dry run, the organizer applies the `high` same-person suggestions on its own (status `applied`); a workspace with `{"organizer": {"apply": false}}` only gets suggestions, and after the dry run the organizer only suggests. Accepting an applied suggestion confirms it, and `POST .../ingest/suggestions/{suggestion_id}/undo` takes back an applied or accepted link made in the dry run, putting every account the link moved back on the person it was on before, with its records, and dismisses the suggestion. `GET .../ingest/decisions` lists the workspace's decision log, newest first, optionally for one person (`peer_id`): each link the organizer applied, each suggestion accepted, dismissed or undone, and each direct link and unlink, with the accounts, evidence and confidence as they were and who decided. A move in the dry run takes the membership lock of each session it touches, brings back a kept person who had left a session the merged one was still in, and an unlink that would take a session past `SESSION_OBSERVERS_LIMIT` is refused. Migration `f56e3a1e49e8` adds the `ingest_decisions` table and the `applied` status (#1630)
+> * Ingest (experimental) follows a source live. During the dry run (until the workspace first derives, recorded as `workspaces.ingest_derived_at`), a record sent again with a later `revised_at` replaces the stored one, and a record `{"op": "delete", ...}` removes it for good, leaving a tombstone; the results report `updated` and `deleted`. Both are refused after the dry run. `derive: "auto"` stores records for review during the dry run and derives them as they arrive after it. `GET .../ingest/sync` lists the sources connectors follow, and `GET`, `PUT` and `DELETE .../ingest/sync/{source}/{source_instance}` read, save and forget one connector's position and health, so a second runner on the same source is refused. Migration `c4d9e1a7b2f6` adds `workspaces.ingest_derived_at` (backfilled for auto workspaces that already derived), lets `ingest_records` keep tombstones, and adds the `ingest_sync_states` table (#1630)
+>
+> ### Changed
+>
+> * A page that ends its list (a non-empty page with no next page, or an empty page 1) reports the rows up to its end as `total` without running a count, so page 1 of a list that fits on one page runs one query instead of two (#1619)
+> * Peer card entries may cover durable work facts: ongoing roles and responsibilities, projects, things the peer owns or maintains, and the tools and environments it works in. The rule was that anything likely to change within six months stayed off the card, which kept rebuilt cards to a few lines. Entries carry no pronouns for the peer, and the dreamer never infers them (#1618)
+> * Migration `b7c1d9e4a2f6` drops the `tenants.tier` column, which nothing has read since 3.7.0 stopped returning it. Rolling back to 3.7.0 stays safe (#1657)
+> * Auto workspaces and the ingest API are off unless the server turns them on with `EXPERIMENTAL_AUTO_WORKSPACES_ENABLED` (`AUTO_WORKSPACES_ENABLED` under `[experimental]` in config.toml). Before, any key that could create a workspace could make one auto and use ingest. With the setting off, creating a new auto workspace and every `/workspaces/{workspace_id}/ingest` route answer 405 with the setting's name. An existing auto workspace still answers as a workspace, and its ingest routes work again once the setting is on. A deployment that uses ingest on 3.7.0 sets it when it upgrades. The API logs the experimental features that are on at startup (#1662)
+> * The deriver's per-tenant fairness metrics (`deriver_claims_total`, `deriver_claim_wait_seconds`, `deriver_inflight_units`) and the `DERIVER_TENANT_FAIRNESS_METRICS` setting that turned them on are removed. They were for load testing and off by default. A deployment that still sets the variable is unaffected (#1563)
+>
+> ### Fixed
+>
+> * A `total` that is too high (a cached count taken before rows were deleted, or a full count taken in the background) no longer walks SDK clients past the end of a list. The page that ends the list reports the rows up to its end, and an empty page after the first reports at most the rows before it, so a client paging while `page < pages` stops there; before, it fetched empty pages up to the stale `pages` (#1619)
+> * Listing sessions with `in_no_scope` no longer slows down with the square of the workspace's size. Postgres could plan the filter to read every session membership in the workspace once per session, for both the page and its total, so one request on a large workspace could run for a very long time. The filter now matches each session to the workspace's scope memberships by equality, which Postgres runs as a single hash anti join (#1620)
+> * Removing many sessions from a scope at once no longer times out. Each removal ran as its own deriver task, and the tasks updated the same rows in parallel, so they waited on each other's locks until statements timed out, and adding sessions back to the scope timed out behind them. All removals from one scope now run in order on one worker (#1658)
+>
+> **v3.7.0**
+>
+> November 24, 2026
 >
 > ### Added
 >
@@ -58,11 +102,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.6.2**
 >
+> November 19, 2026
+>
 > ### Fixed
 >
 > * The check for due dreams no longer fails when many collections are due. It loaded every candidate's workspace and session in one row-value `IN` list, which Postgres rejects with `stack depth limit exceeded` once the list is long enough, and its other lookups bound one parameter per candidate. The deriver metrics poller runs the same check, so a failure also froze the deriver queue metrics and, with `DERIVER_SCHEDULER=api`, stopped due dreams from being enqueued. The lookups now run in batches, and the work-unit and tenant lists are each sent as one array parameter. (#1623)
 >
 > **v3.6.1**
+>
+> November 10, 2026
 >
 > ### Changed
 >
@@ -76,6 +124,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * The deriver's other multi-row queue writes can no longer deadlock with a session or workspace deletion over the same rows. Clearing a work unit's retry count and marking a malformed or tenant-less work unit errored now lock their rows in id order, and the reconciler's cleanup of processed queue items skips rows another transaction holds and removes them on its next pass (#1580)
 >
 > **v3.6.0**
+>
+> November 5, 2026
 >
 > ### Added
 >
@@ -112,6 +162,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.5.0**
 >
+> October 29, 2026
+>
 > ### Added
 >
 > * The workspace session list can report and filter by scope membership. `?include_scopes=true` gives each session a `scopes` list of the scopes it is in (`[]` for none), fetched in one query per page; without it the response is unchanged. Body `scope` lists only that scope's sessions (404 if the scope doesn't exist) and `in_no_scope: true` lists only sessions in no scope; both combine with `filters` and pagination, and `total` counts the filtered result. Clients no longer need to list every scope's members to show which scopes a session is in (#1477)
@@ -147,6 +199,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.4.1**
 >
+> October 23, 2026
+>
 > ### Security
 >
 > * The Docker image ships certifi 2026.10.19, up from 2026.4.22, so outbound TLS from the API and the deriver (LLM providers, embeddings, webhooks) verifies against the current CA bundle. The build's uv moves from 0.9.24 to 0.13.5. Self-hosted deployments that install from `uv.lock` need uv 0.13.5 or newer: older uv ignores the lockfile's per-package `exclude-newer` override for certifi and resolves an older bundle (#1439)
@@ -157,6 +211,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * LLM calls no longer retry a request the provider rejected outright when no fallback model is configured. A 4xx other than 408, 409, 425 or 429 (for example a 400 for a prompt over the context window, or a 401) now fails on the first attempt instead of being sent three times with about 8s of backoff. Transient failures (408, 409, 425, 429, 5xx, connection errors) and the response checks that consume attempts (refused or empty summaries and representations, structured answers that miss their schema) are retried as before. With a fallback configured nothing changes: the rejected request is still retried and the final attempt goes to the fallback. Applies to the deriver, summarizer, dialectic and dreamer, which all call through `honcho_llm_call` (#1435)
 >
 > **v3.4.0**
+>
+> October 20, 2026
 >
 > ### Added
 >
@@ -181,6 +237,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Request bodies containing a lone surrogate escape (the half of a split emoji, or text decoded with the wrong codec) return the usual 422 validation body instead of a 500, so clients lose the single bad field's error rather than the whole batch (#1387)
 >
 > **v3.3.0**
+>
+> October 9, 2026
 >
 > ### Added
 >
@@ -218,6 +276,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.2.2**
 >
+> September 29, 2026
+>
 > ### Added
 >
 > * `CACHE_CONNECT_TIMEOUT_SECONDS` (default 5) and `CACHE_CONNECT_RETRIES` (default 3). The Redis client retries a failed connect with exponential backoff (0.1s base, 0.5s cap), so an instance that boots alongside several others no longer fails on a single `Timeout connecting to server` (#1234)
@@ -241,6 +301,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.2.1**
 >
+> September 22, 2026
+>
 > ### Added
 >
 > * Chat evidence conclusions carry `observer_id` and `observed_id`, matching the Conclusions response. Workspace chat reads across every peer into one evidence list, so each row now says which pair it belongs to without re-fetching it (#1193)
@@ -262,6 +324,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.2.0**
 >
+> September 15, 2026
+>
 > ### Added
 >
 > * Conclusion attribution on the public API: `source_ids` and `times_derived` on the Conclusions response (already stored on documents, previously stripped). `GET /v3/workspaces/{workspace_id}/conclusions/{conclusion_id}` returns a single conclusion with those fields. `source_ids` is filterable via JSONB containment (`{"source_ids": {"contains": "<id>"}}`); `id`, `level`, `source_ids`, and `times_derived` are explicit entries in the documents filter allowlist. The same `contains` fix applies to other JSONB columns, which previously generated invalid ILIKE-on-JSONB SQL. Message attribution (conclusion → source messages) and chain traversal are follow-ups (#952)
@@ -282,6 +346,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.1.2**
 >
+> September 9, 2026
+>
 > ### Added
 >
 > * Qdrant vector store backend (`VECTOR_STORE_TYPE=qdrant`) as an optional `qdrant` extra. Point at a server with `VECTOR_STORE_QDRANT_URL` (optional API key, gRPC, HTTPS, prefix, timeout). Same `VECTOR_STORE_MIGRATED` cutover path as the other backends (#683)
@@ -300,6 +366,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.1.1**
 >
+> September 2, 2026
+>
 > ### Changed
 >
 > * Server `requires-python` is `>=3.13`, matching the production image. Self-hosters on 3.10–3.12 need to upgrade; SDK and CLI floors are unchanged (#1090)
@@ -314,6 +382,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * The production image now ships `pyproject.toml` in the runtime stage, so the service reports its real version instead of `unknown` in OpenAPI and telemetry (#1074)
 >
 > **v3.1.0**
+>
+> August 25, 2026
 >
 > ### Added
 >
@@ -352,6 +422,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * MCP OAuth with no advertised scopes no longer defaults to read-only (which 403'd chat and search POSTs). Protected-resource metadata advertises read and write (#1004)
 >
 > **v3.0.12**
+>
+> August 10, 2026
 >
 > ### Added
 >
@@ -400,6 +472,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.11**
 >
+> June 24, 2026
+>
 > ### Added
 >
 > * `api_request_duration_seconds` Prometheus histogram tracking per-route request latency, labeled by method and endpoint (#837)
@@ -429,6 +503,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.10**
 >
+> June 15, 2026
+>
 > ### Added
 >
 > * Messages are now embedded via a background task rather than blocking API request
@@ -448,6 +524,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.9**
 >
+> June 2, 2026
+>
 > ### Changed
 >
 > * Connection acquisition is now a single attempt with no server-side retry, on a vanilla `AsyncSession`. A new `DB_CONNECT_TIMEOUT_SECONDS` (default 2s) bounds the attempt so a saturated or unreachable pooler fails fast instead of holding a client connection open to re-knock. A saturated DB now surfaces to the caller — the API returns an error and the deriver backs off and retries on a later poll — which lets the pooler drain rather than amplifying saturation.
@@ -461,6 +539,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Reverted the connection-checkout retry and `HonchoAsyncSession` custom session introduced in 3.0.8. Removed the `DB_CONNECTION_RETRY_ENABLED` / `DB_CONNECTION_RETRY_MAX_DELAY_SECONDS` / `DB_CONNECTION_RETRY_BACKOFF_INITIAL_SECONDS` / `DB_CONNECTION_RETRY_BACKOFF_MAX_SECONDS` settings, the `db_connection_acquisitions{outcome=...}` Prometheus counter, and the `db.pool.acquire` Sentry span. Alerting built on `db_connection_acquisitions` should migrate to `db_pool_connections` / `db_queries_in_flight`.
 >
 > **v3.0.8**
+>
+> June 1, 2026
 >
 > ### Added
 >
@@ -489,6 +569,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Removed a double-sleep in the deriver idle poll so the backoff cap is a true cap rather than 2× (#758)
 >
 > **v3.0.7**
+>
+> May 21, 2026
 >
 > ### Added
 >
@@ -542,6 +624,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.6**
 >
+> April 10, 2026
+>
 > ### Changed
 >
 > * Tightened transaction scopes across search, agent tools, queue manager, and webhook delivery to minimize DB connection hold time during external operations (#525)
@@ -560,11 +644,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.5**
 >
+> April 3, 2026
+>
 > ### Fixed
 >
 > * explicit rollback on all transactions to force connection closed
 >
 > **v3.0.4**
+>
+> April 2, 2026
 >
 > ### Added
 >
@@ -589,6 +677,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Dialectic agent no longer holds a DB connection during LLM calls — embeddings are pre-computed before tool execution, DB sessions isolated in `extract_preferences`, `query_documents` no longer accepts a DB session parameter (#477)
 >
 > **v3.0.3**
+>
+> February 25, 2026
 >
 > ### Added
 >
@@ -640,6 +730,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.2**
 >
+> January 27, 2026
+>
 > ### Added
 >
 > * Documentation for reasoning\_level and Claude Code plugin
@@ -656,12 +748,16 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v3.0.1**
 >
+> January 27, 2026
+>
 > ### Fixed
 >
 > * Token counting in Explicit Agent Loop
 > * Backwards compatibility of queue items
 >
 > **v3.0.0**
+>
+> January 19, 2026
 >
 > ### Added
 >
@@ -695,11 +791,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.5.1**
 >
+> December 15, 2025
+>
 > ### Fixed
 >
 > * Backwards compatibility for `message_ids` field in documents to handle legacy tuple format
 >
 > **v2.5.0**
+>
+> December 3, 2025
 >
 > ### Added
 >
@@ -722,6 +822,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.4.3**
 >
+> November 20, 2025
+>
 > ### Added
 >
 > * Redis caching to improve DB IO
@@ -736,6 +838,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.4.2**
 >
+> November 3, 2025
+>
 > ### Fixed
 >
 > * Langfuse tracing to have readable waterfalls
@@ -748,6 +852,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Statement timeout during alembic operations to 5 min
 >
 > **v2.4.1**
+>
+> October 24, 2025
 >
 > ### Added
 >
@@ -764,6 +870,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Sentry integration is centralized
 >
 > **v2.4.0**
+>
+> October 9, 2025
 >
 > ### Added
 >
@@ -794,6 +902,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.3.3**
 >
+> October 1, 2025
+>
 > ### Changed
 >
 > * Deriver Rollup Queue processes interleaved messages for more context
@@ -804,6 +914,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Sentry tracing in the deriver
 >
 > **v2.3.2**
+>
+> September 25, 2025
 >
 > ### Added
 >
@@ -826,11 +938,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.3.1**
 >
+> September 18, 2025
+>
 > ### Fixed
 >
 > * Added max message count to deriver in order to not overflow token limits
 >
 > **v2.3.0**
+>
+> August 14, 2025
 >
 > ### Added
 >
@@ -863,6 +979,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.2.0**
 >
+> August 7, 2025
+>
 > ### Added
 >
 > * Arbitrary filters now available on all search endpoints
@@ -886,12 +1004,16 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.1.2**
 >
+> July 30, 2025
+>
 > ### Fixed
 >
 > * Summarizer module to ignore empty summaries and pass appropriate one to get\_context
 > * Structured Outputs calls with OpenAI provider to pass strict=True to Pydantic Schema
 >
 > **v2.1.1**
+>
+> July 23, 2025
 >
 > ### Added
 >
@@ -915,6 +1037,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Refactor queue payloads for clarity
 >
 > **v2.1.0**
+>
+> July 17, 2025
 >
 > ### Added
 >
@@ -942,11 +1066,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.0.5**
 >
+> July 11, 2025
+>
 > ### Fixed
 >
 > * Groq API client to use the Async library
 >
 > **v2.0.4**
+>
+> July 2, 2025
 >
 > ### Fixed
 >
@@ -954,17 +1082,23 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.0.3**
 >
+> July 1, 2025
+>
 > ### Fixed
 >
 > * Bug that causes runtime error when Sentry flags are enabled
 >
 > **v2.0.2**
 >
+> June 27, 2025
+>
 > ### Fixed
 >
 > * Database initialization was misconfigured and led to provision\_db script failing: switch to consistent working configuration with transaction pooler
 >
 > **v2.0.1**
+>
+> June 26, 2025
 >
 > ### Added
 >
@@ -986,6 +1120,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Remove hardcoded responses
 >
 > **v2.0.0**
+>
+> June 24, 2025
 >
 > ### Added
 >
@@ -1031,6 +1167,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.1.0**
 >
+> May 15, 2025
+>
 > ### Added
 >
 > * Normalize resources to remove joins and increase query performance
@@ -1050,6 +1188,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Sentry Middleware to not report Honcho Exceptions
 >
 > **v1.0.0**
+>
+> April 10, 2025
 >
 > ### Added
 >
@@ -1073,7 +1213,26 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > [Python SDK](https://pypi.org/project/honcho-ai/)
 >
-> **v2.10.0 (Current)**
+> **v2.11.0 (Current)**
+>
+> December 4, 2026
+>
+> ### Added
+>
+> * Iterating a list page (`for item in page`, `async for item in page`) reads every page after the first in cursor mode when the server sends `next_cursor`: each request seeks past the last row read and runs no count, so a long walk is faster and does not skip or repeat rows when the list changes during it. Servers that predate cursor mode are still walked by page number, and `get_next_page()` stays in offset mode. Requires Honcho v3.8.0+ for cursor mode (#1619)
+> * `page.total_kind` says what `page.total` is: `"exact"`, `"estimate"` (a background count past the server's count limit), `"at_least"` or `"at_most"`. Display anything but `"exact"` as approximate. For older servers it is `"at_least"` past 100,000 and `"exact"` otherwise. `page.next_cursor` returns the cursor that reads the rest of the list (#1619)
+> * `Honcho.experimental_features()` (and `aio.experimental_features()`) lists the server's experimental features, each with its name, description and whether the server has it on. Needs no workspace. Requires a server with `GET /v3/experimental` (#1662)
+> * Ingest suggestions (experimental): `ingest_refresh_suggestions()`, `ingest_suggestions()`, `ingest_accept_suggestion()` and `ingest_dismiss_suggestion()` refresh, list, accept and dismiss the server's suggestions of which imported accounts are one person. A person on an ingest record takes `handle`, `aliases` (up to 10) and `email`, used only for suggestions. Requires Honcho v3.8.0+ (#1626)
+> * Ingest (experimental): `ingest_suggestions(kind=...)` lists one kind: `same_person`, `bot` (an account that looks like a bot its source didn't flag) or `noisy_session` (a session whose records come mostly from bots). `IngestSuggestion` gains `excluded`, `keeps` (the person accepting a same-person suggestion keeps) and `session` (`IngestSuggestionSession`), and `IngestSuggestionCounts` gains `bots` and `noisy_sessions`. Accepting a bot or noisy-session suggestion with `ingest_accept_suggestion()` stops modeling it. Sync and async (#1630)
+> * Ingest (experimental): `ingest_undo_suggestion()` takes back a link the organizer applied or a person accepted during the dry run, returning `IngestSuggestionUndone`, and `ingest_decisions(peer=...)` lists the workspace's decision log as `IngestDecision` items. `IngestLinkResponse` and `IngestUnlinkResponse` gain `moved_records` and `sessions`, `IngestSuggestion.status` can be `applied`, `OrganizerConfiguration.apply` turns the organizer's own links off, and `OrganizerConfiguration.model_enabled` its model work; `ingest_suggestions(status="applied")` lists the links the organizer made. Sync and async (#1630, #1670)
+>
+> ### Fixed
+>
+> * `filter_bot_records()` counts Slack's labeled mention, `<@U123|name>`, as a mention of the bot, as it does `<@U123>`, so a bot a person mentions that way keeps its answer (#1673)
+>
+> **v2.10.0**
+>
+> November 24, 2026
 >
 > ### Added
 >
@@ -1084,11 +1243,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.9.0**
 >
+> November 5, 2026
+>
 > ### Added
 >
 > * `honcho.dreams()` and `honcho.get_dream()` (sync and async) read Representation History: the dream runs over a workspace's representations, newest first and filterable by `observed` and `observer`, and one run's created conclusions with their sources, removed conclusions, and peer-card change. `pruned_at` marks a run that retention cut down to the created conclusions that still exist. New response types `DreamRunResponse` and `DreamRunDetailResponse`. Requires Honcho v3.6.0+ (#1542)
 >
 > **v2.8.0**
+>
+> October 29, 2026
 >
 > ### Added
 >
@@ -1107,6 +1270,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.7.0**
 >
+> October 20, 2026
+>
 > ### Added
 >
 > * `uid` on `Peer`, `Session` and the `Honcho` client (the workspace), plus on `PeerResponse`, `SessionResponse` and `WorkspaceResponse`: the immutable identifier the server assigns, next to the client-chosen `id`. Set from any API response that returns the object, and `None` before the first fetch or against servers that don't return it (#1394)
@@ -1117,11 +1282,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.6.0**
 >
+> October 7, 2026
+>
 > ### Added
 >
 > * `custom_instructions` on `WorkspaceConfiguration` and `SessionConfiguration` (the shared fallback) and on `SummaryConfiguration`, `DreamConfiguration`, and `PeerCardConfiguration`, plus a new `DialecticConfiguration` type under the `dialectic` key. Requires Honcho v3.3.0+ (#1303)
 >
 > **v2.5.1**
+>
+> September 22, 2026
 >
 > ### Added
 >
@@ -1133,6 +1302,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.5.0**
 >
+> September 15, 2026
+>
 > ### Added
 >
 > * `honcho.get_scope(id)` (sync and async) fetches an existing scope by ID and raises `NotFoundError` when it does not exist. Unlike `honcho.scope()`, it never creates the scope, so lookups cannot provision a recall boundary by accident (#1163)
@@ -1142,6 +1313,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * SDK requests send `X-Honcho-Host: honcho-python/<version> (platform)` so CloudEvents can split harness vs direct SDK vs raw REST traffic. A caller-supplied `X-Honcho-Host` still wins (#1182)
 >
 > **v2.4.0**
+>
+> August 25, 2026
 >
 > ### Added
 >
@@ -1155,12 +1328,16 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.3.0**
 >
+> August 10, 2026
+>
 > ### Added
 >
 > * `response_format` on `Peer.chat()` / `PeerAio.chat()` and `Peer.chat_stream()` / `PeerAio.chat_stream()`, for constraining a dialectic answer to a schema. Pass a Pydantic model class to get a validated instance back (parsed via `model_validate_json`), or a raw JSON Schema dict to get the JSON string as-is. Overloads type the return precisely, so a model class narrows to that model and a dict narrows to `str`. On the streaming variants, chunks stay raw text that accumulates to a JSON string — parse it after the stream completes. Requires a Honcho server with the matching API support (Honcho v3.0.12+).
 > * `response_format` field on `DialecticParams`.
 >
 > **v2.2.0**
+>
+> July 2, 2026
 >
 > ### Added
 >
@@ -1173,6 +1350,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.1.2**
 >
+> May 21, 2026
+>
 > ### Added
 >
 > * `page`, `size`, and `reverse` pagination parameters on `Honcho.workspaces()` and `HonchoAio.workspaces()`, closing the gap from 2.1.0 which added these to other list methods but not to `workspaces()`. Honoring `reverse` on the workspace/peer/session list routes also requires a Honcho server with the matching API fix; older servers silently ignore the parameter.
@@ -1184,11 +1363,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.1.1**
 >
+> April 1, 2026
+>
 > ### Fixed
 >
 > * Broadened HTTP retry logic to cover `httpx.NetworkError` and `httpx.RemoteProtocolError` in addition to `httpx.TimeoutException` and `httpx.ConnectError`, improving resilience against transient network failures
 >
 > **v2.1.0**
+>
+> March 25, 2026
 >
 > ### Added
 >
@@ -1209,11 +1392,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.0.2**
 >
+> March 10, 2026
+>
 > ### Changed
 >
 > * All input models now reject unknown fields via strict Pydantic validation (`extra="forbid"`). Previously, misspelled or extraneous fields were silently ignored. Now a `ValidationError` is raised with the unrecognized field name.
 >
 > **v2.0.1**
+>
+> February 9, 2026
 >
 > ### Added
 >
@@ -1224,6 +1411,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * `card` is now `get_card` with `card` kept for backwards compatibility and marked as deprecated
 >
 > **v2.0.0**
+>
+> January 13, 2026
 >
 > ### Added
 >
@@ -1244,6 +1433,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.6.0**
 >
+> December 3, 2025
+>
 > ### Added
 >
 > * metadata and configuration fields to Workspace, Peer, Session, and Message objects
@@ -1258,6 +1449,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.5.0**
 >
+> October 9, 2025
+>
 > ### Added
 >
 > * Delete workspace method
@@ -1268,6 +1461,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Get Context can return Peer Card & Peer Representation
 >
 > **v1.4.1**
+>
+> October 1, 2025
 >
 > ### Added
 >
@@ -1287,6 +1482,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.4.0**
 >
+> August 12, 2025
+>
 > ### Added
 >
 > * getSummaries API returning structured summaries
@@ -1299,17 +1496,23 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.2.2**
 >
+> July 21, 2025
+>
 > ### Added
 >
 > * Filter parameter to various endpoints
 >
 > **v1.2.1**
 >
+> July 17, 2025
+>
 > ### Fixed
 >
 > * Honcho util import paths
 >
 > **v1.2.0**
+>
+> July 16, 2025
 >
 > ### Added
 >
@@ -1326,6 +1529,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.1.0**
 >
+> July 8, 2025
+>
 > ### Fixed
 >
 > * Properly handle AsyncClient
@@ -1334,7 +1539,22 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > [TypeScript SDK](https://www.npmjs.com/package/@honcho-ai/sdk)
 >
-> **v2.10.0 (Current)**
+> **v2.11.0 (Current)**
+>
+> December 4, 2026
+>
+> ### Added
+>
+> * Iterating a list page (`for await (const item of page)`, `page.toArray()`) reads every page after the first in cursor mode when the server sends `next_cursor`: each request seeks past the last row read and runs no count, so a long walk is faster and does not skip or repeat rows when the list changes during it. Servers that predate cursor mode are still walked by page number, and `getNextPage()` stays in offset mode. Requires Honcho v3.8.0+ for cursor mode (#1619)
+> * `page.totalKind` says what `page.total` is: `'exact'`, `'estimate'` (a background count past the server's count limit), `'at_least'` or `'at_most'`. Display anything but `'exact'` as approximate. For older servers it is `'at_least'` past 100,000 and `'exact'` otherwise. `page.nextCursor` returns the cursor that reads the rest of the list. New types `TotalKind` and `CursorPageResponse` (#1619)
+> * `honcho.experimentalFeatures()` lists the server's experimental features, each with its name, description and whether the server has it on. Needs no workspace. Requires a server with `GET /v3/experimental` (#1662)
+> * Ingest suggestions (experimental): `ingestRefreshSuggestions()`, `ingestSuggestions()`, `ingestAcceptSuggestion()` and `ingestDismissSuggestion()` refresh, list, accept and dismiss the server's suggestions of which imported accounts are one person. A person on an ingest record takes `handle`, `aliases` (up to 10) and `email`, used only for suggestions. Requires Honcho v3.8.0+ (#1626)
+> * Ingest (experimental): `ingestSuggestions({ kind })` lists one kind: `same_person`, `bot` (an account that looks like a bot its source didn't flag) or `noisy_session` (a session whose records come mostly from bots). `IngestSuggestion` gains `excluded`, `keeps` (the person accepting a same-person suggestion keeps) and `session`, and `IngestSuggestionCounts` gains `bots` and `noisySessions`. New types `IngestSuggestionKind` and `IngestSuggestionSession`. Accepting a bot or noisy-session suggestion with `ingestAcceptSuggestion()` stops modeling it (#1630)
+> * Ingest (experimental): `ingestUndoSuggestion()` takes back a link the organizer applied or a person accepted during the dry run, and `ingestDecisions({ peer })` lists the workspace's decision log. Link and unlink results gain `movedRecords` and `sessions`, a suggestion's status can be `applied`, `organizer.apply` in the workspace configuration turns the organizer's own links off, and `organizer.modelEnabled` its model work. New types `IngestSuggestionStatus`, `IngestSuggestionUndone`, `IngestDecision` and `IngestDecisionAction` (#1630, #1670)
+>
+> **v2.10.0**
+>
+> November 24, 2026
 >
 > ### Added
 >
@@ -1344,11 +1564,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.9.0**
 >
+> November 5, 2026
+>
 > ### Added
 >
 > * `honcho.dreams()` and `honcho.getDream()` read Representation History: the dream runs over a workspace's representations, newest first and filterable by `observed` and `observer`, and one run's created conclusions with their sources, removed conclusions, and peer-card change. `pruned_at` marks a run that retention cut down to the created conclusions that still exist. New types `DreamRun` and `DreamRunDetail`. Requires Honcho v3.6.0+ (#1542)
 >
 > **v2.8.0**
+>
+> October 29, 2026
 >
 > ### Added
 >
@@ -1363,17 +1587,23 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.7.0**
 >
+> October 20, 2026
+>
 > ### Added
 >
 > * `uid` on `Peer`, `Session` and the `Honcho` client (the workspace), plus on `PeerResponse`, `SessionResponse` and `WorkspaceResponse`: the immutable identifier the server assigns, next to the client-chosen `id`. Set from any API response that returns the object, and `undefined` before the first fetch or against servers that don't return it (#1394)
 >
 > **v2.6.0**
 >
+> October 7, 2026
+>
 > ### Added
 >
 > * `customInstructions` on workspace and session configuration (the shared fallback) and on the `summary`, `dream`, and `peerCard` sections, plus a new `dialectic` section (`DialecticConfig`) with its own `customInstructions`. Requires Honcho v3.3.0+ (#1303)
 >
 > **v2.5.1**
+>
+> September 22, 2026
 >
 > ### Added
 >
@@ -1385,6 +1615,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.5.0**
 >
+> September 15, 2026
+>
 > ### Added
 >
 > * `honcho.getScope(id)` fetches an existing scope by ID and rejects with `NotFoundError` when it does not exist. Unlike `honcho.scope()`, it never creates the scope, so lookups cannot provision a recall boundary by accident (#1163)
@@ -1393,6 +1625,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * SDK requests send `X-Honcho-Host: honcho-typescript/<version> (platform)` so CloudEvents can split harness vs direct SDK vs raw REST traffic. A caller-supplied `X-Honcho-Host` still wins. `VERSION` is exported next to `API_VERSION` (#1182)
 >
 > **v2.4.0**
+>
+> August 25, 2026
 >
 > ### Added
 >
@@ -1406,11 +1640,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.3.0**
 >
+> August 10, 2026
+>
 > ### Added
 >
 > * `responseFormat` option on `peer.chat()` and `peer.chatStream()`, for constraining a dialectic answer to a schema. Pass a Zod schema to get a parsed, validated result back, or a raw JSON Schema object to get the JSON string as-is. Overloads type the return precisely, so a Zod schema narrows to its inferred type and a plain object narrows to `string`. On `chatStream()`, chunks stay raw text that accumulates to a JSON string — parse it after the stream completes. Requires a Honcho server with the matching API support (Honcho v3.0.12+).
 >
 > **v2.2.0**
+>
+> July 2, 2026
 >
 > ### Added
 >
@@ -1422,6 +1660,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Scope-managed filter keys (`observer`, `observed`, `session`) are now rejected with a clear error if passed in `filters`, instead of silently overriding the scope and returning conclusions from a different peer pair. Use `peer.conclusions` / `peer.conclusionsOf(target)` and the dedicated `session` option instead. `session_id` remains a valid filter on `query()`.
 >
 > **v2.1.2**
+>
+> May 21, 2026
 >
 > ### Added
 >
@@ -1437,11 +1677,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.1.1**
 >
+> April 1, 2026
+>
 > ### Fixed
 >
 > * Broadened fetch error retry logic to catch all `TypeError` network failures (connection resets, DNS errors, etc.) instead of only those with `'fetch'` in the message, improving resilience across runtimes (Node, Bun, browsers)
 >
 > **v2.1.0**
+>
+> March 25, 2026
 >
 > ### Added
 >
@@ -1480,6 +1724,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.0.2**
 >
+> March 10, 2026
+>
 > ### Changed
 >
 > * Client constructor now rejects unknown options via `.strict()` Zod validation. Previously, misspelled options (e.g., `baseUrl` instead of `baseURL`) were silently ignored, causing the SDK to fall back to defaults. Now a `ZodError` is thrown with the unrecognized key name.
@@ -1492,6 +1738,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v2.0.1**
 >
+> February 9, 2026
+>
 > ### Added
 >
 > * `setPeerCard` method
@@ -1501,6 +1749,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * `card` is now `getCard` with `card` kept for backwards compatibility and marked as deprecated
 >
 > **v2.0.0**
+>
+> January 13, 2026
 >
 > ### Added
 >
@@ -1525,6 +1775,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.6.0**
 >
+> December 3, 2025
+>
 > ### Added
 >
 > * metadata and configuration fields to Workspace, Peer, Session, and Message objects
@@ -1539,6 +1791,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.5.0**
 >
+> October 9, 2025
+>
 > ### Added
 >
 > * Delete workspace method
@@ -1549,6 +1803,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Get Context can return Peer Card & Peer Representation
 >
 > **v1.4.1**
+>
+> October 1, 2025
 >
 > ### Added
 >
@@ -1568,6 +1824,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.4.0**
 >
+> August 12, 2025
+>
 > ### Added
 >
 > * getSummaries API returning structured summaries
@@ -1580,6 +1838,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.2.1**
 >
+> July 21, 2025
+>
 > ### Added
 >
 > * linting via Biome
@@ -1590,6 +1850,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Order of parameters in `getSessions` endpoint
 >
 > **v1.2.0**
+>
+> July 16, 2025
 >
 > ### Added
 >
@@ -1606,6 +1868,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v1.1.0**
 >
+> July 8, 2025
+>
 > ### Fixed
 >
 > * Create default workspace on Honcho client instantiation
@@ -1615,7 +1879,40 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > [Honcho CLI](https://pypi.org/project/honcho-cli/)
 >
-> **v0.6.0 (Current)**
+> **v0.7.0 (Current)**
+>
+> December 4, 2026
+>
+> ### Added
+>
+> * Experimental, off unless `HONCHO_EXPERIMENTAL=1` is set: the `honcho ingest` commands, `peer`/`session` `exclude` and `include`, and `workspace create --auto` below. They're labeled "Experimental" in help, may change or stop working without notice, and without the variable exit 1 with an `EXPERIMENTAL` error
+> * `honcho ingest import FILE`, `honcho ingest status` and `honcho ingest derive`: import a connector's export (`records.jsonl`, one ingest record per line, or `-` for stdin) into an auto workspace, review what it became, and derive it. `import` stores records without deriving them unless `--derive now` is passed, reports created, duplicate and rejected records, and can be run again safely. `status` shows records by derivation state and the tokens waiting to be derived, and numbers the people and sessions the import created, most records first, with each person's source accounts and whether each is modeled. `derive` releases every deferred record; `--watch` follows the queue until derivation finishes. Needs a workspace or admin key and an auto workspace
+> * `honcho ingest from <source>`: runs an installed connector (registered under the `honcho.ingest_sources` entry point) and imports what it reads the way `ingest import` does, one container at a time. With no source it lists the installed ones; `honcho ingest from <source> --help` shows the source's own options. It checks the workspace is an auto workspace before reading
+> * `honcho ingest import FILE --check`: validates every line against the ingest record format and reports the invalid ones, counts by source, containers and authors, and how many bot records an import would hold back. Sends nothing and needs no workspace or credentials
+> * `honcho ingest import` holds back bot records no person interacted with: kept only when a person replied in their reply chain or @-mentioned the bot in the same conversation (`--bots interacted`, the default). `--bots all` imports every record, `--bots none` no bot records; the summary reports how many were held back
+> * `honcho peer exclude/include` and `honcho session exclude/include`: before `ingest derive`, stop deriving about an imported person (`observe_me` off) or from an imported session (reasoning off; it is still summarized). They take a number from the last `ingest status`, an ID, or a display name that matches one imported person or session; a name that matches none is an error, never a new peer or session
+> * `honcho ingest link`, `honcho ingest unlink` and `honcho ingest reset`: when one person shows up as several accounts in a dry run, `honcho ingest link 1 24 --reset` resets the import (deleting the imported sessions and waiting; people, exclusions and links stay), maps every account of the others to the first, and asks you to import again. A link never moves what was already imported. People are found before the reset, so the numbers from `ingest status` stay right. `--keep <peer-id>` keeps any peer, `unlink` takes one account back out the same way, and `reset` runs on its own
+> * `honcho workspace create NAME --auto` creates an auto workspace. An existing workspace that isn't auto can't be made auto, and the command says so
+> * `honcho doctor` shows the server's experimental features that are on, from `GET /v3/experimental`; a server without that listing fails no check
+> * A server's 405 (a feature it has off, such as an experimental one) is a `FEATURE_DISABLED` error carrying the server's message, which names the setting that turns it on, rather than a generic `API_ERROR`
+> * `honcho ingest suggestions`: refreshes and lists, numbered, the accounts across sources that look like one person, with the evidence. Each is labelled with the stage that made it and its confidence (`rules:high`, `rules:low`, and `model:high` for a pair the organizer's model groups, or `model:low` when its two accounts are in one source; `--only` filters by label). `accept` links each suggestion's accounts the way `ingest link` does, by number or by label (`accept rules:high`), with `--reset` and `--keep`, and `dismiss` keeps them apart for good. The table shows the person accepting keeps (`keeps`), and with `--status all`, each suggestion's status (#1630, #1670)
+> * `honcho ingest suggestions` also lists accounts that look like bots their source didn't flag and sessions whose records come mostly from bots, with a `kind` column, and `--kind` lists one kind. Accepting one by number stops modeling it, as `peer exclude` or `session exclude` does, with no reset. A label such as `rules:high` accepts same-person suggestions only unless `--kind` says otherwise. `honcho ingest status` shows the open suggestions by kind (#1630)
+> * `honcho ingest import` takes edits and deletes during the dry run (before the workspace first derives): a record sent again with a later `revised_at` replaces it, a line `{"op": "delete", ...}` removes it for good, and the summary counts updated and deleted records; `--check` validates deletes too. `--derive auto` stores records for later during the dry run and derives them as they arrive after it. `honcho ingest status` lists the sources connectors follow, with each one's last sync, newest record and last error (#1630)
+> * `honcho ingest from <source> --follow`: for a source that can (`discord`, `github`), catches up from the position it saved in Honcho, then follows the source live until stopped with Ctrl-C or SIGTERM, when it sends what's pending and saves its position. Records are sent with `--derive auto` unless `--derive` says otherwise. A bot record waits up to `--bot-window` minutes (60) for a person to reply to or mention the bot. A second runner on the same source, or a reset that forgot its position, stops it with a `SYNC_CONFLICT` error. Discord follows new messages, edits and deletes over the live connection; GitHub polls every `--interval` seconds (300) (#1630)
+> * `honcho ingest suggestions undo N` takes back a link the organizer applied or one you accepted, during the dry run, with its records. `honcho ingest decisions` lists who decided who is who and why, newest first, with `--person` for one person. `honcho ingest suggestions --status applied` lists the links the organizer made, and the open list points to them (#1630)
+>
+> ### Changed
+>
+> * Requires `honcho-ai` 2.11.0 or later
+> * `honcho ingest link`, `unlink` and `suggestions accept` move the stored records at once during the dry run and say how many moved; `--reset` is needed only after the dry run (#1630)
+>
+> ### Fixed
+>
+> * `uvx honcho-cli <command>` runs the CLI. The package now also installs a `honcho-cli` executable alongside `honcho`; before, uvx stopped with "An executable named `honcho-cli` is not provided", so the documented `uvx honcho-cli` and a one-line `uvx honcho-cli install` both failed
+>
+> **v0.6.0**
+>
+> November 10, 2026
 >
 > ### Added
 >
@@ -1626,6 +1923,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * `honcho --version`, the update check and the `X-Honcho-Host` header report the installed version. `__version__` was a hardcoded string that the 0.5.0 release did not bump, so a 0.5.0 install reported itself as 0.4.0, and the update check told 0.5.0 users that 0.5.0 was available. The version is now read from the installed package metadata (#1571)
 >
 > **v0.5.0**
+>
+> November 5, 2026
 >
 > ### Added
 >
@@ -1641,6 +1940,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v0.4.0**
 >
+> October 29, 2026
+>
 > ### Added
 >
 > * `source_message_ids` on conclusion output: the messages an explicit conclusion cites as evidence (Honcho v3.5.0+; a count in table mode, the full list in JSON). `conclusion list --cites <message_id>` narrows to the conclusions that cite a message. Null in JSON on servers or SDKs that predate the field (#935)
@@ -1650,6 +1951,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * Requires `honcho-ai` 2.8.0 or newer, the first Python SDK that carries `source_message_ids`
 >
 > **v0.3.0**
+>
+> October 23, 2026
 >
 > ### Added
 >
@@ -1662,11 +1965,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v0.2.1**
 >
+> October 20, 2026
+>
 > ### Fixed
 >
 > * `honcho session summaries`, `honcho session inspect`, `honcho session context` and `honcho workspace queue-status` emit nested SDK objects (summaries, context messages, per-session queue status) as JSON objects instead of Python repr strings like `"content='...' message_id='...'"` (#1324)
 >
 > **v0.2.0**
+>
+> September 21, 2026
 >
 > ### Added
 >
@@ -1683,6 +1990,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v0.1.5**
 >
+> September 9, 2026
+>
 > ### Added
 >
 > * `honcho scope` command group: `list`, `create`, `inspect`, `sessions`, `add-sessions`, `remove-session`, `status` (Honcho v3.1.0+) (#1162)
@@ -1690,6 +1999,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * `--scope` on `honcho workspace chat` and `honcho peer chat`, and `--sessions` on `honcho peer chat`, to confine recall (Honcho v3.1.0+) (#1151)
 >
 > **v0.1.4**
+>
+> August 26, 2026
 >
 > ### Added
 >
@@ -1702,6 +2013,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v0.1.3**
 >
+> August 25, 2026
+>
 > ### Added
 >
 > * `honcho start`, `honcho stop`, and `honcho status` — run a personal Honcho stack in Docker (API, deriver, Postgres, Redis). Profiles live under `~/.honcho/profiles/`. First start pins `ghcr.io/plastic-labs/honcho:latest` by digest and copies the image `config.toml`. Optional `--setup basic` / `--setup advanced` wizard writes LLM overrides to `.env` (#1029)
@@ -1712,6 +2025,8 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 > * `honcho message list --last N` no longer stops at the first page of 50 — it walks pages to fill the requested window (#1006)
 >
 > **v0.1.2**
+>
+> July 20, 2026
 >
 > ### Added
 >
@@ -1724,11 +2039,15 @@ Welcome to the Honcho changelog! This section documents all notable changes to t
 >
 > **v0.1.1**
 >
+> June 15, 2026
+>
 > ### Fixed
 >
 > * Declare `click` as an explicit dependency. The CLI imported `click` directly but relied on it being pulled in transitively, so installs without it on the path could fail at runtime (#787)
 >
 > **v0.1.0**
+>
+> April 20, 2026
 >
 > ### Added
 >

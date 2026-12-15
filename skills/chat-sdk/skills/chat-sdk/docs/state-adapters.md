@@ -4,7 +4,7 @@
 title: State Adapters
 description: State adapters store thread subscriptions, distributed locks, and cached data for your bot.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: overview
 prerequisites:
   - /docs/getting-started

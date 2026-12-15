@@ -14,7 +14,7 @@ Manage team members
 - They’ll need to sign in again on all their devices once recovery is complete.
 - Their two-factor authentication will be reset.
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_59deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_59deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 - <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">Sign up for 1Password</a>.
 - <a href="/cli/get-started#step-1-install-1password-cli" class="link">Install 1Password CLI</a> version `2.32.0` or later.
@@ -24,7 +24,7 @@ Manage team members
 - You belong to a <a href="https://support.1password.com/custom-groups/" class="link" target="_blank" rel="noreferrer">custom group</a> that has the “Recover Accounts” permission.
 - You’re a <a href="https://support.1password.com/family-organizer/" class="link" target="_blank" rel="noreferrer">family organizer</a>.
 
-## <a href="#begin-recovery" class="anchor-link" aria-label="Navigate to header: Begin recovery"></a><span id="_R_d9deehkd74t9_" class="cursor-pointer">Begin recovery</span>
+## <a href="#begin-recovery" class="anchor-link" aria-label="Navigate to header: Begin recovery"></a><span id="_R_d9deehld74t9_" class="cursor-pointer">Begin recovery</span>
 
 
 ``` shiki
@@ -37,10 +37,10 @@ op user recovery begin ZMAE4RTRONHN7LGELNYYO373KM WHPOFIMMYFFITBVTOTZUR3R324 FGH
 ```
 
 
-## <a href="#complete-recovery" class="anchor-link" aria-label="Navigate to header: Complete recovery"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Complete recovery</span>
+## <a href="#complete-recovery" class="anchor-link" aria-label="Navigate to header: Complete recovery"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Complete recovery</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_v9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_v9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/provision-users" class="link">Add and remove team members</a>
 - <a href="/cli/grant-revoke-vault-permissions" class="link">Grant and revoke vault permissions</a>

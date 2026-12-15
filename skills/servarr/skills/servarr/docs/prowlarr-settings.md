@@ -249,7 +249,7 @@ Click on `Settings` =\> `General`.
 - BaseUrl - Enter a URL base here if you are using a reverse proxy. (restart required) (default: blank)
 - Allowed Hosts - Comma-separated list of the hostnames and IP addresses Prowlarr will accept requests for. Use `*.` as a wildcard for subdomains (for example `*.example.com`, or `*.internal` for Docker containers named with a `.internal` suffix such as `prowlarr.internal`). Required if Authentication Required is not set to `Enabled`, where a blank value is rejected on save; a blank value is accepted only when Authentication Required is `Enabled`. (default: blank)
 - (Advanced Option) Instance Name - Name to use for Browser Tab and SysLog (if enabled) (restart required) (default: Prowlarr)
-- (Advanced Option) Application URL - The external URL used to access Prowlarr, including http(s)<img src="/_assets/svg/twemoji/1f615.svg" class="emoji" draggable="false" alt="😕" />/, port, and URL base. Leave blank if not needed.
+- (Advanced Option) Application URL - The external URL used to access Prowlarr, including `http(s)://`, port, and URL base. Leave blank if not needed.
 - (Advanced Option) Use SSL - Check this box if you use an https address to connect to Prowlarr. If you are using `localhost` or an IP address, this should almost NEVER be checked. (default: false)
 - Launch Browser (Windows Only) - Check this box if you want a browser window to be launched when Prowlarr starts. (default: yes)
 
@@ -259,7 +259,7 @@ Click on `Settings` =\> `General`.
 
 - Authentication - How would you like to authenticate to access your Prowlarr instance
   - None - You have no authentication to access your Prowlarr. Typically if you're the only user of your network, do not have anybody on your network that would care to access your Prowlarr or your Prowlarr is not exposed to the web
-  - Basic (Browser pop-up) - Removed in Prowlarr v2.0.0; an existing `Basic` value in the config is converted to `Forms` on load. Previously a browser username/password pop-up.
+  - Basic (Browser pop-up) - Removed in Prowlarr v2.0.0. From v2.0.1, an existing `Basic` value in the config is converted to `Forms` on load. Previously a browser username/password pop-up.
   - Forms (Login Page) - This option will have a familiar looking login screen much like other websites have to allow you to log onto your Prowlarr
   - External - External authentication is handled by a reverse proxy. Prowlarr will trust authentication headers passed by the proxy.
 - Authentication Required - Controls which requests require authentication

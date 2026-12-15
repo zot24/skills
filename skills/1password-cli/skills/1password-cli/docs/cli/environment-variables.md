@@ -19,6 +19,7 @@ Concepts
 | `OP_DEBUG` | Toggles debug mode on or off. Options: `true`, `false`. Default: `false`. |
 | `OP_FORMAT` | Sets the output format for 1Password CLI commands. Options: `human-readable`, `json`. Default: `human-readable`. |
 | `OP_INCLUDE_ARCHIVE` | Allows items in the archive to be retrieved with <a href="/cli/reference/management-commands/item#item-get" class="link"><code>op item get</code></a> and <a href="/cli/reference/management-commands/document#document-get" class="link"><code>op document get</code></a> commands. Options: `true`, `false`. Default: `false`. |
+| `OP_INJECT_NO_WARNING` | Turns off the warning that <a href="/cli/reference/commands/inject" class="link"><code>op inject</code></a> prints when a secret value could change the structure of the output file. The `--no-warning` flag does the same. Options: `true`, `false`. Default: `false`. |
 | `OP_ISO_TIMESTAMPS` | Toggles the option to format timestamps according to ISO 8601 and RFC 3339 standards on or off. Options: `true`, `false`. Default: `false`. |
 | `OP_RUN_NO_MASKING` | Toggles masking off for the output of <a href="/cli/reference/commands/run" class="link"><code>op run</code></a>. |
 | `OP_SESSION` | Stores a session token when you <a href="/cli/sign-in-manually" class="link">sign in to 1Password CLI manually</a>. |

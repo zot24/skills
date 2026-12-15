@@ -19,7 +19,7 @@ Recursively crawl a website and get content from every page
 ## Try it in the Playground
 
 
-## <a href="#installation" class="anchor-link" aria-label="Navigate to header: Installation"></a><span id="_R_99crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Installation</span>
+## <a href="#installation" class="anchor-link" aria-label="Navigate to header: Installation"></a><span id="_R_b9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Installation</span>
 
 
 Python
@@ -64,7 +64,7 @@ firecrawl login
 ```
 
 
-## <a href="#basic-usage" class="anchor-link" aria-label="Navigate to header: Basic usage"></a><span id="_R_d9crmhkd74t9_" class="cursor-pointer">Basic usage</span>
+## <a href="#basic-usage" class="anchor-link" aria-label="Navigate to header: Basic usage"></a><span id="_R_f9crmhld74t9_" class="cursor-pointer">Basic usage</span>
 
 
 Python
@@ -119,7 +119,7 @@ firecrawl crawl https://firecrawl.dev --wait --progress --limit 100
 ```
 
 
-### <a href="#scrape-options" class="anchor-link" aria-label="Navigate to header: Scrape options"></a><span id="_R_l9crmhkd74t9_" class="cursor-pointer">Scrape options</span>
+### <a href="#scrape-options" class="anchor-link" aria-label="Navigate to header: Scrape options"></a><span id="_R_n9crmhld74t9_" class="cursor-pointer">Scrape options</span>
 
 
 Python
@@ -173,7 +173,7 @@ const crawlResponse = await firecrawl.crawl('https://example.com', {
 ```
 
 
-## <a href="#checking-crawl-status" class="anchor-link" aria-label="Navigate to header: Checking crawl status"></a><span id="_R_r9crmhkd74t9_" class="cursor-pointer">Checking crawl status</span>
+## <a href="#checking-crawl-status" class="anchor-link" aria-label="Navigate to header: Checking crawl status"></a><span id="_R_t9crmhld74t9_" class="cursor-pointer">Checking crawl status</span>
 
 
 Python
@@ -213,7 +213,7 @@ firecrawl crawl <job-id>
 ```
 
 
-### <a href="#response-handling" class="anchor-link" aria-label="Navigate to header: Response handling"></a><span id="_R_159crmhkd74t9_" class="cursor-pointer">Response handling</span>
+### <a href="#response-handling" class="anchor-link" aria-label="Navigate to header: Response handling"></a><span id="_R_179crmhld74t9_" class="cursor-pointer">Response handling</span>
 
 
 Scraping
@@ -276,10 +276,10 @@ Completed
 ```
 
 
-## <a href="#sdk-methods" class="anchor-link" aria-label="Navigate to header: SDK methods"></a><span id="_R_1d9crmhkd74t9_" class="cursor-pointer">SDK methods</span>
+## <a href="#sdk-methods" class="anchor-link" aria-label="Navigate to header: SDK methods"></a><span id="_R_1f9crmhld74t9_" class="cursor-pointer">SDK methods</span>
 
 
-### <a href="#crawl-and-wait" class="anchor-link" aria-label="Navigate to header: Crawl and wait"></a><span id="_R_1h9crmhkd74t9_" class="cursor-pointer">Crawl and wait</span>
+### <a href="#crawl-and-wait" class="anchor-link" aria-label="Navigate to header: Crawl and wait"></a><span id="_R_1j9crmhld74t9_" class="cursor-pointer">Crawl and wait</span>
 
 
 Python
@@ -372,7 +372,7 @@ data=[
 ```
 
 
-### <a href="#start-and-check-later" class="anchor-link" aria-label="Navigate to header: Start and check later"></a><span id="_R_1r9crmhkd74t9_" class="cursor-pointer">Start and check later</span>
+### <a href="#start-and-check-later" class="anchor-link" aria-label="Navigate to header: Start and check later"></a><span id="_R_1t9crmhld74t9_" class="cursor-pointer">Start and check later</span>
 
 
 Python
@@ -444,7 +444,7 @@ firecrawl crawl <job-id>
 ```
 
 
-## <a href="#real-time-results-with-websocket" class="anchor-link" aria-label="Navigate to header: Real-time results with WebSocket"></a><span id="_R_259crmhkd74t9_" class="cursor-pointer">Real-time results with WebSocket</span>
+## <a href="#real-time-results-with-websocket" class="anchor-link" aria-label="Navigate to header: Real-time results with WebSocket"></a><span id="_R_279crmhld74t9_" class="cursor-pointer">Real-time results with WebSocket</span>
 
 
 Python
@@ -508,7 +508,7 @@ await watcher.start();
 ```
 
 
-## <a href="#webhooks" class="anchor-link" aria-label="Navigate to header: Webhooks"></a><span id="_R_2b9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Webhooks</span>
+## <a href="#webhooks" class="anchor-link" aria-label="Navigate to header: Webhooks"></a><span id="_R_2d9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Webhooks</span>
 
 
 ``` shiki
@@ -529,7 +529,7 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 ```
 
 
-### <a href="#event-types" class="anchor-link" aria-label="Navigate to header: Event types"></a><span id="_R_2h9crmhkd74t9_" class="cursor-pointer">Event types</span>
+### <a href="#event-types" class="anchor-link" aria-label="Navigate to header: Event types"></a><span id="_R_2j9crmhld74t9_" class="cursor-pointer">Event types</span>
 
 
 | Event | Description |
@@ -539,7 +539,7 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 | `crawl.completed` | Fires when the crawl finishes |
 
 
-### <a href="#payload" class="anchor-link" aria-label="Navigate to header: Payload"></a><span id="_R_2l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Payload</span>
+### <a href="#payload" class="anchor-link" aria-label="Navigate to header: Payload"></a><span id="_R_2n9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Payload</span>
 
 
 ``` shiki
@@ -554,7 +554,7 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 ```
 
 
-### <a href="#verifying-webhook-signatures" class="anchor-link" aria-label="Navigate to header: Verifying webhook signatures"></a><span id="_R_2p9crmhkd74t9_" class="cursor-pointer">Verifying webhook signatures</span>
+### <a href="#verifying-webhook-signatures" class="anchor-link" aria-label="Navigate to header: Verifying webhook signatures"></a><span id="_R_2r9crmhld74t9_" class="cursor-pointer">Verifying webhook signatures</span>
 
 
 1.  Get your webhook secret from the <a href="https://www.firecrawl.dev/app/settings?tab=advanced" class="link" target="_blank" rel="noreferrer">Advanced tab</a> of your account settings
@@ -563,10 +563,10 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 4.  Compare with the signature header using a timing-safe function
 
 
-## <a href="#execution-and-result-accounting" class="anchor-link" aria-label="Navigate to header: Execution and result accounting"></a><span id="_R_339crmhkd74t9_" class="cursor-pointer">Execution and result accounting</span>
+## <a href="#execution-and-result-accounting" class="anchor-link" aria-label="Navigate to header: Execution and result accounting"></a><span id="_R_359crmhld74t9_" class="cursor-pointer">Execution and result accounting</span>
 
 
-### <a href="#reading-the-status-counters" class="anchor-link" aria-label="Navigate to header: Reading the status counters"></a><span id="_R_379crmhkd74t9_" class="cursor-pointer">Reading the status counters</span>
+### <a href="#reading-the-status-counters" class="anchor-link" aria-label="Navigate to header: Reading the status counters"></a><span id="_R_399crmhld74t9_" class="cursor-pointer">Reading the status counters</span>
 
 
 | Field | Meaning |
@@ -580,7 +580,7 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 | `next` | URL for the next 10MB page of results. Also emitted whenever `status` is not `completed` — see <a href="#paging-through-results" class="link">Paging through results</a>. |
 
 
-### <a href="#paging-through-results" class="anchor-link" aria-label="Navigate to header: Paging through results"></a><span id="_R_3h9crmhkd74t9_" class="cursor-pointer">Paging through results</span>
+### <a href="#paging-through-results" class="anchor-link" aria-label="Navigate to header: Paging through results"></a><span id="_R_3j9crmhld74t9_" class="cursor-pointer">Paging through results</span>
 
 
 1.  Poll `GET /v2/crawl/{id}` until `status` is one of `completed`, `failed`, or `cancelled`.
@@ -588,14 +588,14 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 3.  Stop when `next` is absent, or when a page returns no new documents.
 
 
-### <a href="#failed-and-blocked-pages" class="anchor-link" aria-label="Navigate to header: Failed and blocked pages"></a><span id="_R_3t9crmhkd74t9_" class="cursor-pointer">Failed and blocked pages</span>
+### <a href="#failed-and-blocked-pages" class="anchor-link" aria-label="Navigate to header: Failed and blocked pages"></a><span id="_R_3v9crmhld74t9_" class="cursor-pointer">Failed and blocked pages</span>
 
 
 - `errors` — errored scrape jobs, each with `id`, `url`, `error` (the error message), and a `timestamp` of the failure. These are pages Firecrawl itself failed to scrape: network errors, timeouts, and similar. Links to an external site’s homepage that were intentionally skipped are reported here with an error code of `EXTERNAL_LINK`.
 - `robotsBlocked` — URLs that were attempted but blocked by the site’s robots.txt.
 
 
-### <a href="#what-the-crawler-is-scoped-to-reach" class="anchor-link" aria-label="Navigate to header: What the crawler is scoped to reach"></a><span id="_R_479crmhkd74t9_" class="cursor-pointer">What the crawler is scoped to reach</span>
+### <a href="#what-the-crawler-is-scoped-to-reach" class="anchor-link" aria-label="Navigate to header: What the crawler is scoped to reach"></a><span id="_R_499crmhld74t9_" class="cursor-pointer">What the crawler is scoped to reach</span>
 
 
 - **Children only by default.** Crawl ignores sublinks that are not children of the URL you provide. Use `crawlEntireDomain` for sibling and parent paths, `allowSubdomains` for subdomains, and `allowExternalLinks` to follow links off the domain.
@@ -608,16 +608,16 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 - **robots.txt is respected** unless `ignoreRobotsTxt` is enabled (Enterprise only).
 
 
-### <a href="#when-results-vary-between-runs" class="anchor-link" aria-label="Navigate to header: When results vary between runs"></a><span id="_R_4f9crmhkd74t9_" class="cursor-pointer">When results vary between runs</span>
+### <a href="#when-results-vary-between-runs" class="anchor-link" aria-label="Navigate to header: When results vary between runs"></a><span id="_R_4h9crmhld74t9_" class="cursor-pointer">When results vary between runs</span>
 
 
 - Set `maxConcurrency` to `1`. As the <a href="#configuration-reference" class="link">configuration reference</a> states, `maxConcurrency` is the “maximum concurrent scrapes” — it caps how many requests are in flight at once. That reduces timing-dependent interleaving, but it does not remove run-to-run variation: sitemap discovery is enqueued outside the cap, nested sitemaps are fetched as independent jobs, and the returned `data` array is ordered by finish time rather than discovery order. Setting `delay` also forces concurrency to 1.
 - Use `sitemap: "only"` if the site has a comprehensive sitemap, so the URL set comes from the sitemap rather than from link discovery.
 
-### <a href="#knowing-when-a-crawl-is-done" class="anchor-link" aria-label="Navigate to header: Knowing when a crawl is done"></a><span id="_R_4n9crmhkd74t9_" class="cursor-pointer">Knowing when a crawl is done</span>
+### <a href="#knowing-when-a-crawl-is-done" class="anchor-link" aria-label="Navigate to header: Knowing when a crawl is done"></a><span id="_R_4p9crmhld74t9_" class="cursor-pointer">Knowing when a crawl is done</span>
 
 
-## <a href="#configuration-reference" class="anchor-link" aria-label="Navigate to header: Configuration reference"></a><span id="_R_4r9crmhkd74t9_" class="cursor-pointer">Configuration reference</span>
+## <a href="#configuration-reference" class="anchor-link" aria-label="Navigate to header: Configuration reference"></a><span id="_R_4t9crmhld74t9_" class="cursor-pointer">Configuration reference</span>
 
 
 | Parameter | Type | Default | Description |
@@ -639,10 +639,10 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 | `maxConcurrency` | `integer` | (none) | Maximum concurrent scrapes. Defaults to your team’s concurrency limit. |
 | `scrapeOptions` | `object` | (none) | Options applied to every scraped page (formats, proxy, caching, actions, etc.) |
 | `webhook` | `object` | (none) | Webhook configuration for real-time notifications |
-| `prompt` | `string` | (none) | Natural language prompt to generate crawl options. Explicitly set parameters override generated equivalents. |
+| `prompt` | `string` | (none) | Natural language prompt to generate crawl options. Explicitly set parameters override generated equivalents. When set, the crawl response includes `promptGeneratedOptions` and `finalCrawlerOptions` (`prompt_generated_options` and `final_crawler_options` in the Python SDK). |
 
 
-## <a href="#important-details" class="anchor-link" aria-label="Navigate to header: Important details"></a><span id="_R_519crmhkd74t9_" class="cursor-pointer">Important details</span>
+## <a href="#important-details" class="anchor-link" aria-label="Navigate to header: Important details"></a><span id="_R_539crmhld74t9_" class="cursor-pointer">Important details</span>
 
 
 - **Sitemap discovery**: By default, the crawler includes the website’s sitemap to discover URLs (`sitemap: "include"`). If you set `sitemap: "skip"`, only pages reachable through HTML links from the root URL are found. Assets like PDFs or deeply nested pages listed in the sitemap but not directly linked from HTML will be missed. For maximum coverage, keep the default setting.

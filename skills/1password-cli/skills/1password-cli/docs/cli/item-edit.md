@@ -8,14 +8,14 @@ Manage items
 # Edit items
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_79deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_79deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">Sign up for 1Password</a>
 - <a href="/cli/get-started#step-1-install-1password-cli" class="link">Install 1Password CLI</a>
 
 
-## <a href="#edit-an-item’s-basic-information" class="anchor-link" aria-label="Navigate to header: Edit an item’s basic information"></a><span id="_R_f9deehkd74t9_" class="cursor-pointer">Edit an item’s basic information</span>
+## <a href="#edit-an-item’s-basic-information" class="anchor-link" aria-label="Navigate to header: Edit an item’s basic information"></a><span id="_R_f9deehld74t9_" class="cursor-pointer">Edit an item’s basic information</span>
 
 
 - <div id="bash%2C-zsh%2C-sh%2C-fish">
@@ -94,7 +94,7 @@ op item edit "Edited Netflix" `
 ```
 
 
-## <a href="#edit-built-in-and-custom-fields" class="anchor-link" aria-label="Navigate to header: Edit built-in and custom fields"></a><span id="_R_t9deehkd74t9_" class="cursor-pointer">Edit built-in and custom fields</span>
+## <a href="#edit-built-in-and-custom-fields" class="anchor-link" aria-label="Navigate to header: Edit built-in and custom fields"></a><span id="_R_t9deehld74t9_" class="cursor-pointer">Edit built-in and custom fields</span>
 
 
 ``` shiki
@@ -141,7 +141,7 @@ op item edit "HBO Max" `
 ```
 
 
-### <a href="#delete-a-custom-field" class="anchor-link" aria-label="Navigate to header: Delete a custom field"></a><span id="_R_1b9deehkd74t9_" class="cursor-pointer">Delete a custom field</span>
+### <a href="#delete-a-custom-field" class="anchor-link" aria-label="Navigate to header: Delete a custom field"></a><span id="_R_1b9deehld74t9_" class="cursor-pointer">Delete a custom field</span>
 
 
 - <div id="bash%2C-zsh%2C-sh%2C-fish-4">
@@ -177,7 +177,7 @@ op item edit "HBO Max" `
 ```
 
 
-## <a href="#edit-an-item-using-a-json-template" class="anchor-link" aria-label="Navigate to header: Edit an item using a JSON template"></a><span id="_R_1j9deehkd74t9_" class="cursor-pointer">Edit an item using a JSON template</span>
+## <a href="#edit-an-item-using-a-json-template" class="anchor-link" aria-label="Navigate to header: Edit an item using a JSON template"></a><span id="_R_1j9deehld74t9_" class="cursor-pointer">Edit an item using a JSON template</span>
 
 
 1.  <span data-as="p">Get the JSON output for the item you want to edit and save it to a file.</span>
@@ -185,17 +185,17 @@ op item edit "HBO Max" `
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fao9p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fao9p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fio9p9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fio9p9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqo9p9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqo9p9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -203,7 +203,7 @@ op item edit "HBO Max" `
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_co9p9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_co9p9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -234,17 +234,17 @@ op item edit "HBO Max" `
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faopp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faopp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fiopp9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fiopp9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqopp9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqopp9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -252,7 +252,7 @@ op item edit "HBO Max" `
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_copp9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_copp9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -283,7 +283,7 @@ op item edit "HBO Max" `
 ```
 
 
-## <a href="#next-steps" class="anchor-link" aria-label="Navigate to header: Next steps"></a><span id="_R_219deehkd74t9_" class="cursor-pointer">Next steps</span>
+## <a href="#next-steps" class="anchor-link" aria-label="Navigate to header: Next steps"></a><span id="_R_219deehld74t9_" class="cursor-pointer">Next steps</span>
 
 
 ``` shiki
@@ -291,7 +291,7 @@ op vault delete "Tutorial"
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_279deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_279deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/reference/management-commands/item" class="link"><code>op item</code> reference documentation</a>
 - <a href="/cli/item-fields" class="link">Built-in and custom item fields</a>

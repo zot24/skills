@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/examples.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -14,7 +22,7 @@
 >
 > ![Open Lovable](https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExODAwZGJzcDVmZGYxc3MyNDUycTliYnAwem1qbzhtNHh0c2JrNDdmZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/LMYzMkNmOecj3yFw81/giphy.gif)
 >
-> **Use Case**: Build a RAG-powered chatbot with live web data
+> **Use Case**: Clone and recreate any website as a modern React app with AI
 >
 > * [GitHub Repo](https://github.com/firecrawl/open-lovable)
 

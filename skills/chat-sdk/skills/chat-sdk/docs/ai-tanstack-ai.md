@@ -4,7 +4,7 @@
 title: TanStack AI
 description: "Feed thread history into TanStack AI's chat(), give it Chat SDK tools, and serve a TanStack AI browser chat from the same bot."
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/usage
@@ -68,7 +68,7 @@ async function recentMessages(thread: Thread, limit = 20) {
 
 bot.onNewMention(async (thread) => {
   const stream = chat({
-    adapter: vercelGatewayText("anthropic/claude-opus-5"),
+    adapter: vercelGatewayText("openai/gpt-6.3-astra"),
     systemPrompts: ["You are a helpful assistant in a team chat workspace."],
     messages: await toTanStackMessages(await recentMessages(thread)),
   });
@@ -115,7 +115,7 @@ import { createTanStackTools, toTanStackMessages } from "chat/ai/tanstack";
 
 bot.onNewMention(async (thread) => {
   const stream = chat({
-    adapter: vercelGatewayText("anthropic/claude-opus-5"),
+    adapter: vercelGatewayText("openai/gpt-6.3-astra"),
     systemPrompts: ["You operate inside a chat workspace via Chat SDK tools."],
     messages: await toTanStackMessages(await recentMessages(thread)),
     tools: createTanStackTools({
@@ -205,7 +205,7 @@ Web messages are routed as direct messages, so handle them in `onDirectMessage`.
 ```typescript title="lib/bot.ts" lineNumbers
 async function respond(thread: Thread) {
   const stream = chat({
-    adapter: vercelGatewayText("anthropic/claude-opus-5"),
+    adapter: vercelGatewayText("openai/gpt-6.3-astra"),
     systemPrompts: ["You are a helpful assistant."],
     messages: await toTanStackMessages(await recentMessages(thread)),
   });

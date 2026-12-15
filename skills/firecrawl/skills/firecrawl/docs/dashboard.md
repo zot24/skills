@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/dashboard.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -14,8 +22,10 @@ The [Firecrawl dashboard](https://www.firecrawl.dev/app) is where you manage you
 
 The playground lets you try Firecrawl endpoints directly in the browser before integrating them into your code.
 
-* **[Scrape](https://www.firecrawl.dev/app/playground?endpoint=scrape)**: Extract content from a single page.
 * **[Search](https://www.firecrawl.dev/app/playground?endpoint=search)**: Search the web and get scraped results.
+* **[Scrape](https://www.firecrawl.dev/app/playground?endpoint=scrape)**: Extract content from a single page.
+* **[Interact](https://www.firecrawl.dev/app/playground?endpoint=interact)**: Control a live browser session to click, fill forms, and extract dynamic content.
+* **[Parse](https://www.firecrawl.dev/app/playground?endpoint=parse)**: Upload and parse documents (PDF, DOCX, XLSX, PPTX, and more) into Markdown or structured data.
 * **[Crawl](https://www.firecrawl.dev/app/playground?endpoint=crawl)**: Crawl an entire website and extract content from every page.
 * **[Map](https://www.firecrawl.dev/app/playground?endpoint=map)**: Discover all URLs on a website.
 
@@ -26,6 +36,10 @@ The playground lets you try Firecrawl endpoints directly in the browser before i
 ## Agent
 
 The [Agent](https://www.firecrawl.dev/app/agent) is an AI-powered research tool that can autonomously browse the web, follow links, and extract structured data based on a prompt.
+
+## Alexandria
+
+[Firecrawl Alexandria](https://www.firecrawl.dev/app/alexandria) lists every data provider and tool your agents can call, with each tool's inputs and price. See [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) to find and run tools from code.
 
 ## Activity Logs
 
@@ -43,11 +57,14 @@ From the [API Keys](https://www.firecrawl.dev/app/api-keys) page you can create,
 
 ## Settings
 
-The [Settings](https://www.firecrawl.dev/app/settings) page has three tabs:
+The [Settings](https://www.firecrawl.dev/app/settings) page organizes account and team configuration into tabs:
 
+* **Account**: Manage your personal profile and account preferences.
 * **Team**: Invite members, assign roles, and manage your team. See [Team management & roles](#team-management--roles) below.
-* **Billing**: View your current plan and invoices, set your monthly pay-as-you-go limit, and apply coupons. See also [Billing](https://docs.firecrawl.dev/billing.md).
-* **Advanced**: Webhook signing secret and team deletion.
+* **Billing**: View your current plan and invoices, set your monthly pay-as-you-go limit, and apply coupons (visible to admins). See also [Billing](https://docs.firecrawl.dev/billing.md).
+* **Data Sources**: Review and accept the terms of [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data providers, and choose which third-party data providers your team uses. Accepting terms needs an org admin.
+* **Web Notifications**: Configure notification preferences.
+* **Advanced**: View or regenerate your webhook signing secret.
 
 ***
 
@@ -66,7 +83,8 @@ Every team member is assigned one of two roles: **Admin** or **Member**. You cho
 | **Team management** | | |
 | View the team member list | ✓ | ✓ |
 | Leave the team | ✓ | ✓ |
-| Invite new team members | ✓ | ✗ |
+| Invite new team members (Member role) | ✓ | ✓ |
+| Invite new admins | ✓ | ✗ |
 | Remove team members | ✓ | ✗ |
 | Change a member's role | ✓ | ✗ |
 | Revoke pending invitations | ✓ | ✗ |
@@ -78,9 +96,8 @@ Every team member is assigned one of two roles: **Admin** or **Member**. You cho
 | **Settings** | | |
 | View the webhook signing secret | ✓ | ✓ |
 | Regenerate the webhook signing secret | ✓ | ✗ |
-| Delete the team | ✓ | ✗ |
 
-In short, **Admins** have full control over team management, billing, and settings, while **Members** can use the team's resources and view usage on the Usage page but cannot access the Billing tab or modify the team.
+In short, **Admins** have full control over team management, billing, and settings, while **Members** can use the team's resources, invite new members, and view usage on the Usage page, but cannot access the Billing tab, invite admins, or change team settings.
 
 
 This documentation is built and hosted on [Mintlify](https://mintlify.com), a developer documentation platform.

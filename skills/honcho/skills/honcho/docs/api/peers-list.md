@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/peers/get-peers.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -9,7 +17,8 @@
 > Get all Peers for a Workspace, paginated with optional filters.
 
 Scope peers are excluded by default; set `kind` to "scope" for scope peers
-only, or "all" for everything.
+only, or "all" for everything. Set `exclude_merged` to leave out peers
+linked into another peer.
 
 
 ## OpenAPI
@@ -29,7 +38,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -47,7 +56,9 @@ paths:
         Scope peers are excluded by default; set `kind` to "scope" for scope
         peers
 
-        only, or "all" for everything.
+        only, or "all" for everything. Set `exclude_merged` to leave out peers
+
+        linked into another peer.
       operationId: get_peers_v3_workspaces__workspace_id__peers_list_post
       parameters:
         - name: workspace_id
@@ -155,6 +166,13 @@ components:
             Which kinds of peers to list. Omitted (default): regular peers only
             (scope peers are excluded). 'scope': scope peers only. 'all': every
             peer.
+        exclude_merged:
+          type: boolean
+          title: Exclude Merged
+          description: >-
+            Experimental. Leave out peers that were linked into another peer
+            (those whose `merged_into` is set). By default they are listed.
+          default: false
       type: object
       title: PeerGet
     Page_Peer_:
@@ -301,6 +319,16 @@ components:
           additionalProperties: true
           type: object
           title: Configuration
+        merged_into:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Merged Into
+          description: >-
+            Experimental. In an auto workspace, the ID of the peer this peer was
+            linked into as the same person: its imported records and session
+            memberships moved there, and ingest refuses records sent to this
+            peer's ID. Null for every other peer.
       type: object
       required:
         - id

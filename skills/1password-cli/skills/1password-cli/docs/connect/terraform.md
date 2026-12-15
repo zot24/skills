@@ -8,7 +8,7 @@ Infrastructure tools
 # Use the 1Password Terraform provider
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_59deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_59deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <div id="connect-server">
@@ -54,7 +54,7 @@ Infrastructure tools
 If you don’t see the option to update to the latest beta in the app, you can download it directly for <a href="https://releases.1password.com/mac/beta/" class="link" target="_blank" rel="noreferrer">Mac</a>, <a href="https://releases.1password.com/windows/beta/" class="link" target="_blank" rel="noreferrer">Windows</a>, or <a href="https://releases.1password.com/linux/beta/" class="link" target="_blank" rel="noreferrer">Linux</a>.
 
 
-## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_99deehkd74t9_" class="cursor-pointer">Get started</span>
+## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_99deehld74t9_" class="cursor-pointer">Get started</span>
 
 
 - <div id="connect-server-2">
@@ -148,14 +148,14 @@ If you don’t see the option to update to the latest beta in the app, you can d
 2.  Set the `OP_ACCOUNT` environment variable or `account` in the provider configuration to your account name or ID.
 
 
-## <a href="#reference" class="anchor-link" aria-label="Navigate to header: Reference"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Reference</span>
+## <a href="#reference" class="anchor-link" aria-label="Navigate to header: Reference"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Reference</span>
 
 
 - <a href="#configuration" class="link">Configuration</a>
 - <a href="#resources" class="link">Resources</a>
 - <a href="#data-sources" class="link">Data sources</a>
 
-### <a href="#configuration" class="anchor-link" aria-label="Navigate to header: Configuration"></a><span id="_R_j9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Configuration</span>
+### <a href="#configuration" class="anchor-link" aria-label="Navigate to header: Configuration"></a><span id="_R_j9deehld74t9_" class="min-w-0 break-words cursor-pointer">Configuration</span>
 
 
 | Field | Type | Description | Required |
@@ -174,7 +174,7 @@ If you don’t see the option to update to the latest beta in the app, you can d
 | `OP_ACCOUNT` | The 1Password account name as it appears at the top left of the sidebar in the 1Password desktop app. Alternatively, the 1Password account ID. | `account` |
 
 
-#### <a href="#configuration-examples" class="anchor-link" aria-label="Navigate to header: Configuration examples"></a><span id="_R_t9deehkd74t9_" class="cursor-pointer">Configuration examples</span>
+#### <a href="#configuration-examples" class="anchor-link" aria-label="Navigate to header: Configuration examples"></a><span id="_R_t9deehld74t9_" class="cursor-pointer">Configuration examples</span>
 
 
 The following examples use environment variables. Make sure to set the environment variables beforehand or use plain text.
@@ -233,12 +233,12 @@ provider "onepassword" {
 ```
 
 
-### <a href="#resources" class="anchor-link" aria-label="Navigate to header: Resources"></a><span id="_R_159deehkd74t9_" class="min-w-0 break-words cursor-pointer">Resources</span>
+### <a href="#resources" class="anchor-link" aria-label="Navigate to header: Resources"></a><span id="_R_159deehld74t9_" class="min-w-0 break-words cursor-pointer">Resources</span>
 
 
 - <a href="#item-resource" class="link"><code>onepassword_item</code> resource</a>
 
-#### <a href="#item-resource" class="anchor-link" aria-label="Navigate to header: Item resource"></a><span id="_R_1b9deehkd74t9_" class="cursor-pointer">Item resource</span>
+#### <a href="#item-resource" class="anchor-link" aria-label="Navigate to header: Item resource"></a><span id="_R_1b9deehld74t9_" class="cursor-pointer">Item resource</span>
 
 
 ``` shiki
@@ -436,7 +436,7 @@ terraform import onepassword_item.<item_name> vaults/<vault_uuid>/items/<item_uu
 </table>
 
 
-#### <a href="#password_recipe" class="anchor-link" aria-label="Navigate to header: password_recipe"></a><span id="_R_1n9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`password_recipe`</span>
+#### <a href="#password_recipe" class="anchor-link" aria-label="Navigate to header: password_recipe"></a><span id="_R_1n9deehld74t9_" class="min-w-0 break-words cursor-pointer">`password_recipe`</span>
 
 
 Password recipes can only be added to Login and Password items.
@@ -449,7 +449,7 @@ Password recipes can only be added to Login and Password items.
 | `symbols` | Boolean | Use symbols `[!@.-_*]` when generating the password. | No | Read-Write |
 
 
-#### <a href="#section" class="anchor-link" aria-label="Navigate to header: section"></a><span id="_R_1v9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`section`</span>
+#### <a href="#section" class="anchor-link" aria-label="Navigate to header: section"></a><span id="_R_1v9deehld74t9_" class="min-w-0 break-words cursor-pointer">`section`</span>
 
 
 | Field | Type | Description | Required | Access |
@@ -459,7 +459,7 @@ Password recipes can only be added to Login and Password items.
 | `id` | String | A unique identifier for the section. | N/A | Read-Only |
 
 
-#### <a href="#section_map" class="anchor-link" aria-label="Navigate to header: section_map"></a><span id="_R_259deehkd74t9_" class="min-w-0 break-words cursor-pointer">`section_map`</span>
+#### <a href="#section_map" class="anchor-link" aria-label="Navigate to header: section_map"></a><span id="_R_259deehld74t9_" class="min-w-0 break-words cursor-pointer">`section_map`</span>
 
 
 | Field | Type | Description | Required | Access |
@@ -468,7 +468,7 @@ Password recipes can only be added to Login and Password items.
 | `id` | String | A unique identifier for the section. | N/A | Read-Only |
 
 
-#### <a href="#item-resource-section-field" class="anchor-link" aria-label="Navigate to header: section.field"></a><span id="_R_2b9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`section.field`</span>
+#### <a href="#item-resource-section-field" class="anchor-link" aria-label="Navigate to header: section.field"></a><span id="_R_2b9deehld74t9_" class="min-w-0 break-words cursor-pointer">`section.field`</span>
 
 
 <table class="m-0 min-w-full w-full max-w-none table [&amp;_th]:text-left [&amp;_td[data-numeric]]:tabular-nums [&amp;_td]:min-w-[150px]">
@@ -530,7 +530,7 @@ Password recipes can only be added to Login and Password items.
 </table>
 
 
-#### <a href="#field_map" class="anchor-link" aria-label="Navigate to header: field_map"></a><span id="_R_2h9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`field_map`</span>
+#### <a href="#field_map" class="anchor-link" aria-label="Navigate to header: field_map"></a><span id="_R_2h9deehld74t9_" class="min-w-0 break-words cursor-pointer">`field_map`</span>
 
 
 | Field | Type | Description | Required | Access |
@@ -541,7 +541,7 @@ Password recipes can only be added to Login and Password items.
 | `value` | String, Sensitive | The value of the field. | No | Read-Write |
 
 
-#### <a href="#item-resource-section-field-password-recipe" class="anchor-link" aria-label="Navigate to header: section.field.password_recipe"></a><span id="_R_2n9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`section.field.password_recipe`</span>
+#### <a href="#item-resource-section-field-password-recipe" class="anchor-link" aria-label="Navigate to header: section.field.password_recipe"></a><span id="_R_2n9deehld74t9_" class="min-w-0 break-words cursor-pointer">`section.field.password_recipe`</span>
 
 
 Password recipes can only be added to Login and Password items.
@@ -593,14 +593,14 @@ resource "onepassword_item" "demo_db" {
 ```
 
 
-### <a href="#data-sources" class="anchor-link" aria-label="Navigate to header: Data sources"></a><span id="_R_359deehkd74t9_" class="cursor-pointer">Data sources</span>
+### <a href="#data-sources" class="anchor-link" aria-label="Navigate to header: Data sources"></a><span id="_R_359deehld74t9_" class="cursor-pointer">Data sources</span>
 
 
 - <a href="#item-data-source" class="link"><code>onepassword_item</code> data source</a>
 - <a href="#vault-data-source" class="link"><code>onepassword_vault</code> data source</a>
 - <a href="#environment-data-source" class="link"><code>onepassword_environment</code> data source</a>
 
-#### <a href="#item-data-source" class="anchor-link" aria-label="Navigate to header: Item data source"></a><span id="_R_3b9deehkd74t9_" class="cursor-pointer">Item data source</span>
+#### <a href="#item-data-source" class="anchor-link" aria-label="Navigate to header: Item data source"></a><span id="_R_3b9deehld74t9_" class="cursor-pointer">Item data source</span>
 
 
 ##### Schema
@@ -737,7 +737,7 @@ resource "onepassword_item" "demo_db" {
 </table>
 
 
-#### <a href="#item-data-source-section" class="anchor-link" aria-label="Navigate to header: section"></a><span id="_R_3l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`section`</span>
+#### <a href="#item-data-source-section" class="anchor-link" aria-label="Navigate to header: section"></a><span id="_R_3l9deehld74t9_" class="min-w-0 break-words cursor-pointer">`section`</span>
 
 
 | Field | Type | Description | Required | Access |
@@ -747,7 +747,7 @@ resource "onepassword_item" "demo_db" {
 | `label` | String | The label for the section. | N/A | Read-Only |
 
 
-#### <a href="#item-data-source-section-field" class="anchor-link" aria-label="Navigate to header: section.field"></a><span id="_R_3r9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`section.field`</span>
+#### <a href="#item-data-source-section-field" class="anchor-link" aria-label="Navigate to header: section.field"></a><span id="_R_3r9deehld74t9_" class="min-w-0 break-words cursor-pointer">`section.field`</span>
 
 
 <table class="m-0 min-w-full w-full max-w-none table [&amp;_th]:text-left [&amp;_td[data-numeric]]:tabular-nums [&amp;_td]:min-w-[150px]">
@@ -813,7 +813,7 @@ data "onepassword_item" "example" {
 ```
 
 
-#### <a href="#vault-data-source" class="anchor-link" aria-label="Navigate to header: Vault data source"></a><span id="_R_479deehkd74t9_" class="cursor-pointer">Vault data source</span>
+#### <a href="#vault-data-source" class="anchor-link" aria-label="Navigate to header: Vault data source"></a><span id="_R_479deehld74t9_" class="cursor-pointer">Vault data source</span>
 
 
 ##### Schema
@@ -827,7 +827,7 @@ data "onepassword_item" "example" {
 | `id` | String | The Terraform resource identifier for this item in the format `vaults/<vault_id>`. | No | Read-Only |
 
 
-#### <a href="#environment-data-source" class="anchor-link" aria-label="Navigate to header: Environment data source"></a><span id="_R_4h9deehkd74t9_" class="cursor-pointer">Environment data source</span>
+#### <a href="#environment-data-source" class="anchor-link" aria-label="Navigate to header: Environment data source"></a><span id="_R_4h9deehld74t9_" class="cursor-pointer">Environment data source</span>
 
 
 This data source is only supported with service account or desktop app authentication. It isn’t available with 1Password Connect.
@@ -838,13 +838,13 @@ This data source is only supported with service account or desktop app authentic
 
 | Field | Type | Description | Required | Access |
 |----|----|----|----|----|
-| `environment_id` | String | The unique identifier of the 1Password Environment. Learn how to <a href="/environments/read-environment-variables#get-an-environments-id" class="link">get an Environment’s ID</a>. | Yes | Read-Write |
+| `environment_id` | String | The unique identifier of the 1Password Environment. Learn how to <a href="/environments/programmatic-access#get-an-environments-id" class="link">get an Environment’s ID</a>. | Yes | Read-Write |
 | `id` | String | The Terraform resource identifier for the environment in the format `environments/<environment_id>`. | No | Read-Only |
 | `variables` | Map of String, Sensitive | A map of the Environment’s secret names to their values. Use this for passing secrets into Terraform resources or for use in `environment` blocks. | No | Read-Only |
 | `metadata` | List of Object | Metadata for each secret in the Environment. Use this when you need the full structure of each secret. See <a href="#environment-data-source-metadata" class="link"><code>metadata</code></a>. | No | Read-Only |
 
 
-#### <a href="#environment-data-source-metadata" class="anchor-link" aria-label="Navigate to header: metadata"></a><span id="_R_4t9deehkd74t9_" class="min-w-0 break-words cursor-pointer">`metadata`</span>
+#### <a href="#environment-data-source-metadata" class="anchor-link" aria-label="Navigate to header: metadata"></a><span id="_R_4t9deehld74t9_" class="min-w-0 break-words cursor-pointer">`metadata`</span>
 
 
 | Field | Type | Description | Required | Access |
@@ -869,12 +869,12 @@ output "env_variables" {
 ```
 
 
-### <a href="#ephemeral-resources" class="anchor-link" aria-label="Navigate to header: Ephemeral resources"></a><span id="_R_599deehkd74t9_" class="cursor-pointer">Ephemeral resources</span>
+### <a href="#ephemeral-resources" class="anchor-link" aria-label="Navigate to header: Ephemeral resources"></a><span id="_R_599deehld74t9_" class="cursor-pointer">Ephemeral resources</span>
 
 
 - <a href="#item-ephemeral-resource" class="link"><code>onepassword_item</code> ephemeral resource</a>
 
-#### <a href="#item-ephemeral-resource" class="anchor-link" aria-label="Navigate to header: Item ephemeral resource"></a><span id="_R_5f9deehkd74t9_" class="cursor-pointer">Item ephemeral resource</span>
+#### <a href="#item-ephemeral-resource" class="anchor-link" aria-label="Navigate to header: Item ephemeral resource"></a><span id="_R_5f9deehld74t9_" class="cursor-pointer">Item ephemeral resource</span>
 
 
 ##### Schema
@@ -900,7 +900,7 @@ output "env_variables" {
 | `username` | String | Username for this item. | No | Read-Only |
 
 
-#### <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_5n9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
+#### <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_5n9deehld74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
 
 
 ``` shiki
@@ -918,7 +918,7 @@ ephemeral "onepassword_item" "example_by_uuid" {
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_5r9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_5r9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="https://github.com/1Password/terraform-provider-onepassword/blob/main/CHANGELOG.md" class="link" target="_blank" rel="noreferrer">Changelog</a>
 - <a href="/get-started/secure-deployment" class="link">Workflow: Secure your deployments</a>

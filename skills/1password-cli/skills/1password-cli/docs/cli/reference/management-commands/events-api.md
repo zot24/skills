@@ -8,11 +8,11 @@ Management commands
 # events-api
 
 
-### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#events-api-create" class="link">events-api create</a>: Set up an integration with the Events API
 
-## <a href="#events-api-create" class="anchor-link" aria-label="Navigate to header: events-api create"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">events-api create</span>
+## <a href="#events-api-create" class="anchor-link" aria-label="Navigate to header: events-api create"></a><span id="_R_79deehld74t9_" class="cursor-pointer">events-api create</span>
 
 
 ``` shiki
@@ -20,7 +20,7 @@ op events-api create <name> [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -32,7 +32,7 @@ op events-api create <name> [flags]
 ```
 
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki

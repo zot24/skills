@@ -4,7 +4,7 @@
 title: Chat
 description: The class that coordinates adapters, state, and event handlers for a multi-platform chat bot.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/usage
@@ -32,11 +32,14 @@ const bot = new Chat(config);
 | `dedupeTtlMs`                      | `number`                                                                                    | TTL for message deduplication entries in milliseconds. The default outlives the last Slack event retry, which arrives about 5 minutes after the original delivery. Increase it if your platform redelivers later than that.                       |
 | `state`                            | `StateAdapter`                                                                              | State adapter for subscriptions, locking, and caching.                                                                                                                                                                                            |
 | `logger`                           | `Logger \| "debug" \| "info" \| "warn" \| "error" \| "silent"`                              | Logger instance or log level.                                                                                                                                                                                                                     |
+| `telemetry`                        | `ChatTelemetry`                                                                             | Optional telemetry hooks. Omit to disable tracing and metrics.                                                                                                                                                                                    |
 | `streamingUpdateIntervalMs`        | `number`                                                                                    | Throttle interval for fallback streaming (post + edit) in milliseconds.                                                                                                                                                                           |
 | `fallbackStreamingPlaceholderText` | `string \| null`                                                                            | Placeholder text posted when fallback streaming (post + edit) starts. Set to \`null\` to wait for the first streamed text before posting.                                                                                                         |
 | `concurrency`                      | `"drop" \| "queue" \| "debounce" \| "burst" \| "concurrent" \| ConcurrencyConfig`           | What happens when a message arrives on a thread while a handler is still running. See \[Concurrency]\(/docs/concurrency).                                                                                                                         |
 | `lockScope`                        | `"thread" \| "channel" \| ((context: LockScopeContext) => LockScope \| Promise<LockScope>)` | Which messages share a lock: one per thread or one per channel. A function can choose per message. When unset, the adapter's default is used, which is \`"channel"\` for WhatsApp and Telegram. See \[Lock scope]\(/docs/concurrency#lock-scope). |
 | `history`                          | `HistoryConfig \| undefined`                                                                | Configuration for the History API's user, thread, and channel scopes. \`history.user\` includes the identity resolver. See \`bot.history\` below.                                                                                                 |
+
+Use [`logger`](/docs/observability/logging) for log output and [`telemetry`](/docs/observability/opentelemetry) for traces and metrics. See the [observability reference](/docs/observability/reference) for the provider interfaces and signal names.
 
 These options are deprecated but still read, so existing bots keep working:
 
@@ -210,7 +213,7 @@ Returns `ModalResponse | undefined` to control the modal after submission:
 
 ### onOptionsLoad
 
-Fires when an `ExternalSelect` requests options dynamically. Slack only. The handler is keyed on the select's `id` and must return options within Slack's 3-second budget. The adapter caps the loader at about 2.5 seconds and returns an empty result on timeout.
+Fires when a dynamic select requests options as the user types. Supported on Slack (`ExternalSelect` via `block_suggestion`) and Microsoft Teams (`ExternalSelect` in modals and raw Adaptive Card `Data.Query` choice sets via `application/search`). The handler is keyed on the select's `id` (or Teams `dataset`). Both adapters give the handler about 2.5 seconds and return an empty result on timeout. On Slack, that budget keeps the response within Slack's 3-second limit.
 
 ```typescript
 bot.onOptionsLoad("assignee", async (event) => {
@@ -219,15 +222,15 @@ bot.onOptionsLoad("assignee", async (event) => {
 });
 ```
 
-Return an array of `OptionsLoadGroup` (`{ label, options }[]`) instead of a flat array to render grouped headers, such as "Recent" and "All". Slack allows at most 100 groups and 100 options per group.
+Return an array of `OptionsLoadGroup` (`{ label, options }[]`) instead of a flat array to render grouped headers, such as "Recent" and "All". Slack allows at most 100 groups and 100 options per group. Microsoft Teams flattens grouped options in order, lists a repeated `value` once, and returns at most 100 options.
 
-| Property         | Type      | Description                                                                                  |
-| ---------------- | --------- | -------------------------------------------------------------------------------------------- |
-| `event.actionId` | `string`  | The \`id\` of the select requesting options. Matches the id passed to \`bot.onOptionsLoad\`. |
-| `event.query`    | `string`  | The text the user has typed so far.                                                          |
-| `event.user`     | `Author`  | The user requesting options.                                                                 |
-| `event.adapter`  | `Adapter` | The adapter that received this event.                                                        |
-| `event.raw`      | `unknown` | Raw platform-specific payload.                                                               |
+| Property         | Type      | Description                                                                                                                        |
+| ---------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `event.actionId` | `string`  | The \`id\` of the select (or Teams \`Data.Query\` \`dataset\`) requesting options. Matches the id passed to \`bot.onOptionsLoad\`. |
+| `event.query`    | `string`  | The text the user has typed so far.                                                                                                |
+| `event.user`     | `Author`  | The user requesting options.                                                                                                       |
+| `event.adapter`  | `Adapter` | The adapter that received this event.                                                                                              |
+| `event.raw`      | `unknown` | Raw platform-specific payload.                                                                                                     |
 
 ### onSlashCommand
 

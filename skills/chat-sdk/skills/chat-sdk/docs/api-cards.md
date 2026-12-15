@@ -4,7 +4,7 @@
 title: Cards
 description: Rich card components for cross-platform interactive messages.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/cards
@@ -16,7 +16,7 @@ related:
 Each adapter renders card components in its platform's native format: Block Kit on Slack, Adaptive Cards on Teams, embeds or Components on Discord, and Cards on Google Chat.
 
 ```typescript
-import { Card, Text, CardLink, Button, Actions, Section, Fields, Field, Divider, Image, LinkButton, Table, Chart } from "chat";
+import { Card, CardText, CardLink, Button, Actions, Section, Fields, Field, Divider, Image, LinkButton, Table, Chart } from "chat";
 ```
 
 All components support both function-call and JSX syntax. Function-call syntax is recommended for better type inference.
@@ -29,7 +29,7 @@ Top-level container for a rich message.
 Card({
   title: "Order #1234",
   subtitle: "Pending approval",
-  children: [Text("Total: $50.00")],
+  children: [CardText("Total: $50.00")],
 })
 ```
 
@@ -41,20 +41,22 @@ Card({
 | `children` | `CardChild[]`         | Card content elements.                                                                                    |
 | `width`    | `"default" \| "full"` | Width hint for platforms that can render a card wider than the default (Teams). Other adapters ignore it. |
 
-## Text
+## CardText
 
-Text content element. Use `CardText` instead of `Text` in JSX to avoid conflicts with React's built-in types.
+Text content element. Use `CardText` with both call syntax and JSX: `chat` exports `Text` only as a markdown AST type, and in JSX the name would clash with React's built-in types.
 
 ```typescript
-Text("Hello, world!")
-Text("Important", { style: "bold" })
-Text("Subtle note", { style: "muted" })
+CardText("Hello, world!")
+CardText("Important", { style: "bold" })
+CardText("Subtle note", { style: "muted" })
+CardText("Blocked", { color: "attention" })
 ```
 
-| Property        | Type                           | Description                    |
-| --------------- | ------------------------------ | ------------------------------ |
-| `content`       | `string`                       | Text content (first argument). |
-| `options.style` | `"plain" \| "bold" \| "muted"` | Text style.                    |
+| Property        | Type                                                          | Description                                                            |
+| --------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `content`       | `string`                                                      | Text content (first argument).                                         |
+| `options.style` | `"plain" \| "bold" \| "muted"`                                | Text style.                                                            |
+| `options.color` | `"default" \| "accent" \| "good" \| "warning" \| "attention"` | Semantic text color. Rendered by Teams only; other adapters ignore it. |
 
 ## Button
 
@@ -125,7 +127,7 @@ Groups related content together.
 
 ```typescript
 Section([
-  Text("Grouped content"),
+  CardText("Grouped content"),
   Image({ url: "https://example.com/photo.png" }),
 ])
 ```
@@ -231,7 +233,7 @@ The `children` array in `Card` and `Section` accepts these element types:
 
 | Type               | Created by    |
 | ------------------ | ------------- |
-| `TextElement`      | `Text()`      |
+| `TextElement`      | `CardText()`  |
 | `LinkElement`      | `CardLink()`  |
 | `ImageElement`     | `Image()`     |
 | `DividerElement`   | `Divider()`   |

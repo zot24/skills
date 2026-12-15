@@ -4,7 +4,7 @@
 title: Thread
 description: Represents a conversation thread with methods for posting, subscribing, and state management.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/threads-messages-channels
@@ -193,12 +193,33 @@ different serverless instance sharing the same state adapter.
 
 Pass it to model and tool APIs so cancellation stops upstream work:
 
+**AI SDK**
+
 ```typescript
 const result = await agent.stream({
   prompt: message.text,
   abortSignal: thread.signal,
 });
 await thread.post(result.fullStream);
+```
+
+**TanStack AI**
+
+```typescript
+import { chat } from "@tanstack/ai";
+import { vercelGatewayText } from "@tanstack/ai-vercel-gateway";
+
+const abortController = new AbortController();
+thread.signal.addEventListener("abort", () => abortController.abort(), {
+  once: true,
+});
+
+const stream = chat({
+  adapter: vercelGatewayText("openai/gpt-6-astra"),
+  messages: [{ role: "user", content: message.text }],
+  abortController,
+});
+await thread.post(stream);
 ```
 
 Threads created outside an incoming handler expose a signal that remains

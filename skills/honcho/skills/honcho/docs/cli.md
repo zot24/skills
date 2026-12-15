@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/documentation/reference/cli.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -366,12 +374,41 @@ honcho help
 
 Experimental: import source records into an auto workspace, review them, and derive. Off by default: set HONCHO\_EXPERIMENTAL=1.
 
+> [accordion] decisions
+>
+> Experimental: Who decided who is who, and why: the decision log, newest first.
+>
+> Every link the organizer applied, every suggestion you accepted, dismissed
+> or undid, every suggestion a refresh promoted to high or dropped (an applied
+> link is dropped, and taken back, when its two accounts start talking to
+> each other), and every `honcho ingest link` and `unlink`, with the evidence
+> as it was when decided.
+>
+> ```bash
+> honcho ingest decisions
+> ```
+>
+> **--person** `string`
+>
+> Only decisions about this person: number from `ingest status`, peer ID, or display name. Short alias: `-p`.
+>
+> **--record** `string`
+>
+> Only decisions about the account that wrote this record (its record\_id from the import): why the record is on the person it is.
+>
+> **--limit** `number` (default: 20)
+>
+> Decisions to list, newest first.
+
 > [accordion] derive
 >
 > Experimental: Derive the records imported with `--derive later`.
 >
-> Releases every deferred record for derivation. Exclusions made before this
-> apply; changes made after it only affect records released later.
+> Shows the estimate and asks before releasing anything; `--yes` skips the
+> question, and is needed without a terminal. Releases only what the estimate
+> counted: records arriving while you read it wait for the next derive. Any
+> derive ends the workspace's dry run, for every source. Exclusions made before
+> this apply; changes made after it only affect records released later.
 >
 > ```bash
 > honcho ingest derive
@@ -380,6 +417,56 @@ Experimental: import source records into an auto workspace, review them, and der
 > **--watch** `boolean`
 >
 > Follow the queue until derivation finishes.
+>
+> **--yes** `boolean`
+>
+> Don't ask for confirmation. Short alias: `-y`.
+>
+> **--source** `string`
+>
+> Derive only the sessions holding this source's records, whole.
+>
+> **--source-instance** `string`
+>
+> With --source: only this instance of it.
+
+> [accordion] discard
+>
+> Experimental: Discard people whose new accounts were held for review.
+>
+> Their held records are dropped, and so is every later record from those
+> accounts: nothing about them is written or derived.
+>
+> ```bash
+> honcho ingest discard <refs>
+> ```
+>
+> **refs** `string` *required*
+
+> [accordion] estimate
+>
+> Experimental: The tokens deriving will use, per source.
+>
+> The first import: records waiting to be derived and their tokens. Going
+> forward: tokens per month at the pace of the last 7 and 30 days, by the
+> messages' own times, so you can see what keeping each source current costs
+> as its traffic changes. Only what will be modeled is counted.
+>
+> ```bash
+> honcho ingest estimate
+> ```
+>
+> **--days** `number`
+>
+> A pace window in days (repeatable; default 7 and 30).
+>
+> **--source** `string`
+>
+> Only this source.
+>
+> **--source-instance** `string`
+>
+> With --source: only this instance of it.
 
 > [accordion] from
 >
@@ -388,8 +475,12 @@ Experimental: import source records into an auto workspace, review them, and der
 > The source's own options follow its name: `honcho ingest from github --help`
 > shows them. Records are sent the way `ingest import` sends a file: deriving
 > later, and holding back bot records no person interacted with, judged one
-> container at a time. `--derive`, `--bots`, `-w` and `--json` are this
-> command's own; everything else goes to the source.
+> container at a time. With `--follow`, a source that can follows its source
+> live: it catches up from the position it saved, then sends new records,
+> edits and deletes as they happen, deriving `auto` (later during the dry run,
+> as they arrive after it), until stopped. `--derive`, `--bots`, `--follow`,
+> `--bot-window`, `-w` and `--json` are this command's own; everything else
+> goes to the source.
 >
 > ```bash
 > honcho ingest from [<source>]
@@ -397,13 +488,21 @@ Experimental: import source records into an auto workspace, review them, and der
 >
 > **source** `string`
 >
-> **--derive** `string` (default: later)
+> **--derive** `string`
 >
-> later (default): store without deriving until `honcho ingest derive`; now: derive as records arrive.
+> later (default): store without deriving until `honcho ingest derive`; now: derive as records arrive, which ends the dry run; auto: later during the dry run, now after it (default: later; auto with --follow).
 >
-> **--bots** `string` (default: interacted)
+> **--bots** `string`
 >
-> Bot records to import. interacted (default): only those a person replied to or mentioned the bot about; all; none.
+> Bot records to import. interacted (default): only those a person replied to or mentioned the bot about; all; none (a source whose bot records are its content sets its own).
+>
+> **--follow** `boolean`
+>
+> Catch up from the saved position, then follow the source live until stopped (Ctrl-C); for sources that can.
+>
+> **--bot-window** `number` (default: 60)
+>
+> With --follow: minutes a bot record waits for a person to interact.
 
 > [accordion] import
 >
@@ -429,7 +528,7 @@ Experimental: import source records into an auto workspace, review them, and der
 >
 > **--derive** `string` (default: later)
 >
-> later (default): store without deriving until `honcho ingest derive`; now: derive as records arrive.
+> later (default): store without deriving until `honcho ingest derive`; now: derive as records arrive, which ends the dry run; auto: later during the dry run, now after it.
 >
 > **--bots** `string` (default: interacted)
 >
@@ -441,11 +540,13 @@ Experimental: import source records into an auto workspace, review them, and der
 
 > [accordion] link
 >
-> Experimental: Treat several imported accounts as one person, from the next import on.
+> Experimental: Treat several imported accounts as one person.
 >
-> Every account of the other people maps to the first. Nothing already
-> imported moves, so an import that already holds their records is reset
-> first: `honcho ingest link 1 24 --reset`, then `honcho ingest import` again.
+> Every account of the other people maps to the first. During the dry run
+> (before anything is derived) their stored records move to the first person
+> at once. After it, nothing already imported moves, so an import that holds
+> their records is reset first: `honcho ingest link 1 24 --reset`, then
+> `honcho ingest import` again.
 >
 > ```bash
 > honcho ingest link <refs>
@@ -464,6 +565,22 @@ Experimental: import source records into an auto workspace, review them, and der
 > **--yes** `boolean`
 >
 > Don't ask before --reset. Short alias: `-y`.
+
+> [accordion] release
+>
+> Experimental: Release people whose new accounts were held for review.
+>
+> After the dry run, records from an account the workspace hadn't seen wait,
+> unwritten, until someone decides who it is (`honcho ingest status` counts
+> them). Releasing writes them as that person's messages and derives them. To
+> put a held account on someone already in the workspace, `honcho ingest
+>     link` them instead.
+>
+> ```bash
+> honcho ingest release <refs>
+> ```
+>
+> **refs** `string` *required*
 
 > [accordion] reset
 >
@@ -500,11 +617,40 @@ Experimental: import source records into an auto workspace, review them, and der
 >
 > People and sessions to list, most records first.
 
+> [accordion] suggestions
+>
+> Experimental: accounts that look like one person, bots and noisy sessions, to accept or dismiss.
+>
+> ```bash
+> honcho ingest suggestions
+> ```
+>
+> **--refresh** `boolean` (default: true)
+>
+> Refresh the suggestions first and wait for it (on by default). Negate with `--no-refresh`.
+>
+> **--only** `string`
+>
+> Only suggestions with this label: rules:high, rules:low, model:high, model:low.
+>
+> **--kind** `string`
+>
+> Only suggestions of this kind: same\_person, bot, noisy\_session.
+>
+> **--status** `string` (default: open)
+>
+> open (default), applied, accepted, dismissed or all.
+>
+> **--limit** `number` (default: 50)
+>
+> Suggestions to list, strongest first.
+
 > [accordion] unlink
 >
-> Experimental: Take a linked account back out of a person, from the next import on.
+> Experimental: Take a linked account back out of a person.
 >
-> As for a link, an import that already holds its records is reset first:
+> During the dry run its stored records go back at once. After it, as for a
+> link, an import that holds its records is reset first:
 > `honcho ingest unlink 1 alexdev --reset`, then import again.
 >
 > ```bash
@@ -1009,6 +1155,23 @@ List, inspect, view, create, delete, and manage conversation sessions and their 
 > ```
 >
 > **session\_id** `string`
+
+> [accordion] receipt
+>
+> Show a message write's receipt: what its background work covers and how
+> each part ended. applied means stored, not necessarily searchable yet.
+>
+> ```bash
+> honcho session receipt <receipt_id> [<session_id>]
+> ```
+>
+> **receipt\_id** `string` *required*
+>
+> **session\_id** `string`
+>
+> **--wait** `number`
+>
+> Wait up to this many seconds for the work to end.
 
 > [accordion] remove-peers
 >

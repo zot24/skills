@@ -2427,8 +2427,6 @@ Use `promptGuidelines` to add tool-specific bullets to the `<rules>` section of 
 
 **Important:** `promptGuidelines` bullets are appended flat to the `<rules>` section with no tool name prefix or grouping. Each guideline must name the tool it refers to — avoid "Use this tool when..." because the LLM cannot tell which tool "this" means. Write "Use my_tool when..." instead.
 
-Note: Some models include the @ prefix in tool path arguments. Built-in tools strip a leading @ before resolving paths. If your custom tool accepts a path, normalize a leading @ as well.
-
 If your custom tool mutates files, use `withFileMutationQueue()` so it participates in the same per-file queue as built-in `edit` and `write`. This matters because tool calls run in parallel by default. Without the queue, two tools can read the same old file contents, compute different updates, and then whichever write lands last overwrites the other.
 
 Example failure case: your custom tool edits `foo.ts` while built-in `edit` also changes `foo.ts` in the same assistant turn. If your tool does not participate in the queue, both can read the original `foo.ts`, apply separate changes, and one of those changes is lost.
@@ -2665,6 +2663,8 @@ pi.registerTool({
 ```
 
 `ReadOperations.createReadStream` is optional. When it returns the file as an async iterable of chunks (a Node `Readable` works), `read` keeps only the lines it shows in memory, so large files can be read with `offset`/`limit`; without it, `read` loads the whole file through `readFile`.
+
+The file tools take a path as written first. When it names nothing, `read`, `edit`, `ls`, `grep` and `find` try the spellings a model commonly gets wrong (a plain space for U+202F in macOS screenshot names, U+00A0 or U+3000 for a plain space, decomposed accents, a curly apostrophe); `write` never does. With custom operations they learn that a path names nothing from `exists` answering `false` (`ls`, `find`), or from `access` (`read`, `edit`) or `isDirectory` (`grep`) rejecting with an error whose `code` is `ENOENT`; any other rejection (`ENOTDIR` included) ends the lookup and is reported for the spelling it happened on. Without custom operations the tools look locally by `lstat`, so a folder or a dangling link named as written wins too. The `test -r` above fails alike for a missing and an unreadable file, so its read tries no other spelling.
 
 The `create*ToolDefinition()` factories, such as `createReadToolDefinition()`, return complete tool definitions, including the built-in prompt snippet and guidelines, for the same purpose. Rendering does not need copying: a tool registered under a built-in name inherits the built-in renderer for each slot it leaves out (see <a href="#overriding-built-in-tools" class="link-module_root__svb26">Overriding Built-in Tools</a>).
 
@@ -3312,6 +3312,8 @@ Typical pattern:
 - return your own suggestions when your extension-specific syntax matches
 - otherwise delegate to `current.getSuggestions(...)`
 - delegate `applyCompletion(...)` unless you need custom insertion behavior
+
+An item's optional `trigger` names leading characters of its `value` that only opened the completion. The editor removes them from the text when the item is applied, and puts them back in the `lines` it passes to `getSuggestions`, `applyCompletion` and `shouldTriggerFileCompletion` while the cursor stays in the inserted token, so your provider sees the text it completed and can continue there. `applyCompletion` must replace only the `prefix` before the cursor and keep the rest of the line; the editor relies on that to map the result back to its text. The built-in `@` file items set `trigger: "@"`: the prompt gets `src/main.ts`, and after accepting a directory the search continues inside it. Items without `trigger` are inserted as they are. A wrapper that changes items should keep `trigger` (`{ ...item, label }`); rebuilding items without it inserts the `@`.
 
 ``` code-snippet-module_root__tK5do
 pi.on("session_start", (_event, ctx) => {

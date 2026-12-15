@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/llm-sdks-and-frameworks/vercel-ai-sdk.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -73,7 +81,7 @@ const { text } = await generateText({
 You can customize defaults, opt into async tools, or disable individual tools:
 
 ```typescript theme={null}
-const tools = FirecrawlTools({
+const { systemPrompt, ...tools } = FirecrawlTools({
   search: { limit: 5 },
   scrape: { formats: ['markdown'], onlyMainContent: true },
   interact: { profile: { name: 'my-session', saveChanges: true } },
@@ -93,10 +101,10 @@ FirecrawlTools({ browser: {} });
 FirecrawlTools({ all: true });
 ```
 
-When scraping to answer a question about a page, use the `query` format:
+When scraping to answer a question about a page, use the `question` format:
 
 ```typescript theme={null}
-formats: [{ type: 'query', prompt: 'What does this page say about pricing and rate limits?' }]
+formats: [{ type: 'question', question: 'What does this page say about pricing and rate limits?' }]
 ```
 
 Use `formats: ['markdown']` only when you need the full page content.

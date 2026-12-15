@@ -1,18 +1,30 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/ingest/link.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # Link
 
-> Link imported people into one, from the next import on.
+> Link imported people into one.
 
-Every account of the other people maps to the first from now on, so the
-next import puts their records on one person. Nothing already imported
-moves: the people being merged must have no imported messages yet, so
-reset the import (`POST /ingest/reset`), link, then import again. Only
-workspace and admin keys may call it.
+Every account of the other people maps to the first from now on, so every
+later import puts their records on one person. During the dry run, the
+records already stored move too: the kept person becomes their author and
+takes the merged people's places in sessions (`moved_records`,
+`sessions`). Once the dry run has ended nothing already imported moves:
+the people being merged must have no imported messages, so reset the
+import (`POST /ingest/reset`), link, then import again. Either way,
+nothing may have been derived about them. Logged in
+`GET /ingest/decisions`. Only workspace and admin keys may call it.
 
 Experimental: ingest may change or stop working without notice.
 
@@ -38,7 +50,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -49,14 +61,30 @@ paths:
       tags:
         - ingest
       summary: Link
-      description: |-
-        Link imported people into one, from the next import on.
+      description: >-
+        Link imported people into one.
 
-        Every account of the other people maps to the first from now on, so the
-        next import puts their records on one person. Nothing already imported
-        moves: the people being merged must have no imported messages yet, so
-        reset the import (`POST /ingest/reset`), link, then import again. Only
-        workspace and admin keys may call it.
+
+        Every account of the other people maps to the first from now on, so
+        every
+
+        later import puts their records on one person. During the dry run, the
+
+        records already stored move too: the kept person becomes their author
+        and
+
+        takes the merged people's places in sessions (`moved_records`,
+
+        `sessions`). Once the dry run has ended nothing already imported moves:
+
+        the people being merged must have no imported messages, so reset the
+
+        import (`POST /ingest/reset`), link, then import again. Either way,
+
+        nothing may have been derived about them. Logged in
+
+        `GET /ingest/decisions`. Only workspace and admin keys may call it.
+
 
         Experimental: ingest may change or stop working without notice.
       operationId: link_v3_workspaces__workspace_id__ingest_link_post
@@ -84,6 +112,12 @@ paths:
                 $ref: '#/components/schemas/IngestLinkResult'
         '404':
           description: Workspace or peer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: Auto workspaces are off on this server
           content:
             application/json:
               schema:
@@ -150,6 +184,22 @@ components:
             $ref: '#/components/schemas/IngestAccount'
           type: array
           title: Accounts
+        moved_records:
+          type: integer
+          title: Moved Records
+          description: >-
+            Stored records that now have the kept person as author: during the
+            dry run, a link moves the merged people's records instead of waiting
+            for the next import
+          default: 0
+        sessions:
+          items:
+            type: string
+          type: array
+          title: Sessions
+          description: >-
+            Sessions whose members changed: the kept person took the merged
+            people's places
       type: object
       required:
         - peer_id

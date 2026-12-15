@@ -11,19 +11,19 @@ Webhooks
 Real-time notifications for your Firecrawl operations
 
 
-## <a href="#supported-operations" class="anchor-link" aria-label="Navigate to header: Supported Operations"></a><span id="_R_39crmhkd74t9_" class="cursor-pointer">Supported Operations</span>
+## <a href="#supported-operations" class="anchor-link" aria-label="Navigate to header: Supported Operations"></a><span id="_R_39crmhld74t9_" class="cursor-pointer">Supported Operations</span>
 
 
-| Operation    | Events                                                  |
-|--------------|---------------------------------------------------------|
-| Crawl        | `started`, `page`, `completed`                          |
-| Batch Scrape | `started`, `page`, `completed`                          |
-| Extract      | `started`, `completed`, `failed`                        |
-| Agent        | `started`, `action`, `completed`, `failed`, `cancelled` |
-| Monitor      | `check.completed`                                       |
+| Operation | Events |
+|----|----|
+| Crawl | `started`, `page`, `completed` |
+| Batch Scrape | `started`, `page`, `completed` |
+| Agent | `started`, `action`, `completed`, `failed`, `cancelled` |
+| Monitor | `monitor.page`, `monitor.check.completed` |
+| Extract *(deprecated)* | `started`, `completed`, `failed` — see <a href="/migrating-from-extract" class="link">Migrating from /extract</a> |
 
 
-## <a href="#configuration" class="anchor-link" aria-label="Navigate to header: Configuration"></a><span id="_R_99crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Configuration</span>
+## <a href="#configuration" class="anchor-link" aria-label="Navigate to header: Configuration"></a><span id="_R_99crmhld74t9_" class="min-w-0 break-words cursor-pointer">Configuration</span>
 
 
 ``` shiki
@@ -47,9 +47,9 @@ Real-time notifications for your Firecrawl operations
 | `events`   | array  | No       | Event types to receive (default: all) |
 
 
-## <a href="#usage" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_h9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+## <a href="#usage" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_h9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
-### <a href="#crawl-with-webhook" class="anchor-link" aria-label="Navigate to header: Crawl with Webhook"></a><span id="_R_j9crmhkd74t9_" class="cursor-pointer">Crawl with Webhook</span>
+### <a href="#crawl-with-webhook" class="anchor-link" aria-label="Navigate to header: Crawl with Webhook"></a><span id="_R_j9crmhld74t9_" class="cursor-pointer">Crawl with Webhook</span>
 
 
 ``` shiki
@@ -70,7 +70,7 @@ curl -X POST https://api.firecrawl.dev/v2/crawl \
 ```
 
 
-### <a href="#batch-scrape-with-webhook" class="anchor-link" aria-label="Navigate to header: Batch Scrape with Webhook"></a><span id="_R_n9crmhkd74t9_" class="cursor-pointer">Batch Scrape with Webhook</span>
+### <a href="#batch-scrape-with-webhook" class="anchor-link" aria-label="Navigate to header: Batch Scrape with Webhook"></a><span id="_R_n9crmhld74t9_" class="cursor-pointer">Batch Scrape with Webhook</span>
 
 
 ``` shiki
@@ -90,11 +90,11 @@ curl -X POST https://api.firecrawl.dev/v2/batch/scrape \
         },
         "events": ["started", "page", "completed"]
       }
-    }' 
+    }'
 ```
 
 
-## <a href="#timeouts-&amp;-retries" class="anchor-link" aria-label="Navigate to header: Timeouts &amp; Retries"></a><span id="_R_r9crmhkd74t9_" class="cursor-pointer">Timeouts & Retries</span>
+## <a href="#timeouts-&amp;-retries" class="anchor-link" aria-label="Navigate to header: Timeouts &amp; Retries"></a><span id="_R_r9crmhld74t9_" class="cursor-pointer">Timeouts & Retries</span>
 
 
 | Retry | Delay after failure |

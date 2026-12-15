@@ -8,17 +8,17 @@ Infrastructure tools
 # Deploy 1Password Connect Server on AWS ECS Fargate with CloudFormation
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">Sign up for 1Password</a>.
 - <a href="/connect/get-started/#step-1" class="link">Create a 1Password Connect server</a> in your infrastructure.
 - Sign up with <a href="https://docs.aws.amazon.com/AmazonECS/latest/userguide/what-is-fargate.html" class="link" target="_blank" rel="noreferrer">AWS Fargate.</a>
 
-## <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_99deehkd74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
+## <a href="#example" class="anchor-link" aria-label="Navigate to header: Example"></a><span id="_R_99deehld74t9_" class="min-w-0 break-words cursor-pointer">Example</span>
 
 
-### <a href="#resources" class="anchor-link" aria-label="Navigate to header: Resources"></a><span id="_R_j9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Resources</span>
+### <a href="#resources" class="anchor-link" aria-label="Navigate to header: Resources"></a><span id="_R_j9deehld74t9_" class="min-w-0 break-words cursor-pointer">Resources</span>
 
 
 - A virtual private cloud (VPC)
@@ -32,7 +32,7 @@ Infrastructure tools
   - A `1password/connect-api` container
   - A `1password/connect-sync` container
 
-## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_t9deehkd74t9_" class="cursor-pointer">Get started</span>
+## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_t9deehld74t9_" class="cursor-pointer">Get started</span>
 
 
 1.  <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/cfn-console-create-stack.html#cfn-using-console-initiating-stack-creation" class="link" target="_blank" rel="noreferrer">Start the <strong>AWS Create Stack</strong> wizard.</a>
