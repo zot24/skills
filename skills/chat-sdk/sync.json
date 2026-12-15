@@ -632,6 +632,132 @@
       "target": "skills/chat-sdk/docs/adapter-vendor-adeli.md",
       "type": "extract-content",
       "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/adapters/community/chatwoot.md",
+      "target": "skills/chat-sdk/docs/adapter-community-chatwoot.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/adapters/community/supergreen.md",
+      "target": "skills/chat-sdk/docs/adapter-community-supergreen.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/adapters/community/wwebjs.md",
+      "target": "skills/chat-sdk/docs/adapter-community-wwebjs.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/adapters/vendor-official/hibira.md",
+      "target": "skills/chat-sdk/docs/adapter-vendor-hibira.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/adapters/vendor-official/wati.md",
+      "target": "skills/chat-sdk/docs/adapter-vendor-wati.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/adapters/vendor-official/wayza.md",
+      "target": "skills/chat-sdk/docs/adapter-vendor-wayza.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/ai/generative-ui.md",
+      "target": "skills/chat-sdk/docs/ai-generative-ui.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability.md",
+      "target": "skills/chat-sdk/docs/observability.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/ai-sdk.md",
+      "target": "skills/chat-sdk/docs/observability-ai-sdk.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/axiom.md",
+      "target": "skills/chat-sdk/docs/observability-axiom.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/debugging.md",
+      "target": "skills/chat-sdk/docs/observability-debugging.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/evlog.md",
+      "target": "skills/chat-sdk/docs/observability-evlog.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/grafana.md",
+      "target": "skills/chat-sdk/docs/observability-grafana.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/integrations.md",
+      "target": "skills/chat-sdk/docs/observability-integrations.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/langfuse.md",
+      "target": "skills/chat-sdk/docs/observability-langfuse.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/logging.md",
+      "target": "skills/chat-sdk/docs/observability-logging.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/opentelemetry.md",
+      "target": "skills/chat-sdk/docs/observability-opentelemetry.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/posthog.md",
+      "target": "skills/chat-sdk/docs/observability-posthog.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/reference.md",
+      "target": "skills/chat-sdk/docs/observability-reference.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/sentry.md",
+      "target": "skills/chat-sdk/docs/observability-sentry.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://chat-sdk.dev/docs/observability/vercel.md",
+      "target": "skills/chat-sdk/docs/observability-vercel.md",
+      "type": "extract-content",
+      "freshness_days": 14
     }
   ],
   "cache_dir": ".cache"

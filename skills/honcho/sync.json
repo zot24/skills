@@ -1628,6 +1628,90 @@
       "target": "skills/honcho/docs/overview.md",
       "type": "extract-content",
       "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/experimental/list-experimental-features.md",
+      "target": "skills/honcho/docs/api/experimental-list-experimental-features.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/decisions.md",
+      "target": "skills/honcho/docs/api/ingest-decisions.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/suggestions-accept.md",
+      "target": "skills/honcho/docs/api/ingest-suggestions-accept.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/suggestions-dismiss.md",
+      "target": "skills/honcho/docs/api/ingest-suggestions-dismiss.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/suggestions-refresh.md",
+      "target": "skills/honcho/docs/api/ingest-suggestions-refresh.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/suggestions-undo.md",
+      "target": "skills/honcho/docs/api/ingest-suggestions-undo.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/suggestions.md",
+      "target": "skills/honcho/docs/api/ingest-suggestions.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/sync-forget.md",
+      "target": "skills/honcho/docs/api/ingest-sync-forget.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/sync-get.md",
+      "target": "skills/honcho/docs/api/ingest-sync-get.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/sync-list.md",
+      "target": "skills/honcho/docs/api/ingest-sync-list.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/ingest/sync-save.md",
+      "target": "skills/honcho/docs/api/ingest-sync-save.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/api-reference/endpoint/sessions/get-receipt.md",
+      "target": "skills/honcho/docs/api/sessions-get-receipt.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/contributing/experimental/ingest-sources.md",
+      "target": "skills/honcho/docs/ingest-sources.md",
+      "type": "extract-content",
+      "freshness_days": 14
+    },
+    {
+      "url": "https://honcho.dev/docs/v3/documentation/features/advanced/write-receipts.md",
+      "target": "skills/honcho/docs/write-receipts.md",
+      "type": "extract-content",
+      "freshness_days": 14
     }
   ],
   "cache_dir": ".cache",

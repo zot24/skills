@@ -4,7 +4,7 @@
 title: Emoji
 description: "Type-safe, cross-platform emoji that convert to each platform's format."
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/posting-messages

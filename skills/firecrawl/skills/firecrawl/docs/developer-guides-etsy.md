@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/common-sites/etsy.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -23,6 +31,10 @@ For details, see the [Scrape Endpoint API Reference](https://docs.firecrawl.dev/
 Scraping a document at a URL, or parsing one from disk? This walks through when to use Scrape and when to use [Parse](https://docs.firecrawl.dev/features/parse.md):
 
 [Firecrawl Parse vs Scrape Explained in 5 Minutes](https://www.youtube.com/embed/119uEEBQRrA)
+
+> [!TIP]
+>
+> Need records rather than a page, such as company data or public filings? Run a [Firecrawl Alexandria](#alexandria-data-tools) data tool with the same scrape call.
 
 > [!NOTE]
 >
@@ -122,6 +134,14 @@ For more details about the parameters, refer to the [API Reference](https://docs
 > doc = firecrawl.scrape("https://example.com/report.pdf", formats=["markdown"])
 > print(doc.markdown)
 > ```
+>
+> PDF parsing bills 1 credit per page. To parse only the first pages of a long PDF, set `maxPages` with the `parsers` option. The same parser object also accepts `pages: true` for per-page markdown, `blocks: true` for layout blocks, and `pageMarkers: true` to mark page breaks in `markdown`. All three default to `false`:
+>
+> ```json
+> "parsers": [{ "type": "pdf", "maxPages": 10 }]
+> ```
+>
+> See [PDF parsing](https://docs.firecrawl.dev/advanced-scraping-guide.md#pdf-parsing) for every parser option. Documents larger than 50 MB fail with HTTP `422` and `SCRAPE_UNSUPPORTED_FILE_ERROR`, and retrying returns the same error.
 
 > [!NOTE]
 >
@@ -184,12 +204,12 @@ You can now choose what formats you want your output in. You can specify multipl
 * Branding (`branding`) - extract brand identity and design system
 * Product (`product`) - extract a structured product (title, price, availability, variants) from product pages
 * Audio (`audio`) - extract MP3 audio from supported video URLs, e.g. YouTube (returns a signed GCS URL, expires after 1 hour)
-* Video (`video`) - extract best-quality video from supported video URLs, e.g. YouTube (returns a signed GCS URL, expires after 1 hour)
+* Video (`video`) - extract video from supported video URLs, e.g. YouTube, at best quality or capped with `maxResolution` (returns a signed GCS URL, expires after 1 hour)
 * Query (`query`, with `prompt` and optional `mode`) - ask a natural-language question about the page; the answer is returned in the `answer` field
 
 Output keys will match the format you choose.
 
-The `rawBase64` format returns the original HTTP response body, encoded as Base64. The `rawBase64` field holds a bare Base64 string, not a data URI. Read the MIME type from `metadata.contentType`. Request `rawBase64` alone, because the API rejects it together with any other format. The response has no `markdown`, `html`, or `rawHtml` field, and it holds only the one file at that URL, not CSS, images, or other sub-resources.
+The `rawBase64` format returns the original HTTP response body, encoded as Base64. The `rawBase64` field holds a bare Base64 string, not a data URI. Read the MIME type from `metadata.contentType`. Request `rawBase64` alone, because the API rejects it together with any other format. The response has no `markdown`, `html`, or `rawHtml` field, and it holds only the one file at that URL, not CSS, images, or other sub-resources. A `rawBase64` scrape costs 1 credit, except a PDF larger than 10 MB, which bills 1 credit per page like a parsed PDF (see [Billing](https://docs.firecrawl.dev/billing.md)).
 
 ## Extract structured data
 
@@ -314,7 +334,7 @@ Output:
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
@@ -382,7 +402,7 @@ Output:
     "success": true,
     "data": {
       "json": {
-        "company_mission": "AI-powered web scraping and data extraction",
+        "company_mission": "AI-powered web scraping and data extraction"
       },
       "metadata": {
         "title": "Firecrawl",
@@ -395,7 +415,7 @@ Output:
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
@@ -426,7 +446,7 @@ result = firecrawl.scrape(
     formats=['branding']
 )
 
-print(result['branding'])
+print(result.branding)
 ```
 
 ```js Node theme={null}
@@ -463,6 +483,7 @@ The branding format returns a comprehensive `BrandingProfile` object with the fo
   "success": true,
   "data": {
     "branding": {
+      "brandName": "Firecrawl",
       "colorScheme": "dark",
       "logo": "https://firecrawl.dev/logo.svg",
       "colors": {
@@ -471,14 +492,17 @@ The branding format returns a comprehensive `BrandingProfile` object with the fo
         "accent": "#F77F00",
         "background": "#1A1A1A",
         "textPrimary": "#FFFFFF",
-        "textSecondary": "#B0B0B0"
+        "textSecondary": "#B0B0B0",
+        "link": "#FF6B35"
       },
       "fonts": [
         {
-          "family": "Inter"
+          "family": "Inter",
+          "role": "body"
         },
         {
-          "family": "Roboto Mono"
+          "family": "Roboto Mono",
+          "role": "code"
         }
       ],
       "typography": {
@@ -519,8 +543,19 @@ The branding format returns a comprehensive `BrandingProfile` object with the fo
       "images": {
         "logo": "https://firecrawl.dev/logo.svg",
         "favicon": "https://firecrawl.dev/favicon.ico",
-        "ogImage": "https://firecrawl.dev/og-image.png"
+        "ogImage": "https://firecrawl.dev/og-image.png",
+        "logoHref": "/",
+        "logoAlt": "Firecrawl logo"
+      },
+      "personality": {
+        "tone": "modern",
+        "energy": "medium",
+        "targetAudience": "developers"
       }
+    },
+    "metadata": {
+      "sourceURL": "https://firecrawl.dev",
+      "statusCode": 200
     }
   }
 }
@@ -528,15 +563,16 @@ The branding format returns a comprehensive `BrandingProfile` object with the fo
 
 ### Branding Profile Structure
 
-The `branding` object contains the following properties:
+The `branding` object sits at `data.branding` in the response and contains the following properties:
 
+* `brandName`: The site or brand name
 * `colorScheme`: The detected color scheme (`"light"` or `"dark"`)
-* `logo`: URL of the primary logo
+* `logo`: URL of the primary logo. This can be a `data:` URI when the logo is an inline SVG.
 * `colors`: Object containing brand colors:
   * `primary`, `secondary`, `accent`: Main brand colors
   * `background`, `textPrimary`, `textSecondary`: UI colors
   * `link`, `success`, `warning`, `error`: Semantic colors
-* `fonts`: Array of font families used on the page
+* `fonts`: Array of font objects, each with a `family` and, when detected, a `role` (for example `body` or `heading`)
 * `typography`: Detailed typography information:
   * `fontFamilies`: Primary, heading, and code font families
   * `fontSizes`: Size definitions for headings and body text
@@ -550,10 +586,12 @@ The `branding` object contains the following properties:
   * `buttonPrimary`, `buttonSecondary`: Button styles
   * `input`: Input field styles
 * `icons`: Icon style information
-* `images`: Brand images (logo, favicon, og:image)
+* `images`: Brand images (`logo`, `favicon`, `ogImage`), plus `logoHref` and `logoAlt` when the logo is a link or has alt text
 * `animations`: Animation and transition settings
 * `layout`: Layout configuration (grid, header/footer heights)
 * `personality`: Brand personality traits (tone, energy, target audience)
+
+Every property is optional and appears only when it was detected. Check `success` and `data.metadata.statusCode` before reading `branding`: a failed or blocked fetch returns no `branding`, or branding for an error page, rather than the site's brand.
 
 ### Combining with other formats
 
@@ -572,9 +610,9 @@ result = firecrawl.scrape(
     formats=['markdown', 'branding', 'screenshot']
 )
 
-print(result['markdown'])
-print(result['branding'])
-print(result['screenshot'])
+print(result.markdown)
+print(result.branding)
+print(result.screenshot)
 ```
 
 ```js Node theme={null}
@@ -625,7 +663,7 @@ result = firecrawl.scrape(
     formats=['product']
 )
 
-print(result['product'])
+print(result.product)
 ```
 
 ```js Node theme={null}
@@ -777,8 +815,8 @@ result = firecrawl.scrape(
     formats=['markdown', 'product']
 )
 
-print(result['markdown'])
-print(result['product'])
+print(result.markdown)
+print(result.product)
 ```
 
 ```js Node theme={null}
@@ -896,6 +934,21 @@ curl -s -X POST "https://api.firecrawl.dev/v2/scrape" \
     "formats": ["video"]
   }'
 ```
+
+### Capping the resolution
+
+By default the `video` format returns the best quality available. To get a smaller file, pass the format as an object with `maxResolution`:
+
+```json theme={null}
+{
+  "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "formats": [{ "type": "video", "maxResolution": "480p" }]
+}
+```
+
+`maxResolution` takes one of these presets: `144p`, `240p`, `360p`, `480p`, `720p`, `1080p`, `1440p` or `2160p`. Any other value returns a `400` error. Firecrawl downloads the highest rendition at or below the cap. If the video has no rendition at or below the cap, you get the smallest rendition available instead. The cost is the same 5 credits per page with or without a cap.
+
+In the SDKs, pass `{ type: "video", maxResolution: "480p" }` in Node, or `VideoFormat(max_resolution="480p")` (or `{"type": "video", "max_resolution": "480p"}`) in Python.
 
 ## Question format
 
@@ -1327,24 +1380,33 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 ```
 
 * The response has one item for each call in `data.alexandria`. Each item has `data` or an `error`. Examine each item, because one call can fail when the request succeeds.
-* Send an array of up to 10 calls to run them in one request. You cannot use `alexandria` together with `url` or other scrape options.
+* Send an array of up to 20 calls to run them in one request. You cannot use `alexandria` together with `url` or other scrape options.
 * Each call costs the price listed on its tool. `data.creditsCost` shows the total.
-* To retry, send the same `x-request-id` header with the same body. A completed request replays its result and does not run again. Without this header, a retry is a new charge. This replay applies to `alexandria` calls only. A URL scrape that a third-party data provider serves (for example, a LinkedIn URL) is charged on every request, so a retry pays the full cost of its provider steps again: 30 credits when Apollo is first in your order and has the record.
+* To retry, send the same `x-request-id` header with the same body. A completed request replays its result and does not run again. Without this header, a retry is a new charge. This replay applies to `alexandria` calls only. A URL scrape that a third-party data provider serves (for example, a LinkedIn URL) is charged on every request, so a retry pays the full cost of its provider steps again: 11 credits for a LinkedIn profile when Apollo is first in your order and has the record. See [Provider-routed URLs](https://docs.firecrawl.dev/billing.md#provider-routed-urls) for each provider's price.
 * Some providers need an org admin to accept their terms first. Then the request fails with [`THIRD_PARTY_DATA_TERMS_REQUIRED`](https://docs.firecrawl.dev/api-reference/errors).
 
 To find tools for the page that you scrape, add `domainTools: true` to an ordinary URL scrape. Matching tools come back in `data.tools`. See [Alexandria](https://docs.firecrawl.dev/features/alexandria.md#pricing-and-access) for pricing and access.
 
 ## Provider-routed URLs
 
-Firecrawl doesn't scrape LinkedIn. Instead, a scrape of a LinkedIn person profile (`linkedin.com/in/<handle>`) or company page (`linkedin.com/company/<slug>`) is answered by third-party data providers. Country and mobile subdomains such as `uk.linkedin.com` and `m.linkedin.com` route the same way. The response is an ordinary scrape document: `markdown` holds the provider's record, and [`data.metadata.provider`](#response-metadata-and-status-codes) names the provider that served it. Batch scrape routes these URLs the same way.
+Some URLs are answered by licensed third-party data providers instead of direct web scraping across `/scrape`, `/batch/scrape`, and `/search` with `scrapeOptions`:
 
-* **Setup**: an org admin turns on enrichment and chooses providers, in order, in the dashboard's enrichment settings. Some providers also need their terms accepted first ([`THIRD_PARTY_DATA_TERMS_REQUIRED`](https://docs.firecrawl.dev/api-reference/errors)).
-* **First match wins**: providers are tried in the saved order. The first one that returns a record answers the request, and the rest don't run. A provider with no record for the URL passes to the next one. When none has a record, the request fails with `THIRD_PARTY_DATA_NOT_FOUND` (404).
-* **Only the page itself**: a profile or company root page is served, not the pages under it. A company's `/company/<slug>/about` page is served as the company record. Other sub-pages such as `/in/<handle>/details/experience` or `/company/<slug>/jobs` fail with `THIRD_PARTY_DATA_UNSUPPORTED_URL` (400).
-* **Options that turn routing off**: these URLs can't be served with `actions`, `profile`, `minAge`, `zeroDataRetention`, `lockdown`, `redactPII`, or any format other than `markdown`, `html`, `rawHtml`, `links`, `images`, `json`, `summary`, `question`, `highlights` and `query`. Such a request fails with `THIRD_PARTY_DATA_UNSUPPORTED_OPTION` (400), and `error` names the option. Remove it and send the request again. If your team's policy enforces zero data retention, these URLs can't be served. Page rendering options such as `headers`, `waitFor`, `mobile`, `location`, `proxy`, `includeTags` and `excludeTags` are ignored for these URLs.
-* **Billing**: the request costs the sum of the credits its provider steps charged (`metadata.provider.creditsCost`, broken down in `steps`), in place of the 1-credit scrape base. A provider with no record charges nothing, so a request normally costs the price of the provider that matched. Format surcharges such as `json` still apply. Every request is charged, because `x-request-id` doesn't replay URL scrapes. See [Billing](https://docs.firecrawl.dev/billing.md#provider-routed-urls) for prices.
+* **LinkedIn profiles and company pages** (`linkedin.com/in/<handle>`, `linkedin.com/company/<slug>`, including country and mobile subdomains such as `uk.linkedin.com` and `m.linkedin.com`)
+* **LinkedIn posts and Pulse articles** (`linkedin.com/posts/…`, `linkedin.com/feed/update/…`, `linkedin.com/pulse/…`)
+* **Instagram profiles, posts, and reels** (`instagram.com/<handle>`, `/p/…`, `/reel/…`)
+* **TikTok video pages** (`tiktok.com/@<handle>/video/<id>`)
+* **X / Twitter posts and profiles** (`x.com`, `twitter.com`, and `mobile.twitter.com`)
 
-If enrichment is off, or none of the saved providers can serve the URL, the request fails with `THIRD_PARTY_DATA_ENRICHMENT_NOT_ENABLED` (403). See [Errors](https://docs.firecrawl.dev/api-reference/errors.md) for every code.
+The response is an ordinary scrape document: `markdown` holds the provider's record, and [`data.metadata.provider`](#response-metadata-and-status-codes) names the provider that served it and the credits billed (`creditsCost`).
+
+* **Default routing and settings**: provider-routed URLs run automatically by default with no separate setup required. For LinkedIn profile and company pages, teams with no saved enrichment configuration use the default provider order automatically; an org admin can customize the provider order or turn enrichment off in the dashboard's enrichment settings. Providers that require terms acceptance still return [`THIRD_PARTY_DATA_TERMS_REQUIRED`](https://docs.firecrawl.dev/api-reference/errors) until accepted.
+* **First match wins**: when multiple providers are configured in a waterfall, they are tried in order. The first one that returns a record answers the request, and the rest don't run. A provider with no record passes to the next one. When none has a record, the request fails with `THIRD_PARTY_DATA_NOT_FOUND` (404) and costs nothing.
+* **Supported paths**: for LinkedIn profiles and companies, only the root page (and `/company/<slug>/about`) is served; other sub-pages such as `/in/<handle>/details/experience` or `/company/<slug>/jobs` fail with `THIRD_PARTY_DATA_UNSUPPORTED_URL` (400). For TikTok, only `/@<handle>/video/<id>` pages route through providers.
+* **Options that turn routing off**: these URLs can't be served with `actions`, `profile`, `minAge`, `zeroDataRetention`, `lockdown`, `redactPII`, or any format other than `markdown`, `html`, `rawHtml`, `links`, `images`, `json`, `summary`, `question`, `highlights` and `query`. Such a request fails with `THIRD_PARTY_DATA_UNSUPPORTED_OPTION` (400), and `error` names the option. If your team's policy enforces zero data retention, these URLs aren't routed through providers. Page rendering options such as `headers`, `waitFor`, `mobile`, `location`, `proxy`, `includeTags` and `excludeTags` are ignored for these URLs.
+* **Search `scrapeOptions`**: `/search` with `scrapeOptions` routes matching result URLs through providers even when `sources: ["web"]` is set. Pass domains in `excludeDomains` if you want `/search` to omit provider-routed sites.
+* **Billing**: the request costs the sum of the credits its provider steps charged (`metadata.provider.creditsCost`, broken down in `steps`), in place of the 1-credit scrape base. Providers that return no record normally charge nothing, and format surcharges such as `json` still apply. Every request is charged, because `x-request-id` doesn't replay URL scrapes. See [Billing](https://docs.firecrawl.dev/billing.md#provider-routed-urls) for current prices.
+
+If your org has explicitly turned enrichment off, or none of your saved providers can serve a LinkedIn profile/company URL, the request fails with `THIRD_PARTY_DATA_ENRICHMENT_NOT_ENABLED` (403). See [Errors](https://docs.firecrawl.dev/api-reference/errors.md) for every code.
 
 ## Batch scraping multiple URLs
 
@@ -1461,13 +1523,15 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
   }'
 ```
 
-ZDR is available on Enterprise plans and must be enabled for your team. Visit [firecrawl.dev/enterprise](https://www.firecrawl.dev/enterprise) to get started.
+ZDR is available on Enterprise plans and must be enabled for your team. Visit [firecrawl.dev/enterprise](https://www.firecrawl.dev/enterprise) to get started. If your team has ZDR turned on for every request, Firecrawl applies it automatically and you don't need to set `zeroDataRetention`.
+
+ZDR also covers searches. See [Search ZDR](https://docs.firecrawl.dev/features/search.md#zero-data-retention-zdr) for the `enterprise` parameter.
 
 ZDR adds **1 additional credit per page** on top of the base scrape cost.
 
 > [!NOTE]
 >
-> Screenshots are not available in ZDR mode. Because screenshots require uploading to persistent storage, they are incompatible with the ZDR guarantee. Requests that include both `zeroDataRetention: true` and a `screenshot` format will return an error.
+> Screenshots are the one exception to ZDR's no-retention rule. A ZDR screenshot (including screenshots and PDFs from `actions`) is stored in a separate short-lived bucket, and the URL Firecrawl returns expires after 24 hours. The file is deleted automatically shortly after that, typically within a day. Download it within 24 hours if you need to keep it.
 
 > Are you an AI agent that needs a Firecrawl API key? See [firecrawl.dev/agent-onboarding/SKILL.md](https://www.firecrawl.dev/agent-onboarding/SKILL.md) for automated onboarding instructions.
 

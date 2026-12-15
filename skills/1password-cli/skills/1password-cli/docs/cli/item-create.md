@@ -8,7 +8,7 @@ Manage items
 # Create items
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_59deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_59deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">Sign up for 1Password</a>
@@ -20,7 +20,7 @@ op vault create Tutorial
 ```
 
 
-## <a href="#create-an-item" class="anchor-link" aria-label="Navigate to header: Create an item"></a><span id="_R_d9deehkd74t9_" class="cursor-pointer">Create an item</span>
+## <a href="#create-an-item" class="anchor-link" aria-label="Navigate to header: Create an item"></a><span id="_R_d9deehld74t9_" class="cursor-pointer">Create an item</span>
 
 
 - <div id="bash%2C-zsh%2C-sh%2C-fish">
@@ -78,13 +78,13 @@ op item create `
 
 `--tags` Adds [tags](https://support.1password.com/favorites-tags/) to the item using a comma-separated list.
 
-## <a href="#create-a-customized-item" class="anchor-link" aria-label="Navigate to header: Create a customized item"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">Create a customized item</span>
+## <a href="#create-a-customized-item" class="anchor-link" aria-label="Navigate to header: Create a customized item"></a><span id="_R_139deehld74t9_" class="cursor-pointer">Create a customized item</span>
 
 
 - <a href="#with-assignment-statements" class="link">With assignment statements</a>
 - <a href="#with-an-item-json-template" class="link">With an item JSON template</a>
 
-### <a href="#with-assignment-statements" class="anchor-link" aria-label="Navigate to header: With assignment statements"></a><span id="_R_1d9deehkd74t9_" class="cursor-pointer">With assignment statements</span>
+### <a href="#with-assignment-statements" class="anchor-link" aria-label="Navigate to header: With assignment statements"></a><span id="_R_1d9deehld74t9_" class="cursor-pointer">With assignment statements</span>
 
 
 ``` shiki
@@ -155,7 +155,7 @@ op item create `
 ```
 
 
-### <a href="#with-an-item-json-template" class="anchor-link" aria-label="Navigate to header: With an item JSON template"></a><span id="_R_2b9deehkd74t9_" class="cursor-pointer">With an item JSON template</span>
+### <a href="#with-an-item-json-template" class="anchor-link" aria-label="Navigate to header: With an item JSON template"></a><span id="_R_2b9deehld74t9_" class="cursor-pointer">With an item JSON template</span>
 
 
 1.  <span data-as="p">Get the template for a Login item and save it in your current directory:</span>
@@ -163,17 +163,17 @@ op item create `
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulgij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulgij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5gij9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5gij9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlgij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlgij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -181,7 +181,7 @@ op item create `
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pgij9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pgij9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -210,17 +210,17 @@ op item create `
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_1tahij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1tahij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_1uahij9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1uahij9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_1vahij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1vahij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -228,7 +228,7 @@ op item create `
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1ihij9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1ihij9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -281,17 +281,17 @@ op item create `
 
     <div class="flex-1 flex items-center justify-end gap-1.5 print:hidden">
 
-    <div id="base-ui-_R_1tir1ij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1tir1ij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_1uir1ij9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1uir1ij9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_1vir1ij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_1vir1ij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -301,7 +301,7 @@ op item create `
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-xt bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cr1ij9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cr1ij9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -372,7 +372,7 @@ op item template get Login | op item create --vault Tutorial -
 ```
 
 
-## <a href="#create-an-item-from-an-existing-item" class="anchor-link" aria-label="Navigate to header: Create an item from an existing item"></a><span id="_R_2p9deehkd74t9_" class="cursor-pointer">Create an item from an existing item</span>
+## <a href="#create-an-item-from-an-existing-item" class="anchor-link" aria-label="Navigate to header: Create an item from an existing item"></a><span id="_R_2p9deehld74t9_" class="cursor-pointer">Create an item from an existing item</span>
 
 
 ``` shiki
@@ -380,7 +380,7 @@ op item get "HBO Max" --format json | op item create --vault Tutorial --title "W
 ```
 
 
-## <a href="#add-a-one-time-password-to-an-item" class="anchor-link" aria-label="Navigate to header: Add a one-time password to an item"></a><span id="_R_319deehkd74t9_" class="cursor-pointer">Add a one-time password to an item</span>
+## <a href="#add-a-one-time-password-to-an-item" class="anchor-link" aria-label="Navigate to header: Add a one-time password to an item"></a><span id="_R_319deehld74t9_" class="cursor-pointer">Add a one-time password to an item</span>
 
 
 - <div id="bash%2C-zsh%2C-sh%2C-fish-3">
@@ -428,7 +428,7 @@ op item create `
 ```
 
 
-## <a href="#attach-a-file-to-an-item" class="anchor-link" aria-label="Navigate to header: Attach a file to an item"></a><span id="_R_379deehkd74t9_" class="cursor-pointer">Attach a file to an item</span>
+## <a href="#attach-a-file-to-an-item" class="anchor-link" aria-label="Navigate to header: Attach a file to an item"></a><span id="_R_379deehld74t9_" class="cursor-pointer">Attach a file to an item</span>
 
 
 ``` shiki
@@ -486,7 +486,7 @@ op item create `
 ```
 
 
-## <a href="#next-steps" class="anchor-link" aria-label="Navigate to header: Next steps"></a><span id="_R_3n9deehkd74t9_" class="cursor-pointer">Next steps</span>
+## <a href="#next-steps" class="anchor-link" aria-label="Navigate to header: Next steps"></a><span id="_R_3n9deehld74t9_" class="cursor-pointer">Next steps</span>
 
 
 ``` shiki
@@ -494,7 +494,7 @@ op vault delete "Tutorial"
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3v9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3v9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/reference/management-commands/item#item-create" class="link"><code>op item create</code> reference documentation</a>
 - <a href="/cli/item-fields" class="link">Built-in and custom item fields</a>

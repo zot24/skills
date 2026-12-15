@@ -4,7 +4,7 @@
 title: Modals
 description: Modal form components for collecting user input.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 related:
   - /docs/modals
@@ -21,6 +21,8 @@ import {
   DateInput,
   NumberInput,
   Select,
+  MultiSelect,
+  Checkboxes,
   ExternalSelect,
   RadioSelect,
   SelectOption,
@@ -163,9 +165,48 @@ Select({
 | `options`        | `SelectOptionElement[]` | Select options.                                                                                  |
 | `dispatchAction` | `boolean`               | Dispatch onAction events when the selection changes in a Slack modal. Ignored by other adapters. |
 
+## MultiSelect
+
+A dropdown for selecting multiple static options in a Slack modal. Pass 1 to 100 options. The adapter rejects longer lists.
+
+```typescript
+MultiSelect({
+  id: "projects",
+  label: "Projects",
+  placeholder: "Choose up to two projects",
+  initialOptions: ["web"],
+  maxSelectedItems: 2,
+  options: [
+    SelectOption({ label: "Web", value: "web" }),
+    SelectOption({ label: "API", value: "api" }),
+    SelectOption({ label: "Docs", value: "docs" }),
+  ],
+})
+```
+
+Use the [Select](#select) props with `initialOptions` (`string[]`) instead of `initialOption`. Set `maxSelectedItems` to a positive integer to limit selections. The number of initial values can't exceed that limit.
+
+## Checkboxes
+
+A group of 1 to 10 checkboxes in a Slack modal. `Checkboxes` accepts the same props as [MultiSelect](#multiselect) except `placeholder` and `maxSelectedItems`.
+
+```typescript
+Checkboxes({
+  id: "options",
+  label: "Options",
+  optional: true,
+  options: [
+    SelectOption({ label: "Skip cache", value: "skip-cache" }),
+    SelectOption({ label: "Notify team", value: "notify" }),
+  ],
+})
+```
+
+For both controls, read the selected values from `event.multiValues?.[id]` in `onModalSubmit` or, with `dispatchAction: true`, in `onAction`. Clearing the selection returns an empty array. See the [JSX example](/docs/modals#multiselect-and-checkboxes).
+
 ## ExternalSelect
 
-Dropdown that loads options dynamically from a handler as the user types. Slack-only. Pair with [`bot.onOptionsLoad`](/docs/api/chat#onoptionsload) to supply options. See [Modals → ExternalSelect](/docs/modals#externalselect) for a full example, grouped-options support, and Slack setup notes.
+Dropdown that loads options dynamically from a handler as the user types. Supported on Slack and Microsoft Teams. Pair with [`bot.onOptionsLoad`](/docs/api/chat#onoptionsload) to supply options. See [Modals → ExternalSelect](/docs/modals#externalselect) for a full example, grouped-options support, and platform setup notes.
 
 ```typescript
 ExternalSelect({
@@ -207,17 +248,17 @@ Same props as `Select` (except `placeholder`).
 
 ## SelectOption
 
-An option used inside `Select` and `RadioSelect`.
+An option used inside `Select`, `RadioSelect`, `MultiSelect`, and `Checkboxes`.
 
 ```typescript
 SelectOption({ label: "High", value: "high", description: "Urgent tasks" })
 ```
 
-| Property      | Type     | Description                                 |
-| ------------- | -------- | ------------------------------------------- |
-| `label`       | `string` | Display text.                               |
-| `value`       | `string` | Value sent in event.values when selected.   |
-| `description` | `string` | Optional description shown below the label. |
+| Property      | Type     | Description                                                                                    |
+| ------------- | -------- | ---------------------------------------------------------------------------------------------- |
+| `label`       | `string` | Display text.                                                                                  |
+| `value`       | `string` | Value sent in event.values for single selections or event.multiValues for multiple selections. |
+| `description` | `string` | Optional description shown below the label.                                                    |
 
 ## ModalChild types
 
@@ -229,6 +270,8 @@ The `children` array in `Modal` accepts these element types:
 | `DateInputElement`   | `DateInput()`                     |
 | `NumberInputElement` | `NumberInput()`                   |
 | `SelectElement`      | `Select()`                        |
+| `MultiSelectElement` | `MultiSelect()`                   |
+| `CheckboxesElement`  | `Checkboxes()`                    |
 | `RadioSelectElement` | `RadioSelect()`                   |
 | `TextElement`        | `Text()`, for static text content |
 | `FieldsElement`      | `Fields()`, for key-value display |

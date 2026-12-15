@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/features/llm-extract.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -11,6 +19,7 @@
 **Picking the right tool.** JSON mode (this page) is right when you have **one URL** and want fields from that single page.
 
 * For **anything beyond one URL** — multiple URLs, URL patterns, or agentic discovery — see [Agent](https://docs.firecrawl.dev/features/agent.md).
+* When the data has a source of record, such as company filings, court records or research papers, an [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data tool returns typed records from that source with a link back, so there is no page to parse.
 * Full comparison: [Choosing the Data Extractor](https://docs.firecrawl.dev/developer-guides/usage-guides/choosing-the-data-extractor.md).
 
 > [!NOTE]
@@ -156,7 +165,7 @@ Output:
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
@@ -224,7 +233,7 @@ Output:
     "success": true,
     "data": {
       "json": {
-        "company_mission": "AI-powered web scraping and data extraction",
+        "company_mission": "AI-powered web scraping and data extraction"
       },
       "metadata": {
         "title": "Firecrawl",
@@ -237,7 +246,7 @@ Output:
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```

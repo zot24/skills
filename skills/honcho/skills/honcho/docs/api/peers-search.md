@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/peers/search-peer.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -26,7 +34,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -135,6 +143,15 @@ components:
         token_count:
           type: integer
           title: Token Count
+        receipt_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Receipt Id
+          description: >-
+            The write receipt of the background work this message's write
+            queued, read at GET /sessions/{session_id}/receipts/{receipt_id}.
+            Set only in the response to the write that created the message.
       type: object
       required:
         - id

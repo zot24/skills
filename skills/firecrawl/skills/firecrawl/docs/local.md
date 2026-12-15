@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/mcp-server/local.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -30,10 +38,10 @@ node --version
 >
 > ```bash
 > env FIRECRAWL_API_KEY=fc-YOUR-API-KEY \
->   npx -y firecrawl-mcp@3.40.0
+>   npx -y firecrawl-mcp@latest
 > ```
 >
-> Configure the client to run `npx -y firecrawl-mcp@3.40.0` and provide `FIRECRAWL_API_KEY` through the client's protected environment or secret mechanism.
+> Configure the client to run `npx -y firecrawl-mcp@latest` and provide `FIRECRAWL_API_KEY` through the client's protected environment or secret mechanism.
 
 > [tab] Streamable HTTP
 >
@@ -42,7 +50,7 @@ node --version
 > ```bash
 > env HTTP_STREAMABLE_SERVER=true \
 >   FIRECRAWL_API_KEY=fc-YOUR-API-KEY \
->   npx -y firecrawl-mcp@3.40.0
+>   npx -y firecrawl-mcp@latest
 > ```
 >
 > Connect the client to:
@@ -69,13 +77,13 @@ node --version
 
 ```bash Cloud API theme={null}
 export FIRECRAWL_API_KEY=fc-YOUR-API-KEY
-npx -y firecrawl-mcp@3.40.0
+npx -y firecrawl-mcp@latest
 ```
 
 ```bash Self-hosted API theme={null}
 export FIRECRAWL_API_URL=https://firecrawl.your-domain.com
 export FIRECRAWL_API_KEY=your-api-key # Omit if the instance does not require authentication
-npx -y firecrawl-mcp@3.40.0
+npx -y firecrawl-mcp@latest
 ```
 
 > [!NOTE]
@@ -84,10 +92,10 @@ npx -y firecrawl-mcp@3.40.0
 
 ## Install globally
 
-Use `npx` for the shortest setup. To install the same reviewed release globally instead:
+Use `npx` for the shortest setup. To install the latest release globally instead, and rerun this command to update:
 
 ```bash theme={null}
-npm install -g firecrawl-mcp@3.40.0
+npm install -g firecrawl-mcp@latest
 ```
 
 Then run:

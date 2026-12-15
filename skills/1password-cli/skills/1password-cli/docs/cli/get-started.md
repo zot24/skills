@@ -11,7 +11,7 @@ CLI
 Install 1Password CLI on Mac, Windows, or Linux, turn on the 1Password app integration, and sign in with Touch ID, Windows Hello, or system authentication.
 
 
-## <a href="#step-1-install-1password-cli" class="anchor-link" aria-label="Navigate to header: Step 1: Install 1Password CLI"></a><span id="_R_39deehkd74t9_" class="cursor-pointer">Step 1: Install 1Password CLI</span>
+## <a href="#step-1-install-1password-cli" class="anchor-link" aria-label="Navigate to header: Step 1: Install 1Password CLI"></a><span id="_R_39deehld74t9_" class="cursor-pointer">Step 1: Install 1Password CLI</span>
 
 
 Requirements
@@ -120,17 +120,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qmkmc79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qmkmc79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3smkmc79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3smkmc79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3umkmc79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3umkmc79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -138,7 +138,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_36kmc79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_36kmc79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -173,17 +173,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_3qltac79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3qltac79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_3sltac79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3sltac79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_3ultac79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_3ultac79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -191,7 +191,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35tac79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35tac79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -242,17 +242,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_uld6k79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uld6k79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5d6k79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5d6k79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vld6k79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vld6k79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -260,7 +260,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pd6k79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pd6k79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -288,17 +288,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ule6k79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ule6k79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5e6k79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5e6k79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vle6k79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vle6k79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -306,7 +306,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pe6k79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pe6k79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -341,17 +341,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faopak79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faopak79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fiopak79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fiopak79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqopak79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqopak79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -359,7 +359,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_copak79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_copak79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -388,17 +388,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fap1ak79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fap1ak79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fip1ak79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fip1ak79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqp1ak79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqp1ak79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -406,7 +406,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cp1ak79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cp1ak79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -460,17 +460,17 @@ Requirements
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faphak79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faphak79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fiphak79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fiphak79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqphak79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqphak79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -478,7 +478,7 @@ Requirements
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cphak79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cphak79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -580,17 +580,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fami6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fami6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fimi6s79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fimi6s79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqmi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqmi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -598,7 +598,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cmi6s79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cmi6s79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -653,17 +653,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_faqaqi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_faqaqi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_fiqaqi6s79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fiqaqi6s79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_fqqaqi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fqqaqi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -671,7 +671,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cqaqi6s79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cqaqi6s79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -700,17 +700,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_faqiqi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_faqiqi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_fiqiqi6s79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fiqiqi6s79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_fqqiqi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fqqiqi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -718,7 +718,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cqiqi6s79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cqiqi6s79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -747,17 +747,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_famqqi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_famqqi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_fimqqi6s79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fimqqi6s79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_fqmqqi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fqmqqi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -765,7 +765,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cmqqi6s79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cmqqi6s79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -798,17 +798,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_fan2qi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fan2qi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_fin2qi6s79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fin2qi6s79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_fqn2qi6s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_fqn2qi6s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -816,7 +816,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cn2qi6s79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cn2qi6s79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -846,17 +846,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fan26s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fan26s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fin26s79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fin26s79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqn26s79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqn26s79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -864,7 +864,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cn26s79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cn26s79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -900,17 +900,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_famias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_famias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fimias79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fimias79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqmias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqmias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -918,7 +918,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cmias79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cmias79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -965,17 +965,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_7lbaqias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7lbaqias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_7pbaqias79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7pbaqias79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_7tbaqias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7tbaqias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -983,7 +983,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6baqias79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6baqias79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1011,17 +1011,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_7lbiqias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7lbiqias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_7pbiqias79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7pbiqias79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_7tbiqias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7tbiqias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -1029,7 +1029,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6biqias79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6biqias79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1057,17 +1057,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_7lbqqias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7lbqqias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_7pbqqias79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7pbqqias79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_7tbqqias79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_7tbqqias79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -1075,7 +1075,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6bqqias79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6bqqias79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1105,17 +1105,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fan2as79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fan2as79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fin2as79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fin2as79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqn2as79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqn2as79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1123,7 +1123,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cn2as79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cn2as79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1159,17 +1159,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lbaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lbaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pbaes79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pbaes79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tbaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tbaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1177,7 +1177,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6baes79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6baes79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1224,17 +1224,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_3qlldaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3qlldaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_3slldaes79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3slldaes79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_3ulldaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3ulldaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -1242,7 +1242,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35ldaes79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35ldaes79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1270,17 +1270,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_3qlpdaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3qlpdaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_3slpdaes79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3slpdaes79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_3ulpdaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3ulpdaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -1288,7 +1288,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35pdaes79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35pdaes79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1316,17 +1316,17 @@ Remove-Item -Path op.zip
 
         <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-        <div id="base-ui-_R_3qltdaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3qltdaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
-        <div id="base-ui-_R_3sltdaes79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3sltdaes79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
         <span class="sr-only" role="status"></span>
 
         </div>
 
-        <div id="base-ui-_R_3ultdaes79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+        <div id="base-ui-_R_3ultdaes79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
         </div>
 
@@ -1334,7 +1334,7 @@ Remove-Item -Path op.zip
 
         <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35tdaes79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+        <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_35tdaes79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
         <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1364,17 +1364,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lbies79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lbies79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pbies79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pbies79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tbies79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tbies79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1382,7 +1382,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6bies79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6bies79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1412,17 +1412,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulejis79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulejis79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5ejis79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5ejis79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlejis79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlejis79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1430,7 +1430,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pejis79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pejis79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1470,17 +1470,17 @@ Remove-Item -Path op.zip
 
       <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-      <div id="base-ui-_R_ull73is79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+      <div id="base-ui-_R_ull73is79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
       </div>
 
-      <div id="base-ui-_R_v5l73is79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+      <div id="base-ui-_R_v5l73is79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
       <span class="sr-only" role="status"></span>
 
       </div>
 
-      <div id="base-ui-_R_vll73is79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+      <div id="base-ui-_R_vll73is79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
       </div>
 
@@ -1488,7 +1488,7 @@ Remove-Item -Path op.zip
 
       <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-      <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pl73is79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+      <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pl73is79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
       <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1516,17 +1516,17 @@ Remove-Item -Path op.zip
 
       <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-      <div id="base-ui-_R_1tb673is79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+      <div id="base-ui-_R_1tb673is79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
       </div>
 
-      <div id="base-ui-_R_1ub673is79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+      <div id="base-ui-_R_1ub673is79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
       <span class="sr-only" role="status"></span>
 
       </div>
 
-      <div id="base-ui-_R_1vb673is79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+      <div id="base-ui-_R_1vb673is79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
       </div>
 
@@ -1534,7 +1534,7 @@ Remove-Item -Path op.zip
 
       <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-      <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j673is79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+      <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_1j673is79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
       <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1562,17 +1562,17 @@ Remove-Item -Path op.zip
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fanjis79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fanjis79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_finjis79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_finjis79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqnjis79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqnjis79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1580,7 +1580,7 @@ Remove-Item -Path op.zip
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cnjis79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_cnjis79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1636,17 +1636,17 @@ Or follow the extended guide
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7ld5dms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7ld5dms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pd5dms79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pd5dms79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7td5dms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7td5dms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1654,7 +1654,7 @@ Or follow the extended guide
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d5dms79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6d5dms79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1684,17 +1684,17 @@ Or follow the extended guide
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7lbddms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7lbddms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pbddms79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pbddms79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tbddms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tbddms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1702,7 +1702,7 @@ Or follow the extended guide
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6bddms79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6bddms79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1730,17 +1730,17 @@ Or follow the extended guide
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7ldhdms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7ldhdms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pdhdms79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pdhdms79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tdhdms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tdhdms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1748,7 +1748,7 @@ Or follow the extended guide
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6dhdms79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6dhdms79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1776,17 +1776,17 @@ Or follow the extended guide
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_7ldldms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7ldldms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_7pdldms79deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7pdldms79deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_7tdldms79deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_7tdldms79deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -1794,7 +1794,7 @@ Or follow the extended guide
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6dldms79deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6dldms79deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -1820,7 +1820,7 @@ Or follow the extended guide
     </div>
 
 
-## <a href="#step-2-turn-on-the-1password-desktop-app-integration" class="anchor-link" aria-label="Navigate to header: Step 2: Turn on the 1Password desktop app integration"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Step 2: Turn on the 1Password desktop app integration</span>
+## <a href="#step-2-turn-on-the-1password-desktop-app-integration" class="anchor-link" aria-label="Navigate to header: Step 2: Turn on the 1Password desktop app integration"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Step 2: Turn on the 1Password desktop app integration</span>
 
 
 - <div id="mac-3">
@@ -1876,7 +1876,7 @@ Or follow the extended guide
 6.  Select **Integrate with 1Password CLI**.
 
 
-## <a href="#step-3-enter-any-command-to-sign-in" class="anchor-link" aria-label="Navigate to header: Step 3: Enter any command to sign in"></a><span id="_R_j9deehkd74t9_" class="cursor-pointer">Step 3: Enter any command to sign in</span>
+## <a href="#step-3-enter-any-command-to-sign-in" class="anchor-link" aria-label="Navigate to header: Step 3: Enter any command to sign in"></a><span id="_R_j9deehld74t9_" class="cursor-pointer">Step 3: Enter any command to sign in</span>
 
 
 ``` shiki
@@ -1884,23 +1884,23 @@ op vault list
 ```
 
 
-#### <a href="#if-you-have-multiple-accounts" class="anchor-link" aria-label="Navigate to header: If you have multiple accounts"></a><span id="_R_r9deehkd74t9_" class="cursor-pointer">If you have multiple accounts</span>
+#### <a href="#if-you-have-multiple-accounts" class="anchor-link" aria-label="Navigate to header: If you have multiple accounts"></a><span id="_R_r9deehld74t9_" class="cursor-pointer">If you have multiple accounts</span>
 
 
-#### <a href="#if-the-app-integration-doesn’t-turn-on" class="anchor-link" aria-label="Navigate to header: If the app integration doesn’t turn on"></a><span id="_R_139deehkd74t9_" class="cursor-pointer">If the app integration doesn’t turn on</span>
+#### <a href="#if-the-app-integration-doesn’t-turn-on" class="anchor-link" aria-label="Navigate to header: If the app integration doesn’t turn on"></a><span id="_R_139deehld74t9_" class="cursor-pointer">If the app integration doesn’t turn on</span>
 
 
 - **Managed device policies**: If your 1Password account is managed by your organization, an administrator may need to turn on the CLI integration for your team before the toggle is available to you. Check with your 1Password administrator, or see <a href="/get-started/administrator-quickstart#step-4-configure-team-policies" class="link">Set up your team to use 1Password developer tools</a>.
 - **You’re prompted for your Secret Key instead of a fingerprint**: This means the CLI is trying to sign in directly (`op signin`) instead of using the desktop app integration. Confirm the app integration toggle is turned on in **Settings \> Developer**, then run a command again — you should see a fingerprint or system authentication prompt instead of a Secret Key field.
 - **No prompt appears at all**: Make sure the 1Password app is open and unlocked, and that you’re running the command from the same user account the app is signed in to.
 
-## <a href="#next-steps" class="anchor-link" aria-label="Navigate to header: Next steps"></a><span id="_R_199deehkd74t9_" class="cursor-pointer">Next steps</span>
+## <a href="#next-steps" class="anchor-link" aria-label="Navigate to header: Next steps"></a><span id="_R_199deehld74t9_" class="cursor-pointer">Next steps</span>
 
 1.  <a href="/cli/reference/" class="link">Get started with basic 1Password CLI commands.</a>
 2.  <a href="/cli/shell-plugins/" class="link">Set up 1Password Shell Plugins to handle authentication for your other command-line tools.</a>
 3.  <a href="/cli/secret-references/" class="link">Learn how to securely load secrets from your 1Password account without putting any plaintext secrets in code.</a>
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_1d9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_1d9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/app-integration/#troubleshooting" class="link">1Password app integration troubleshooting</a>
 - <a href="/cli/app-integration-security/" class="link">1Password app integration security</a>

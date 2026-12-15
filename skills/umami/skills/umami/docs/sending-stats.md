@@ -32,6 +32,7 @@ To register an `event`, you need to send a `POST` to `/api/send` with the follow
 | `payload.title` | string | Page title. |
 | `payload.tag` | string | Additional tag description. |
 | `payload.id` | string | Distinct ID used to identify the visitor. See [Distinct IDs](/docs/distinct-ids). |
+| `payload.salt` | string | (optional) Value mixed into the session salt, up to 100 characters. Changing it starts new sessions. See [`data-salt`](/docs/tracker-configuration#data-salt). |
 | `payload.website` | string | Website ID. |
 | `payload.name` | string | Name of the event. |
 | `payload.data` | object | (optional) Additional data for the event. |

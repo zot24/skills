@@ -28,7 +28,7 @@ COPY --from=1password/op:2 /usr/local/bin/op /usr/local/bin/op
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_f9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_f9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/get-started/#step-1-install-1password-cli" class="link">Install 1Password CLI on your machine</a>
 

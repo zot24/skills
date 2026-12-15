@@ -1,16 +1,26 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/ingest/unlink.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # Unlink
 
-> Take a linked account back out, from the next import on.
+> Take a linked account back out.
 
-The account maps to the person it was linked from again. Its records must
-not be imported yet: reset the import first. Only workspace and admin keys
-may call it.
+The account maps to the person it was linked from again. During the dry
+run its stored records go back to that person, who rejoins their
+sessions; once the dry run has ended, its records must not be imported
+yet: reset the import first. Logged in `GET /ingest/decisions`. Only
+workspace and admin keys may call it.
 
 Experimental: ingest may change or stop working without notice.
 
@@ -36,7 +46,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -47,18 +57,14 @@ paths:
       tags:
         - ingest
       summary: Unlink
-      description: >-
-        Take a linked account back out, from the next import on.
+      description: |-
+        Take a linked account back out.
 
-
-        The account maps to the person it was linked from again. Its records
-        must
-
-        not be imported yet: reset the import first. Only workspace and admin
-        keys
-
-        may call it.
-
+        The account maps to the person it was linked from again. During the dry
+        run its stored records go back to that person, who rejoins their
+        sessions; once the dry run has ended, its records must not be imported
+        yet: reset the import first. Logged in `GET /ingest/decisions`. Only
+        workspace and admin keys may call it.
 
         Experimental: ingest may change or stop working without notice.
       operationId: unlink_v3_workspaces__workspace_id__ingest_unlink_post
@@ -86,6 +92,12 @@ paths:
                 $ref: '#/components/schemas/IngestUnlinkResult'
         '404':
           description: Workspace or peer not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: Auto workspaces are off on this server
           content:
             application/json:
               schema:
@@ -139,12 +151,25 @@ components:
           title: Peer Id
         account:
           $ref: '#/components/schemas/IngestAccount'
+        moved_records:
+          type: integer
+          title: Moved Records
+          description: >-
+            Stored records that went back to the account's person: during the
+            dry run, an unlink moves them instead of waiting for the next import
+          default: 0
+        sessions:
+          items:
+            type: string
+          type: array
+          title: Sessions
+          description: Sessions whose members changed
       type: object
       required:
         - peer_id
         - account
       title: IngestUnlinkResult
-      description: The person the account maps to again, from the next import on.
+      description: The person the account maps to again.
     ErrorResponse:
       properties:
         detail:

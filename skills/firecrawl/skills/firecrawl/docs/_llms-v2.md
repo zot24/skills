@@ -83,7 +83,7 @@
 
 - [Crawl](https://docs.firecrawl.dev/api-reference/endpoint/crawl-post.md)
 - [Get Crawl Status](https://docs.firecrawl.dev/api-reference/endpoint/crawl-get.md)
-- [Crawl Params Preview](https://docs.firecrawl.dev/api-reference/endpoint/crawl-params-preview.md)
+- [Crawl Params Preview](https://docs.firecrawl.dev/api-reference/endpoint/crawl-params-preview.md): Deprecated as of December 11, 2026. Send the same `prompt` directly to `POST /v2/crawl` instead: its response includes `promptGeneratedOptions` and `finalCrawlerOptions`. Because `POST /v2/crawl` starts a billed crawl, set a low `limit` when checking generated options. Responses include RFC `Depreca…
 - [Cancel Crawl](https://docs.firecrawl.dev/api-reference/endpoint/crawl-delete.md)
 - [Get Crawl Errors](https://docs.firecrawl.dev/api-reference/endpoint/crawl-get-errors.md)
 - [Get Active Crawls](https://docs.firecrawl.dev/api-reference/endpoint/crawl-active.md)
@@ -192,7 +192,7 @@
 - [OpenRouter](https://docs.firecrawl.dev/quickstarts/openrouter.md): Use Firecrawl as a tool with any model served by OpenRouter.
 - [MCP Web Search & Scrape in Amp](https://docs.firecrawl.dev/quickstarts/amp.md): Add Firecrawl web scraping and search to Amp
 - [MCP Web Search & Scrape in Windsurf (Devin Desktop)](https://docs.firecrawl.dev/quickstarts/windsurf.md): Add web scraping and search to Windsurf, now Devin Desktop, in 2 minutes
-- [MCP Web Search & Scrape in Antigravity](https://docs.firecrawl.dev/quickstarts/antigravity.md): Add Firecrawl web scraping and search to Google Antigravity
+- [MCP Web Search & Scrape in Antigravity](https://docs.firecrawl.dev/quickstarts/antigravity.md): Install the Firecrawl plugin from the Antigravity Marketplace to add web search, scraping, and Firecrawl Alexandria to Google Antigravity.
 - [MCP Web Search & Scrape in Gemini CLI](https://docs.firecrawl.dev/quickstarts/gemini-cli.md): Add Firecrawl web scraping and search to Google Gemini CLI
 - [MCP Web Search & Scrape in Pi](https://docs.firecrawl.dev/quickstarts/pi.md): Add Firecrawl web scraping and search to the Pi coding agent
 - [MCP Web Search & Scrape in Kimi Code](https://docs.firecrawl.dev/quickstarts/kimi-code.md): Add Firecrawl web scraping and search to Kimi Code CLI

@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/elixir.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,7 +18,7 @@
 
 ## Prerequisites
 
-* Elixir 1.14+ and OTP 25+
+* Elixir 1.15+ and OTP 25+
 * A Firecrawl API key — [get one free](https://www.firecrawl.dev/app/api-keys)
 
 ## Install the SDK
@@ -20,7 +28,7 @@ Add `firecrawl` to your `mix.exs`:
 ```elixir theme={null}
 defp deps do
   [
-    {:firecrawl, "~> 1.0"}
+    {:firecrawl, "~> 2.0"}
   ]
 end
 ```
@@ -75,7 +83,8 @@ Scrape a page, then keep working with it using the browser session API.
 
 scrape_id = get_in(scrape.body, ["data", "metadata", "scrapeId"])
 
-# Use the REST API for interact (prompt-based)
+# Use the REST API for prompt-based interact (the SDK's
+# interact_with_scrape_browser_session/2 accepts `code:` only)
 headers = [
   {"Authorization", "Bearer #{Application.get_env(:firecrawl, :api_key)}"},
   {"Content-Type", "application/json"}
@@ -96,10 +105,7 @@ headers = [
 IO.inspect(response.body)
 
 # Stop the session
-Req.delete(
-  "https://api.firecrawl.dev/v2/scrape/#{scrape_id}/interact",
-  headers: headers
-)
+{:ok, _} = Firecrawl.stop_interactive_scrape_browser_session(scrape_id)
 ```
 
 ## Environment variable

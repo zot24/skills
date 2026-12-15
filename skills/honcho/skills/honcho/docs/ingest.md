@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/contributing/experimental/ingest.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -10,7 +18,7 @@
 
 > [!WARNING]
 >
-> Ingest and auto workspaces are experimental and under active development, and available only on self-hosted Honcho for now. The API, SDK methods and CLI commands described here may change or stop working without notice, and aren't ready for production use. The CLI's ingest commands are off by default: set `HONCHO_EXPERIMENTAL=1` to run them. See [Auto Workspaces](https://honcho.dev/docs/v3/contributing/experimental/auto-workspaces.md) for what works today and the server it needs.
+> Ingest and auto workspaces are experimental and under active development, and available only on self-hosted Honcho for now. The API, SDK methods and CLI commands described here may change or stop working without notice, and aren't ready for production use. They're off by default: the server turns them on with `EXPERIMENTAL_AUTO_WORKSPACES_ENABLED=true`, and the CLI's ingest commands run only with `HONCHO_EXPERIMENTAL=1` set. See [Auto Workspaces](https://honcho.dev/docs/v3/contributing/experimental/auto-workspaces.md) for what works today and the server it needs.
 
 Ingest turns records from another system (a chat message, a meeting note, an event) into Honcho messages. You send the record as the source has it: who wrote it, where it lives, and its ID in the source. Honcho picks the session and peers for you:
 
@@ -18,7 +26,7 @@ Ingest turns records from another system (a chat message, a meeting note, an eve
 * Each author and participant becomes a peer, matched across records by their ID in the source.
 * Each record is deduplicated on its source identity, so sending the same records again is always safe.
 
-Ingest writes only to an **auto workspace**. A workspace is auto only if it was created that way; an existing regular workspace can't be switched.
+Ingest writes only to an **auto workspace**. A workspace is auto only if it was created that way; an existing regular workspace can't be switched. A server with auto workspaces off refuses to create one, and refuses every ingest call, with a 405.
 
 ## Create an auto workspace
 
@@ -83,6 +91,8 @@ Each result's `outcome` is `created`, `duplicate` (already stored) or `rejected`
 
 Mark accounts the source flags as bots or integrations with `bot: true` on the author or participant. Their messages are stored and read as context, but nothing is derived about them.
 
+Mark an account that must never be linked with another one with `linkable: false`: the voices in a meeting room that nobody can be named for, or a notes service that writes summaries. Unlike a bot, it is still modeled, so memory about what it wrote builds up on it. But no identity rule, model call or suggestion links it with another account, even when its text says "I'm alexdev on GitHub", and it is never suggested as a bot.
+
 Bots also post a lot that nobody answers, and that text still costs tokens as context. The Python SDK's `filter_bot_records(records)` keeps a bot's record only when a person interacted with it: a reply chain with a person in it (`metadata.reply_to` names the `source_id` replied to), or a person @-mentioning the bot in the same conversation (the bot is in their `participants` and their text names it, `@name` or Discord's `<@id>`), which keeps the bot's post before the mention and its answer after. A conversation is the session the record goes to (its `session_id`, else its container, else the record on its own), narrowed by `metadata.thread` when it has one. It returns the records to send and how many it held back; `keep="all"` or `keep="none"` keep every bot record or none. `honcho ingest import` applies it by default (`--bots interacted`).
 
 ## Load first, derive later
@@ -108,6 +118,45 @@ console.log(released.pending, released.remaining);
 ```
 
 `ingest_derive()` releases deferred records in batches until none remain, then returns how many it released. Track reasoning progress with [queue status](https://honcho.dev/docs/v3/documentation/features/advanced/queue-status.md).
+
+### The dry run: edits and deletes
+
+Until the workspace first derives, it's in its **dry run**: nothing has read the records to build memory, so changes to them are free.
+
+* **An edit** is the record sent again with a later `revised_at`. During the dry run it replaces the text and metadata (`updated`); who wrote it, who took part and where keep their first values. The same text with a later `revised_at` only moves the revision forward.
+* **A delete** names the record: `{"op": "delete", "source", "source_instance", "source_id"}`, with `revised_at` when the source says when. During the dry run the message is removed and a tombstone kept (`deleted`), so the record never comes back, even in a later import or after a reset. A delete for a record not seen yet leaves a tombstone too. A delete is final.
+* **One record, once per batch.** When a batch holds the same record more than once, only its newest version is processed; older ones are `superseded`.
+
+The dry run ends the first time the workspace starts deriving: `ingest_derive()`, records sent with `derive="now"` (deletes alone don't count: there's nothing to derive), a message written through the regular message routes, or a dream scheduled by hand. It ends for good: after it, edits and deletes are refused (`edited_after_derivation`) and the stored version stays. Changing memory that's already built is planned work.
+
+While in the dry run, deferred records have no embeddings yet: they're found by text search, and embedded when they're released.
+
+### Following a source live
+
+A connector that follows a source sends records as they arrive with `derive="auto"`: `later` during the dry run, `now` after it, so it never needs to know which phase the workspace is in. It saves where it has got to in Honcho, so a restart on any machine carries on from there:
+
+```python Python theme={null}
+state = honcho.ingest_sync_state("discord", "guild-123")   # None: start from the beginning
+position = state.position if state else {}
+# ... read the source from `position`, send records with derive="auto" ...
+state = honcho.ingest_save_sync_state(
+    "discord", "guild-123", {"channel-1": "1180000000000000000"},
+    revision=state.revision if state else None,   # refused if another runner saved since
+)
+```
+
+```typescript TypeScript theme={null}
+const state = await honcho.ingestSyncState('discord', 'guild-123');
+// ... read the source from state?.position, send records with { derive: 'auto' } ...
+await honcho.ingestSaveSyncState(
+  'discord', 'guild-123', { 'channel-1': '1180000000000000000' },
+  { revision: state?.revision },
+);
+```
+
+The Discord, Slack, GitHub, Linear and Granola connectors do this from the CLI. `honcho ingest from discord --follow` catches up from the saved position, then takes new messages, edits and deletes from Discord's live connection until stopped; `honcho ingest from slack --follow` does the same over Slack's Socket Mode, with an app-level token (`--app-token-file`); `honcho ingest from github --follow` polls the repositories every five minutes for issues, pull requests and commits that changed; `honcho ingest from linear --follow` polls the teams every five minutes for issues, project updates and documents that changed; `honcho ingest from granola --follow` polls every five minutes for meeting notes that were added, edited or deleted. All five send with `derive="auto"` unless `--derive` says otherwise, and hold a bot's record for up to `--bot-window` minutes (60 by default) for a person to answer it.
+
+The position is the connector's own cursor; Honcho stores it as sent. A save that names the revision it read is refused if another runner saved since, so two runners on one source notice each other. `ingest_status()` lists each synced source with its last sync, its newest record and its last error. A reset forgets every sync state, so connectors read their sources again from the start.
 
 ## Review an import before deriving it
 
@@ -140,25 +189,168 @@ await (await honcho.peer('usage-stats-9a1b2c3d4e')).setConfiguration({ observeMe
 
 Excluding a person (`observe_me` off) or a session (reasoning off) before `ingest_derive()` keeps it out of what is derived: configuration is read when records are released. After release, an exclusion only affects records released later; conclusions already derived stay.
 
-## One person, several accounts
+### What it will cost
 
-The same person can show up as two accounts: Alex on Discord and alexdev on GitHub. Linking them makes every account of the other people map to the first, so the next import puts their records on one person. A link never moves what was already imported, so during a dry run you reset, link, and import again; before anything is derived that costs nothing.
+`ingest_estimate()` counts the tokens deriving will use, per source instance (one Discord server, one GitHub org). Only what the deriver will model is counted: a record whose sender is modeled (`observe_me`), in a session whose reasoning is on, or with its own configuration turning reasoning on. These are the tokens hosted Honcho bills for ingestion: the messages' own tokens, once each, whoever observes them.
+
+* `first_import`: the deferred records that will be derived, and their tokens.
+* `pace`: tokens per month at the pace of the last 7 and 30 days (`days` changes the windows), so you can see what keeping each source current costs as its traffic changes. A window is measured by the messages' own times and ends at the source's newest message, so a backfill imported today isn't mistaken for a month's traffic, and a source that stopped syncing still shows its pace. When a source's history is shorter than the window, `partial` is true and the pace divides by the days it covers (`covered_days`).
 
 ```python Python theme={null}
-honcho.ingest_reset()  # deletes the imported sessions; people, their exclusions and links stay
-# ... wait until ingest_status().sessions_being_deleted is 0 ...
-honcho.ingest_link(["alex-018a0fc9e0", "alexdev-41c0b2d7e1"])
-honcho.ingest(records, derive="later")  # Alex now has both accounts
+estimate = honcho.ingest_estimate()
+for source in estimate.sources:
+    print(source.source, source.source_instance, source.first_import.tokens,
+          [(p.days, p.tokens_per_month) for p in source.pace])
+
+# Derive only what the estimate counted.
+honcho.ingest_derive(created_before=estimate.as_of)
 ```
 
 ```typescript TypeScript theme={null}
-await honcho.ingestReset();
-// ... wait until (await honcho.ingestStatus()).sessionsBeingDeleted is 0 ...
-await honcho.ingestLink(['alex-018a0fc9e0', 'alexdev-41c0b2d7e1']);
-await honcho.ingest(records, { derive: 'later' });
+const estimate = await honcho.ingestEstimate();
+for (const source of estimate.sources) {
+  console.log(source.source, source.sourceInstance, source.firstImport.tokens,
+    source.pace.map((p) => [p.days, p.tokensPerMonth]));
+}
+
+// Derive only what the estimate counted.
+await honcho.ingestDerive({ createdBefore: estimate.asOf });
 ```
 
-`ingest_unlink()` takes one account back out the same way. A link is refused while the people being merged have imported messages (reset first), or once anything has been derived about them. A reset deletes the imported sessions in the background, with their messages; people, their exclusions and links stay, and a session's own settings go with it.
+`ingest_derive(source="linear")` releases one source: the waiting records of every session holding a record of it, whole. Any derive ends the dry run for the whole workspace, not only for that source: followers using `derive: "auto"` start deriving every source's new records as they arrive, and records still waiting can no longer be edited or deleted (`estimate.dry_run` says whether it is still on). So review every source first, derive one to check its cost against the estimate, then derive the rest.
+
+## One person, several accounts
+
+The same person can show up as two accounts: Alex on Discord and alexdev on GitHub. Linking them makes every account of the other people map to the first. During the dry run, before anything is derived, a link also moves the records already stored for review to the first person, with their sessions; the result says how many (`moved_records`). `ingest_unlink()` takes one account back out the same way, with its records.
+
+```python Python theme={null}
+linked = honcho.ingest_link(["alex-018a0fc9e0", "alexdev-41c0b2d7e1"])
+print(linked.moved_records)  # Alex now has both accounts and their records
+```
+
+```typescript TypeScript theme={null}
+const linked = await honcho.ingestLink(['alex-018a0fc9e0', 'alexdev-41c0b2d7e1']);
+console.log(linked.movedRecords);
+```
+
+After the dry run a link never moves what was already imported: it is refused while the people being merged have imported messages, so you reset, link, and import again, and it is refused once anything has been derived about them. A person held for review (below) has nothing imported yet: linked into someone, their held records are written onto that person. A link in the dry run is refused too when a person being merged has messages that aren't stored records, such as ones written through the messages API. A reset deletes the imported sessions in the background, with their messages; people, their exclusions and links stay, and a session's own settings go with it.
+
+### New accounts after the dry run
+
+Once the dry run has ended, a live source keeps bringing in accounts the workspace hasn't seen: a new teammate, or someone already known with a new GitHub account. An account first seen after the dry run is **held**: its records wait for review (`derivation: "held"`), written nowhere, so nothing reads or derives them and the account isn't added to any session, as an author or a participant. Its later records wait too. Explicit `peer_id` authors and accounts the source marks as bots are never held, nor are the accounts of the batch that ends the dry run.
+
+At each refresh the organizer reads held records like stored ones. It links a held account it is confident is someone already in the workspace (a `high` same-person suggestion), keeping that person and writing the held records onto them, unless the workspace sets `organizer.apply` to false. A held account no suggestion names is released as a new person once it has waited the workspace's hold window, one hour by default. A held account an uncertain suggestion names waits for a person, who can link it, release it, or discard it:
+
+```python Python theme={null}
+honcho.ingest_link(["dana-0962ac0ab2", "dana-lee-444b9c3d80"])  # it's Dana: written as Dana's
+honcho.ingest_release(["sam-56b462a65b"])    # someone new: written as Sam's
+honcho.ingest_discard(["spam-4ae065949f"])   # never written, now or later
+```
+
+```typescript TypeScript theme={null}
+await honcho.ingestLink(['dana-0962ac0ab2', 'dana-lee-444b9c3d80']);
+await honcho.ingestRelease(['sam-56b462a65b']);
+await honcho.ingestDiscard(['spam-4ae065949f']);
+```
+
+A release writes the records as messages by the person, at the end of their sessions with their source timestamps, adds the person to the sessions of the records it wrote or took part in, and queues their derivation. A held record takes edits and deletes at any time before then. `ingest_status()` counts held records, their tokens and the people they belong to, and `ingest_people()` gives each person's `held` records. Both decisions are logged as `released` and `discarded`. A workspace turns holding off with `{"organizer": {"hold_new_accounts": false}}` and sets its window with `{"organizer": {"hold_minutes": 15}}`; see [Configuration](https://honcho.dev/docs/v3/contributing/configuration.md) for the server's defaults.
+
+A person merged away by a link stays as a peer, emptied, so the link can be undone; ingest refuses records sent to its ID with a 409. Peer responses carry `merged_into`: the ID of the peer it was linked into, or null for every other peer, and null again once an unlink or undo takes it back. The peer list includes merged peers unless you pass `exclude_merged`. `honcho peer list` adds a `merged_into` column when any peer was merged away, and `honcho peer inspect` shows it.
+
+```python Python theme={null}
+for peer in honcho.peers():
+    print(peer.id, peer.merged_into)  # alexdev-41c0b2d7e1 alex-018a0fc9e0
+people = honcho.peers(exclude_merged=True)  # leaves alexdev out
+```
+
+```typescript TypeScript theme={null}
+for (const peer of await (await honcho.peers()).toArray()) {
+  console.log(peer.id, peer.mergedInto);
+}
+const people = await honcho.peers({ excludeMerged: true });
+```
+
+Over HTTP, `merged_into` is a field of every peer response, and `POST /v3/workspaces/{workspace_id}/peers/list` takes `{"exclude_merged": true}` in its body, alongside `filters` and `kind`.
+
+### Suggested links
+
+Honcho can suggest which accounts are one person, with the evidence: the same email, an account that gives its handle on another source as its own ("I'm alexdev on GitHub"), names only those two accounts share, or someone linking their own pull requests right after opening them. A refresh reads the imported records and remakes the suggestions. It runs on its own once ingest goes quiet: when records were added, edited or deleted and no batch has come for 5 minutes, or at least once an hour while a followed source keeps sending (the server sets these with `ORGANIZER_REFRESH_QUIET_SECONDS` and `ORGANIZER_REFRESH_MAX_WAIT_SECONDS`, and turns it off with `ORGANIZER_AUTO_REFRESH=false`). `ingest_refresh_suggestions()` queues one now. `ingest_suggestions()` lists them, strongest first. Each has a `stage`, what made it, and a `confidence`; together they name a group, such as `rules:high`. `rules:high` ones have evidence to accept at a glance, `rules:low` ones need a closer look.
+
+A model then reads the whole roster: every account's tool, names and handle, which accounts share an email, how much each wrote, and a few of its messages that link somewhere or name another tool. It groups the accounts it finds to be one person, whether or not the rules compared them, and each pair it groups becomes `model:high` (or `model:low` when the two accounts are in one source, for a person to decide), with its reason as the last item of the evidence. `model:high` suggestions go through the same check as `rules:high` ones, so accepting them all never joins two accounts of one source, two that talk to each other, or two a person dismissed. It's one model call per refresh. The server turns it off with `ORGANIZER_MODEL_ENABLED=false`, and a workspace with `{"organizer": {"model_enabled": false}}` in its configuration, leaving the rules alone. Each suggestion records the model tokens it cost. Each suggestion's `keeps` names the person accepting it keeps, whose name and configuration stay: a peer a link can't merge away, else the account with the most complete name ("Alex Kim" over "alexk"), then the one with more records. Pass `keep` to keep the other. A walkthrough with two sources is in [One Workspace from Several Sources](https://honcho.dev/docs/v3/contributing/experimental/ingest-sources.md).
+
+Accepting a same-person suggestion is a link, moving records and refused the same way. A dismissed one never comes back.
+
+During the dry run the organizer applies the `high` same-person suggestions on its own after each refresh, `rules:high` and `model:high` alike: it links them and marks them `applied`. Everything else waits for a person. Accepting an applied suggestion confirms it; dismissing it is refused, because the link stands. To take it back, `ingest_undo_suggestion()` puts every account the link moved back on the person it was on before, with its records, and dismisses the suggestion so the organizer never links that pair again. Undo works only during the dry run; an account unlinked by hand since stays where it is. The organizer takes back its own links too: when a later refresh finds the two accounts of an applied link talking to each other, it puts them back as undo does and reopens the suggestion as `low`, with that as the last item of its evidence, for a person to decide. A link a person accepted or confirmed is never taken back, and neither is one a later link into the same person still stands on. Once the dry run ends the organizer only suggests. A workspace with `{"organizer": {"apply": false}}` in its configuration turns this off, so nothing is linked until a person accepts.
+
+```python Python theme={null}
+honcho.ingest_refresh_suggestions()
+# ... wait until ingest_status().suggestions.refreshing is False ...
+applied = list(honcho.ingest_suggestions(status="applied"))
+for s in applied:
+    print([a.display_name for a in s.accounts], s.keeps, [e.detail for e in s.evidence])
+honcho.ingest_undo_suggestion(applied[0].id)  # say the organizer got this one wrong
+for s in honcho.ingest_suggestions(stage="rules", confidence="low"):
+    honcho.ingest_accept_suggestion(s.id)  # after a closer look
+```
+
+```typescript TypeScript theme={null}
+await honcho.ingestRefreshSuggestions();
+// ... wait until (await honcho.ingestStatus()).suggestions.refreshing is false ...
+const applied = await honcho.ingestSuggestions({ status: 'applied' });
+await honcho.ingestUndoSuggestion(applied.items[0].id);
+const low = await honcho.ingestSuggestions({ stage: 'rules', confidence: 'low' });
+for (const s of low.items) await honcho.ingestAcceptSuggestion(s.id);
+```
+
+### The decision log
+
+Every decision about who is who is logged: each link the organizer applied, each suggestion a person accepted, dismissed or undid, and each direct link and unlink. A refresh logs what it changes about a same-person suggestion too: `promoted` when one goes from `low` to `high`, `dropped` when one goes from `high` to `low`, is withdrawn while `high`, or is a link the organizer takes back. A `low` suggestion that is withdrawn isn't logged, as a new one isn't. A decision keeps the accounts it was about, the person each mapped to then, the evidence and confidence as they were, who decided (`organizer` or `person`), and how many records moved. `ingest_decisions()` lists them newest first. `peer` narrows them to the decisions about one person, including people merged away since; `record_id`, the ID an ingest result gives each stored record, narrows them to the decisions about the account that wrote it, which answers why that record is on its person.
+
+```python Python theme={null}
+for d in honcho.ingest_decisions(peer="alex-018a0fc9e0"):
+    print(d.created_at, d.actor, d.action, d.peer_id, d.merged, d.moved_records)
+record = honcho.ingest(records).records[0]
+why = list(honcho.ingest_decisions(record_id=record.record_id))
+```
+
+```typescript TypeScript theme={null}
+const log = await honcho.ingestDecisions({ peer: 'alex-018a0fc9e0' });
+for (const d of log.items) console.log(d.createdAt, d.actor, d.action, d.peerId);
+const [record] = (await honcho.ingest(records)).records;
+const why = await honcho.ingestDecisions({ recordId: record.recordId });
+```
+
+### Suggested bots and noisy sessions
+
+The same refresh suggests what not to model. A source's own bot flag already keeps a bot out of memory; these suggestions catch the bots a source doesn't flag, such as a webhook or an integration posting through an ordinary account. Each suggestion has a `kind`: `same_person` for the links above, `bot` for an account, and `noisy_session` for a session. `ingest_suggestions(kind="bot")` lists one kind.
+
+An account gets a `bot` suggestion from these signals:
+
+* **Its name:** a word of its name or handle says it's automated (`bot`, `alert`, `webhook`, `feed`), names a well-known integration (Sentry, Grafana, Dependabot), or it is named for a followed channel (`Some Server #announcements`).
+* **Templated messages:** at least 70% of its latest messages open the same way once numbers, links and ids are blanked. An opening that many accounts share is the source's own framing, such as "Comment on PR #12:", and doesn't count.
+* **A schedule:** its latest messages come at a fixed interval.
+* **Never replying:** others address it and it addresses no one. This counts only with another signal, because someone who files an issue looks the same.
+
+The behavior signals need 5 or more messages. Two signals make a suggestion `rules:high`, and one makes it `rules:low`. A session gets a `noisy_session` suggestion when at least 80% of its records, and 10 or more, come from bots: accounts the source flags, people already excluded, and accounts suggested as bots at `rules:high`. At 95% and 20 records it is `rules:high`.
+
+Every bot and noisy-session suggestion waits for a person: calling a person a bot costs more than missing a bot. Accepting a `bot` suggestion turns `observe_me` off for the account's person, as excluding it by hand does; it is refused when that person holds other accounts too. Accepting a `noisy_session` suggestion turns reasoning off for the session; its summaries go on. Neither needs a reset. `excluded` says whether the account's person or the session is already out of what is modeled.
+
+```python Python theme={null}
+bots = list(honcho.ingest_suggestions(kind="bot"))
+for s in bots:
+    print(s.confidence, s.accounts[0].display_name, [e.detail for e in s.evidence])
+for s in honcho.ingest_suggestions(kind="noisy_session"):
+    print(s.confidence, s.session.display_name, s.session.records)
+honcho.ingest_accept_suggestion(bots[0].id)  # observe_me off for its person
+```
+
+```typescript TypeScript theme={null}
+const bots = await honcho.ingestSuggestions({ kind: 'bot' });
+for (const s of bots.items) console.log(s.confidence, s.accounts[0].displayName);
+const noisy = await honcho.ingestSuggestions({ kind: 'noisy_session' });
+for (const s of noisy.items) console.log(s.session?.displayName, s.session?.records);
+await honcho.ingestAcceptSuggestion(bots.items[0].id);
+```
 
 ## From the CLI
 
@@ -168,14 +360,27 @@ The [Honcho CLI](https://honcho.dev/docs/v3/documentation/reference/cli.md) runs
 export HONCHO_EXPERIMENTAL=1
 honcho workspace create acme --auto
 honcho ingest import records.jsonl -w acme
-honcho ingest status -w acme
-honcho ingest link 1 2 --reset -w acme          # one person, two accounts: resets the import
-honcho ingest import records.jsonl -w acme       # their records now go to one person
-honcho ingest status -w acme                     # numbers change after a reset
+honcho ingest import edits.jsonl -w acme         # edits and deletes, during the dry run
+honcho ingest status -w acme                     # also lists synced sources
+honcho ingest suggestions -w acme                # one person, bots, noisy sessions
+honcho ingest suggestions --no-refresh --status applied -w acme   # links the organizer made
+honcho ingest suggestions undo 2 -w acme         # take one back, with its records
+honcho ingest suggestions accept 1 -w acme       # links them: their records move
+honcho ingest suggestions accept rules:low -w acme   # every rules:low link
+honcho ingest suggestions --kind bot -w acme     # only the bots
+honcho ingest suggestions accept 3 -w acme       # a bot: stops modeling it
+honcho ingest link 1 2 -w acme                  # or link two people yourself
+honcho ingest release 7 -w acme                  # after the dry run: a held person is someone new
+honcho ingest discard 8 -w acme                  # or never write them
+honcho ingest decisions -w acme                  # who decided who is who, and why
+honcho ingest decisions --record RECORD_ID -w acme   # why one record is on its person
+honcho ingest status -w acme                     # numbers change after a link
 honcho peer exclude "Usage Stats" -w acme
 honcho session exclude 12 -w acme                # after the last reset: a reset deletes sessions
 honcho ingest derive -w acme --watch
 ```
+
+After the dry run, `accept` and `link` take `--reset`: it resets the import first, and you import again so the records go to one person. A label such as `rules:high` accepts same-person suggestions only; `--kind bot` or `--kind noisy_session` accepts that kind instead, so a bot is never accepted along with the links by accident.
 
 `honcho ingest import FILE --check` validates a file without a workspace or credentials and sends nothing. Installed connectors run straight from the CLI: `honcho ingest from` lists them, and `honcho ingest from github --repo OWNER/NAME --token-file FILE -w acme` reads and imports in one step, holding back unanswered bot records the same way. To write your own exporter or connector, see [Writing an Exporter](https://honcho.dev/docs/v3/contributing/experimental/ingest-exporters.md).
 

@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/features/pii-redaction.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -111,6 +119,20 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
     "redactPII": true
   }' | jq -r ".data.markdown" | glow
 ```
+
+## Error handling
+
+PII redaction fails closed. If redaction fails, times out, or the page markdown exceeds the 250 KB redaction size limit, the scrape aborts with HTTP `500` and `code: "SCRAPE_REDACT_PII_FAILED"` instead of returning unredacted or empty content:
+
+```json theme={null}
+{
+  "success": false,
+  "code": "SCRAPE_REDACT_PII_FAILED",
+  "error": "PII redaction failed, so the scrape was aborted instead of returning unredacted or empty content. Please retry."
+}
+```
+
+Failed redactions are not billed for scrape or redaction credits. Retry with backoff on transient failures or timeouts; do not retry when the error reports that the page content is too large for PII redaction. During crawls, pages that fail because they exceed the size limit are not retried automatically.
 
 ## Billing
 

@@ -4,7 +4,7 @@
 title: CLI
 description: Scaffold a Chat SDK bot app with a single command.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 related:
   - /docs
   - /docs/getting-started
@@ -96,13 +96,15 @@ When the [Discord adapter](/adapters/official/discord) is selected, the CLI also
 
 ## Vercel Connect
 
-[Vercel Connect](/docs/vercel-connect) supplies outbound credentials for the Slack, Discord, GitHub, Linear, Notion, Teams, and Telegram adapters. To scaffold Connect wiring for any selected adapter in that list, pass `--connect` or choose **Vercel Connect** at the interactive auth-mode prompt. Notion and Telegram webhooks stay direct and keep their native verification secrets.
+Pass `--connect` or choose **Vercel Connect** at the interactive prompt to use managed credentials for [supported adapters](/docs/vercel-connect#adapter-support). If you also select adapters that don't support Connect, the CLI keeps their native setup. Notion and Telegram still require native webhook verification.
 
 ```bash
 npm create chat-sdk@latest -- my-bot --adapter slack --connect -y
 ```
 
 The generated `src/lib/bot.ts` spreads the matching helper from `@vercel/connect/chat` into the adapter factory, `@vercel/connect` is added to dependencies, and `.env.example` lists each connector UID, for example `SLACK_CONNECTOR`.
+
+For Resend, use `--adapter resend --connect`. Set `RESEND_CONNECTOR` to your connector UID, replace `fromAddress` in `src/lib/bot.ts` with a verified sender address, and forward Connect triggers to `/api/webhooks/resend`. You don't need `RESEND_API_KEY` or `RESEND_WEBHOOK_SECRET` in this mode.
 
 For Linear, `--adapter linear --connect` explicitly sets `mode: "agent-sessions"`, the recommended setup for Connect bots. Enable **Agent session events** on the Linear app and use an app-actor installation. The adapter itself still defaults to `"comments"` when `mode` is omitted.
 
@@ -118,20 +120,20 @@ team. This setup requires releases of both `@vercel/connect` and
 
 ## Reference
 
-| Option                     | Description                                                                                            |
-| -------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `[name]`                   | Name of the project.                                                                                   |
-| `-d, --description <text>` | Project description.                                                                                   |
-| `--adapter <values...>`    | Platform or state adapters to include.                                                                 |
-| `--vendor`                 | List only vendor-official adapters in the interactive prompt.                                          |
-| `--connect`                | Authenticate Slack, Discord, GitHub, Linear, Notion, Teams, and Telegram adapters with Vercel Connect. |
-| `--pm <manager>`           | Package manager to use: `npm`, `yarn`, `pnpm`, or `bun`.                                               |
-| `-y, --yes`                | Skip prompts and accept defaults.                                                                      |
-| `--interactive`            | Always prompt, even when a coding agent environment is detected.                                       |
-| `-f, --force`              | Overwrite generated files in an existing directory.                                                    |
-| `-s, --skip-install`       | Skip dependency installation.                                                                          |
-| `--no-git`                 | Skip git repository initialization.                                                                    |
-| `-q, --quiet`              | Suppress non-essential output.                                                                         |
+| Option                     | Description                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `[name]`                   | Name of the project.                                                                         |
+| `-d, --description <text>` | Project description.                                                                         |
+| `--adapter <values...>`    | Platform or state adapters to include.                                                       |
+| `--vendor`                 | List only vendor-official adapters in the interactive prompt.                                |
+| `--connect`                | Authenticate [supported adapters](/docs/vercel-connect#adapter-support) with Vercel Connect. |
+| `--pm <manager>`           | Package manager to use: `npm`, `yarn`, `pnpm`, or `bun`.                                     |
+| `-y, --yes`                | Skip prompts and accept defaults.                                                            |
+| `--interactive`            | Always prompt, even when a coding agent environment is detected.                             |
+| `-f, --force`              | Overwrite generated files in an existing directory.                                          |
+| `-s, --skip-install`       | Skip dependency installation.                                                                |
+| `--no-git`                 | Skip git repository initialization.                                                          |
+| `-q, --quiet`              | Suppress non-essential output.                                                               |
 
 Color output follows the [NO\_COLOR standard](https://no-color.org/). Set `NO_COLOR=1` to disable colors.
 

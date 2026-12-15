@@ -8,7 +8,7 @@ Sign in
 # Unlock 1Password CLI with SSO
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_79deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_79deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 1.  <a href="https://support.1password.com/explore/team-member/" class="link" target="_blank" rel="noreferrer">Join your team</a>, or <a href="https://support.1password.com/sso-get-started/" class="link" target="_blank" rel="noreferrer">switch to unlock with SSO</a>.
@@ -17,7 +17,7 @@ Sign in
 4.  Install <a href="/cli/get-started/" class="link">the latest Password CLI build</a>.
 
 
-## <a href="#step-1-connect-1password-cli-with-the-1password-app" class="anchor-link" aria-label="Navigate to header: Step 1: Connect 1Password CLI with the 1Password app"></a><span id="_R_f9deehkd74t9_" class="cursor-pointer">Step 1: Connect 1Password CLI with the 1Password app</span>
+## <a href="#step-1-connect-1password-cli-with-the-1password-app" class="anchor-link" aria-label="Navigate to header: Step 1: Connect 1Password CLI with the 1Password app"></a><span id="_R_f9deehld74t9_" class="cursor-pointer">Step 1: Connect 1Password CLI with the 1Password app</span>
 
 
 - <div id="mac">
@@ -73,7 +73,7 @@ Sign in
 6.  Select **Integrate with 1Password CLI**.
 
 
-## <a href="#step-2-sign-in-with-sso" class="anchor-link" aria-label="Navigate to header: Step 2: Sign in with SSO"></a><span id="_R_l9deehkd74t9_" class="cursor-pointer">Step 2: Sign in with SSO</span>
+## <a href="#step-2-sign-in-with-sso" class="anchor-link" aria-label="Navigate to header: Step 2: Sign in with SSO"></a><span id="_R_l9deehld74t9_" class="cursor-pointer">Step 2: Sign in with SSO</span>
 
 
 ``` shiki
@@ -89,16 +89,16 @@ Select account  [Use arrows to move, type to filter]
 ```
 
 
-## <a href="#troubleshooting" class="anchor-link" aria-label="Navigate to header: Troubleshooting"></a><span id="_R_119deehkd74t9_" class="min-w-0 break-words cursor-pointer">Troubleshooting</span>
+## <a href="#troubleshooting" class="anchor-link" aria-label="Navigate to header: Troubleshooting"></a><span id="_R_119deehld74t9_" class="min-w-0 break-words cursor-pointer">Troubleshooting</span>
 
 - **Prompted for a Secret Key instead of SSO?** This means the CLI is trying to sign in directly instead of through the app integration. Confirm the app integration is turned on (Step 1), then try again.
 - **If the account doesn’t allow biometric unlock**, you’ll be prompted to allow 1Password CLI access to the 1Password app the first time you sign in instead of using your fingerprint.
 - **Managed devices**: your organization’s administrator controls who has 1Password Unlock with SSO turned on. If you don’t see the option, check with your administrator.
 
-## <a href="#get-help" class="anchor-link" aria-label="Navigate to header: Get help"></a><span id="_R_159deehkd74t9_" class="cursor-pointer">Get help</span>
+## <a href="#get-help" class="anchor-link" aria-label="Navigate to header: Get help"></a><span id="_R_159deehld74t9_" class="cursor-pointer">Get help</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_199deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_199deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="https://support.1password.com/sso/" class="link" target="_blank" rel="noreferrer">Set up 1Password Unlock with SSO</a>
 - <a href="https://support.1password.com/sso-get-started/" class="link" target="_blank" rel="noreferrer">Get started with 1Password Unlock with SSO</a>

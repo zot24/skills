@@ -2,7 +2,7 @@
 
 
 
-<img src="https://web-assets.nousresearch.com/marketing/efc8b6d2656b65e699a29488a54c7d376115b762/assets/mods/hero-art.webp" class="absolute top-[calc(50%-130px)] left-[calc(50%+198px)] h-[792px] w-[1418px] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover" decoding="async" data-fetchpriority="high" />
+<img src="https://web-assets.nousresearch.com/marketing/424255b4105eb989118a57abda7c73da37cc32d0/assets/mods/hero-art.webp" class="absolute top-[calc(50%-130px)] left-[calc(50%+198px)] h-[792px] w-[1418px] max-w-none -translate-x-1/2 -translate-y-1/2 object-cover" decoding="async" data-fetchpriority="high" />
 
 
 Official Marketplace
@@ -15,7 +15,7 @@ Give Hermes new powers; in memory, voice, messaging, and browsing. Built by the 
 
 <a href="https://portal.nousresearch.com/terms" class="underline-offset-2 hover:underline" rel="noopener noreferrer" target="_blank">Terms</a> · <a href="https://portal.nousresearch.com/privacy" class="underline-offset-2 hover:underline" rel="noopener noreferrer" target="_blank">Privacy Policy</a>
 
-Updated 18 minutes ago · 3,066 plugins
+Updated 31 minutes ago · 3,066 plugins
 
 
 ## Featured Plugins

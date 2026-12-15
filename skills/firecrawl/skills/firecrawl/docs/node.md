@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/sdks/node.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -73,6 +81,18 @@ Scrape a single URL and get back structured page data with the `scrape` method.
 const scrapeResult = await firecrawl.scrape('firecrawl.dev', { formats: ['markdown', 'html'] });
 
 console.log(scrapeResult)
+```
+
+### Capping video resolution
+
+Pass the `video` format as an object with `maxResolution` to get a smaller file. Presets: `144p`, `240p`, `360p`, `480p`, `720p`, `1080p`, `1440p`, `2160p`. Leave it out for best quality. See [Video extraction](https://docs.firecrawl.dev/features/scrape.md#capping-the-resolution) for the fallback rules and credit cost.
+
+```js Node theme={null}
+const doc = await firecrawl.scrape("https://www.youtube.com/watch?v=dQw4w9WgXcQ", {
+  formats: [{ type: "video", maxResolution: "480p" }],
+});
+
+console.log(doc.video);
 ```
 
 ### Parsing uploaded files
@@ -223,7 +243,7 @@ for (const item of result.alexandria) {
 }
 ```
 
-`alexandria` also accepts an array of up to 10 calls. Each item in `result.alexandria` has `data` or an `error`, and `result.creditsCost` shows the total cost. To retry after an uncertain result, pass the same `requestId` with the same request. `search` with `sources: ["alexandria"]` also returns matching tools in `result.tools`.
+`alexandria` also accepts an array of up to 20 calls. Each item in `result.alexandria` has `data` or an `error`, and `result.creditsCost` shows the total cost. To retry after an uncertain result, pass the same `requestId` with the same request. `search` with `sources: ["alexandria"]` also returns matching tools in `result.tools`.
 
 ### Crawling a Website with WebSockets
 

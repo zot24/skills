@@ -29,7 +29,7 @@ Install
   </div>
 
 
-### <a href="#zip-file" class="anchor-link" aria-label="Navigate to header: ZIP file"></a><span id="_R_2r9deehkd74t9_" class="cursor-pointer">ZIP file</span>
+### <a href="#zip-file" class="anchor-link" aria-label="Navigate to header: ZIP file"></a><span id="_R_2r9deehld74t9_" class="cursor-pointer">ZIP file</span>
 
 
 ``` shiki
@@ -38,7 +38,7 @@ gpg --verify op.sig op
 ```
 
 
-### <a href="#package-file" class="anchor-link" aria-label="Navigate to header: Package file"></a><span id="_R_8r9deehkd74t9_" class="cursor-pointer">Package file</span>
+### <a href="#package-file" class="anchor-link" aria-label="Navigate to header: Package file"></a><span id="_R_8r9deehld74t9_" class="cursor-pointer">Package file</span>
 
 
 1.  Open the 1Password CLI installer. If you see “This package will run a program to determine if the software can be installed”, select **Continue**. This will not begin the installation.

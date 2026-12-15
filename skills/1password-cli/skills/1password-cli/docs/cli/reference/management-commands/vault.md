@@ -8,7 +8,7 @@ Management commands
 # vault
 
 
-### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_39deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#vault-create" class="link">vault create</a>: Create a new vault
 - <a href="#vault-delete" class="link">vault delete</a>: Remove a vault
@@ -18,7 +18,7 @@ Management commands
 - <a href="#vault-list" class="link">vault list</a>: List all vaults in the account
 - <a href="#vault-user" class="link">vault user</a>: Manage user vault access
 
-## <a href="#vault-create" class="anchor-link" aria-label="Navigate to header: vault create"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">vault create</span>
+## <a href="#vault-create" class="anchor-link" aria-label="Navigate to header: vault create"></a><span id="_R_79deehld74t9_" class="cursor-pointer">vault create</span>
 
 
 ``` shiki
@@ -26,7 +26,7 @@ op vault create <name> [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -37,7 +37,7 @@ op vault create <name> [flags]
 ```
 
 
-## <a href="#vault-delete" class="anchor-link" aria-label="Navigate to header: vault delete"></a><span id="_R_j9deehkd74t9_" class="cursor-pointer">vault delete</span>
+## <a href="#vault-delete" class="anchor-link" aria-label="Navigate to header: vault delete"></a><span id="_R_j9deehld74t9_" class="cursor-pointer">vault delete</span>
 
 
 ``` shiki
@@ -45,7 +45,7 @@ op vault delete [{ <vaultName> | <vaultID> | - }] [flags]
 ```
 
 
-## <a href="#vault-edit" class="anchor-link" aria-label="Navigate to header: vault edit"></a><span id="_R_r9deehkd74t9_" class="cursor-pointer">vault edit</span>
+## <a href="#vault-edit" class="anchor-link" aria-label="Navigate to header: vault edit"></a><span id="_R_r9deehld74t9_" class="cursor-pointer">vault edit</span>
 
 
 ``` shiki
@@ -53,7 +53,7 @@ op vault edit [{ <vaultName> | <vaultID> | - }] [flags]
 ```
 
 
-### <a href="#flags-2" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_119deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-2" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_119deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -64,7 +64,7 @@ op vault edit [{ <vaultName> | <vaultID> | - }] [flags]
 ```
 
 
-## <a href="#vault-get" class="anchor-link" aria-label="Navigate to header: vault get"></a><span id="_R_1b9deehkd74t9_" class="cursor-pointer">vault get</span>
+## <a href="#vault-get" class="anchor-link" aria-label="Navigate to header: vault get"></a><span id="_R_1b9deehld74t9_" class="cursor-pointer">vault get</span>
 
 
 ``` shiki
@@ -72,10 +72,10 @@ op vault get [{ <vaultName> | <vaultID> | - }] [flags]
 ```
 
 
-#### <a href="#use-standard-input-to-specify-objects" class="anchor-link" aria-label="Navigate to header: Use standard input to specify objects"></a><span id="_R_1j9deehkd74t9_" class="cursor-pointer">Use standard input to specify objects</span>
+#### <a href="#use-standard-input-to-specify-objects" class="anchor-link" aria-label="Navigate to header: Use standard input to specify objects"></a><span id="_R_1j9deehld74t9_" class="cursor-pointer">Use standard input to specify objects</span>
 
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_1p9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_1p9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -88,15 +88,15 @@ op vault list --group security --format=json | op vault get -
 ```
 
 
-## <a href="#vault-group" class="anchor-link" aria-label="Navigate to header: vault group"></a><span id="_R_239deehkd74t9_" class="cursor-pointer">vault group</span>
+## <a href="#vault-group" class="anchor-link" aria-label="Navigate to header: vault group"></a><span id="_R_239deehld74t9_" class="cursor-pointer">vault group</span>
 
-### <a href="#subcommands-2" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_259deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands-2" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_259deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#vault-group-grant" class="link">vault group grant</a>: Grant a group permissions to a vault
 - <a href="#vault-group-list" class="link">vault group list</a>: List all the groups that have access to the given vault
 - <a href="#vault-group-revoke" class="link">vault group revoke</a>: Revoke a portion or the entire access of a group to a vault
 
-## <a href="#vault-group-grant" class="anchor-link" aria-label="Navigate to header: vault group grant"></a><span id="_R_299deehkd74t9_" class="cursor-pointer">vault group grant</span>
+## <a href="#vault-group-grant" class="anchor-link" aria-label="Navigate to header: vault group grant"></a><span id="_R_299deehld74t9_" class="cursor-pointer">vault group grant</span>
 
 
 ``` shiki
@@ -104,7 +104,7 @@ op vault group grant [flags]
 ```
 
 
-### <a href="#flags-3" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_2f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-3" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_2f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -141,7 +141,7 @@ manage_vault
 ```
 
 
-### <a href="#examples-2" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_3d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-2" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_3d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -162,7 +162,7 @@ op vault group grant --vault VAULT --group GROUP \
 ```
 
 
-## <a href="#vault-group-list" class="anchor-link" aria-label="Navigate to header: vault group list"></a><span id="_R_3p9deehkd74t9_" class="cursor-pointer">vault group list</span>
+## <a href="#vault-group-list" class="anchor-link" aria-label="Navigate to header: vault group list"></a><span id="_R_3p9deehld74t9_" class="cursor-pointer">vault group list</span>
 
 
 ``` shiki
@@ -170,7 +170,7 @@ op vault group list [{ <vault> | - }] [flags]
 ```
 
 
-## <a href="#vault-group-revoke" class="anchor-link" aria-label="Navigate to header: vault group revoke"></a><span id="_R_3v9deehkd74t9_" class="cursor-pointer">vault group revoke</span>
+## <a href="#vault-group-revoke" class="anchor-link" aria-label="Navigate to header: vault group revoke"></a><span id="_R_3v9deehld74t9_" class="cursor-pointer">vault group revoke</span>
 
 
 ``` shiki
@@ -178,7 +178,7 @@ op vault group revoke [flags]
 ```
 
 
-### <a href="#flags-4" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_459deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-4" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_459deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -215,7 +215,7 @@ manage_vault
 ```
 
 
-### <a href="#examples-3" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_579deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-3" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_579deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -235,7 +235,7 @@ op vault group revoke --vault VAULT --group GROUP \
 ```
 
 
-## <a href="#vault-list" class="anchor-link" aria-label="Navigate to header: vault list"></a><span id="_R_5l9deehkd74t9_" class="cursor-pointer">vault list</span>
+## <a href="#vault-list" class="anchor-link" aria-label="Navigate to header: vault list"></a><span id="_R_5l9deehld74t9_" class="cursor-pointer">vault list</span>
 
 
 ``` shiki
@@ -243,7 +243,7 @@ op vault list [flags]
 ```
 
 
-### <a href="#flags-5" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_5r9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-5" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_5r9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -253,7 +253,7 @@ op vault list [flags]
 ```
 
 
-### <a href="#examples-4" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_619deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-4" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_619deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -276,15 +276,15 @@ op vault list --user wendy_appleseed@1password.com --permission manage_vault
 ```
 
 
-## <a href="#vault-user" class="anchor-link" aria-label="Navigate to header: vault user"></a><span id="_R_6j9deehkd74t9_" class="cursor-pointer">vault user</span>
+## <a href="#vault-user" class="anchor-link" aria-label="Navigate to header: vault user"></a><span id="_R_6j9deehld74t9_" class="cursor-pointer">vault user</span>
 
-### <a href="#subcommands-3" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_6l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
+### <a href="#subcommands-3" class="anchor-link" aria-label="Navigate to header: Subcommands"></a><span id="_R_6l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Subcommands</span>
 
 - <a href="#vault-user-grant" class="link">vault user grant</a>: Grant a user access to a vault
 - <a href="#vault-user-list" class="link">vault user list</a>: List all users with access to the vault and their permissions
 - <a href="#vault-user-revoke" class="link">vault user revoke</a>: Revoke a portion or the entire access of a user to a vault
 
-## <a href="#vault-user-grant" class="anchor-link" aria-label="Navigate to header: vault user grant"></a><span id="_R_6p9deehkd74t9_" class="cursor-pointer">vault user grant</span>
+## <a href="#vault-user-grant" class="anchor-link" aria-label="Navigate to header: vault user grant"></a><span id="_R_6p9deehld74t9_" class="cursor-pointer">vault user grant</span>
 
 
 ``` shiki
@@ -292,7 +292,7 @@ op vault user grant [flags]
 ```
 
 
-### <a href="#flags-6" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_6v9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-6" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_6v9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -329,7 +329,7 @@ manage_vault
 ```
 
 
-### <a href="#examples-5" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_7t9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-5" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_7t9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki
@@ -350,7 +350,7 @@ op vault user grant --vault VAULT --user USER \
 ```
 
 
-## <a href="#vault-user-list" class="anchor-link" aria-label="Navigate to header: vault user list"></a><span id="_R_899deehkd74t9_" class="cursor-pointer">vault user list</span>
+## <a href="#vault-user-list" class="anchor-link" aria-label="Navigate to header: vault user list"></a><span id="_R_899deehld74t9_" class="cursor-pointer">vault user list</span>
 
 
 ``` shiki
@@ -358,7 +358,7 @@ op vault user list <vault> [flags]
 ```
 
 
-## <a href="#vault-user-revoke" class="anchor-link" aria-label="Navigate to header: vault user revoke"></a><span id="_R_8f9deehkd74t9_" class="cursor-pointer">vault user revoke</span>
+## <a href="#vault-user-revoke" class="anchor-link" aria-label="Navigate to header: vault user revoke"></a><span id="_R_8f9deehld74t9_" class="cursor-pointer">vault user revoke</span>
 
 
 ``` shiki
@@ -366,7 +366,7 @@ op vault user revoke [flags]
 ```
 
 
-### <a href="#flags-7" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_8l9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags-7" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_8l9deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -403,7 +403,7 @@ manage_vault
 ```
 
 
-### <a href="#examples-6" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_9n9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples-6" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_9n9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki

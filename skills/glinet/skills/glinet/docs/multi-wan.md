@@ -17,7 +17,7 @@
 
 <a href="../subnet/" class="md-nav__link"><span class="md-ellipsis"> Subnet </span></a>
 
-<a href="../lan/" class="md-nav__link"><span class="md-ellipsis"> LAN </span></a>
+<a href="../lan_4.11/" class="md-nav__link"><span class="md-ellipsis"> LAN </span></a>
 
 <a href="../guest_network/" class="md-nav__link"><span class="md-ellipsis"> Guest Network </span></a>
 
@@ -25,7 +25,7 @@
 
 <a href="../dns/" class="md-nav__link"><span class="md-ellipsis"> DNS </span></a>
 
-<a href="../ethernet_port/" class="md-nav__link"><span class="md-ellipsis"> Ethernet Port </span></a>
+<a href="../ethernet_port_v4.10/" class="md-nav__link"><span class="md-ellipsis"> Ethernet Port </span></a>
 
 <a href="../ipv6/" class="md-nav__link"><span class="md-ellipsis"> IPv6 </span></a>
 

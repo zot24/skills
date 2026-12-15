@@ -16,7 +16,7 @@ Scrape multiple URLs in a single batch job
 - Supports all scrape options including structured extraction
 - Configurable concurrency per job
 
-## <a href="#operations" class="anchor-link" aria-label="Navigate to header: Operations"></a><span id="_R_59crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Operations</span>
+## <a href="#operations" class="anchor-link" aria-label="Navigate to header: Operations"></a><span id="_R_59crmhld74t9_" class="min-w-0 break-words cursor-pointer">Operations</span>
 
 
 | Task | API reference | SDK vocabulary |
@@ -27,7 +27,7 @@ Scrape multiple URLs in a single batch job
 | Inspect errors | <a href="/api-reference/endpoint/batch-scrape-get-errors" class="link"><code>batch-scrape-get-errors</code></a> | Error/status helper for failed URLs |
 
 
-## <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_99crmhkd74t9_" class="cursor-pointer">How it works</span>
+## <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_99crmhld74t9_" class="cursor-pointer">How it works</span>
 
 
 | Mode | SDK method (JS / Python) | Behavior |
@@ -36,7 +36,7 @@ Scrape multiple URLs in a single batch job
 | Asynchronous | `startBatchScrape` / `start_batch_scrape` | Starts the batch and returns a job ID for polling or webhooks |
 
 
-## <a href="#basic-usage" class="anchor-link" aria-label="Navigate to header: Basic usage"></a><span id="_R_f9crmhkd74t9_" class="cursor-pointer">Basic usage</span>
+## <a href="#basic-usage" class="anchor-link" aria-label="Navigate to header: Basic usage"></a><span id="_R_f9crmhld74t9_" class="cursor-pointer">Basic usage</span>
 
 
 Python
@@ -107,7 +107,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_j9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_j9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -146,10 +146,10 @@ curl -s -X POST "https://api.firecrawl.dev/v2/batch/scrape" \
 ```
 
 
-## <a href="#concurrency" class="anchor-link" aria-label="Navigate to header: Concurrency"></a><span id="_R_t9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Concurrency</span>
+## <a href="#concurrency" class="anchor-link" aria-label="Navigate to header: Concurrency"></a><span id="_R_t9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Concurrency</span>
 
 
-## <a href="#structured-extraction" class="anchor-link" aria-label="Navigate to header: Structured extraction"></a><span id="_R_139crmhkd74t9_" class="cursor-pointer">Structured extraction</span>
+## <a href="#structured-extraction" class="anchor-link" aria-label="Navigate to header: Structured extraction"></a><span id="_R_139crmhld74t9_" class="cursor-pointer">Structured extraction</span>
 
 
 Python
@@ -209,7 +209,7 @@ print(batch_scrape_status)
 
 
 ``` shiki
-import { Firecrawl, ScrapeResponse } from 'firecrawl';
+import { Firecrawl } from 'firecrawl';
 
 const firecrawl = new Firecrawl({apiKey: "fc-YOUR_API_KEY"});
 
@@ -224,28 +224,32 @@ const schema = {
 };
 
 // Scrape multiple websites (synchronous):
-const batchScrapeResult = await firecrawl.batchScrape(['https://docs.firecrawl.dev', 'https://docs.firecrawl.dev/sdks/overview'], { 
-  formats: [
-    {
-      type: "json",
-      prompt: "Extract the title and description from the page.",
-      schema: schema
-    }
-  ]
+const batchScrapeResult = await firecrawl.batchScrape(['https://docs.firecrawl.dev', 'https://docs.firecrawl.dev/sdks/overview'], {
+  options: {
+    formats: [
+      {
+        type: "json",
+        prompt: "Extract the title and description from the page.",
+        schema: schema
+      }
+    ]
+  }
 });
 
 // Output all the results of the batch scrape:
 console.log(batchScrapeResult)
 
 // Or, you can use the start method:
-const batchScrapeJob = await firecrawl.startBatchScrape(['https://docs.firecrawl.dev', 'https://docs.firecrawl.dev/sdks/overview'], { 
-  formats: [
-    {
-      type: "json",
-      prompt: "Extract the title and description from the page.",
-      schema: schema
-    }
-  ]
+const batchScrapeJob = await firecrawl.startBatchScrape(['https://docs.firecrawl.dev', 'https://docs.firecrawl.dev/sdks/overview'], {
+  options: {
+    formats: [
+      {
+        type: "json",
+        prompt: "Extract the title and description from the page.",
+        schema: schema
+      }
+    ]
+  }
 });
 console.log(batchScrapeJob)
 
@@ -284,7 +288,7 @@ curl -X POST https://api.firecrawl.dev/v2/batch/scrape \
 ```
 
 
-### <a href="#response-2" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_199crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response-2" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_199crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -317,7 +321,7 @@ curl -X POST https://api.firecrawl.dev/v2/batch/scrape \
 ```
 
 
-## <a href="#webhooks" class="anchor-link" aria-label="Navigate to header: Webhooks"></a><span id="_R_1j9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Webhooks</span>
+## <a href="#webhooks" class="anchor-link" aria-label="Navigate to header: Webhooks"></a><span id="_R_1j9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Webhooks</span>
 
 
 ``` shiki
@@ -337,11 +341,11 @@ curl -X POST https://api.firecrawl.dev/v2/batch/scrape \
         },
         "events": ["started", "page", "completed"]
       }
-    }' 
+    }'
 ```
 
 
-### <a href="#event-types" class="anchor-link" aria-label="Navigate to header: Event types"></a><span id="_R_1p9crmhkd74t9_" class="cursor-pointer">Event types</span>
+### <a href="#event-types" class="anchor-link" aria-label="Navigate to header: Event types"></a><span id="_R_1p9crmhld74t9_" class="cursor-pointer">Event types</span>
 
 
 | Event                    | Description                           |
@@ -352,7 +356,7 @@ curl -X POST https://api.firecrawl.dev/v2/batch/scrape \
 | `batch_scrape.failed`    | The batch scrape encountered an error |
 
 
-### <a href="#payload" class="anchor-link" aria-label="Navigate to header: Payload"></a><span id="_R_1t9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Payload</span>
+### <a href="#payload" class="anchor-link" aria-label="Navigate to header: Payload"></a><span id="_R_1t9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Payload</span>
 
 
 ``` shiki
@@ -367,7 +371,7 @@ curl -X POST https://api.firecrawl.dev/v2/batch/scrape \
 ```
 
 
-### <a href="#verifying-webhook-signatures" class="anchor-link" aria-label="Navigate to header: Verifying webhook signatures"></a><span id="_R_239crmhkd74t9_" class="cursor-pointer">Verifying webhook signatures</span>
+### <a href="#verifying-webhook-signatures" class="anchor-link" aria-label="Navigate to header: Verifying webhook signatures"></a><span id="_R_239crmhld74t9_" class="cursor-pointer">Verifying webhook signatures</span>
 
 
 1.  Get your webhook secret from the <a href="https://www.firecrawl.dev/app/settings?tab=advanced" class="link" target="_blank" rel="noreferrer">Advanced tab</a> of your account settings

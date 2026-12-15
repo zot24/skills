@@ -13,7 +13,7 @@ op run -- <command> <command>... [flags]
 ```
 
 
-### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_59deehkd74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
+### <a href="#flags" class="anchor-link" aria-label="Navigate to header: Flags"></a><span id="_R_59deehld74t9_" class="min-w-0 break-words cursor-pointer">Flags</span>
 
 
 ``` shiki
@@ -27,10 +27,10 @@ op run -- <command> <command>... [flags]
 ```
 
 
-#### <a href="#load-secrets-using-secret-references" class="anchor-link" aria-label="Navigate to header: Load secrets using secret references"></a><span id="_R_h9deehkd74t9_" class="cursor-pointer">Load secrets using secret references</span>
+#### <a href="#load-secrets-using-secret-references" class="anchor-link" aria-label="Navigate to header: Load secrets using secret references"></a><span id="_R_h9deehld74t9_" class="cursor-pointer">Load secrets using secret references</span>
 
 
-#### <a href="#load-variables-from-environments" class="anchor-link" aria-label="Navigate to header: Load variables from Environments"></a><span id="_R_r9deehkd74t9_" class="cursor-pointer">Load variables from Environments</span>
+#### <a href="#load-variables-from-environments" class="anchor-link" aria-label="Navigate to header: Load variables from Environments"></a><span id="_R_r9deehld74t9_" class="cursor-pointer">Load variables from Environments</span>
 
 
 ``` shiki
@@ -38,7 +38,7 @@ op run --environment <environment-uuid> -- printenv
 ```
 
 
-#### <a href="#environment-variable-precedence" class="anchor-link" aria-label="Navigate to header: Environment variable precedence"></a><span id="_R_159deehkd74t9_" class="cursor-pointer">Environment variable precedence</span>
+#### <a href="#environment-variable-precedence" class="anchor-link" aria-label="Navigate to header: Environment variable precedence"></a><span id="_R_159deehld74t9_" class="cursor-pointer">Environment variable precedence</span>
 
 
 1.  1Password Environments (—environment)
@@ -46,7 +46,7 @@ op run --environment <environment-uuid> -- printenv
 3.  Shell environment variables
 
 
-### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_1f9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
+### <a href="#examples" class="anchor-link" aria-label="Navigate to header: Examples"></a><span id="_R_1f9deehld74t9_" class="min-w-0 break-words cursor-pointer">Examples</span>
 
 
 ``` shiki

@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/laravel.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -12,6 +20,10 @@
 
 * Laravel 10+ project
 * A Firecrawl API key — [get one free](https://www.firecrawl.dev/app/api-keys)
+
+> [!NOTE]
+>
+> Prefer an SDK? Install the official [PHP SDK](https://docs.firecrawl.dev/sdks/php.md) with `composer require firecrawl/firecrawl-sdk`. The guide below uses Laravel's built-in `Http` facade against the REST API.
 
 ## Configuration
 
@@ -78,13 +90,12 @@ class FirecrawlService
         $scrapeId = $scrapeResult['data']['metadata']['scrapeId'];
 
         // 2. Send first prompt
-        Http::withToken($this->apiKey)
+        $result = Http::withToken($this->apiKey)
             ->post("{$this->baseUrl}/scrape/{$scrapeId}/interact", [
                 'prompt' => $prompt,
-            ]);
+            ])->json();
 
         // 3. Send follow-up prompt
-        $result = null;
         if ($followUp) {
             $result = Http::withToken($this->apiKey)
                 ->post("{$this->baseUrl}/scrape/{$scrapeId}/interact", [
@@ -96,7 +107,7 @@ class FirecrawlService
         Http::withToken($this->apiKey)
             ->delete("{$this->baseUrl}/scrape/{$scrapeId}/interact");
 
-        return $result ?? $scrapeResult;
+        return $result;
     }
 }
 ```

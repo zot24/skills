@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/workspaces/chat-workspace.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -30,7 +38,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -173,6 +181,19 @@ components:
             accessed; the model is never asked to cite anything, so evidence may
             over-report (accessed is not the same as used).
           default: false
+        as_of:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: As Of
+          description: >-
+            The time the question is asked from. The answer treats its date as
+            today, so 'this week' or 'the most recent' count back from it: use
+            it when the workspace's data is from the past, or to replay a
+            question asked earlier. A time without a timezone is UTC. Defaults
+            to the current time. It does not limit which messages or conclusions
+            are read.
       type: object
       required:
         - query

@@ -116,7 +116,7 @@ Similarly, to revoke a broader permission like `view_items`, any narrower depend
 | `allow_managing` |                 |
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_79deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/grant-revoke-vault-permissions/" class="link">Grant and revoke vault permissions</a>
 - <a href="/cli/reference/management-commands/vault/" class="link">Work with vaults</a>

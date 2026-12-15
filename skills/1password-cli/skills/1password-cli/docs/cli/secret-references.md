@@ -16,14 +16,14 @@ op://<vault-name>/<item-name>/[section-name/]<field-name>
 ```
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_d9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_d9deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 1.  <a href="https://1password.com/pricing/password-manager" class="link" target="_blank" rel="noreferrer">Sign up for 1Password.</a>
 2.  <a href="/cli/get-started/#step-1-install-1password-cli" class="link">Install 1Password CLI.</a>
 3.  Save the secrets you want to reference in your 1Password account.
 
-## <a href="#step-1-get-secret-references" class="anchor-link" aria-label="Navigate to header: Step 1: Get secret references"></a><span id="_R_j9deehkd74t9_" class="cursor-pointer">Step 1: Get secret references</span>
+## <a href="#step-1-get-secret-references" class="anchor-link" aria-label="Navigate to header: Step 1: Get secret references"></a><span id="_R_j9deehld74t9_" class="cursor-pointer">Step 1: Get secret references</span>
 
 
 - <a href="/cli/secret-reference-syntax/#with-the-1password-desktop-app" class="link">With the 1Password desktop app</a>: Copy secret references from the app.
@@ -31,17 +31,17 @@ op://<vault-name>/<item-name>/[section-name/]<field-name>
 - <a href="/cli/secret-reference-syntax/#with-1password-cli" class="link">With 1Password CLI</a>: Get secret references for one or multiple fields with `op item get`.
 - <a href="/cli/secret-reference-syntax/#syntax-rules" class="link">With the secret reference syntax</a>: Write secret references manually.
 
-## <a href="#step-2-replace-plaintext-secrets-with-secret-references" class="anchor-link" aria-label="Navigate to header: Step 2: Replace plaintext secrets with secret references"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Step 2: Replace plaintext secrets with secret references</span>
+## <a href="#step-2-replace-plaintext-secrets-with-secret-references" class="anchor-link" aria-label="Navigate to header: Step 2: Replace plaintext secrets with secret references"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Step 2: Replace plaintext secrets with secret references</span>
 
 
-## <a href="#step-3-resolve-secret-references" class="anchor-link" aria-label="Navigate to header: Step 3: Resolve secret references"></a><span id="_R_119deehkd74t9_" class="cursor-pointer">Step 3: Resolve secret references</span>
+## <a href="#step-3-resolve-secret-references" class="anchor-link" aria-label="Navigate to header: Step 3: Resolve secret references"></a><span id="_R_119deehld74t9_" class="cursor-pointer">Step 3: Resolve secret references</span>
 
 
 - <a href="#with-op-read" class="link">Use <code>op read</code> to write secrets to <code>stdout</code> or to a file.</a>
 - <a href="#with-op-run" class="link">Use <code>op run</code> to pass secrets as environment variables to a process.</a>
 - <a href="#with-op-inject" class="link">Use <code>op inject</code> to inject secrets into configuration files or scripts.</a>
 
-### <a href="#with-op-read" class="anchor-link" aria-label="Navigate to header: With op read"></a><span id="_R_179deehkd74t9_" class="cursor-pointer">With `op read`</span>
+### <a href="#with-op-read" class="anchor-link" aria-label="Navigate to header: With op read"></a><span id="_R_179deehld74t9_" class="cursor-pointer">With `op read`</span>
 
 
 ``` shiki
@@ -61,7 +61,7 @@ docker login -u "$(op read op://prod/docker/username)" -p "$(op read op://prod/d
 ```
 
 
-#### <a href="#query-parameters" class="anchor-link" aria-label="Navigate to header: Query parameters"></a><span id="_R_1n9deehkd74t9_" class="cursor-pointer">Query parameters</span>
+#### <a href="#query-parameters" class="anchor-link" aria-label="Navigate to header: Query parameters"></a><span id="_R_1n9deehld74t9_" class="cursor-pointer">Query parameters</span>
 
 
 ``` shiki
@@ -69,7 +69,7 @@ op://<vault>/<item>[/<section>]/<field>?attribute=<attribute-value>
 ```
 
 
-### <a href="#with-op-run" class="anchor-link" aria-label="Navigate to header: With op run"></a><span id="_R_2d9deehkd74t9_" class="cursor-pointer">With `op run`</span>
+### <a href="#with-op-run" class="anchor-link" aria-label="Navigate to header: With op run"></a><span id="_R_2d9deehld74t9_" class="cursor-pointer">With `op run`</span>
 
 
 - <span data-as="p">**Export the variable** as a secret reference before calling `op run`, or</span>
@@ -78,17 +78,17 @@ op://<vault>/<item>[/<section>]/<field>?attribute=<attribute-value>
 
   <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-  <div id="base-ui-_R_7lciij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_7lciij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
   </div>
 
-  <div id="base-ui-_R_7pciij9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_7pciij9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
   <span class="sr-only" role="status"></span>
 
   </div>
 
-  <div id="base-ui-_R_7tciij9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_7tciij9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
   </div>
 
@@ -96,7 +96,7 @@ op://<vault>/<item>[/<section>]/<field>?attribute=<attribute-value>
 
   <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-  <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6ciij9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+  <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_6ciij9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
   <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -121,7 +121,7 @@ op://<vault>/<item>[/<section>]/<field>?attribute=<attribute-value>
   </div>
 
 
-#### <a href="#pass-the-secrets-to-an-application-or-script" class="anchor-link" aria-label="Navigate to header: Pass the secrets to an application or script"></a><span id="_R_2l9deehkd74t9_" class="cursor-pointer">Pass the secrets to an application or script</span>
+#### <a href="#pass-the-secrets-to-an-application-or-script" class="anchor-link" aria-label="Navigate to header: Pass the secrets to an application or script"></a><span id="_R_2l9deehld74t9_" class="cursor-pointer">Pass the secrets to an application or script</span>
 
 
 ``` shiki
@@ -188,7 +188,7 @@ op run -- node app.js
 ```
 
 
-#### <a href="#use-with-environment-files" class="anchor-link" aria-label="Navigate to header: Use with environment files"></a><span id="_R_359deehkd74t9_" class="cursor-pointer">Use with environment files</span>
+#### <a href="#use-with-environment-files" class="anchor-link" aria-label="Navigate to header: Use with environment files"></a><span id="_R_359deehld74t9_" class="cursor-pointer">Use with environment files</span>
 
 
 ``` shiki
@@ -202,7 +202,7 @@ op run --env-file="./node.env" -- node app.js
 ```
 
 
-#### <a href="#print-a-secret-with-or-without-masking" class="anchor-link" aria-label="Navigate to header: Print a secret with or without masking"></a><span id="_R_3f9deehkd74t9_" class="cursor-pointer">Print a secret with or without masking</span>
+#### <a href="#print-a-secret-with-or-without-masking" class="anchor-link" aria-label="Navigate to header: Print a secret with or without masking"></a><span id="_R_3f9deehld74t9_" class="cursor-pointer">Print a secret with or without masking</span>
 
 
 - <div id="bash%2C-zsh%2C-sh-2">
@@ -251,7 +251,7 @@ $Env:DB_PASSWORD = "DB_PASSWORD=op://app-prod/db/password"
 ```
 
 
-### <a href="#with-op-inject" class="anchor-link" aria-label="Navigate to header: With op inject"></a><span id="_R_3n9deehkd74t9_" class="cursor-pointer">With `op inject`</span>
+### <a href="#with-op-inject" class="anchor-link" aria-label="Navigate to header: With op inject"></a><span id="_R_3n9deehld74t9_" class="cursor-pointer">With `op inject`</span>
 
 
 ``` shiki
@@ -264,7 +264,7 @@ here is my GitHub token: ghp_WzgPAEutsFRZH9uxWYtw
 ```
 
 
-#### <a href="#use-with-configuration-files" class="anchor-link" aria-label="Navigate to header: Use with configuration files"></a><span id="_R_479deehkd74t9_" class="cursor-pointer">Use with configuration files</span>
+#### <a href="#use-with-configuration-files" class="anchor-link" aria-label="Navigate to header: Use with configuration files"></a><span id="_R_479deehld74t9_" class="cursor-pointer">Use with configuration files</span>
 
 
 ``` shiki
@@ -281,7 +281,7 @@ op inject --in-file config.yml.tpl --out-file config.yml
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_4h9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_4h9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/secret-reference-syntax/" class="link">Secret reference syntax</a>
 - <a href="/cli/secrets-environment-variables/" class="link">Load secrets into the environment</a>

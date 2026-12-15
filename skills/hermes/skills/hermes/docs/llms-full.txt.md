@@ -4131,6 +4131,36 @@ MCP servers, builds) keep glibc's default. An explicit `MALLOC_ARENA_MAX` (or
 before launch or set in the agent's `.env`. Set the value to `0`, `false`, or `null` to keep
 glibc's default. Other platforms ignore it.
 
+### Emergency disk reserve
+
+A completely full disk stops Hermes from saving a session, writing a log line or even starting,
+which also stops it from running the commands that would free space. To stay recoverable, the
+gateway keeps a small file of real data, `.disk_reserve`, in the Hermes root directory:
+
+```yaml
+runtime:
+  disk_reserve_mb: 16
+```
+
+When a command starts, a session write fails or the gateway's housekeeping runs and finds the
+disk full, Hermes deletes that file, says so, and carries on in the room it gave back. That is
+enough to start, record what happened and clean up, not to keep working: free space soon.
+`hermes worktree prune --emergency` reclaims what Hermes itself is holding (see
+[Git Worktrees](https://hermesagent.com/docs/user-guide/git-worktrees#emergency-reclaim-on-a-full-disk)).
+
+The reserve is written only while at least 16 times its size is free, so it never causes the
+shortage and is not recreated until space has really been freed. There is one per Hermes root,
+shared by every profile, so the value is read from the root profile's `config.yaml`;
+`hermes backup` and `hermes profile create --clone-all` leave it out. Set `0`,
+`false`, or `null` to keep none. On filesystems with snapshots (APFS local Time Machine
+snapshots, btrfs, ZFS), deleting a file a snapshot still references frees nothing, so the
+reserve cannot help there.
+
+A reply you were shown but Hermes could not save is flagged under it ("This reply was not
+saved…") in the CLI, the TUI and the desktop app. The chat keeps it in mind for the rest of that
+run, but the stored session does not have it, so the exit summary prints no `--resume` command
+for that session: resuming would bring the conversation back without that reply.
+
 ## Database Settings
 
 The `database:` section controls how Hermes opens its SQLite state database
@@ -5127,6 +5157,12 @@ worktree_sync: true    # Default — branch from the fetched remote tip
 # worktree_sync: false # Branch from local HEAD (offline / pinned base)
 ```
 
+Hermes refuses to create a new worktree when the disk is nearly full: the disk holding `.worktrees/` must keep `worktree_min_free_gb` free plus twice the size of the checkout (agents that create worktrees in a loop are a common way to fill a disk). The refusal says how much is free and how to get past it: free space with `hermes worktree prune --emergency`, lower or turn off the margin, or go ahead once (see [Git Worktrees](https://hermesagent.com/docs/user-guide/git-worktrees#when-the-disk-is-nearly-full)).
+
+```yaml
+worktree_min_free_gb: 2   # Default; 0 turns the check off
+```
+
 You can also list gitignored files to copy into worktrees via `.worktreeinclude` in your repo root:
 
 ```
@@ -5508,7 +5544,7 @@ When a standing goal is active, Hermes judges whether each assistant response sa
 
 ```yaml
 goals:
-  max_turns: 20   # Max continuation turns before Hermes auto-pauses the goal (default: 20)
+  max_turns: 250  # Max continuation turns before Hermes auto-pauses the goal (default: 250)
 ```
 
 `max_turns` caps how many continuation turns a goal can drive before Hermes auto-pauses it and asks the user to `/goal resume`. It protects against judge false negatives (goal actually done but judge says continue) and unbounded model spend on fuzzy or unachievable goals. See [Goals](https://hermesagent.com/docs/user-guide/features/goals) for the full feature.
@@ -6855,7 +6891,7 @@ voice:
   endpoint_max_ms: 1400         # ...and for one that trails off
 ```
 
-Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. Set `concise_responses: false` when dictation should behave like typed input, without the short spoken-reply guidance Hermes adds on turns whose reply is heard (CLI/TUI/Desktop voice, messaging chats in `/voice` mode). `voice.instructions` holds your own words for every voice conversation (spoken turns and the GPT-Live persona). This does not change transcription language, TTS, tools, or persisted conversation history. See [Voice Mode](https://hermesagent.com/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior.
+Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. Set `concise_responses: false` when dictation should behave like typed input, without the short spoken-reply guidance Hermes adds on turns whose reply is heard (CLI/TUI/Desktop voice, messaging chats in `/voice` mode). `voice.instructions` holds your own words for every voice conversation (spoken turns and the GPT-Live persona). This does not change transcription language, TTS, tools, or persisted conversation history. See [Voice Mode](https://hermesagent.com/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior. The Desktop live voice engines (`voice.voice_chat_mode`, `voice.gpt_live.*` with `auth: auto | subscription | api_key | nous`, where `nous` runs GPT-Live on a paid Nous account's credits, and `auto` uses them last, after your ChatGPT sign-in and OpenAI key, including when those cannot take the call) are covered in [Desktop: live voice engines](https://hermesagent.com/docs/user-guide/features/voice-mode#desktop-live-voice-engines-gpt-live-grok-voice-gemini-live-elevenlabs-realtime).
 
 For gateway chats with no explicit per-chat `/voice` mode, `voice.auto_tts_mode`
 controls which replies receive audio when `voice.auto_tts` is enabled. The
@@ -9882,7 +9918,8 @@ into it — no restart needed. Omit the name to get a random `hermes-<id>`
 tree. `/worktree` alone shows the active tree; `/worktree list` lists all of
 them. On exit a clean, pushed tree is removed; a tree with uncommitted changes
 or unpushed commits triggers the same keep / archive / remove question as
-`hermes -w`.
+`hermes -w`. On a nearly full disk it refuses instead (see
+[When the disk is nearly full](#when-the-disk-is-nearly-full)); `/worktree new --anyway [name]` creates the tree regardless.
 
 ### Manually with git
 
@@ -10011,6 +10048,31 @@ hermes -w -z "Fix issue #123"
 
 For parallel agents, open multiple terminals and run `hermes -w` in each — every invocation gets its own worktree and branch automatically.
 
+### When the disk is nearly full
+
+Hermes does not create a new worktree when the disk holding `.worktrees/` would be left with less
+than `worktree_min_free_gb` (default 2 GB) free plus twice the checkout's size. It says how much is
+free and what a new tree needs, then lists the ways past it. Measuring downloads nothing: in a
+partial clone (`--filter=blob:none`) a file whose contents were never fetched is counted at the
+average size of the files that were. Below `worktree_min_free_gb` alone it refuses without
+measuring.
+
+- `hermes -w` and `hermes --tui -w` on a terminal ask what to do: **[1] Free space now** runs
+  `hermes worktree prune --emergency` (below) and measures again, **[2] Create the worktree anyway**
+  (this time only), **[3] Cancel** (also Enter, Ctrl-C and end of input). Without a terminal the
+  launch prints the refusal and exits with status 1.
+- A resume that recreates a `-w` tree a quit removed (`hermes --resume`, `-c`) goes through the
+  same check and the same choice on a terminal; without one it prints the refusal and the `git
+  worktree add` command that recreates the tree by hand, and the session resumes without it.
+- The check measures the branch the new tree checks out (an existing branch, or the base a new
+  branch starts from), not the current one.
+- `/worktree new` inside a session prints the refusal; `/worktree new --anyway [name]` creates the
+  tree regardless.
+- A subagent asked for its own worktree runs in the parent's directory instead, and a warning is
+  logged.
+
+`hermes config set worktree_min_free_gb 0` turns the check off; a smaller number lowers the margin.
+
 ### Leaving a session with unfinished work
 
 When an interactive `hermes -w` session (classic CLI or `--tui`) exits and its
@@ -10049,7 +10111,9 @@ repositories' `.worktrees/`:
 
 **Ignored files.** Ignored files (`.env` copies, caches, build and test output)
 are not archived and are deleted with the tree. A nested git repository inside
-an ignored folder is the one exception: it keeps the tree.
+an ignored folder is the one exception: it keeps the tree, also inside `node_modules` or
+`.venv` (`pip install -e git+...` clones into `.venv/src/<pkg>`). A folder too big to search
+fully (over 200,000 entries) or one that cannot be read keeps the tree too.
 
 The same checks run on clean merged trees, and every dirty check counts files
 that `status.showUntrackedFiles=no` would hide and skip-worktree /
@@ -10099,6 +10163,35 @@ evicts idle trees past their tier.
 Subagent worktrees (`delegation.worktree_isolation: true`) follow the same
 rule when the child finishes: a clean tree is removed, and a tree with commits
 or edits is archived and removed with its branch kept for the parent to merge.
+
+### Emergency reclaim on a full disk
+
+Every worktree carries its own `node_modules`, `.venv` and caches, so worktrees are usually
+where the space went. Archiving a tree needs free space, which a full disk does not have, so
+the emergency mode starts with what can simply be deleted:
+
+```bash
+hermes worktree prune --emergency --dry-run   # what would go, with sizes; changes nothing
+hermes worktree prune --emergency
+```
+
+1. In every repository Hermes has made a worktree in (not only the one you are standing in),
+   it deletes the git-ignored dependency directories of each idle tree: `node_modules`,
+   `.venv`, `venv`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`, `.tox`,
+   `.next`, `.turbo`, `.cache` and `.gradle`. A reinstall or the next run rebuilds them.
+   One that holds a git repository (an editable install's clone, say) is kept and listed,
+   as is one that cannot be searched fully.
+   Tracked files, untracked files and every other ignored file are left alone, so no work
+   is touched, whatever the tree's age.
+2. With that space back, it runs the regular tree prune described above, as `--trees-only`:
+   trees are removed exactly as in a regular prune (a merged tree's branch goes with it);
+   only the separate sweep of merged local branches is skipped. There is no `--json` output.
+
+Trees in use are skipped: one whose session is still running, one a live process is working
+in (including the shell you run the command from), one a resumable subagent owns, and Kanban
+`t_<hex>` trees. A dependency directory that is a symlink into the main checkout is never
+followed. When the disk is completely full, Hermes first deletes its
+[emergency disk reserve](https://hermesagent.com/docs/user-guide/configuration#emergency-disk-reserve) so this command has room to run.
 
 ## Putting It All Together
 
@@ -21760,7 +21853,7 @@ hermes kanban create "Translate the docs site to French" \
     --body "Acceptance: every page translated, no English left, links intact." \
     --assignee linguist \
     --goal \
-    --goal-max-turns 15      # optional; default 20
+    --goal-max-turns 15      # optional; default 250
 ```
 
 Use it for open-ended, multi-step, or "keep going until X is true" cards. Skip it for cheap one-shot work — the per-turn judge overhead isn't worth it, and the dispatcher's existing retry/circuit-breaker already handles transient worker failures. The judge is only as good as your goal text, so write the body as **explicit acceptance criteria**.
@@ -21927,7 +22020,7 @@ All routes are mounted under `/api/plugins/kanban/` and protected by the dashboa
 | `PUT` | `/orchestration` | Update one or more of the three orchestration keys in `config.yaml`. Validates that non-empty agent names actually exist. |
 | `POST` | `/links` | Add a dependency (`parent_id` → `child_id`) |
 | `DELETE` | `/links?parent_id=…&child_id=…` | Remove a dependency |
-| `POST` | `/dispatch?max=…&dry_run=…` | Nudge the dispatcher — skip the 60 s wait |
+| `POST` | `/dispatch?max=…&dry_run=…` | Nudge the dispatcher — skip the 60 s wait. Honours `kanban.max_in_progress` and `kanban.max_in_progress_per_profile`; `max` replaces `kanban.max_spawn` only |
 | `GET` | `/config` | Read `dashboard.kanban` preferences from `config.yaml` — `default_tenant`, `lane_by_profile`, `include_archived_by_default`, `render_markdown` |
 | `WS` | `/events?since=<event_id>` | Live stream of `task_events` rows. Without `since` the stream starts at the board's current tail (the `/board` snapshot already holds the past); pass `since=<latest_event_id>` to catch up from there, or `since=0` to replay history |
 
@@ -22935,11 +23028,11 @@ If you want work on the board, put it there yourself (`hermes kanban create …`
 
 What you'll see:
 
-1. **Goal accepted** — `⊙ Goal set (20-turn budget): <your goal>`
+1. **Goal accepted** — `⊙ Goal set (250-turn budget): <your goal>`
 2. **Turn 1 runs** — Hermes starts working as if you'd sent the goal as a normal message.
 3. **Judge runs** — after the turn, the judge model decides `done`, `continue`, `needs_user`, or `blocked`.
-4. **Loop fires if needed** — if `continue`, you'll see `↻ Continuing toward goal (1/20): <judge's reason>` and Hermes takes the next step automatically.
-5. **Terminates** — eventually you see either `✓ Goal achieved: <reason>` or `⏸ Goal paused — N/20 turns used`.
+4. **Loop fires if needed** — if `continue`, you'll see `↻ Continuing toward goal (1/250): <judge's reason>` and Hermes takes the next step automatically.
+5. **Terminates** — eventually you see either `✓ Goal achieved: <reason>` or `⏸ Goal paused — N/250 turns used`.
 
 ## Commands
 
@@ -22963,7 +23056,7 @@ What you'll see:
 
 The classic CLI, TUI, Desktop, dashboard chat, and messaging gateway use one shared `/goal` command handler. This includes draft/show, inline contracts, wait/unwait, quality gates, and the clear/stop/done aliases. Desktop goal controls use the same handler, too. ACP does not currently advertise or implement `/goal`.
 
-On Desktop, a finished goal's card gets a **✕ Dismiss goal** button right away. So does a goal that has had no turn for 6 hours while nothing is running and it is not waiting on a timer, process, or session; its card also shows how long it has been idle (`Goal paused · Turn 3/20 · idle 2d`). Dismissing is the same as `/goal clear`, without the "this cannot be undone" confirmation a live goal asks for.
+On Desktop, a finished goal's card gets a **✕ Dismiss goal** button right away. So does a goal that has had no turn for 6 hours while nothing is running and it is not waiting on a timer, process, or session; its card also shows how long it has been idle (`Goal paused · Turn 3/250 · idle 2d`). Dismissing is the same as `/goal clear`, without the "this cannot be undone" confirmation a live goal asks for.
 
 `/goal draft <text>` both creates the goal and starts its first turn, including when drafting is unavailable and Hermes falls back to a free-form goal. `draft` is a whole-word subcommand: `/goal drafting docs` keeps `drafting docs` as the literal objective without calling the draft model.
 
@@ -23111,10 +23204,10 @@ If the judge errors (network blip, malformed response, unavailable aux client), 
 
 ### Turn budget
 
-Default is 20 continuation turns (`goals.max_turns` in `config.yaml`). When the budget is hit, Hermes auto-pauses and tells you exactly how to proceed:
+Default is 250 continuation turns (`goals.max_turns` in `config.yaml`). When the budget is hit, Hermes auto-pauses and tells you exactly how to proceed:
 
 ```
-⏸ Goal paused — 20/20 turns used. Use /goal resume to keep going, or /goal clear to stop.
+⏸ Goal paused — 250/250 turns used. Use /goal resume to keep going, or /goal clear to stop.
 ```
 
 `/goal resume` resets the counter to zero, so you can keep going in measured chunks.
@@ -23146,9 +23239,9 @@ Add to `~/.hermes/config.yaml`:
 ```yaml
 goals:
   # Max continuation turns before Hermes auto-pauses and asks you to
-  # /goal resume. Default 20. Lower this if you want tighter loops;
+  # /goal resume. Default 250. Lower this if you want tighter loops;
   # raise it for long-running refactors.
-  max_turns: 20
+  max_turns: 250
 ```
 
 ### Choosing the judge model
@@ -23169,25 +23262,25 @@ The judge call is small (~200 output tokens) and runs once per turn, so a cheap 
 ```
 You: /goal Create four files ~/.hermes/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
 
-  ⊙ Goal set (20-turn budget): Create four files ~/.hermes/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
+  ⊙ Goal set (250-turn budget): Create four files ~/.hermes/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
 
 Hermes: Creating ~/.hermes/cache/scratch/note_1.txt now.
   💻 echo "1" > ~/.hermes/cache/scratch/note_1.txt   (0.1s)
   I've created ~/.hermes/cache/scratch/note_1.txt with the content "1". I'll continue with the remaining files on the next turn as you specified.
 
-  ↻ Continuing toward goal (1/20): Only 1 of 4 files has been created; 3 files remain.
+  ↻ Continuing toward goal (1/250): Only 1 of 4 files has been created; 3 files remain.
 
 Hermes: [Continuing toward your standing goal]
   💻 echo "2" > ~/.hermes/cache/scratch/note_2.txt   (0.1s)
   Created ~/.hermes/cache/scratch/note_2.txt. Two more to go.
 
-  ↻ Continuing toward goal (2/20): 2 of 4 files created; 2 remain.
+  ↻ Continuing toward goal (2/250): 2 of 4 files created; 2 remain.
 
 Hermes: [Continuing toward your standing goal]
   💻 echo "3" > ~/.hermes/cache/scratch/note_3.txt   (0.1s)
   Created ~/.hermes/cache/scratch/note_3.txt.
 
-  ↻ Continuing toward goal (3/20): 3 of 4 files created; 1 remains.
+  ↻ Continuing toward goal (3/250): 3 of 4 files created; 1 remains.
 
 Hermes: [Continuing toward your standing goal]
   💻 echo "4" > ~/.hermes/cache/scratch/note_4.txt   (0.1s)
@@ -26481,7 +26574,7 @@ The chained loop above is one way to wire the desktop voice chat. The others rep
 
 | Engine | `voice_chat_mode` | Needs | How Hermes' answer is spoken |
 |---|---|---|---|
-| OpenAI GPT-Live (`gpt-live-1.1`, WebRTC) | `gpt-live` | a ChatGPT sign-in (`hermes auth add openai-codex`) and/or an OpenAI API key (`OPENAI_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` / `voice.gpt_live.api_key`) | said by the voice, which is told to keep Hermes' wording, names and numbers; the plan's voice allowance on ChatGPT, $0.05 per minute on a key |
+| OpenAI GPT-Live (`gpt-live-1.1`, WebRTC) | `gpt-live` | a ChatGPT sign-in (`hermes auth add openai-codex`) and/or an OpenAI API key (`OPENAI_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` / `voice.gpt_live.api_key`), or a paid Nous account | said by the voice, which is told to keep Hermes' wording, names and numbers; the plan's voice allowance on ChatGPT, $0.05 per minute on a key, per second from Nous credits |
 | xAI Grok Voice (`wss://api.x.ai/v1/realtime`) | `grok-live` | a SuperGrok / X Premium+ sign-in (`hermes auth add xai-oauth`), `XAI_API_KEY`, or `voice.grok_live.api_key` | spoken word for word as it streams |
 | Google Gemini Live (constrained WebSocket) | `gemini-live` | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `voice.gemini_live.api_key` | said by the voice, which is told to say it word for word |
 | ElevenLabs Realtime (`wss://api.elevenlabs.io/v1/convai/realtime`, OpenAI Realtime protocol) | `elevenlabs-live` | `ELEVENLABS_API_KEY` (the key ElevenLabs TTS/STT use) or `voice.elevenlabs_live.api_key` | the voice is asked to say each sentence word for word; $0.08 per minute plus model tokens, paid from the ElevenLabs plan's credits; a call ends at ElevenLabs' 10-minute session cap and the notice offers **Call again** |
@@ -26491,7 +26584,7 @@ voice:
   voice_chat_mode: auto         # auto (new installs) | chained | gpt-live | grok-live | gemini-live | elevenlabs-live
   greeting: true                # the voice says "Hey, what can I do?" when a call connects
   gpt_live:
-    auth: auto                  # auto (ChatGPT sign-in first, then the API key) | subscription | api_key
+    auth: auto                  # auto (ChatGPT sign-in, then the API key, then a paid Nous account last) | subscription | api_key | nous
     model: gpt-live-1.1         # on a ChatGPT sign-in the call runs as gpt-live-1.1-codex; gpt-live-1 pins the deprecated model
     voice: cedar                # cedar, marin, quartz, ripple, vesper, willow, stone, gleam, meridian, …
     instructions: ""            # optional extra persona sentences (tone, pace, language)
@@ -26512,19 +26605,22 @@ voice:
     instructions: ""
 ```
 
-`auto` mounts the first engine whose key resolves **for the profile you are talking to**, in the order GPT-Live, Grok Voice, Gemini Live, and falls back to chained when none does. ElevenLabs Realtime is never picked by `auto` (many profiles hold an ElevenLabs key for speech alone); select it explicitly. New installs default to `auto`; an existing config that never picked an engine is pinned to `chained` on upgrade, so nothing starts billing a live voice model unasked. The composer's voice menu lists every engine with the one `auto` would pick, and greys out the ones without a key; Settings → Voice → *Voice Chat Mode* is the same switch. An engine selected explicitly without its key falls back to chained with a notice. A key being present is not proof the vendor accepts it: when `auto`'s engine refuses the session (a rejected key, an account without access, a vendor outage), that call moves on to the next engine with a key, then to chained, and one notice says which engine it used and why. An engine you chose explicitly is never swapped: its failure is reported with the vendor's reason.
+`auto` mounts the first engine whose key resolves **for the profile you are talking to**, in the order GPT-Live, Grok Voice, Gemini Live, and falls back to chained when none does. Signing in to a Nous account with paid access makes GPT-Live ready, so `auto` mounts it on your Nous credits when you have no ChatGPT sign-in or OpenAI key (or they cannot take the call), the same way signing in to Nous makes Nous the speech-to-text and text-to-speech default. ElevenLabs Realtime is never picked by `auto` (many profiles hold an ElevenLabs key for speech alone); select it explicitly. New installs default to `auto`; an existing config that never picked an engine is pinned to `chained` on upgrade, so nothing starts billing a live voice model unasked. The composer's voice menu lists every engine with the one `auto` would pick, and greys out the ones without a key; Settings → Voice → *Voice Chat Mode* is the same switch. An engine selected explicitly without its key falls back to chained with a notice. A key being present is not proof the vendor accepts it: when `auto`'s engine refuses the session (a rejected key, an account without access, a vendor outage), that call moves on to the next engine with a key, then to chained, and one notice says which engine it used and why. An engine you chose explicitly is never swapped: its failure is reported with the vendor's reason.
 
-None of the live engines is served by a Nous subscription: each runs on your own OpenAI, xAI, Google or ElevenLabs account. The chained loop works with Nous alone (Nous-managed speech-to-text and text-to-speech). In the voice menu, an engine without a credential has a row that opens **Settings → Providers → API keys** on that vendor's key, and GPT-Live and Grok Voice also get a sign-in row.
+Grok Voice, Gemini Live and ElevenLabs Realtime run on your own xAI, Google or ElevenLabs account. GPT-Live runs on your own ChatGPT sign-in or OpenAI key, or on a paid Nous account's credits (see [GPT-Live on Nous credits](#gpt-live-on-nous-credits)). The chained loop works with Nous alone (Nous-managed speech-to-text and text-to-speech). In the voice menu, an engine without a credential has a row that opens **Settings → Providers → API keys** on that vendor's key, and GPT-Live and Grok Voice also get a sign-in row.
 
 #### Subscription or API key
 
 GPT-Live and Grok Voice run on either a consumer subscription sign-in (ChatGPT for GPT-Live; SuperGrok / X Premium+ through `hermes auth add xai-oauth` for Grok Voice) or your own API key. `voice.gpt_live.auth` and `voice.grok_live.auth` choose, per engine:
 
-| `auth` | Uses | When the plan refuses the call or its voice allowance is used up |
+| `auth` | Uses | When a credential cannot take the call (refused, allowance used up, rejected key, server error, no connection) |
 |---|---|---|
-| `auto` (default) | the sign-in first, then the API key | the call moves to the API key (billed per minute) and a notice says so |
+| `auto` (default) | the sign-in first, then the API key; on GPT-Live a paid Nous account last | the call moves to the next credential (the API key, billed per minute; on GPT-Live then your Nous credits, billed per second) and a notice says so |
 | `subscription` | the sign-in only | the call does not start; the notice offers **Use <vendor> API key**, which switches the engine to `api_key` |
 | `api_key` | the API key only (`voice.<engine>.api_key`, else the env/Keys-page key) | the vendor's error |
+| `nous` (GPT-Live only) | your Nous credits only | the gateway's reason (see below) |
+
+With `auth: auto` (the default), GPT-Live runs on your own credentials first, your ChatGPT sign-in then your OpenAI key, and on your Nous account (paid access) last. When an earlier credential cannot take the call (ChatGPT refuses it or the voice allowance is spent, OpenAI rejects the key or is out of quota, a server error, or no connection), the call moves on to the next one with a notice that names both and the reason, so a ChatGPT-plan or key user whose own credential fails keeps talking on Nous credits (billed per second). When Nous, the last credential, cannot take the call either, the call fails with the gateway's reason. An explicit pick never moves: `auth: subscription`, `api_key` or `nous` fails with the reason, and a rejected OpenAI key under `api_key` is reported, never replaced.
 
 In the Desktop app, **Settings → Voice → Conversation** shows, under the engine picker, each live engine's sign-in and key (connected or not, with **Sign in** and **Add API key** buttons), the choice above, and which credential the next call will use. The status route reports the same per engine (`auth`, `credentials.subscription`, `credentials.api_key`, `source`), never the credentials. Gemini Live has no subscription option: no Google plan covers the Live API (the Google AI plan in other apps is a text-models-only pilot), so it always needs a Gemini API key. ElevenLabs Realtime likewise runs only on an ElevenLabs API key, billed to that plan's credits.
 
@@ -26532,9 +26628,15 @@ In the Desktop app, **Settings → Voice → Conversation** shows, under the eng
 
 How it works: the vendor key never leaves the machine. For GPT-Live the machine exchanges the desktop's WebRTC offer for the session (`POST /api/audio/voice-live/session`); for Grok Voice, Gemini Live and ElevenLabs Realtime it mints a short-lived token with the persona and the hand-off tools (`ask_hermes`, `steer_hermes`, `cancel_hermes`) locked in, and the desktop dials the vendor with that token. The token fetch is prewarmed when you hover the voice button, so a call starts without waiting on it. Each delegation becomes a normal turn on the open chat (the bubble shows what you said; the recent spoken exchange rides the model input as a per-turn note, never the system prompt, so the reply is speakable prose); `steer_hermes` redirects the turn already running. The voice acknowledges a hand-off by restating it in a few words ("I'll grab the top three stories from Hacker News.") and stays conversational while Hermes works: it keeps up small talk itself, and a side question goes to Hermes without stopping or restarting that task (the voice only acknowledges it): GPT-Live's joins the running task as a note, and Grok Voice, Gemini Live and ElevenLabs Realtime ask it right after the task's result, and confirms a change or a cancel out loud. Tool activity is fed to the voice as quiet context so it can tell you what is happening if you ask; a task that runs 12 seconds with nobody speaking gets one short spoken progress line from that context, then at most one every 20 seconds, never while you talk. The answer is streamed back sentence by sentence, but never over you: while you are talking, or the voice is answering something you just asked, the rest of the answer waits for a quiet moment (and is dropped if you have since asked for something new). Hanging up does not stop a delegated turn: it finishes in the chat. When the turn stops to ask you something (a clarify question) or for permission (a command, folder or site approval), every Desktop voice chat, live or chained, asks it out loud once ("Which table should I book? Your options: 1, 7 pm; 2, 8 pm." / "Hermes wants to run …. Should it go ahead? Say yes or no.") and your next words answer it: a choice by name or position ("the second one", "option 3", "the last"), or "yes / go ahead" and "no / don't" for an approval. The card on screen keeps working as usual. Saying the stop phrase ends the conversation.
 
-GPT-Live on a ChatGPT subscription: with no OpenAI key, GPT-Live runs on the profile's ChatGPT sign-in (the same one ChatGPT models use) as `gpt-live-1.1-codex` (the id the Codex app sends), dialed through ChatGPT's own voice-call endpoint, and the voice menu's "Sign in with ChatGPT" row starts that sign-in. With `auth: auto` the sign-in is used even when an OpenAI key exists; the key takes over only when ChatGPT refuses the call or the plan's weekly voice allowance is spent (ChatGPT answers 429 "Voice is unavailable until usage resets…"). That endpoint has its own voice catalog (`sol`, `arbor`, `breeze`, `cove`, `ember`, `juniper`, `maple`, `spruce`, `vale`); an API-only `voice.gpt_live.voice` such as `cedar` is left out and ChatGPT's default voice speaks. The status route reports which credential is in use (`source`: `voice.gpt_live.api_key`, `OpenAI API key` or `ChatGPT subscription`).
+GPT-Live on a ChatGPT subscription: with no OpenAI key, GPT-Live runs on the profile's ChatGPT sign-in (the same one ChatGPT models use) as `gpt-live-1.1-codex` (the id the Codex app sends), dialed through ChatGPT's own voice-call endpoint, and the voice menu's "Sign in with ChatGPT" row starts that sign-in. With `auth: auto` the sign-in is used even when an OpenAI key exists; the key (then, on a paid Nous account, your Nous credits) takes over when ChatGPT cannot take the call: it refuses it, the plan's weekly voice allowance is spent (ChatGPT answers 429 "Voice is unavailable until usage resets…"), or it errors or cannot be reached. That endpoint has its own voice catalog (`sol`, `arbor`, `breeze`, `cove`, `ember`, `juniper`, `maple`, `spruce`, `vale`); an API-only `voice.gpt_live.voice` such as `cedar` is left out and ChatGPT's default voice speaks. The status route reports which credential is in use (`source`: `voice.gpt_live.api_key`, `OpenAI API key`, `ChatGPT subscription` or `Nous subscription`).
 
-Not supported in these modes: the Nous-managed audio proxy (direct keys or the ChatGPT sign-in only), the CLI/TUI (`/voice` keeps the chained loop), and the `tts` tool (it keeps using `tts.provider`).
+#### GPT-Live on Nous credits
+
+Signed in to a Nous account with paid access (a subscription or purchased credits), GPT-Live runs through the Nous tool gateway (`tool-gateway.<your tool gateway domain>/api/passthrough/openai-live`), billed per second to your Nous credits, with no ChatGPT sign-in or OpenAI key needed. With `voice_chat_mode: auto` and `voice.gpt_live.auth: auto` (both the defaults), the call button starts GPT-Live on Nous as soon as you sign in when you hold no ChatGPT sign-in or OpenAI key, and Settings → Voice shows GPT-Live as *Ready: signed in to Nous*; with either of those, they go first and Nous takes the call when they cannot. A choice you made stays: a config pinned to `chained`, another engine, or `auth: subscription`/`api_key` is never changed by signing in. Free Nous accounts cannot use it; their call button keeps Voice Chat (Nous speech-to-text and text-to-speech). The session is the same API session a key opens (`gpt-live-1.1`, the API voices such as `cedar` and `marin`, the same `session.*` data-channel events, client delegation); your Nous login stays on the machine, as a key would. Hanging up stops your microphone and the voice at once, tells the session to close, and asks the gateway once to end it, with the Nous login that opened the call (so switching Nous accounts mid-call still closes it). A close the gateway does not confirm is not retried: the gateway settles unclosed sessions itself within about five minutes, so a missed close costs at most a few minutes of billing. An expired Nous login is shown as one that refreshes when a call starts (status never refreshes it); the call refreshes it and, if the account turns out to have no paid access, says so. There is no fixed session cap while your credits last, but OpenAI ends any single session after 2 hours.
+
+When the gateway refuses the call, the notice says why: **402**, you are out of Nous credits (top up, or add an OpenAI key); **403**, the account has no paid access (free accounts cannot use it); **429**, too many live calls are open on your account. The status route reports `credentials.nous` (a paid Nous account can run GPT-Live) and `source: "Nous subscription"` when the next call would use it, never the token.
+
+Not supported in these modes: the Nous-managed audio proxy for speech-to-text and text-to-speech (GPT-Live on Nous credits uses its own gateway route), the CLI/TUI (`/voice` keeps the chained loop), and the `tts` tool (it keeps using `tts.provider`).
 
 ### Voice chat model
 
@@ -27883,6 +27985,19 @@ To override the automatic choice, set `agent.image_input_mode` in `config.yaml`:
 This is the knob to reach for when a backend accepts text but rejects native image input (for example an `openai-codex` account whose backend answers image requests with `server_error`): keep your main model and point `auxiliary.vision` at a different vision-capable provider and model (with `auxiliary.vision.provider: auto` the describer would auto-detect the same main model again). That alone switches images to the description path in `auto` mode; `agent.image_input_mode: text` makes the same choice explicit.
 
 Which auxiliary model handles the text-description path is configurable under `auxiliary.vision` — see [Auxiliary Models](https://hermesagent.com/docs/user-guide/configuration#auxiliary-models).
+
+### Audio files and videos
+
+Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. A video reaches any vision-capable model as up to 32 evenly spaced, timestamped frames. Its soundtrack rides along as audio when the model also takes audio. Voice notes keep going through speech-to-text.
+
+Two `config.yaml` keys choose the path, with the same values as `agent.image_input_mode`:
+
+| Key | `auto` (default) | `native` | `text` |
+|-----|------------------|----------|--------|
+| `agent.audio_input_mode` | Native audio when the model reports audio input (`supports_audio` override, the Nous Portal catalog, or models.dev) | Always attach the audio | Leave a file-path note for a transcription or media tool |
+| `agent.video_input_mode` | Frames when the model takes images natively (the image decision above) | Always attach frames | Leave a file-path note for `video_analyze` |
+
+A clip is converted to MP3 unless it is already WAV or MP3. A recording longer than 20 minutes is not attached: the model's limit is 20 minutes per clip, and the user is told why. To mark a custom model as audio-capable, set `supports_audio: true` next to `supports_vision` in its `models:` entry.
 
 ### `vision_analyze` has the same dual behavior
 
@@ -29698,7 +29813,7 @@ gateway:
 
 **Backward compat:** if `allow_admin_from` is not set for a scope, the tier split is disabled for that scope and every allowed user has full access. Existing installs keep working with no changes — opt in when you want the distinction.
 
-**Folded forms have their own key.** Allowing a command does not allow these forms of it: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+**Folded forms have their own key.** Allowing a command does not allow these forms of it: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`. `reload-mcp` and `reload-skills` still admit `/reload mcp` and `/reload skills` (one each); `reload` admits both.
 
 **Answering prompts counts as running the command.** Answering a dangerous-command approval is `/approve` or `/deny`, and answering a slash-command confirmation (`/reset`, `/reload mcp`, …) runs that command. So in a gated scope a non-admin cannot answer them any other way either: typing a bare `yes` / `always`, a typed confirm reply, or tapping a native button (Telegram, Discord, Slack, Matrix, Feishu, Teams, WhatsApp Cloud, QQ Bot, relay) gets the same *⛔ /approve is admin-only here* note and the prompt stays pending for an admin. Adding `approve` (or `deny`, or the confirmed command) to `user_allowed_commands` lets members answer, exactly as it lets them type it. Clarify questions are not commands and are unaffected. A narrowed [`approvals.approvers`](https://hermesagent.com/docs/user-guide/security#who-can-answer-an-approval-in-a-shared-chat-approvalsapprovers) takes precedence over this: then the requester, the listed ids and the admins answer.
 
@@ -31711,7 +31826,7 @@ gateway:
 
 - A user listed in `allow_admin_from` for a scope (DM or group) can run **every** registered slash command — built-in commands AND plugin-registered ones — through the live registry.
 - A user in `allow_from` but **not** in `allow_admin_from` can only run commands listed in `user_allowed_commands`, plus the always-allowed floor: `/help` and `/whoami`.
-- Forms folded into another command keep their own key, so allowing the parent alone does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+- Forms folded into another command keep their own key, so allowing the parent alone does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`. `reload-mcp` and `reload-skills` still admit `/reload mcp` and `/reload skills` (one each); `reload` admits both.
 - Plain chat (non-slash messages) is unaffected. Non-admin users can still talk to the agent normally, they just can't trigger arbitrary commands.
 - **Backward compat:** if `allow_admin_from` is not set for a scope, slash command gating is disabled for that scope. Existing installs keep working with no changes.
 - DM admin status does not imply group admin status. Each scope has its own admin list.
@@ -32677,7 +32792,7 @@ gateway:
 
 - A user in `allow_admin_from` for a scope (DM or server channel) can run **every** registered slash command — built-in AND plugin-registered — through the live command registry.
 - A user not in `allow_admin_from` can only run commands listed in `user_allowed_commands`, plus the always-allowed floor: `/help` and `/whoami`.
-- Forms folded into another command keep their own key, so allowing the parent alone does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+- Forms folded into another command keep their own key, so allowing the parent alone does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`. `reload-mcp` and `reload-skills` still admit `/reload mcp` and `/reload skills` (one each); `reload` admits both.
 - Plain chat (non-slash messages) is unaffected. Non-admin users can still talk to the agent normally; they just can't trigger arbitrary commands.
 - **Backward compat:** if `allow_admin_from` is not set for a scope, slash command gating is disabled for that scope. Existing installs keep working with no changes.
 - DM admin status does not imply server-channel admin status. Each scope has its own admin list.
@@ -56395,7 +56510,7 @@ Installed skills are also exposed as dynamic slash commands on both surfaces. (`
 
 Every messaging platform that supports a per-user allowlist (Telegram, Discord, Slack, Matrix, Mattermost, Signal, …) also supports a two-tier slash command split: **admins** get every registered command, **regular users** only get the names you list in `user_allowed_commands` (plus the always-allowed floor `/help` and `/whoami`). Configure `allow_admin_from` and `user_allowed_commands` (and the per-group equivalents `group_allow_admin_from` / `group_user_allowed_commands`) inside the platform's `extra:` block in `~/.hermes/config.yaml`.
 
-A few forms that folded into another command keep their own `user_allowed_commands` key, so allowing the parent command does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`.
+A few forms that folded into another command keep their own `user_allowed_commands` key, so allowing the parent command does not allow them: `goal-add` (`/goal add`, `/goal remove`, `/goal subgoals`), `model-runtime` (`/model --runtime`), `status-egress` (the egress block of `/status`) and `help-pages` (`/help <page>`). A list that still names the old command (`subgoal`, `codex-runtime`, `egress`, `commands`) grants its new key, and `topup` grants `billing`. `reload-mcp` and `reload-skills` still admit `/reload mcp` and `/reload skills` (one each); `reload` admits both.
 
 See the per-platform docs for examples — the structure is identical across platforms:
 
@@ -56435,7 +56550,7 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 | `/discard <admission_id>` | Drop a turn the gateway lost in a restart without re-running it, so your next prompts can run. Hermes prints the id when it pauses on a lost turn; the turn is recorded as interrupted. |
 | `/queue <prompt>` (alias: `/q`) | Queue a prompt for the next turn (doesn't interrupt the current agent response). In the CLI, `/queue` with no arguments lists the pending queue, and `/queue list`, `/queue edit N <new prompt>`, `/queue rm N`, `/queue move A B`, and `/queue clear` inspect and manage queued prompts before they are sent. Prompts that begin with a management word can be force-queued with `/queue add <prompt>`. On the gateway's session, prompts queued mid-run live in the gateway's shared queue for the session: `list`/`rm`/`edit`/`clear` act on every prompt queued there (other windows' too), and `move` is refused for prompts the gateway holds, because it runs them in order. |
 | `/steer <prompt>` | Inject a mid-run note that arrives at the agent **after the next tool call** — no interrupt, no new user turn. The text is appended to the last tool result's content once the current tool completes, giving the agent new context without breaking the current tool-calling loop. Use this to nudge direction mid-task (e.g. "focus on the auth module" while the agent is running tests). |
-| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. After each turn an auxiliary judge model decides whether the goal is done; if not, Hermes auto-continues. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`; extra criteria: `/goal add <criterion>`, `/goal subgoals` (list), `/goal remove <N>`, `/goal remove all`. Budget defaults to 20 turns (`goals.max_turns`); any real user message preempts the continuation loop, and state survives `/resume`. See [Persistent Goals](https://hermesagent.com/docs/user-guide/features/goals) for the full walkthrough. |
+| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. After each turn an auxiliary judge model decides whether the goal is done; if not, Hermes auto-continues. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`; extra criteria: `/goal add <criterion>`, `/goal subgoals` (list), `/goal remove <N>`, `/goal remove all`. Budget defaults to 250 turns (`goals.max_turns`); any real user message preempts the continuation loop, and state survives `/resume`. See [Persistent Goals](https://hermesagent.com/docs/user-guide/features/goals) for the full walkthrough. |
 | `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <condition>]` | Re-run a prompt (or another slash command) on a recurring interval in **this session** — fixed cadence (`/loop 5m check the deploy`; `1.5h`, `10min`, `2hours`, `1d` spellings work too) or self-paced when no interval is given. `--times N` caps the run count (default cap: 100 runs, `loops.max_ticks`); `--forever` removes the cap; `--later` holds the first run one interval instead of firing now; `--until <condition>` lets an auxiliary judge stop the loop when the condition is met. `/loop 10m <prompt> --later --forever` is the old `/heartbeat every 10m <prompt>`. Subcommands: `/loop status`, `/loop pause`, `/loop resume`, `/loop stop` (or `off`). See [Loops](https://hermesagent.com/docs/user-guide/features/loops). |
 | `/refine [focus]` | Run the background memory/skill self-improvement review **now** instead of waiting for the automatic post-turn trigger. Optional focus text steers the review (e.g. `/refine save the deploy workflow as a skill`). Runs in a background fork against a conversation snapshot — the live session and prompt cache are untouched; results are reported when done. |
 | `/review [instructions]` | Spawn an independent, full-privilege reviewer subagent to review the work just discussed — a PR, code, docs, any artifact referenced in the last 10 chat messages. It investigates in the background (opens the PR, reads the diff, runs code) and its full review re-enters this session as a background-subagent completion the primary agent can act on. Pin a dedicated review model via `auxiliary.review` in config.yaml (defaults to your main model). See [Subagent Delegation](https://hermesagent.com/docs/user-guide/features/delegation#the-review-command). |
@@ -56448,7 +56563,7 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
 | `/bg <prompt>` | Run a prompt in a separate background session. The agent processes your prompt independently — your current session stays free for other work. Results appear as a panel when the task finishes. See [CLI Background Sessions](https://hermesagent.com/docs/user-guide/cli#background-sessions). |
 | `/btw <question>` | Ask a quick side question **about the current conversation** without interrupting it. A one-shot auxiliary LLM call answers from a read-only snapshot of the transcript — the live session's history and prompt cache are untouched, and the current turn keeps running. For independent work with a fresh context, use `/bg`. |
 | `/branch [--here] [name]` (alias: `/fork`) | Branch the current session into an independent copy (explore a different path). On Discord, Telegram, Slack and Matrix the branch opens in a **new sibling thread** and the current chat stays on the original session; `--here` switches the current chat onto the branch instead (the pre-#66023 behaviour). The CLI and platforms without threads always branch in place. Classic CLI: refused mid-turn like `/handoff` — wait for the current response to finish, then retry. |
-| `/worktree [new [name]\|list]` | **CLI only.** Inspect or create isolated git worktrees mid-session (inspired by Copilot CLI's `/worktree new`). Bare `/worktree` shows the active worktree; `/worktree list` lists the repo's worktrees; `/worktree new [name]` creates a worktree under `.worktrees/` (branched from the freshly-fetched remote tip, honoring `worktree_sync`) and retargets the session's terminal and file tools into it. Named trees use your name (`hermes/<name>` branch); unnamed ones get a random `hermes-<id>`. On exit a dirty or unpushed tree triggers the keep / archive / remove question — same lifecycle as `hermes -w`. See [Git Worktrees](https://hermesagent.com/docs/user-guide/git-worktrees). |
+| `/worktree [new [--anyway] [name]\|list]` | **CLI only.** Inspect or create isolated git worktrees mid-session (inspired by Copilot CLI's `/worktree new`). Bare `/worktree` shows the active worktree; `/worktree list` lists the repo's worktrees; `/worktree new [name]` creates a worktree under `.worktrees/` (branched from the freshly-fetched remote tip, honoring `worktree_sync`) and retargets the session's terminal and file tools into it. On a nearly full disk it refuses (see `worktree_min_free_gb`); `--anyway` creates the tree regardless. Named trees use your name (`hermes/<name>` branch); unnamed ones get a random `hermes-<id>`. On exit a dirty or unpushed tree triggers the keep / archive / remove question — same lifecycle as `hermes -w`. See [Git Worktrees](https://hermesagent.com/docs/user-guide/git-worktrees). |
 | `/handoff <platform>` | **CLI only.** Hand the current session off to a messaging platform (Telegram, Discord, Slack, WhatsApp, Signal, Matrix). The gateway picks it up immediately, creates a fresh thread on platforms that support threads (Telegram topics, Discord text-channel threads, Slack and Matrix message-anchored threads), re-binds the destination to your CLI session_id so the full role-aware transcript replays, and forges a synthetic user turn so the agent confirms it's working in the new place. Your CLI exits cleanly on success with a `/resume` hint; resume locally any time with `/resume <title>`. Refused mid-turn. Requires the gateway to be running and a home channel configured for the target platform (`/sethome` from the destination chat). See [Cross-Platform Handoff](https://hermesagent.com/docs/user-guide/sessions#cross-platform-handoff). |
 | `/journey [list\|delete <id>\|edit <id>]` (aliases: `/learning`, `/memory-graph`) | Open the learning journey timeline of learned skills + memories. Works in the classic CLI, as a TUI overlay, and in the desktop app (Star Map panel). Not available on messaging platforms. See [Learning Journey](https://hermesagent.com/docs/user-guide/features/memory#learning-journey-journey). |
 
@@ -56646,7 +56761,7 @@ The messaging gateway supports the following built-in commands inside Telegram, 
 | `/btw <question>` | Ask a side question about the current conversation without interrupting it. Answered from a transcript snapshot; the answer is sent to the chat when ready. |
 | `/queue <prompt>` (alias: `/q`) | Queue a prompt for the next turn without interrupting the current one. |
 | `/steer <prompt>` | Inject a message after the next tool call without interrupting — the model picks it up on its next iteration rather than as a new turn. |
-| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. A judge model checks after each turn; if not done, Hermes auto-continues until it is, you pause/clear it, or the turn budget (default 20) is hit. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`, `/goal add <criterion>`, `/goal subgoals`, `/goal remove <N\|all>`. Safe to run mid-agent for status/pause/clear; setting a new goal requires `/stop` first. See [Persistent Goals](https://hermesagent.com/docs/user-guide/features/goals). |
+| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. A judge model checks after each turn; if not done, Hermes auto-continues until it is, you pause/clear it, or the turn budget (default 250) is hit. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`, `/goal add <criterion>`, `/goal subgoals`, `/goal remove <N\|all>`. Safe to run mid-agent for status/pause/clear; setting a new goal requires `/stop` first. See [Persistent Goals](https://hermesagent.com/docs/user-guide/features/goals). |
 | `/loop [interval] <prompt> [--times N] [--forever] [--later] [--until <condition>]` | Re-run a prompt on a recurring interval in this session (`--forever`: no run cap; `--later`: first run after one interval). Subcommands: `status`, `pause`, `resume`, `stop` (or `off`). See [Loops](https://hermesagent.com/docs/user-guide/features/loops). |
 | `/refine [focus]` | Run the memory/skill self-improvement review now, optionally with focus instructions. Works on a chat left idle (no message needed first): it reviews the stored conversation and posts the result in the same chat. On Slack use `/hermes refine …`. |
 | `/review [instructions]` | Spawn an independent reviewer subagent for the work just discussed (PR, code, docs); its review re-enters this chat when done. On Slack use `/hermes review …`. |
@@ -61951,8 +62066,12 @@ degrade; the next reconcile retries them.
 **More than one profile.** The NAS registry is keyed by instance, not by
 profile, so Chronos serves single-profile hosts only. Elsewhere the gateway runs
 the built-in ticker, and every arming path asks the same
-`effective_cron_scheduler()`, so nothing is armed in NAS. A gateway that fell
-back cancels the one-shots armed for each profile's jobs at start (best-effort).
+`effective_cron_scheduler()`, so nothing is armed in NAS. Every installed profile
+counts, standalone and parked ones included, so each process on the host gets the
+same answer. A gateway that fell back cancels the one-shots armed for each
+profile's jobs at start (best-effort). A gateway that booted on Chronos switches
+to the built-in ticker at the first profile rescan that sees a second profile,
+multiplexing or not, cancels them then, and stays on it until restart.
 
 ## Escape hatch (not default)
 
@@ -63538,7 +63657,7 @@ moves is the place it lands:
 | `workspace.pageHeader` | The workspace page header. | The same. |
 | `statusBar.left` / `.right` | The status bar (Advanced; Simple shows the bar only when it carries something that must stay reachable). | **Currently limited**: no status bar. Items are listed in the rail's **System** popover, under its collapsed System disclosure, in Advanced mode only. |
 | `themes` | Listed and painted. | Listed; the redesign paints its own layout tokens over a theme, and **theme CSS written against classic markup is currently limited** there. |
-| Composer areas, `modelMenu.row`, `palette`, `keybinds`, `chat.empty`, `transcript.*`, `kanban.card.badges`, `appearance.extra`, Settings ▸ Plugins pages, `layouts`, `host.openWorkspace` | Their surface. | The same surface in the redesign's frame. |
+| Composer areas, `modelMenu.row`, `palette`, `keybinds`, `chat.empty`, `chat.overlay`, `transcript.*`, `kanban.card.badges`, `appearance.extra`, Settings ▸ Plugins pages, `layouts`, `host.openWorkspace` | Their surface. | The same surface in the redesign's frame. |
 
 Contracts that do not change with the shell:
 
@@ -63955,6 +64074,72 @@ This replaces the t3-code-theme `installSwitchFade` pattern (a focus-store
 listener plus a `requestAnimationFrame` loop that polled the transcript's rows
 and scroll position, then toggled its own root attribute): the CSS above is the
 whole migration.
+
+### Chat overlays
+
+Use `CHAT_OVERLAY_AREA` (`chat.overlay`) for a visual that follows a chat, rather
+than a row inside the composer. Desktop supplies a clipped, click-through layer
+for each visible chat with a docked composer. The layer unmounts when the tab
+hides, the composer floats, or the session changes. A tile gets its own instance.
+
+```javascript
+import { CHAT_OVERLAY_AREA, useChatOverlay } from '@hermes/plugin-sdk'
+import { jsx } from 'react/jsx-runtime'
+
+function Marker() {
+  const { composer, busy } = useChatOverlay(16)
+  return jsx('span', {
+    'aria-hidden': true,
+    style: {
+      position: 'absolute', top: composer.top - 12, left: composer.left + 20,
+      width: 8, height: 8, borderRadius: '50%', background: 'currentColor',
+      opacity: busy ? 1 : 0.4
+    }
+  })
+}
+
+export default {
+  id: 'chat-marker',
+  name: 'Chat marker',
+  register(ctx) {
+    ctx.register({ id: 'marker', area: CHAT_OVERLAY_AREA, render: Marker })
+  }
+}
+```
+
+Call `useChatOverlay(clearance)` inside the contribution. `clearance` requests
+extra space after the last message in CSS pixels. It defaults to zero. The
+largest active request wins, capped at 120. Pass zero when not drawing. Only
+opt individual controls into hit testing with `pointerEvents: 'auto'`.
+
+- `width`, `height` and `composer: { left, top, width }` use CSS pixels from
+  the layer's top left. The composer edge follows the visible status drawer
+  and strips as they open or close.
+- `sessionId` is the runtime ID, or `null` for a fresh draft and while a chat
+  is still resuming; it can change without a remount. `busy`, `focused`,
+  `landing` and `scrolledUp` describe this chat, not the whole window.
+- `onActivity(listener)` returns an unsubscribe function. The listener receives
+  `{ type: 'pointer', x, y }`, `{ type: 'leave' }` or `{ type: 'input' }`,
+  never a draft or a DOM event. `focusComposer()` returns focus to this input.
+- `playTextEffect({ x, y, mode, radius, durationMs })` targets nearby prose or
+  the landing title. Only `x` and `y` are required, in the same local CSS pixels
+  as pointer activity. The radius defaults to 160 (maximum 480).
+  - `mode: 'ripple'` (default) accents words for 900 ms (maximum 2000).
+  - `mode: 'scatter'` sends up to 360 visible characters bouncing down to the
+    composer edge, then rewinds them into place. It lasts 5500 ms by default
+    (maximum 6000). Scrolling the pane or typing cancels the animation.
+
+The host draws the effect. You get a cancel function, never text, ranges or a
+count of matches. A new call replaces this contribution's effect. Reduced
+motion gets a static accent. Without CSS Custom Highlights the call is a no-op.
+Earlier hosts with `playTextEffect` ignore `mode` and play the word ripple.
+Keep gameplay independent of whether the effect paints anything:
+
+```js
+const cancel = chat.playTextEffect({ mode: 'scatter', x, y, radius: 260 })
+// On replay or early dismissal:
+cancel()
+```
 
 ### Composer extensions
 
@@ -67655,7 +67840,8 @@ next beat without waiting out the minute.
 
 - **Only the deployment can turn it on.** There is no default URL and no
   `config.yaml` key. The variable is launch-only: a value in an agent's `.env` or
-  from a secret source is ignored, and the `.env` writers refuse it.
+  from a secret source is ignored, and the `.env` writers refuse it. A warm slot
+  starts reporting only after claim, using the same launch URL on restart.
 - **URL shape.** An absolute `https` URL whose `t` query parameter holds the
   credential, the shape of `GATEWAY_RELAY_SLEEP_URL`. The gateway moves the
   credential into `Authorization: Bearer` and sends to the URL without it. The
@@ -76956,6 +77142,7 @@ with a name allows that one name only.
 | `hermes_cli.plugin_provider_requests` | whole module | developer-guide / plugins docs |
 | `hermes_constants` | whole module | developer-guide / plugins docs |
 | `hermes_platform` | whole module | developer-guide / plugins docs |
+| `hermes_secret_port` | whole module | developer-guide / plugins docs |
 | `hermes_state` | `AsyncSessionDB` | developer-guide / plugins docs |
 | `hermes_state` | `DEFAULT_DB_PATH` | developer-guide / plugins docs |
 | `hermes_state` | `DeletedWalGenerationError` | developer-guide / plugins docs |
@@ -77447,9 +77634,9 @@ Build on the methods the gateway serves. The methods answered by an older handle
 
 **Refused (`-32601`)** (16): `agents.list`, `session.activate`, `session.archive`, `session.branch`, `session.branch_stored`, `session.branch_whole`, `session.close`, `session.compress`, `session.cwd.set`, `session.delete`, `session.set_hidden`, `session.status`, `session.title`, `session.undo`, `session.usage`, `session.workspace.move`
 
-**Served by the gateway** (122): `a2a.forward`, `approval.pending`, `approval.received`, `approval.respond`, `bot_delivery.list`, `bot_relay.cancel`, `bot_relay.deliver`, `bot_relay.outbox.drain`, `bot_relay.reply`, `bot_relay.roster.sync`, `bot_relay.settle`, `clarify.lock`, `clarify.respond`, `client.hello`, `command.dispatch`, `command.observe`, `commands.catalog`, `complete.path`, `complete.slash`, `config.get`, `config.set`, `cron.cancel`, `cron.recover`, `cron.status`, `cron.submit`, `delegation.pause`, `file.attach`, `groups.approve`, `groups.attachment.download`, `groups.attachment.upload`, `groups.capabilities`, `groups.context`, `groups.continue`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.log`, `groups.members.update`, `groups.peer.invite`, `groups.peer.register`, `groups.peer.revoke`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`, `handoff.fail`, `handoff.request`, `handoff.state`, `image.attach_bytes`, `inbox.list`, `inbox.read`, `kanban.run`, `llm.oneshot`, `message.react`, `model.options`, `onboarding.set_run`, `onboarding.skip`, `onboarding.start`, `onboarding.state`, `ping`, `plugins.list`, `preview.restart`, `process.kill`, `process.list`, `process.stop`, `profiles.list`, `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.history.add`, `prompt.history.list`, `prompt.receipt`, `prompt.replace_queued`, `prompt.resolve_unknown`, `prompt.resume_queue`, `prompt.steer_queued`, `prompt.submit`, `reload.env`, `reload.mcp`, `rollback.diff`, `rollback.list`, `rollback.restore`, `rollback.session_diff`, `runtime.describe`, `session.account_usage`, `session.active_list`, `session.automation`, `session.context_breakdown`, `session.control`, `session.control.read`, `session.create`, `session.detach`, `session.events.since`, `session.export`, `session.history`, `session.info`, `session.interrupt`, `session.list`, `session.mutate`, `session.prune`, `session.redirect`, `session.resume`, `session.save`, `session.stats`, `session.steer`, `session.transcript`, `session.worktrees`, `setup.runtime_check`, `setup.status`, `shell.exec`, `skills.reload`, `slash.exec`, `subagent.interrupt`, `subagent.list`, `subagent.steer`, `subagent.tail`, `tools.show`, `worker.adopt`, `worker.persist`, `worker.register`
+**Served by the gateway** (124): `a2a.forward`, `approval.pending`, `approval.received`, `approval.respond`, `bot_delivery.list`, `bot_relay.cancel`, `bot_relay.deliver`, `bot_relay.outbox.drain`, `bot_relay.reply`, `bot_relay.roster.sync`, `bot_relay.settle`, `clarify.lock`, `clarify.respond`, `client.hello`, `command.dispatch`, `command.observe`, `commands.catalog`, `complete.path`, `complete.slash`, `config.get`, `config.set`, `cron.cancel`, `cron.recover`, `cron.status`, `cron.submit`, `delegation.pause`, `file.attach`, `groups.approve`, `groups.attachment.download`, `groups.attachment.upload`, `groups.capabilities`, `groups.context`, `groups.continue`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.list_all`, `groups.log`, `groups.members.update`, `groups.peer.invite`, `groups.peer.register`, `groups.peer.revoke`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`, `handoff.fail`, `handoff.request`, `handoff.state`, `image.attach_bytes`, `inbox.list`, `inbox.read`, `kanban.run`, `llm.oneshot`, `media.attach_bytes`, `message.react`, `model.options`, `onboarding.set_run`, `onboarding.skip`, `onboarding.start`, `onboarding.state`, `ping`, `plugins.list`, `preview.restart`, `process.kill`, `process.list`, `process.stop`, `profiles.list`, `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.history.add`, `prompt.history.list`, `prompt.receipt`, `prompt.replace_queued`, `prompt.resolve_unknown`, `prompt.resume_queue`, `prompt.steer_queued`, `prompt.submit`, `reload.env`, `reload.mcp`, `rollback.diff`, `rollback.list`, `rollback.restore`, `rollback.session_diff`, `runtime.describe`, `session.account_usage`, `session.active_list`, `session.automation`, `session.context_breakdown`, `session.control`, `session.control.read`, `session.create`, `session.detach`, `session.events.since`, `session.export`, `session.history`, `session.info`, `session.interrupt`, `session.list`, `session.mutate`, `session.prune`, `session.redirect`, `session.resume`, `session.save`, `session.stats`, `session.steer`, `session.transcript`, `session.worktrees`, `setup.runtime_check`, `setup.status`, `shell.exec`, `skills.reload`, `slash.exec`, `subagent.interrupt`, `subagent.list`, `subagent.steer`, `subagent.tail`, `tools.show`, `worker.adopt`, `worker.persist`, `worker.register`
 
-**Answered by an older handler** (162): `billing.auto_reload`, `billing.charge`, `billing.charge_status`, `billing.keep_going_on_credits`, `billing.state`, `billing.step_up`, `browser.manage`, `cli.exec`, `client.activity`, `client.capabilities`, `clipboard.paste`, `command.resolve`, `config.show`, `connectors.accounts`, `connectors.accounts.remove`, `connectors.accounts.rename`, `connectors.catalog`, `connectors.list`, `connectors.policy.get`, `connectors.policy.set`, `connectors.tools`, `cron.manage`, `delegation.status`, `diagnostics.share_nous`, `display.install`, `display.lease.acquire`, `display.lease.release`, `display.observe`, `display.start`, `display.status`, `display.stop`, `display.switchSandboxImage`, `display.thumbnail`, `free_tier.ack_notice`, `free_tier.challenge_result`, `free_tier.claim_nudge`, `free_tier.provision`, `free_tier.status`, `gateway.capabilities`, `groups.demote`, `groups.promote`, `groups.replica_state`, `groups.replicate`, `i18n.catalog`, `i18n.languages`, `image.attach`, `image.detach`, `image.generate`, `image.render`, `input.detect_drop`, `insights.get`, `learning.delete`, `learning.detail`, `learning.edit`, `learning.frames`, `machine.facts`, `mcp.catalog`, `mcp.servers.add`, `mcp.servers.list`, `mcp.servers.oauth.callback`, `mcp.servers.oauth.cancel`, `mcp.servers.oauth.poll`, `mcp.servers.oauth.start`, `mcp.servers.remove`, `mcp.servers.set_api_key`, `mcp.servers.status`, `mcp.servers.test`, `model.disconnect`, `model.save_key`, `paste.collapse`, `pdf.attach`, `pet.cancel`, `pet.cells`, `pet.disable`, `pet.export`, `pet.gallery`, `pet.generate`, `pet.generate.status`, `pet.hatch`, `pet.info`, `pet.info.meta`, `pet.remove`, `pet.rename`, `pet.scale`, `pet.select`, `pet.thumb`, `plugins.catalog.lookup`, `plugins.manage`, `profiles.configure`, `profiles.create`, `profiles.describe`, `profiles.get_asset`, `profiles.set_asset`, `project.facts`, `projects.add_folder`, `projects.archive`, `projects.create`, `projects.delete`, `projects.discover_repos`, `projects.for_cwd`, `projects.get`, `projects.list`, `projects.project_sessions`, `projects.record_repos`, `projects.remove_folder`, `projects.set_active`, `projects.set_primary`, `projects.tree`, `projects.update`, `request.answer`, `session.events.stats`, `session.foreign.import`, `session.foreign.list`, `session.foreign.preview`, `session.most_recent`, `shared_metrics.desktop_connections`, `shared_metrics.desktop_daily`, `shared_metrics.desktop_dislike`, `shared_metrics.desktop_feature_use`, `shared_metrics.desktop_friction`, `shared_metrics.desktop_long_frames`, `shared_metrics.desktop_onboarding`, `shared_metrics.set`, `shared_metrics.slash_command`, `shared_metrics.startup_latency`, `shared_metrics.status`, `shared_metrics.update_run`, `skills.manage`, `spawn_tree.list`, `spawn_tree.load`, `spawn_tree.save`, `subagent.roster`, `subscription.change`, `subscription.preview`, `subscription.resume`, `subscription.state`, `subscription.upgrade`, `system.battery`, `terminal.resize`, `tools.configure`, `tools.list`, `toolsets.list`, `usage.bars`, `vault.add`, `vault.list`, `vault.lock`, `vault.preview.fill`, `vault.remove`, `vault.source.set`, `vault.sources`, `vault.unlock`, `vault.update`, `verification.status`, `voice.record`, `voice.toggle`, `voice.tts`, `wake.feed`, `wake.pause`, `wake.resume`, `wake.start`, `wake.status`, `wake.stop`
+**Answered by an older handler** (163): `billing.auto_reload`, `billing.charge`, `billing.charge_status`, `billing.keep_going_on_credits`, `billing.state`, `billing.step_up`, `browser.manage`, `cli.exec`, `client.activity`, `client.capabilities`, `clipboard.paste`, `command.resolve`, `config.show`, `connectors.accounts`, `connectors.accounts.remove`, `connectors.accounts.rename`, `connectors.catalog`, `connectors.list`, `connectors.policy.get`, `connectors.policy.set`, `connectors.tools`, `cron.manage`, `delegation.status`, `diagnostics.share_nous`, `display.install`, `display.lease.acquire`, `display.lease.release`, `display.observe`, `display.start`, `display.status`, `display.stop`, `display.switchSandboxImage`, `display.thumbnail`, `free_tier.ack_notice`, `free_tier.challenge_result`, `free_tier.claim_nudge`, `free_tier.provision`, `free_tier.status`, `gateway.capabilities`, `groups.demote`, `groups.promote`, `groups.replica_state`, `groups.replicate`, `i18n.catalog`, `i18n.languages`, `image.attach`, `image.detach`, `image.generate`, `image.render`, `input.detect_drop`, `insights.get`, `learning.delete`, `learning.detail`, `learning.edit`, `learning.frames`, `machine.facts`, `mcp.catalog`, `mcp.servers.add`, `mcp.servers.list`, `mcp.servers.oauth.callback`, `mcp.servers.oauth.cancel`, `mcp.servers.oauth.poll`, `mcp.servers.oauth.start`, `mcp.servers.remove`, `mcp.servers.set_api_key`, `mcp.servers.status`, `mcp.servers.test`, `media.attach`, `model.disconnect`, `model.save_key`, `paste.collapse`, `pdf.attach`, `pet.cancel`, `pet.cells`, `pet.disable`, `pet.export`, `pet.gallery`, `pet.generate`, `pet.generate.status`, `pet.hatch`, `pet.info`, `pet.info.meta`, `pet.remove`, `pet.rename`, `pet.scale`, `pet.select`, `pet.thumb`, `plugins.catalog.lookup`, `plugins.manage`, `profiles.configure`, `profiles.create`, `profiles.describe`, `profiles.get_asset`, `profiles.set_asset`, `project.facts`, `projects.add_folder`, `projects.archive`, `projects.create`, `projects.delete`, `projects.discover_repos`, `projects.for_cwd`, `projects.get`, `projects.list`, `projects.project_sessions`, `projects.record_repos`, `projects.remove_folder`, `projects.set_active`, `projects.set_primary`, `projects.tree`, `projects.update`, `request.answer`, `session.events.stats`, `session.foreign.import`, `session.foreign.list`, `session.foreign.preview`, `session.most_recent`, `shared_metrics.desktop_connections`, `shared_metrics.desktop_daily`, `shared_metrics.desktop_dislike`, `shared_metrics.desktop_feature_use`, `shared_metrics.desktop_friction`, `shared_metrics.desktop_long_frames`, `shared_metrics.desktop_onboarding`, `shared_metrics.set`, `shared_metrics.slash_command`, `shared_metrics.startup_latency`, `shared_metrics.status`, `shared_metrics.update_run`, `skills.manage`, `spawn_tree.list`, `spawn_tree.load`, `spawn_tree.save`, `subagent.roster`, `subscription.change`, `subscription.preview`, `subscription.resume`, `subscription.state`, `subscription.upgrade`, `system.battery`, `terminal.resize`, `tools.configure`, `tools.list`, `toolsets.list`, `usage.bars`, `vault.add`, `vault.list`, `vault.lock`, `vault.preview.fill`, `vault.remove`, `vault.source.set`, `vault.sources`, `vault.unlock`, `vault.update`, `verification.status`, `voice.record`, `voice.toggle`, `voice.tts`, `wake.feed`, `wake.pause`, `wake.resume`, `wake.start`, `wake.status`, `wake.stop`
 
 <!-- gateway-methods:end -->
 
@@ -91641,7 +91828,7 @@ For a classic Desktop-run room, use **Manage members** — from the room header'
 
 Each member's turn carries every room message since its own last turn — up to about 200 messages or 32,000 characters of transcript, whichever fills first — with a single oversized message cut to a marked 8,000-character excerpt (the room log stores the same excerpt) rather than crowding out the messages around it; when the window still overflows, the prompt names exactly how many earlier messages were left out.
 
-**Rooms follow your machines, not one Desktop.** Each room's recent transcript, members, picture, and name are mirrored into the shared agent metadata of **every** machine your Desktop is connected to, with per-machine versioning so two Desktops writing at once merge instead of overwriting each other. Open Hermes Desktop on another machine against the same machine (local network, Tailscale, anywhere) and the room appears with its history; gateway-only clients see it too. Rooms carry a durable internal identity, so renaming one changes just its display name everywhere, disbanding one removes it permanently on every client — even ones that were offline at the time; your Desktop remembers its own disbands, so a machine whose copy missed the deletion cannot bring the room back — and recreating a same-name group starts a genuinely fresh room. If a machine dies or is removed, nothing is lost: every connected Desktop keeps the full room locally and re-seeds any machine it reconnects to. (The full orchestration log stays in each Desktop's local storage; the shared mirror is a bounded recent-history projection.)
+**Rooms follow their agents' machines, not one Desktop.** Each room's recent transcript, members, picture, and name are mirrored into the shared agent metadata of each connected machine that runs **one of the room's agents**, with per-machine versioning so two Desktops writing at once merge instead of overwriting each other. Open Hermes Desktop on another machine against the same machine (local network, Tailscale, anywhere) and the room appears with its history; gateway-only clients see it too. Rooms carry a durable internal identity, so renaming one changes just its display name everywhere, disbanding one removes it permanently on every client — even ones that were offline at the time; your Desktop remembers its own disbands, so a machine whose copy missed the deletion cannot bring the room back — and recreating a same-name group starts a genuinely fresh room. A room never goes to a machine none of its agents run on, so a room between your personal agents stays off a team's shared agent you are connected to. A copy an older Desktop left on such a machine is removed the next time a current Desktop writes there, and a Desktop that only received a room from a machine that runs none of its agents stops showing it once every connected machine has answered. If a machine dies or is removed, nothing is lost: every connected Desktop keeps the full room locally and re-seeds the machines it belongs on when they reconnect. (The full orchestration log stays in each Desktop's local storage; the shared mirror is a bounded recent-history projection.)
 
 A group's identity is editable, at creation and after:
 
@@ -92113,6 +92300,11 @@ Enabled plugins that contribute pages appear beneath Routines in the rail.
 Select a page to open it; use the Plugins tab in Capabilities to manage plugin settings. Pinned chats
 live in Pinned and are not duplicated under their agents; pinned rows show the agent name, while
 rows under an agent show age.
+Drag the line under Pinned (or focus it and use the arrow keys, Home and End) to give Pinned more or
+less of the column; double-click it or press Delete to return to the default split. Agents always keeps
+room for its caption.
+The eye on the Pinned caption hides each pinned row's agent and machine, leaving the title and age;
+click it again to bring them back.
 Agents are grouped by machine; clicking an agent's name or avatar opens its Bot Chat.
 Use its separate settings action to configure it. New session lets you choose
 an agent when there is more than one; Start blank uses the current machine's default agent.
@@ -98527,7 +98719,7 @@ moa:
   aggregator still receives the raw advisor text, so answer quality is
   unaffected.
 - `full` — additionally redacts the advisor text injected into the
-  aggregator prompt (and the one-shot `/moa` synthesis input).
+  aggregator prompt.
 
 Credential shapes (API-key prefixes, JWTs, private keys, DB connection
 strings) are masked by Hermes' central secret redactor; the MoA filter adds

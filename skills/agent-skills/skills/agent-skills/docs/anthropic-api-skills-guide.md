@@ -722,7 +722,7 @@ To provide input files for Skills to work on, [upload them with the Files API](h
 <CodeGroup>
   ```bash cURL
   # Get file metadata
-  curl "https://api.anthropic.com/v1/files/$FILE_ID" \
+  curl "https://api.anthropic.com/v1/files/file_011CNha8iCJcU1wXNR6q4V8w" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
 
@@ -732,7 +732,7 @@ To provide input files for Skills to work on, [upload them with the Files API](h
     -H "anthropic-version: 2026-10-21"
 
   # Delete a file
-  curl -X DELETE "https://api.anthropic.com/v1/files/$FILE_ID" \
+  curl -X DELETE "https://api.anthropic.com/v1/files/file_011CNha8iCJcU1wXNR6q4V8w" \
     -H "x-api-key: $ANTHROPIC_API_KEY" \
     -H "anthropic-version: 2026-10-21"
   ```
@@ -4575,7 +4575,7 @@ For ZDR eligibility across all features, see [API and data retention](https://pl
 
 ## Audit logging
 
-If your organization has the [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api) enabled, its [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) records the creation and deletion of Skills and Skill versions made with a Claude API key or from the Claude Console. Operations that occur while the Compliance API is off are not recorded and cannot be recovered later, so [set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access) before you rely on this audit trail.
+When your organization’s [Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api) is on, its [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed) records the creation and deletion of Skills and Skill versions. This covers changes from the Claude Console, a [CLI sign-in](https://platform.claude.com/docs/en/manage-claude/authentication#sign-in-with-the-cli), or a [Developer API key](https://platform.claude.com/docs/en/manage-claude/api-keys). Operations that occur while the Compliance API is off aren’t recorded and can’t be recovered. [Set up the Compliance API](https://platform.claude.com/docs/en/manage-claude/compliance-api-access) before you rely on this audit trail.
 
 On the following platforms, turn on the cloud provider’s logs to audit Skills API requests:
 

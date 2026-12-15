@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/features/research.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -20,7 +28,7 @@ The index covers roughly 43 million paper abstracts. The majority of the corpus 
 
 > [!NOTE]
 >
-> To give your agent access to the Research Index, we strongly recommend using our [CLI](https://docs.firecrawl.dev/sdks/cli.md) or [MCP](https://docs.firecrawl.dev/mcp-server.md), combined with our [**dedicated research skill**](https://github.com/firecrawl/skills/blob/main/skills/firecrawl-research-index/SKILL.md), which you can install with:
+> To give your agent access to the Research Index, we strongly recommend using our [CLI](https://docs.firecrawl.dev/sdks/cli.md) or [MCP](https://docs.firecrawl.dev/mcp-server.md), combined with our [**dedicated research skill**](https://github.com/firecrawl/skills/blob/main/skills/core/firecrawl-research-index/SKILL.md), which you can install with:
 >
 > ```bash
 > npx skills add firecrawl/skills@firecrawl-research-index

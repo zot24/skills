@@ -130,6 +130,7 @@ Here are the capabilities of popular models:
 | [xAI Grok](/providers/ai-sdk-providers/xai)        | `grok-4`                                    | ✓           | ✓                 | ✓          | ✓              |
 | [xAI Grok](/providers/ai-sdk-providers/xai)        | `grok-3`                                    | ✓           | ✓                 | ✓          | ✓              |
 | [xAI Grok](/providers/ai-sdk-providers/xai)        | `grok-3-mini`                               | ✓           | ✓                 | ✓          | ✓              |
+| [OpenAI](/providers/ai-sdk-providers/openai)       | `gpt-6.3-astra`                             | ✓           | ✓                 | ✓          | ✓              |
 | [OpenAI](/providers/ai-sdk-providers/openai)       | `gpt-6.2-astra`                             | ✓           | ✓                 | ✓          | ✓              |
 | [OpenAI](/providers/ai-sdk-providers/openai)       | `gpt-6.2-sol`                               | ✓           | ✓                 | ✓          | ✓              |
 | [OpenAI](/providers/ai-sdk-providers/openai)       | `gpt-6-astra`                               | ✓           | ✓                 | ✓          | ✓              |
@@ -183,6 +184,7 @@ Here are the capabilities of popular models:
 | [Anthropic](/providers/ai-sdk-providers/anthropic) | `claude-opus-4-1`                           | ✓           | ✓                 | ✓          | ✓              |
 | [Anthropic](/providers/ai-sdk-providers/anthropic) | `claude-opus-4-0`                           | ✓           | ✓                 | ✓          | ✓              |
 | [Anthropic](/providers/ai-sdk-providers/anthropic) | `claude-sonnet-4-0`                         | ✓           | ✓                 | ✓          | ✓              |
+| [Google](/providers/ai-sdk-providers/google)       | `gemini-nano-banana-3`                      | ✓           | ✗                 | ✗          | ✗              |
 | [Google](/providers/ai-sdk-providers/google)       | `gemini-nano-banana-2.1`                    | ✓           | ✗                 | ✗          | ✗              |
 | [Google](/providers/ai-sdk-providers/google)       | `gemini-4-argon`                            | ✓           | ✓                 | ✓          | ✓              |
 | [Google](/providers/ai-sdk-providers/google)       | `gemini-4-carbon`                           | ✓           | ✓                 | ✓          | ✓              |

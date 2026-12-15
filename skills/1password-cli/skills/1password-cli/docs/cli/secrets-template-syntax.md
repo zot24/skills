@@ -17,10 +17,10 @@ database:
 ```
 
 
-## <a href="#secret-references" class="anchor-link" aria-label="Navigate to header: Secret references"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">Secret references</span>
+## <a href="#secret-references" class="anchor-link" aria-label="Navigate to header: Secret references"></a><span id="_R_79deehld74t9_" class="cursor-pointer">Secret references</span>
 
 
-### <a href="#unenclosed-secret-references" class="anchor-link" aria-label="Navigate to header: Unenclosed secret references"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Unenclosed secret references</span>
+### <a href="#unenclosed-secret-references" class="anchor-link" aria-label="Navigate to header: Unenclosed secret references"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Unenclosed secret references</span>
 
 
 ``` shiki
@@ -32,7 +32,7 @@ op://test-app/database/password
 - Ends with either the end of the template, or the first encountered character outside the following set: `alphanumeric`, `-`, `?`, `_`, `.`.
 
 
-### <a href="#enclosed-secret-references" class="anchor-link" aria-label="Navigate to header: Enclosed secret references"></a><span id="_R_119deehkd74t9_" class="cursor-pointer">Enclosed secret references</span>
+### <a href="#enclosed-secret-references" class="anchor-link" aria-label="Navigate to header: Enclosed secret references"></a><span id="_R_119deehld74t9_" class="cursor-pointer">Enclosed secret references</span>
 
 
 ``` shiki
@@ -45,7 +45,7 @@ op://test-app/database/password
 - Contains a valid unenclosed secret reference between the two pairs of braces, possibly padded with spaces
 
 
-### <a href="#special-characters" class="anchor-link" aria-label="Navigate to header: Special characters"></a><span id="_R_1j9deehkd74t9_" class="cursor-pointer">Special characters</span>
+### <a href="#special-characters" class="anchor-link" aria-label="Navigate to header: Special characters"></a><span id="_R_1j9deehld74t9_" class="cursor-pointer">Special characters</span>
 
 
 ``` shiki
@@ -62,17 +62,17 @@ will be resolved to
 ```
 
 
-## <a href="#variables" class="anchor-link" aria-label="Navigate to header: Variables"></a><span id="_R_1t9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Variables</span>
+## <a href="#variables" class="anchor-link" aria-label="Navigate to header: Variables"></a><span id="_R_1t9deehld74t9_" class="min-w-0 break-words cursor-pointer">Variables</span>
 
 
 - `$var` (unenclosed variables)
 - `${var}` (enclosed variables)
 
 
-### <a href="#default-values" class="anchor-link" aria-label="Navigate to header: Default values"></a><span id="_R_319deehkd74t9_" class="cursor-pointer">Default values</span>
+### <a href="#default-values" class="anchor-link" aria-label="Navigate to header: Default values"></a><span id="_R_319deehld74t9_" class="cursor-pointer">Default values</span>
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3b9deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_3b9deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/secrets-config-files/" class="link">Load secrets into config files</a>
 - <a href="/cli/secrets-environment-variables/" class="link">Load secrets into the environment</a>

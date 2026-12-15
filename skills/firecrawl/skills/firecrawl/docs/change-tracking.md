@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/features/change-tracking.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -53,7 +61,7 @@ result = firecrawl.scrape(
     formats=["markdown", "changeTracking"]
 )
 
-print(result.changeTracking)
+print(result.change_tracking)
 ```
 
 ```js Node theme={null}
@@ -128,8 +136,8 @@ result = firecrawl.scrape(
     ]
 )
 
-if result.changeTracking.changeStatus == "changed":
-    print(result.changeTracking.diff.text)
+if result.change_tracking and result.change_tracking["changeStatus"] == "changed":
+    print(result.change_tracking["diff"]["text"])
 ```
 
 ```js Node theme={null}
@@ -220,8 +228,8 @@ result = firecrawl.scrape(
     ]
 )
 
-if result.changeTracking.changeStatus == "changed":
-    changes = result.changeTracking.json
+if result.change_tracking and result.change_tracking["changeStatus"] == "changed":
+    changes = result.change_tracking["json"]
     print(f"Price: {changes['price']['previous']} → {changes['price']['current']}")
 ```
 
@@ -371,7 +379,7 @@ result = firecrawl.crawl(
 )
 
 for page in result.data:
-    status = page.changeTracking.changeStatus
+    status = page.change_tracking["changeStatus"] if page.change_tracking else None
     url = page.metadata.url
     print(f"{url}: {status}")
 ```
@@ -526,7 +534,7 @@ job = firecrawl.start_crawl(
     webhook={
         "url": "https://your-server.com/firecrawl-webhook",
         "headers": {"Authorization": "Bearer your-webhook-secret"},
-        "events": ["crawl.page", "crawl.completed"]
+        "events": ["page", "completed"]
     }
 )
 ```
@@ -543,7 +551,7 @@ const { id } = await firecrawl.startCrawl('https://example.com', {
   webhook: {
     url: 'https://your-server.com/firecrawl-webhook',
     headers: { Authorization: 'Bearer your-webhook-secret' },
-    events: ['crawl.page', 'crawl.completed']
+    events: ['page', 'completed']
   }
 });
 ```
@@ -564,7 +572,7 @@ curl -s -X POST "https://api.firecrawl.dev/v2/crawl" \
     "webhook": {
       "url": "https://your-server.com/firecrawl-webhook",
       "headers": { "Authorization": "Bearer your-webhook-secret" },
-      "events": ["crawl.page", "crawl.completed"]
+      "events": ["page", "completed"]
     }
   }'
 ```
@@ -640,12 +648,14 @@ interface ChangeTrackingResult {
 ```
 
 ```python Python theme={null}
-class ChangeTrackingData(BaseModel):
-    previous_scrape_at: Optional[str] = None
-    change_status: str  # "new" | "same" | "changed" | "removed"
-    visibility: str     # "visible" | "hidden"
-    diff: Optional[Dict[str, Any]] = None
-    json: Optional[Dict[str, Any]] = None
+# Document.change_tracking is Optional[Dict[str, Any]] with camelCase keys:
+# {
+#     "previousScrapeAt": Optional[str],
+#     "changeStatus": str,   # "new" | "same" | "changed" | "removed"
+#     "visibility": str,     # "visible" | "hidden"
+#     "diff": Optional[Dict[str, Any]],
+#     "json": Optional[Dict[str, Any]],
+# }
 ```
 
 ## Important details

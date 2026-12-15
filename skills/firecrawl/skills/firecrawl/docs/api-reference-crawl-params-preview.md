@@ -1,10 +1,24 @@
 > Source: https://docs.firecrawl.dev/api-reference/endpoint/crawl-params-preview.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # Crawl Params Preview
+
+> Deprecated as of December 11, 2026. Send the same `prompt` directly to `POST /v2/crawl` instead: its response includes `promptGeneratedOptions` and `finalCrawlerOptions`. Because `POST /v2/crawl` starts a billed crawl, set a low `limit` when checking generated options. Responses include RFC `Deprecation`, `Link`, and `Warning` headers plus `warnings` and `replacement` fields.
+
+> [!WARNING]
+>
+> `POST /v2/crawl/params-preview` was deprecated on December 11, 2026. Send the same `prompt` directly to [`POST /v2/crawl`](https://docs.firecrawl.dev/api-reference/endpoint/crawl-post) instead: its response returns `promptGeneratedOptions` and `finalCrawlerOptions`. Because `POST /v2/crawl` starts a billed crawl, set a low `limit` when you want to inspect the generated options first.
 
 
 ## OpenAPI
@@ -31,6 +45,13 @@ paths:
       tags:
         - Crawling
       summary: Preview crawl parameters generated from natural language prompt
+      description: >-
+        Deprecated as of December 11, 2026. Send the same `prompt` directly to
+        `POST /v2/crawl` instead: its response includes `promptGeneratedOptions`
+        and `finalCrawlerOptions`. Because `POST /v2/crawl` starts a billed
+        crawl, set a low `limit` when checking generated options. Responses
+        include RFC `Deprecation`, `Link`, and `Warning` headers plus `warnings`
+        and `replacement` fields.
       operationId: crawlParamsPreview
       requestBody:
         required: true
@@ -119,6 +140,15 @@ paths:
                       limit:
                         type: integer
                         description: Maximum number of pages to crawl
+                  warnings:
+                    type: array
+                    items:
+                      type: string
+                    description: Deprecation and advisory notices for the request.
+                  replacement:
+                    type: string
+                    example: /v2/crawl
+                    description: Successor endpoint path.
         '400':
           description: Bad request
           content:
@@ -158,6 +188,7 @@ paths:
                   error:
                     type: string
                     example: Failed to process natural language prompt
+      deprecated: true
       security:
         - bearerAuth: []
 components:

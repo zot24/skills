@@ -8,10 +8,10 @@ Sign in
 # Use multiple 1Password accounts with 1Password CLI
 
 
-## <a href="#choose-an-account-to-sign-in-to-with-op-signin" class="anchor-link" aria-label="Navigate to header: Choose an account to sign in to with op signin"></a><span id="_R_59deehkd74t9_" class="cursor-pointer">Choose an account to sign in to with `op signin`</span>
+## <a href="#choose-an-account-to-sign-in-to-with-op-signin" class="anchor-link" aria-label="Navigate to header: Choose an account to sign in to with op signin"></a><span id="_R_59deehld74t9_" class="cursor-pointer">Choose an account to sign in to with `op signin`</span>
 
 
-## <a href="#specify-an-account-per-command-with-the-account-flag" class="anchor-link" aria-label="Navigate to header: Specify an account per command with the --account flag"></a><span id="_R_d9deehkd74t9_" class="cursor-pointer">Specify an account per command with the `--account` flag</span>
+## <a href="#specify-an-account-per-command-with-the-account-flag" class="anchor-link" aria-label="Navigate to header: Specify an account per command with the --account flag"></a><span id="_R_d9deehld74t9_" class="cursor-pointer">Specify an account per command with the `--account` flag</span>
 
 
 ``` shiki
@@ -25,7 +25,7 @@ PASSWORD_2="$(op read --account acme.1password.com op://other-vault/other-item/p
 ```
 
 
-## <a href="#set-an-account-with-the-op_account-environment-variable" class="anchor-link" aria-label="Navigate to header: Set an account with the OP_ACCOUNT environment variable"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Set an account with the `OP_ACCOUNT` environment variable</span>
+## <a href="#set-an-account-with-the-op_account-environment-variable" class="anchor-link" aria-label="Navigate to header: Set an account with the OP_ACCOUNT environment variable"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Set an account with the `OP_ACCOUNT` environment variable</span>
 
 
 - <div id="bash%2C-zsh%2C-sh">
@@ -74,7 +74,7 @@ $Env:OP_ACCOUNT = "my.1password.com"
 ```
 
 
-## <a href="#find-an-account-sign-in-address-or-id" class="anchor-link" aria-label="Navigate to header: Find an account sign-in address or ID"></a><span id="_R_v9deehkd74t9_" class="cursor-pointer">Find an account sign-in address or ID</span>
+## <a href="#find-an-account-sign-in-address-or-id" class="anchor-link" aria-label="Navigate to header: Find an account sign-in address or ID"></a><span id="_R_v9deehld74t9_" class="cursor-pointer">Find an account sign-in address or ID</span>
 
 
 ``` shiki
@@ -87,7 +87,7 @@ agilebits-inc.1password.com    wendy_appleseed@agilebits.com      ASDU...
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_179deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_179deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/app-integration/" class="link">Use the 1Password desktop app to sign in to 1Password CLI</a>
 

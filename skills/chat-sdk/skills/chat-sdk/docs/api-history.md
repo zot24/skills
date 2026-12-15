@@ -4,7 +4,7 @@
 title: History
 description: API reference for bot.history, covering the user, thread, and channel scopes.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: reference
 ---
 
@@ -22,10 +22,10 @@ History scopes are configured under the `history` key on `ChatConfig`.
 
 ### ChatConfig.history
 
-| Property | Type                                                    | Description                                                                                                                                                                                                |
-| -------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `user`   | `UserHistoryConfig \| undefined`                        | Cross-platform per-user message persistence. Requires an \`identity\` resolver. Replaces the legacy \`transcripts\` + \`identity\` top-level fields.                                                       |
-| `thread` | `{ maxMessages?: number; ttlMs?: number } \| undefined` | Per-thread message history backfill. Used by adapters that set \`persistThreadHistory: true\` (e.g. WhatsApp, and Telegram by default). Replaces the legacy \`threadHistory\` / \`messageHistory\` fields. |
+| Property | Type                                                                              | Description                                                                                                                                                                                                                                                                                                    |
+| -------- | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `user`   | `UserHistoryConfig \| undefined`                                                  | Cross-platform per-user message persistence. Requires an \`identity\` resolver. Replaces the legacy \`transcripts\` + \`identity\` top-level fields.                                                                                                                                                           |
+| `thread` | `{ maxMessages?: number; ttlMs?: number; storeFormatted?: boolean } \| undefined` | Per-thread message history backfill. Used by adapters that set \`persistThreadHistory: true\` (e.g. WhatsApp, and Telegram by default). Set \`storeFormatted: false\` to store the \`text\` of each message without its \`formatted\` tree. Replaces the legacy \`threadHistory\` / \`messageHistory\` fields. |
 
 ### UserHistoryConfig
 
@@ -246,7 +246,7 @@ Converts `history.user.list()` results into `{ role, content }` entries ready to
 ```typescript title="lib/bot.ts" lineNumbers
 const entries = await bot.history.user.list({ userKey });
 const { text } = await generateText({
-  model,
+  model: "openai/gpt-6.3-astra",
   messages: toPromptEntries(entries),
 });
 ```

@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/changelog/compatibility-guide.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -14,7 +22,7 @@ This guide helps you match the right SDK version to your Honcho API version. New
 
 > [card] TypeScript SDK
 >
-> **Latest:** v2.10.0
+> **Latest:** v2.11.0
 >
 > ```bash
 > npm install @honcho-ai/sdk
@@ -22,7 +30,7 @@ This guide helps you match the right SDK version to your Honcho API version. New
 
 > [card] Python SDK
 >
-> **Latest:** v2.10.0
+> **Latest:** v2.11.0
 >
 > ```bash
 > pip install honcho-ai
@@ -32,7 +40,8 @@ This guide helps you match the right SDK version to your Honcho API version. New
 
 | Honcho API Version | TypeScript SDK | Python SDK |
 | - | - | - |
-| v3.7.0 (Current) | v2.10.0 | v2.10.0 |
+| v3.8.0 (Current) | v2.11.0 | v2.11.0 |
+| v3.7.0 | v2.10.0 | v2.10.0 |
 | v3.6.2 | v2.9.0 | v2.9.0 |
 | v3.6.1 | v2.9.0 | v2.9.0 |
 | v3.6.0 | v2.9.0 | v2.9.0 |

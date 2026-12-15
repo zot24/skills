@@ -24,7 +24,7 @@ Gather data wherever it lives on the web.
 ## Try it in the Playground
 
 
-## <a href="#using-/agent" class="anchor-link" aria-label="Navigate to header: Using /agent"></a><span id="_R_f9crmhkd74t9_" class="cursor-pointer">Using `/agent`</span>
+## <a href="#using-/agent" class="anchor-link" aria-label="Navigate to header: Using /agent"></a><span id="_R_f9crmhld74t9_" class="cursor-pointer">Using `/agent`</span>
 
 
 Python
@@ -116,7 +116,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_l9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -148,7 +148,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#providing-urls-optional" class="anchor-link" aria-label="Navigate to header: Providing URLs (Optional)"></a><span id="_R_p9crmhkd74t9_" class="cursor-pointer">Providing URLs (Optional)</span>
+## <a href="#providing-urls-optional" class="anchor-link" aria-label="Navigate to header: Providing URLs (Optional)"></a><span id="_R_p9crmhld74t9_" class="cursor-pointer">Providing URLs (Optional)</span>
 
 
 Python
@@ -202,7 +202,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#choosing-a-location" class="anchor-link" aria-label="Navigate to header: Choosing a location"></a><span id="_R_v9crmhkd74t9_" class="cursor-pointer">Choosing a location</span>
+## <a href="#choosing-a-location" class="anchor-link" aria-label="Navigate to header: Choosing a location"></a><span id="_R_v9crmhld74t9_" class="cursor-pointer">Choosing a location</span>
 
 
 Python
@@ -253,7 +253,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#safe-search" class="anchor-link" aria-label="Navigate to header: Safe search"></a><span id="_R_1b9crmhkd74t9_" class="cursor-pointer">Safe search</span>
+## <a href="#safe-search" class="anchor-link" aria-label="Navigate to header: Safe search"></a><span id="_R_1b9crmhld74t9_" class="cursor-pointer">Safe search</span>
 
 
 Python
@@ -306,7 +306,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#job-status-and-completion" class="anchor-link" aria-label="Navigate to header: Job Status and Completion"></a><span id="_R_1n9crmhkd74t9_" class="cursor-pointer">Job Status and Completion</span>
+## <a href="#job-status-and-completion" class="anchor-link" aria-label="Navigate to header: Job Status and Completion"></a><span id="_R_1n9crmhld74t9_" class="cursor-pointer">Job Status and Completion</span>
 
 
 - **Default method**: `agent()` waits and returns final results
@@ -373,7 +373,7 @@ curl -X GET "https://api.firecrawl.dev/v2/agent/<jobId>" \
 ```
 
 
-### <a href="#possible-states" class="anchor-link" aria-label="Navigate to header: Possible States"></a><span id="_R_219crmhkd74t9_" class="cursor-pointer">Possible States</span>
+### <a href="#possible-states" class="anchor-link" aria-label="Navigate to header: Possible States"></a><span id="_R_219crmhld74t9_" class="cursor-pointer">Possible States</span>
 
 
 | Status | Description |
@@ -383,7 +383,7 @@ curl -X GET "https://api.firecrawl.dev/v2/agent/<jobId>" \
 | `failed` | An error occurred during extraction, the run reached its `maxCredits` limit (see <a href="#handling-credit-limit-stops" class="link">Handling credit-limit stops</a>), or the job was cancelled (cancelled jobs report `failed` with a cancellation error message) |
 
 
-#### <a href="#pending-example" class="anchor-link" aria-label="Navigate to header: Pending Example"></a><span id="_R_279crmhkd74t9_" class="cursor-pointer">Pending Example</span>
+#### <a href="#pending-example" class="anchor-link" aria-label="Navigate to header: Pending Example"></a><span id="_R_279crmhld74t9_" class="cursor-pointer">Pending Example</span>
 
 
 ``` shiki
@@ -395,7 +395,7 @@ curl -X GET "https://api.firecrawl.dev/v2/agent/<jobId>" \
 ```
 
 
-#### <a href="#completed-example" class="anchor-link" aria-label="Navigate to header: Completed Example"></a><span id="_R_2b9crmhkd74t9_" class="cursor-pointer">Completed Example</span>
+#### <a href="#completed-example" class="anchor-link" aria-label="Navigate to header: Completed Example"></a><span id="_R_2b9crmhld74t9_" class="cursor-pointer">Completed Example</span>
 
 
 ``` shiki
@@ -424,7 +424,7 @@ curl -X GET "https://api.firecrawl.dev/v2/agent/<jobId>" \
 ```
 
 
-## <a href="#handling-credit-limit-stops" class="anchor-link" aria-label="Navigate to header: Handling credit-limit stops"></a><span id="_R_2f9crmhkd74t9_" class="cursor-pointer">Handling credit-limit stops</span>
+## <a href="#handling-credit-limit-stops" class="anchor-link" aria-label="Navigate to header: Handling credit-limit stops"></a><span id="_R_2f9crmhld74t9_" class="cursor-pointer">Handling credit-limit stops</span>
 
 
 | Field | Type | Description |
@@ -545,7 +545,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-#### <a href="#credit-limit-example" class="anchor-link" aria-label="Navigate to header: Credit-limit Example"></a><span id="_R_2v9crmhkd74t9_" class="cursor-pointer">Credit-limit Example</span>
+#### <a href="#credit-limit-example" class="anchor-link" aria-label="Navigate to header: Credit-limit Example"></a><span id="_R_2v9crmhld74t9_" class="cursor-pointer">Credit-limit Example</span>
 
 
 ``` shiki
@@ -570,7 +570,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#listing-agent-runs" class="anchor-link" aria-label="Navigate to header: Listing agent runs"></a><span id="_R_379crmhkd74t9_" class="cursor-pointer">Listing agent runs</span>
+## <a href="#listing-agent-runs" class="anchor-link" aria-label="Navigate to header: Listing agent runs"></a><span id="_R_379crmhld74t9_" class="cursor-pointer">Listing agent runs</span>
 
 
 Python
@@ -630,7 +630,7 @@ curl -X GET "https://api.firecrawl.dev/v2/agent?before=1756600000000" \
 ```
 
 
-## <a href="#following-a-run-in-progress" class="anchor-link" aria-label="Navigate to header: Following a run in progress"></a><span id="_R_3f9crmhkd74t9_" class="cursor-pointer">Following a run in progress</span>
+## <a href="#following-a-run-in-progress" class="anchor-link" aria-label="Navigate to header: Following a run in progress"></a><span id="_R_3f9crmhld74t9_" class="cursor-pointer">Following a run in progress</span>
 
 
 | Surface | What you get | Best for |
@@ -771,7 +771,7 @@ done
 ```
 
 
-## <a href="#execution-traces-and-snapshots" class="anchor-link" aria-label="Navigate to header: Execution Traces and Snapshots"></a><span id="_R_3p9crmhkd74t9_" class="cursor-pointer">Execution Traces and Snapshots</span>
+## <a href="#execution-traces-and-snapshots" class="anchor-link" aria-label="Navigate to header: Execution Traces and Snapshots"></a><span id="_R_3p9crmhld74t9_" class="cursor-pointer">Execution Traces and Snapshots</span>
 
 
 Python
@@ -871,7 +871,7 @@ curl "https://api.firecrawl.dev/v2/agent/JOB_ID/snapshots/SNAPSHOT_ID" \
 Traces and snapshots are recorded on Spark 2 runs, which is every new run; jobs started on Spark 1 models before their retirement do not have them. See the <a href="/api-reference/endpoint/agent-trace" class="link">trace</a> and <a href="/api-reference/endpoint/agent-snapshot" class="link">snapshot</a> API references for the full event schema, and the <a href="/api-reference/errors#agent" class="link">Agent errors</a> catalog for the failures these endpoints return.
 
 
-## <a href="#getting-the-agent’s-source-data" class="anchor-link" aria-label="Navigate to header: Getting the agent’s source data"></a><span id="_R_459crmhkd74t9_" class="cursor-pointer">Getting the agent’s source data</span>
+## <a href="#getting-the-agent’s-source-data" class="anchor-link" aria-label="Navigate to header: Getting the agent’s source data"></a><span id="_R_459crmhld74t9_" class="cursor-pointer">Getting the agent’s source data</span>
 
 
 Python
@@ -959,13 +959,13 @@ curl -s "https://api.firecrawl.dev/v2/agent/JOB_ID/trace" \
 - **Artifacts are the run’s output, not a page-by-page archive.** What a run writes to an artifact depends on how it works through your prompt, so treat the artifact set as what that particular run produced rather than a guaranteed record of every page it opened.
 - **Tool results carry the rest.** Each `tool_call.finished` event includes a `result` field holding what that tool returned, which is where content that never became an artifact shows up.
 
-## <a href="#share-agent-runs" class="anchor-link" aria-label="Navigate to header: Share agent runs"></a><span id="_R_4h9crmhkd74t9_" class="cursor-pointer">Share agent runs</span>
+## <a href="#share-agent-runs" class="anchor-link" aria-label="Navigate to header: Share agent runs"></a><span id="_R_4h9crmhld74t9_" class="cursor-pointer">Share agent runs</span>
 
 
-## <a href="#model-selection" class="anchor-link" aria-label="Navigate to header: Model Selection"></a><span id="_R_4l9crmhkd74t9_" class="cursor-pointer">Model Selection</span>
+## <a href="#model-selection" class="anchor-link" aria-label="Navigate to header: Model Selection"></a><span id="_R_4l9crmhld74t9_" class="cursor-pointer">Model Selection</span>
 
 
-### <a href="#spark-2" class="anchor-link" aria-label="Navigate to header: Spark 2"></a><span id="_R_4r9crmhkd74t9_" class="cursor-pointer">Spark 2</span>
+### <a href="#spark-2" class="anchor-link" aria-label="Navigate to header: Spark 2"></a><span id="_R_4r9crmhld74t9_" class="cursor-pointer">Spark 2</span>
 
 
 - Lowest cost per run
@@ -973,7 +973,7 @@ curl -s "https://api.firecrawl.dev/v2/agent/JOB_ID/trace" \
 - Accuracy comparable to the former Spark 1 flagship
 - The only model with a reasoning budget: pass `effort` (`low`, `medium`, or `high`) to control how hard it thinks
 
-### <a href="#specifying-a-model" class="anchor-link" aria-label="Navigate to header: Specifying a Model"></a><span id="_R_539crmhkd74t9_" class="cursor-pointer">Specifying a Model</span>
+### <a href="#specifying-a-model" class="anchor-link" aria-label="Navigate to header: Specifying a Model"></a><span id="_R_539crmhld74t9_" class="cursor-pointer">Specifying a Model</span>
 
 
 Python
@@ -1033,7 +1033,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#use-your-connected-alexandria-tools" class="anchor-link" aria-label="Navigate to header: Use your connected Alexandria tools"></a><span id="_R_599crmhkd74t9_" class="cursor-pointer">Use your connected Alexandria tools</span>
+## <a href="#use-your-connected-alexandria-tools" class="anchor-link" aria-label="Navigate to header: Use your connected Alexandria tools"></a><span id="_R_599crmhld74t9_" class="cursor-pointer">Use your connected Alexandria tools</span>
 
 
 Python
@@ -1108,10 +1108,10 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 | `onTermsRequired` | What to do when a provider needs data terms your team hasn’t accepted. See <a href="#data-providers-that-need-terms" class="link">Data providers that need terms</a>. |
 
 
-### <a href="#follow-up-turns" class="anchor-link" aria-label="Navigate to header: Follow-up turns"></a><span id="_R_5l9crmhkd74t9_" class="cursor-pointer">Follow-up turns</span>
+### <a href="#follow-up-turns" class="anchor-link" aria-label="Navigate to header: Follow-up turns"></a><span id="_R_5l9crmhld74t9_" class="cursor-pointer">Follow-up turns</span>
 
 
-### <a href="#approve-paid-calls-before-they-run" class="anchor-link" aria-label="Navigate to header: Approve paid calls before they run"></a><span id="_R_5p9crmhkd74t9_" class="cursor-pointer">Approve paid calls before they run</span>
+### <a href="#approve-paid-calls-before-they-run" class="anchor-link" aria-label="Navigate to header: Approve paid calls before they run"></a><span id="_R_5p9crmhld74t9_" class="cursor-pointer">Approve paid calls before they run</span>
 
 
 - `exchange.approve: { "approvalId": "<pendingApproval.id>" }` runs the calls. Add `callIds` to run only some of them, or `always: true` to stop asking for the rest of the thread.
@@ -1225,7 +1225,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-## <a href="#data-providers-that-need-terms" class="anchor-link" aria-label="Navigate to header: Data providers that need terms"></a><span id="_R_639crmhkd74t9_" class="cursor-pointer">Data providers that need terms</span>
+## <a href="#data-providers-that-need-terms" class="anchor-link" aria-label="Navigate to header: Data providers that need terms"></a><span id="_R_639crmhld74t9_" class="cursor-pointer">Data providers that need terms</span>
 
 
 | `onTermsRequired` | What happens |
@@ -1234,7 +1234,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 | `ask` | The same as `skip`. The run also ends with `exchange.requiresAction` and a `pendingApproval` of `kind: "terms"`, so you can ask your user, accept, and continue the thread. |
 
 
-### <a href="#response-fields" class="anchor-link" aria-label="Navigate to header: Response fields"></a><span id="_R_6d9crmhkd74t9_" class="cursor-pointer">Response fields</span>
+### <a href="#response-fields" class="anchor-link" aria-label="Navigate to header: Response fields"></a><span id="_R_6d9crmhld74t9_" class="cursor-pointer">Response fields</span>
 
 
 - `skippedProviders` (any mode): one entry per gated provider that would have helped, with `provider`, `name`, `capability`, `adds` (what it would have added), `reason: "terms_required"`, `version` (the terms version) and `termsUrl` (where to accept in the dashboard).
@@ -1293,7 +1293,7 @@ curl -X POST "https://api.firecrawl.dev/v2/agent" \
 ```
 
 
-### <a href="#accept-then-continue" class="anchor-link" aria-label="Navigate to header: Accept, then continue"></a><span id="_R_6l9crmhkd74t9_" class="cursor-pointer">Accept, then continue</span>
+### <a href="#accept-then-continue" class="anchor-link" aria-label="Navigate to header: Accept, then continue"></a><span id="_R_6l9crmhld74t9_" class="cursor-pointer">Accept, then continue</span>
 
 
 1.  Show your user the terms. Run the provider’s `show` call through <a href="/features/alexandria" class="link"><code>/v2/scrape</code></a> with `alexandria`.
@@ -1331,7 +1331,7 @@ curl -X POST https://api.firecrawl.dev/v2/agent \
 ```
 
 
-## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_759crmhkd74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
+## <a href="#zero-data-retention-zdr" class="anchor-link" aria-label="Navigate to header: Zero Data Retention (ZDR)"></a><span id="_R_759crmhld74t9_" class="cursor-pointer">Zero Data Retention (ZDR)</span>
 
 
 ``` shiki
@@ -1350,10 +1350,10 @@ curl -X POST https://api.firecrawl.dev/v2/agent \
 - The dashboard does not record the steps of a ZDR run, and ZDR runs cannot be shared.
 
 
-### <a href="#zdr-pricing" class="anchor-link" aria-label="Navigate to header: ZDR pricing"></a><span id="_R_7l9crmhkd74t9_" class="cursor-pointer">ZDR pricing</span>
+### <a href="#zdr-pricing" class="anchor-link" aria-label="Navigate to header: ZDR pricing"></a><span id="_R_7l9crmhld74t9_" class="cursor-pointer">ZDR pricing</span>
 
 
-## <a href="#parameters" class="anchor-link" aria-label="Navigate to header: Parameters"></a><span id="_R_7p9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Parameters</span>
+## <a href="#parameters" class="anchor-link" aria-label="Navigate to header: Parameters"></a><span id="_R_7p9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Parameters</span>
 
 
 | Parameter | Type | Required | Description |
@@ -1382,7 +1382,7 @@ curl -X POST https://api.firecrawl.dev/v2/agent \
 | `exchange.onTermsRequired` | string | No | What to do when an Alexandria data provider the agent would use needs terms your team has not accepted: `skip` (default) or `ask`. See <a href="#data-providers-that-need-terms" class="link">Data providers that need terms</a> |
 
 
-## <a href="#agent-vs-legacy-/extract-what’s-improved" class="anchor-link" aria-label="Navigate to header: Agent vs legacy /extract: What’s Improved"></a><span id="_R_7t9crmhkd74t9_" class="cursor-pointer">Agent vs legacy /extract: What’s Improved</span>
+## <a href="#agent-vs-legacy-/extract-what’s-improved" class="anchor-link" aria-label="Navigate to header: Agent vs legacy /extract: What’s Improved"></a><span id="_R_7t9crmhld74t9_" class="cursor-pointer">Agent vs legacy /extract: What’s Improved</span>
 
 
 | Feature           | Agent  | Legacy /extract |
@@ -1394,14 +1394,14 @@ curl -X POST https://api.firecrawl.dev/v2/agent \
 | Query Flexibility | High   | Moderate        |
 
 
-## <a href="#example-use-cases" class="anchor-link" aria-label="Navigate to header: Example Use Cases"></a><span id="_R_819crmhkd74t9_" class="cursor-pointer">Example Use Cases</span>
+## <a href="#example-use-cases" class="anchor-link" aria-label="Navigate to header: Example Use Cases"></a><span id="_R_819crmhld74t9_" class="cursor-pointer">Example Use Cases</span>
 
 - **Research**: “Find the top 5 AI startups and their funding amounts”
 - **Competitive Analysis**: “Compare pricing plans between Slack and Microsoft Teams”
 - **Data Gathering**: “Extract contact information from company websites”
 - **Content Summarization**: “Summarize the latest blog posts about web scraping”
 
-## <a href="#troubleshooting-with-ask" class="anchor-link" aria-label="Navigate to header: Troubleshooting with Ask"></a><span id="_R_859crmhkd74t9_" class="cursor-pointer">Troubleshooting with Ask</span>
+## <a href="#troubleshooting-with-ask" class="anchor-link" aria-label="Navigate to header: Troubleshooting with Ask"></a><span id="_R_859crmhld74t9_" class="cursor-pointer">Troubleshooting with Ask</span>
 
 
 ``` shiki
@@ -1414,13 +1414,13 @@ curl -X POST https://api.firecrawl.dev/v2/support/ask \
 ```
 
 
-## <a href="#api-reference" class="anchor-link" aria-label="Navigate to header: API Reference"></a><span id="_R_8d9crmhkd74t9_" class="cursor-pointer">API Reference</span>
+## <a href="#api-reference" class="anchor-link" aria-label="Navigate to header: API Reference"></a><span id="_R_8d9crmhld74t9_" class="cursor-pointer">API Reference</span>
 
 
-## <a href="#pricing" class="anchor-link" aria-label="Navigate to header: Pricing"></a><span id="_R_8j9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Pricing</span>
+## <a href="#pricing" class="anchor-link" aria-label="Navigate to header: Pricing"></a><span id="_R_8j9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Pricing</span>
 
 
-### <a href="#how-agent-pricing-works" class="anchor-link" aria-label="Navigate to header: How Agent pricing works"></a><span id="_R_8n9crmhkd74t9_" class="cursor-pointer">How Agent pricing works</span>
+### <a href="#how-agent-pricing-works" class="anchor-link" aria-label="Navigate to header: How Agent pricing works"></a><span id="_R_8n9crmhld74t9_" class="cursor-pointer">How Agent pricing works</span>
 
 
 - **Simple extractions** (like contact info from a single page) typically use fewer credits and cost less
@@ -1429,10 +1429,10 @@ curl -X POST https://api.firecrawl.dev/v2/support/ask \
 - **Credit conversion** automatically converts agent credit usage to credits for easy billing
 
 
-### <a href="#getting-started" class="anchor-link" aria-label="Navigate to header: Getting started"></a><span id="_R_8v9crmhkd74t9_" class="cursor-pointer">Getting started</span>
+### <a href="#getting-started" class="anchor-link" aria-label="Navigate to header: Getting started"></a><span id="_R_8v9crmhld74t9_" class="cursor-pointer">Getting started</span>
 
 
-### <a href="#managing-costs" class="anchor-link" aria-label="Navigate to header: Managing costs"></a><span id="_R_959crmhkd74t9_" class="cursor-pointer">Managing costs</span>
+### <a href="#managing-costs" class="anchor-link" aria-label="Navigate to header: Managing costs"></a><span id="_R_959crmhld74t9_" class="cursor-pointer">Managing costs</span>
 
 
 - **Start with free runs**: Use your 5 daily free requests to understand pricing

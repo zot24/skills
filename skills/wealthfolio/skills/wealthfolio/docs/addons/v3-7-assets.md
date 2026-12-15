@@ -13,7 +13,7 @@ v3.7 Compatibility and Packaged Assets
 Migrate Wealthfolio 3.6 addons to the 3.7 development protocol and private packaged-asset API.
 
 
-Last updated August 19, 2026
+Last updated August 18, 2026
 
 
 # Wealthfolio 3.7 addon compatibility

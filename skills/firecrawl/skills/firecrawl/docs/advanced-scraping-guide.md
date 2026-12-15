@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/advanced-scraping-guide.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -201,7 +209,7 @@ These parameters control which parts of the page appear in the output. When `onl
 
 | Parameter | Type | Default | Description |
 | - | - | - | - |
-| `parsers` | `array` | `["pdf", "image"]` | Controls PDF and image processing. Each item is `"pdf"`, `"image"`, or a parser object. A list turns off the parsers it leaves out. `[]` to skip parsing and return the PDF as base64 (1 credit flat). |
+| `parsers` | `array` | `["pdf", "image"]` | Controls PDF and image processing. Each item is `"pdf"`, `"image"`, or a parser object. A list turns off the parsers it leaves out. `[]` to skip parsing and return the PDF as base64 (1 credit flat, or 1 credit per page for PDFs over 10 MB). |
 
 ```json theme={null}
 { "type": "pdf", "mode": "fast" | "auto" | "ocr", "maxPages": 10, "pages": true, "blocks": true, "pageMarkers": true }
@@ -562,19 +570,24 @@ curl -X GET https://api.firecrawl.dev/v2/crawl/1234-5678-9101 \
 
 If the content is larger than 10MB or the crawl job is still running, the response may include a `next` parameter, a URL to the next page of results.
 
-### Crawl prompt and params preview
+### Crawl prompt
 
-You can provide a natural-language `prompt` to let Firecrawl derive crawl settings. Preview them first:
+You can provide a natural-language `prompt` to [`POST /v2/crawl`](https://docs.firecrawl.dev/api-reference/endpoint/crawl-post) to let Firecrawl derive crawl settings. The response includes `promptGeneratedOptions` and `finalCrawlerOptions` (`prompt_generated_options` and `final_crawler_options` in the Python SDK). Because `POST /v2/crawl` starts a billed crawl, set a low `limit` if you want to inspect the generated options before running a larger crawl:
 
 ```bash cURL theme={null}
-curl -X POST https://api.firecrawl.dev/v2/crawl/params-preview \
+curl -X POST https://api.firecrawl.dev/v2/crawl \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer fc-YOUR-API-KEY' \
   -d '{
     "url": "https://docs.firecrawl.dev",
-    "prompt": "Extract docs and blog"
+    "prompt": "Extract docs and blog",
+    "limit": 1
   }'
 ```
+
+> [!NOTE]
+>
+> `POST /v2/crawl/params-preview` was deprecated on December 11, 2026. Send `prompt` directly to `POST /v2/crawl` instead.
 
 ### Crawler options
 

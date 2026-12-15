@@ -34,7 +34,7 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
         For Linux environments, download the release binary directly.
 
         ```bash
-        VERSION=2.14.1
+        VERSION=2.20.0
         OS=$(uname -s | tr '[:upper:]' '[:lower:]')
         case $(uname -m) in
           x86_64) ARCH=amd64 ;;
@@ -47,7 +47,7 @@ You need a [client SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/o
         You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
 
 
-        You can also install the CLI from source with `go install`, which requires Go 1.26.10 or later.
+        You can also install the CLI from source with `go install`, which requires Go 1.26.11 or later.
 
         ```bash
         go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -100,7 +100,7 @@ To run the CLI examples, install the CLI:
     For Linux environments, download the release binary directly.
 
     ```bash
-    VERSION=2.14.1
+    VERSION=2.20.0
     OS=$(uname -s | tr '[:upper:]' '[:lower:]')
     case $(uname -m) in
       x86_64) ARCH=amd64 ;;
@@ -113,7 +113,7 @@ To run the CLI examples, install the CLI:
     You can find all releases on the [GitHub releases page](https://github.com/anthropics/anthropic-cli/releases).
 
 
-    You can also install the CLI from source with `go install`, which requires Go 1.26.10 or later.
+    You can also install the CLI from source with `go install`, which requires Go 1.26.11 or later.
 
     ```bash
     go install github.com/anthropics/anthropic-cli/v2/cmd/ant@latest
@@ -512,7 +512,7 @@ The presentation was created in the code execution container and saved as a file
   **CLI sign-in**
 
   ```bash cURL
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '
@@ -537,7 +537,7 @@ The presentation was created in the code execution container and saved as a file
   **API key**
 
   ```bash cURL
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '
@@ -560,7 +560,7 @@ The presentation was created in the code execution container and saved as a file
   ```
 
   ```bash CLI
-  # Extract the file ID. The code execution tool runs the Skill's code through
+  # Extract the file ID. The code execution tool runs the Skill code through
   # its Bash sub-tool, and generated files appear as bash_code_execution_output
   # items inside the bash_code_execution_tool_result block.
   file_id=$(jq -r '

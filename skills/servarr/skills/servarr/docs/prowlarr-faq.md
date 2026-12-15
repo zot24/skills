@@ -12,7 +12,7 @@
   - [Category Not Available or Missing](#category-not-available-or-missing)
   - [Can I add any (generic) Torrent RSS Feed?](#can-i-add-any-generic-torrent-rss-feed)
   - [Can I add any (generic) Torznab or Newznab indexer?](#can-i-add-any-generic-torznab-or-newznab-indexer)
-  - [Can I use flaresolverr indexers?](#can-i-use-flaresolverr-indexers)
+  - [Can I use FlareSolverr indexers?](#can-i-use-flaresolverr-indexers)
   - [How can I add an indexer that is down or not functional?](#how-can-i-add-an-indexer-that-is-down-or-not-functional)
   - [Prowlarr will not sync to Sonarr](#prowlarr-will-not-sync-to-sonarr)
   - [Prowlarr will not sync X Indexer to App](#prowlarr-will-not-sync-x-indexer-to-app)
@@ -45,7 +45,6 @@
   - [Help I have locked myself out](#help-i-have-locked-myself-out)
   - [Weird UI Issues](#weird-ui-issues)
   - [VPNs, Jackett, and the \*ARRs](#vpns-jackett-and-the-arrs)
-    - [Use of a VPN](#use-of-a-vpn)
   - [How do I stop the browser from launching on startup?](#how-do-i-stop-the-browser-from-launching-on-startup)
   - [Can I easily add all indexers at once?](#can-i-easily-add-all-indexers-at-once)
 
@@ -59,7 +58,7 @@ As of Prowlarr v1, Authentication is Mandatory.
 
 ### <a href="#authentication-method" class="toc-anchor">¶</a> Authentication Method
 
-- `Basic` (Browser pop-up) - Removed in Prowlarr v2.0.0; a `Basic` value left in the config is rewritten to `Forms` on load
+- `Basic` (Browser pop-up) - Removed in Prowlarr v2.0.0. From v2.0.1, a `Basic` value left in the config is rewritten to `Forms` on load
 - `Forms` (Login Page) - This option will have a familiar looking login screen much like other websites have to allow you to log onto your Prowlarr. This is recommended.
 - `External` - Configurable via Config File Only
   - Disables app authentication completely. *Use at your own risk especially if exposed to the internet* Suggested only if you use an **external authentication** such as Authelia, Authetik, NGINX Basic auth, etc. you can prevent needing to double authenticate by shutting down the app, setting `<AuthenticationMethod>External</AuthenticationMethod>` in the <a href="/prowlarr/appdata-directory" class="is-internal-link is-valid-page">config file</a>, and restarting the app. **Note that multiple `AuthenticationMethod` entries in the file are not supported and only the topmost value will be used**
@@ -107,17 +106,19 @@ The following attributes are optional, but recommended:
 - Yes.
 - Go to `Indexers` =\> `Add Indexer` (+) =\> `Generic Torznab` or `Generic Newznab`
 
-## <a href="#can-i-use-flaresolverr-indexers" class="toc-anchor">¶</a> Can I use flaresolverr indexers
+## <a href="#can-i-use-flaresolverr-indexers" class="toc-anchor">¶</a> Can I use FlareSolverr indexers
 
 - Yes.
 
-1.  Configure your flaresolverr instance by adding it as a proxy in <a href="/prowlarr/settings#indexer-proxies" class="is-internal-link is-valid-page">Settings =&gt; Indexers</a>
-2.  Add a tag to the created flaresolverr proxy
+1.  Configure your FlareSolverr instance by adding it as a proxy in <a href="/prowlarr/settings#indexer-proxies" class="is-internal-link is-valid-page">Settings =&gt; Indexers</a>
+2.  Add a tag to the created FlareSolverr proxy
 3.  Add the same tag to your <a href="/prowlarr/indexers" class="is-internal-link is-valid-page">Indexer</a>
 
-> The tags must match & Cloudflare must be detected for Flaresolverr to be used. A Flaresolverr proxy is disabled if no tags are used.
+> The tags must match & Cloudflare must be detected for FlareSolverr to be used. A FlareSolverr proxy is disabled if no tags are used.
 
-> <a href="https://trash-guides.info/Prowlarr/prowlarr-setup-flaresolverr/" class="is-external-link">See TRaSH's Guides on "How to setup Flaresolverr"</a> for more details
+> For FlareSolverr to return valid cookies to Prowlarr, the same IP address must be used by both. This includes use of a proxy or VPN, and the internet protocol (IPv6 may need to be disabled). See <a href="https://github.com/FlareSolverr/FlareSolverr/wiki/Troubleshooting" class="is-external-link">FlareSolverr's Troubleshooting Wiki</a> for more details.
+
+> See <a href="https://trash-guides.info/Prowlarr/prowlarr-setup-flaresolverr/" class="is-external-link">TRaSH's Guides on "How to setup FlareSolverr"</a> for more details
 
 ## <a href="#how-can-i-add-an-indexer-that-is-down-or-not-functional" class="toc-anchor">¶</a> How can I add an indexer that is down or not functional
 

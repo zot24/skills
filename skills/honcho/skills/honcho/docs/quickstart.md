@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/documentation/introduction/quickstart.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -237,7 +245,7 @@ const response = await honcho.chat("What themes appear across every peer in this
 
 > [!TIP]
 >
-> Honcho needs a short amount of time to process messages you write to it. There are several utilities to [check the status](https://honcho.dev/docs/v3/documentation/features/advanced/queue-status.md) of the queue. Honcho also offers numerous ways to query reasoning to fit latency needs: see the [Get Context](https://honcho.dev/docs/v3/documentation/features/get-context.md) page.
+> Honcho needs a short amount of time to process messages you write to it. To wait for a write of your own, use its [write receipt](https://honcho.dev/docs/v3/documentation/features/advanced/write-receipts.md); to see all of the background work, [check the queue status](https://honcho.dev/docs/v3/documentation/features/advanced/queue-status.md). Honcho also offers numerous ways to query reasoning to fit latency needs: see the [Get Context](https://honcho.dev/docs/v3/documentation/features/get-context.md) page.
 
 The response will look something like this:
 

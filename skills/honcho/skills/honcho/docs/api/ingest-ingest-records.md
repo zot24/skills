@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/ingest/ingest-records.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -40,7 +48,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -106,6 +114,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '405':
+          description: Auto workspaces are off on this server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: The workspace isn't an auto workspace
           content:
@@ -137,14 +151,19 @@ components:
           enum:
             - now
             - later
+            - auto
           title: Derive
           description: >-
-            `later` stores the records without queuing derivation; POST
-            /ingest/derive queues them
+            `now` queues derivation, which ends the workspace's dry run. `later`
+            stores the records without queuing derivation; POST /ingest/derive
+            queues them. `auto` is `later` during the dry run and `now` after
+            it, for a connector following a source live
           default: now
         records:
           items:
-            $ref: '#/components/schemas/IngestRecordCreate'
+            oneOf:
+              - $ref: '#/components/schemas/IngestRecordCreate'
+              - $ref: '#/components/schemas/IngestRecordDelete'
           type: array
           maxItems: 100
           minItems: 1
@@ -206,6 +225,14 @@ components:
       title: HTTPValidationError
     IngestRecordCreate:
       properties:
+        op:
+          type: string
+          const: upsert
+          title: Op
+          description: >-
+            `upsert`, the default: ingest the record, or replace it with a newer
+            version (a later `revised_at`) during the dry run
+          default: upsert
         source:
           type: string
           maxLength: 64
@@ -295,7 +322,61 @@ components:
         - created_at
         - content
       title: IngestRecordCreate
-      description: One source record to ingest.
+      description: One source record to ingest, or a newer version of one already ingested.
+    IngestRecordDelete:
+      properties:
+        op:
+          type: string
+          const: delete
+          title: Op
+        source:
+          type: string
+          maxLength: 64
+          pattern: ^[a-zA-Z0-9_-]+$
+          title: Source
+          description: The source type, e.g. `discord`
+        source_instance:
+          type: string
+          maxLength: 128
+          pattern: ^[a-zA-Z0-9_-]+$
+          title: Source Instance
+          description: The server, team or account inside the source
+        source_id:
+          type: string
+          maxLength: 512
+          minLength: 1
+          title: Source Id
+          description: The deleted record's ID in that instance
+        revised_at:
+          anyOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+          title: Revised At
+          description: >-
+            When the source deleted it. A delete older than the stored version
+            changes nothing
+      type: object
+      required:
+        - op
+        - source
+        - source_instance
+        - source_id
+      title: IngestRecordDelete
+      description: >-
+        A record the source deleted.
+
+
+        During the workspace's dry run its message is removed and a tombstone
+        kept,
+
+        so the record never comes back; a delete for a record not seen yet
+        leaves a
+
+        tombstone too. After the dry run it's refused. A delete is final: a
+        later
+
+        version of the record is refused.
     IngestRecordResult:
       properties:
         index:
@@ -306,6 +387,8 @@ components:
           type: string
           enum:
             - created
+            - updated
+            - deleted
             - duplicate
             - rejected
           title: Outcome
@@ -315,6 +398,9 @@ components:
               enum:
                 - stale_revision
                 - edit_not_supported
+                - edited_after_derivation
+                - deleted
+                - superseded
                 - content_conflict
                 - session_inactive
                 - observers_limit
@@ -349,6 +435,9 @@ components:
                 - pending
                 - queued
                 - deferred
+                - deleted
+                - held
+                - discarded
             - type: 'null'
           title: Derivation
       type: object
@@ -428,6 +517,39 @@ components:
           minLength: 1
           title: Name
           description: The person's display name
+        handle:
+          anyOf:
+            - type: string
+              maxLength: 512
+              minLength: 1
+            - type: 'null'
+          title: Handle
+          description: >-
+            The account's username in the source, unique there: a GitHub login,
+            a Discord username. Used only to suggest which accounts are one
+            person.
+        aliases:
+          items:
+            type: string
+            maxLength: 512
+            minLength: 1
+          type: array
+          maxItems: 10
+          title: Aliases
+          description: >-
+            Other names the account goes by, such as a profile name or a server
+            nickname. Used only to suggest which accounts are one person.
+        email:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Email
+          description: >-
+            The account's email address. Ingest keeps only a digest of it,
+            scoped to the workspace, to suggest which accounts are one person;
+            the address itself is not stored. The digest isn't keyed with a
+            secret, so someone who can read it can check a guessed address
+            against it. A value that isn't an address is ignored.
         bot:
           type: boolean
           title: Bot
@@ -436,6 +558,16 @@ components:
             creates its peer with `observe_me` off, so nothing is derived about
             it; its messages are still stored and read as context.
           default: false
+        linkable:
+          type: boolean
+          title: Linkable
+          description: >-
+            False for an account that must never be linked with another one,
+            such as a meeting room's voices or a notes service. Unlike a bot it
+            is still modeled, so memory builds up on it; the organizer never
+            links it, never suggests a link for it, and never suggests it as a
+            bot.
+          default: true
       type: object
       required:
         - name

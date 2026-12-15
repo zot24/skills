@@ -1,29 +1,106 @@
 > Source: https://docs.firecrawl.dev/use-cases/product-ecommerce.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
 
 # Product & E-commerce
 
-> Monitor pricing and track inventory across e-commerce sites
+> Compare product prices across retailers with Firecrawl Alexandria, and extract catalog, pricing and inventory data from any store with the Scrape and Crawl endpoints.
+
+Compare a product's price across retailers with [Firecrawl Alexandria](https://docs.firecrawl.dev/features/alexandria.md), on the same API key you use for search and scrape. To pull catalogs, variants and stock levels from specific stores, extract them with the [Scrape](https://docs.firecrawl.dev/features/scrape.md) and [Crawl](https://docs.firecrawl.dev/features/crawl.md) endpoints.
+
+## Compare prices across retailers with Firecrawl Alexandria
+
+Search for a product and get its current price at each retailer that sells it, in one call. No scraping and no per-store setup. Finding tools is free; each tool bills the credits listed on it.
+
+Using the [MCP server](https://docs.firecrawl.dev/mcp-server.md) or the [CLI](https://docs.firecrawl.dev/sdks/cli.md)? Ask your agent:
+
+```text theme={null}
+Use Firecrawl Alexandria to compare prices for noise cancelling headphones under $300 across retailers, and list the ones on sale.
+```
+
+### Search products across stores
+
+```python Python theme={null}
+result = firecrawl.scrape(
+    alexandria={
+        "provider": "firecrawl-shopping",
+        "capability": "products/search",
+        "options": {
+            "query": "noise cancelling headphones",
+            "country": "us",
+            "max_price": 300,
+        },
+    },
+)
+
+print(result.alexandria[0].data)
+```
+
+```javascript JavaScript theme={null}
+const result = await firecrawl.scrape({
+  alexandria: {
+    provider: "firecrawl-shopping",
+    capability: "products/search",
+    options: {
+      query: "noise cancelling headphones",
+      country: "us",
+      max_price: 300,
+    },
+  },
+});
+
+console.log(result.alexandria[0].data);
+```
+
+```bash cURL theme={null}
+curl https://api.firecrawl.dev/v2/scrape \
+  -H "Authorization: Bearer $FIRECRAWL_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+  "alexandria": {
+    "provider": "firecrawl-shopping",
+    "capability": "products/search",
+    "options": {
+      "query": "noise cancelling headphones",
+      "country": "us",
+      "max_price": 300
+    }
+  }
+}'
+```
+
+Each result has the product title, the retailer, the current price, the previous price when the item is discounted, the rating and review count, and delivery details. Filter with `min_price`, `max_price`, `on_sale` and `free_shipping`, and sort the results with `sort`.
+
+Run the same search on a schedule to track how prices move. Other retail providers in Firecrawl Alexandria cover specific stores and deal listings; search with `sources: ["alexandria"]` or use [Find Tools](https://docs.firecrawl.dev/features/alexandria.md#find-tools) to find them.
+
+## Extract product data from any store with Scrape and Crawl
 
 Turn any e-commerce website into structured product data. Firecrawl extracts pricing, inventory, and catalog information so you can monitor competitors, track stock levels, and migrate products between platforms.
 
-## Start with a Template
+### Start with a Template
 
 > [card] [Firecrawl Migrator](https://github.com/firecrawl/firecrawl-migrator)
 >
 > Migrate product catalogs and e-commerce data between platforms
 
-## What You Can Extract
+### What You Can Extract
 
 * **Product Data**: Title, SKU, specs, descriptions, categories
 * **Pricing**: Current price, discounts, shipping, tax
 * **Inventory**: Stock levels, availability, lead times
 * **Reviews**: Ratings, customer feedback, Q\&A sections
 
-## Use Cases in Action
+### Use Cases in Action
 
 > [card]
 >
@@ -41,7 +118,15 @@ Turn any e-commerce website into structured product data. Firecrawl extracts pri
 
 > [accordion] How can I track competitor pricing changes?
 >
-> Build a monitoring system using Firecrawl's API to extract prices at regular intervals. Compare extracted data over time to identify pricing trends, promotions, and competitive positioning.
+> To compare a product across retailers, run a Firecrawl Alexandria price search on a schedule and store each result. To watch prices on specific competitor sites, build a monitoring system using Firecrawl's API to extract prices at regular intervals. Compare extracted data over time to identify pricing trends, promotions, and competitive positioning.
+
+> [accordion] When should I use Firecrawl Alexandria instead of scraping a store?
+>
+> Use Firecrawl Alexandria when you want one product's price across many retailers in a single call. Scrape or crawl when you need data from a specific store, such as its full catalog, product variants, stock levels or reviews.
+
+> [accordion] How much does a price search cost?
+>
+> Finding tools is free. Each tool bills the credits listed on it, and [Find Tools](https://docs.firecrawl.dev/features/alexandria.md#find-tools) shows the price before you run it. Every call runs on your Firecrawl API key; you don't need a separate account with a shopping data provider.
 
 > [accordion] Can I extract product variants (size, color, etc.)?
 >

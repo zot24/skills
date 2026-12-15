@@ -13,7 +13,7 @@ Wealthfolio User Guide
 Comprehensive guide on using Wealthfolio to track and manage your investments.
 
 
-Last updated December 1, 2026
+Last updated November 11, 2026
 
 
 This guide will walk you through the main features of Wealthfolio and how to use them effectively.

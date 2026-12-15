@@ -22,10 +22,10 @@ Use 1Password Shell Plugins to sign in to third-party CLIs with your fingerprint
 - Zsh
 - fish
 
-## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_d9deehkd74t9_" class="cursor-pointer">Get started</span>
+## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_d9deehld74t9_" class="cursor-pointer">Get started</span>
 
 
-## <a href="#your-favorite-tool-not-listed" class="anchor-link" aria-label="Navigate to header: Your favorite tool not listed?"></a><span id="_R_h9deehkd74t9_" class="cursor-pointer">Your favorite tool not listed?</span>
+## <a href="#your-favorite-tool-not-listed" class="anchor-link" aria-label="Navigate to header: Your favorite tool not listed?"></a><span id="_R_h9deehld74t9_" class="cursor-pointer">Your favorite tool not listed?</span>
 
 
 Was this page helpful?

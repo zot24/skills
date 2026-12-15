@@ -8,7 +8,7 @@ Install and sign in
 # Uninstall 1Password CLI
 
 
-## <a href="#step-1-remove-your-1password-account-information" class="anchor-link" aria-label="Navigate to header: Step 1: Remove your 1Password account information"></a><span id="_R_39deehkd74t9_" class="cursor-pointer">Step 1: Remove your 1Password account information</span>
+## <a href="#step-1-remove-your-1password-account-information" class="anchor-link" aria-label="Navigate to header: Step 1: Remove your 1Password account information"></a><span id="_R_39deehld74t9_" class="cursor-pointer">Step 1: Remove your 1Password account information</span>
 
 
 ``` shiki
@@ -16,7 +16,7 @@ op account forget --all
 ```
 
 
-## <a href="#step-2-uninstall-1password-cli" class="anchor-link" aria-label="Navigate to header: Step 2: Uninstall 1Password CLI"></a><span id="_R_d9deehkd74t9_" class="cursor-pointer">Step 2: Uninstall 1Password CLI</span>
+## <a href="#step-2-uninstall-1password-cli" class="anchor-link" aria-label="Navigate to header: Step 2: Uninstall 1Password CLI"></a><span id="_R_d9deehld74t9_" class="cursor-pointer">Step 2: Uninstall 1Password CLI</span>
 
 
 - <div id="mac">

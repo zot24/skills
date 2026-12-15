@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v1/guides/dialectic-endpoint.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -76,6 +84,25 @@ answer = peer.chat(query, reasoning_level="high")
 ```typescript TypeScript theme={null}
 const query = "Summarize the user's long-term goals.";
 const answer = await peer.chat(query, { reasoningLevel: "high" });
+```
+
+## Asking From a Date
+
+Chat tells the agent today's date, so "this week" or "the most recent meeting" count back from now. When the workspace's data is from the past, or you're replaying a question someone asked earlier, pass `as_of`, the time the question is asked from. The agent treats its date as today. A time without a timezone is UTC. `as_of` doesn't limit which messages or conclusions chat reads. Workspace chat takes it too.
+
+```python Python theme={null}
+from datetime import datetime, timezone
+
+answer = peer.chat(
+    "What did the user decide last week?",
+    as_of=datetime(2023, 5, 30, tzinfo=timezone.utc),
+)
+```
+
+```typescript TypeScript theme={null}
+const answer = await peer.chat("What did the user decide last week?", {
+  asOf: new Date("2023-05-30T00:00:00Z"),
+});
 ```
 
 ## Streaming Responses
@@ -357,7 +384,7 @@ rules.
 | `session` / `session_id` | Yes | Yes (message tools only) |
 | `scope` | Single name swaps the observer; a list is an allowlist | Always an allowlist, even a single name |
 | `filters` (session allowlist) | Yes | No |
-| `reasoning_level`, `response_format`, streaming | Yes | Yes |
+| `reasoning_level`, `response_format`, `as_of`, streaming | Yes | Yes |
 | Key required | Peer, workspace, or admin | Workspace or admin |
 | CLI / Explore UI | `honcho peer chat`, Explore Chat tab | API and SDK only |
 

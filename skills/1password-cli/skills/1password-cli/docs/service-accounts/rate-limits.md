@@ -8,7 +8,7 @@ Service Accounts
 # Service account rate limits
 
 
-## <a href="#hourly-limits" class="anchor-link" aria-label="Navigate to header: Hourly limits"></a><span id="_R_b9deehkd74t9_" class="cursor-pointer">Hourly limits</span>
+## <a href="#hourly-limits" class="anchor-link" aria-label="Navigate to header: Hourly limits"></a><span id="_R_b9deehld74t9_" class="cursor-pointer">Hourly limits</span>
 
 
 | Account type | Action | Limit | Period | Scope |
@@ -26,7 +26,7 @@ Service Accounts
   <span class="small">Hourly limits are scoped per service account token.</span>
 
 
-## <a href="#daily-limits" class="anchor-link" aria-label="Navigate to header: Daily limits"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Daily limits</span>
+## <a href="#daily-limits" class="anchor-link" aria-label="Navigate to header: Daily limits"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Daily limits</span>
 
 
 | Account type | Action | Limit | Period | Scope |

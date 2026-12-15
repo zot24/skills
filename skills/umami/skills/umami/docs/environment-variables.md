@@ -147,7 +147,7 @@ DISABLE_UPDATES = 1
 ### ENABLE_CLIENT_SALT<a href="#enable_client_salt" class="heading-anchor" aria-label="Permalink to “ENABLE_CLIENT_SALT”">#</a>
 
 
-Accepts a session salt sent by the tracker with [`data-salt`](/docs/tracker-configuration#data-salt) or [`data-salt-rotation`](/docs/tracker-configuration#data-salt-rotation). The client salt is mixed into the server salt set by [`SALT_ROTATION`](#salt_rotation) rather than replacing it, so it can only split sessions further. Without this variable, client salts are ignored.
+Accepts a session salt sent by the tracker with [`data-salt`](/docs/tracker-configuration#data-salt) or [`data-salt-rotation`](/docs/tracker-configuration#data-salt-rotation). The client salt is mixed into the server salt set by [`SALT_ROTATION`](#salt_rotation) rather than replacing it, so it can only split sessions further. Without this variable, client salts are ignored. Umami Cloud already accepts client salts.
 
 
 ``` code-block
@@ -219,6 +219,8 @@ HOSTNAME = "my.hostname.com"
 PORT = 3000
 ```
 
+
+The Docker image binds to `0.0.0.0` by default. Since v3.6.0, it respects a `HOSTNAME` you set on the container. For example, set `HOSTNAME=::` to listen on both IPv4 and IPv6 in a dual-stack network. If `HOSTNAME` is empty or matches the container's own hostname, as some runtimes like Podman set it, the image falls back to `0.0.0.0`.
 
 ### IGNORE_ASN<a href="#ignore_asn" class="heading-anchor" aria-label="Permalink to “IGNORE_ASN”">#</a>
 

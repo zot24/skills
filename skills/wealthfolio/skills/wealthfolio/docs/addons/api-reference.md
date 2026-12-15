@@ -13,7 +13,7 @@ Addon API Reference
 Complete reference for Wealthfolio addon APIs.
 
 
-Last updated December 1, 2026
+Last updated November 11, 2026
 
 
 # API Reference

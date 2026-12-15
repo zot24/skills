@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/api-reference/endpoint/workspaces/get-or-create-workspace.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -12,7 +20,8 @@ If workspace_id is provided as a query parameter, it uses that (must match JWT w
 Otherwise, it uses the workspace_id from the JWT.
 
 `auto: true` creates an auto workspace, which the ingest API writes to. Only
-a new workspace can be made auto.
+a new workspace can be made auto, and only on a server that turns auto
+workspaces on (`EXPERIMENTAL_AUTO_WORKSPACES_ENABLED`).
 
 
 ## OpenAPI
@@ -32,7 +41,7 @@ info:
   license:
     name: GNU Affero General Public License v3.0
     url: https://github.com/plastic-labs/honcho/blob/main/LICENSE
-  version: 3.7.0
+  version: 3.8.0
 servers:
   - url: https://api.honcho.dev
     description: Production SaaS Platform
@@ -56,7 +65,9 @@ paths:
         `auto: true` creates an auto workspace, which the ingest API writes to.
         Only
 
-        a new workspace can be made auto.
+        a new workspace can be made auto, and only on a server that turns auto
+
+        workspaces on (`EXPERIMENTAL_AUTO_WORKSPACES_ENABLED`).
       operationId: get_or_create_workspace_v3_workspaces_post
       requestBody:
         content:
@@ -72,6 +83,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Workspace'
+        '405':
+          description: '`auto: true` was sent and auto workspaces are off on this server'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: >-
             `auto: true` was sent for an existing workspace that isn't an auto
@@ -112,7 +129,8 @@ components:
             Experimental. Create the workspace as an auto workspace, which the
             ingest API writes to. Only a new workspace can be made auto: asking
             for it on an existing workspace that isn't auto is a 409. It can't
-            be turned off.
+            be turned off. A server with auto workspaces off
+            (`EXPERIMENTAL_AUTO_WORKSPACES_ENABLED`) refuses it with a 405.
           default: false
       type: object
       required:
@@ -225,6 +243,13 @@ components:
             - $ref: '#/components/schemas/DialecticConfiguration'
             - type: 'null'
           description: Configuration for the dialectic chat endpoints.
+        organizer:
+          anyOf:
+            - $ref: '#/components/schemas/OrganizerConfiguration'
+            - type: 'null'
+          description: >-
+            Configuration for the auto-workspace organizer (experimental).
+            Workspace-level only.
       additionalProperties: true
       type: object
       title: WorkspaceConfiguration
@@ -378,6 +403,54 @@ components:
             string to explicitly use none.
       type: object
       title: DialecticConfiguration
+    OrganizerConfiguration:
+      properties:
+        model_enabled:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Model Enabled
+          description: >-
+            Whether the organizer works out who is who in an auto workspace past
+            the identity rules (experimental): one model call reads the
+            workspace's accounts and groups the ones that are one person.
+            `false` leaves it to the rules. Unset follows the server's setting,
+            on by default.
+        apply:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Apply
+          description: >-
+            Whether the organizer links two accounts it is confident are one
+            person (a `high` `same_person` suggestion) on its own during the dry
+            run, instead of waiting for a person. Each one can be undone, and a
+            dismissed suggestion is never applied. `false` leaves every
+            suggestion for a person. Unset means `true`.
+        hold_new_accounts:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Hold New Accounts
+          description: >-
+            Whether records from an account first seen after the dry run wait
+            for review (experimental): they stay out of memory until the account
+            is linked into a person, released, or discarded. The organizer links
+            an account it is confident about and releases one that matches no
+            one after `hold_minutes`. `false` writes them right away. Unset
+            follows the server's setting, on by default.
+        hold_minutes:
+          anyOf:
+            - type: integer
+              minimum: 0
+            - type: 'null'
+          title: Hold Minutes
+          description: >-
+            How long a held account that matches no one waits before the
+            organizer releases it as a new person (experimental). Unset follows
+            the server's setting, 60 by default.
+      type: object
+      title: OrganizerConfiguration
   securitySchemes:
     HTTPBearer:
       type: http

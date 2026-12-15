@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/remix.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -40,7 +48,13 @@ export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const query = formData.get("query") as string;
   const results = await firecrawl.search(query, { limit: 5 });
-  return json({ results: (results.web || []).map((r) => ({ title: r.title, url: r.url })) });
+  return json({
+    results: (results.web || []).map((r) =>
+      "url" in r
+        ? { title: r.title, url: r.url }
+        : { title: r.metadata?.title, url: r.metadata?.sourceURL }
+    ),
+  });
 }
 
 export default function SearchPage() {
@@ -108,14 +122,20 @@ const firecrawl = new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY });
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData();
   const url = formData.get("url") as string;
+  const prompt = formData.get("prompt") as string;
 
   const result = await firecrawl.scrape(url, { formats: ['markdown'] });
   const scrapeId = result.metadata?.scrapeId;
+  if (!scrapeId) {
+    return json({ output: "Missing scrapeId" }, { status: 500 });
+  }
 
-  await firecrawl.interact(scrapeId, { prompt: 'Search for iPhone 16 Pro Max' });
-  const response = await firecrawl.interact(scrapeId, { prompt: 'Click on the first result and tell me the price' });
-
-  await firecrawl.stopInteraction(scrapeId);
+  let response;
+  try {
+    response = await firecrawl.interact(scrapeId, { prompt });
+  } finally {
+    await firecrawl.stopInteraction(scrapeId);
+  }
 
   return json({ output: response.output });
 }
@@ -127,6 +147,7 @@ export default function InteractPage() {
     <div>
       <Form method="post">
         <input name="url" placeholder="URL to interact with..." />
+        <input name="prompt" placeholder="What should the browser do?" />
         <button type="submit">Interact</button>
       </Form>
       {data?.output && <pre>{data.output}</pre>}

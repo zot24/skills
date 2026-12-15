@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/claude-code.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -27,6 +35,14 @@ Add to Claude
 Use Firecrawl to search for the latest Next.js release notes and summarize the sources.
 ```
 
+To add the same connector from your terminal, run the command below. It adds Firecrawl to your claude.ai account, so one sign-in covers Claude chat, the desktop app, and Claude Code. It needs a claude.ai login on a paid plan; use it or the Claude Code setup below, not both.
+
+```bash theme={null}
+claude mcp add --web firecrawl https://mcp.firecrawl.dev/v2/mcp-search
+```
+
+Finish connecting on claude.ai if prompted, then run `/reload-plugins` in an open Claude Code session or start a new one. On Team and Enterprise plans, an Owner may need to add or approve the connector.
+
 ## Optional: Set up Claude Code
 
 Connect Claude Code through the hosted MCP server. Run the command below, then sign in through your browser.
@@ -53,6 +69,12 @@ Search for the latest Next.js release notes and summarize the sources.
 
 ```text theme={null}
 Scrape https://firecrawl.dev and explain what it does.
+```
+
+Signed-in sessions can also call [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data providers:
+
+```text theme={null}
+Find Particle's podcast tools, inspect episode-search inputs and pricing, then find conversations about AI agents.
 ```
 
 ## What you can do

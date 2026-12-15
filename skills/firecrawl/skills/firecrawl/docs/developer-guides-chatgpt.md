@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/mcp-setup-guides/chatgpt.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -34,6 +42,12 @@ Search the web for the latest Firecrawl release notes and summarize the sources.
 
 ```text theme={null}
 Scrape firecrawl.dev and tell me what it does
+```
+
+Your connector can also call [Firecrawl Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data providers, such as SEC filings and company data:
+
+```text theme={null}
+Find an Alexandria tool for SEC filings, then summarize the risk factors in Apple's latest 10-K, with a link to the filing.
 ```
 
 ## More

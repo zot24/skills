@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/mcp-setup-guides/factory-ai.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -46,7 +54,7 @@ Replace `your-api-key-here` with your actual Firecrawl API key.
 To run the server locally instead, add it as a stdio server:
 
 ```bash theme={null}
-droid mcp add firecrawl "npx -y firecrawl-mcp@3.40.0" --env FIRECRAWL_API_KEY=your-api-key-here
+droid mcp add firecrawl "npx -y firecrawl-mcp@latest" --env FIRECRAWL_API_KEY=your-api-key-here
 ```
 
 You can also type `/mcp` inside Droid to check the server's status and see its tools.

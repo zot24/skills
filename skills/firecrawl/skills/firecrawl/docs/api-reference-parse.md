@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/api-reference/endpoint/parse.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -747,6 +755,9 @@ components:
                 `formats`. Includes colors, fonts, typography, spacing,
                 components, and more.
               properties:
+                brandName:
+                  type: string
+                  description: Site or brand name.
                 colorScheme:
                   type: string
                   enum:
@@ -756,7 +767,9 @@ components:
                 logo:
                   type: string
                   nullable: true
-                  description: URL of the primary logo.
+                  description: >-
+                    URL of the primary logo. Can be a `data:` URI when the logo
+                    is an inline SVG.
                 colors:
                   type: object
                   nullable: true
@@ -802,6 +815,11 @@ components:
                       family:
                         type: string
                         description: Font family name.
+                      role:
+                        type: string
+                        description: >-
+                          Where the font is used, such as `body` or `heading`,
+                          when detected.
                 typography:
                   type: object
                   nullable: true
@@ -849,9 +867,9 @@ components:
                       description: Line height values for different text types.
                       properties:
                         heading:
-                          type: string
+                          type: number
                         body:
-                          type: string
+                          type: number
                 spacing:
                   type: object
                   nullable: true
@@ -910,13 +928,21 @@ components:
                   properties:
                     logo:
                       type: string
-                      description: Logo image URL.
+                      description: Logo image URL, or a `data:` URI for an inline SVG logo.
                     favicon:
                       type: string
                       description: Favicon URL.
                     ogImage:
                       type: string
                       description: Open Graph image URL.
+                    logoHref:
+                      type: string
+                      nullable: true
+                      description: Link target of the logo, when the logo is inside a link.
+                    logoAlt:
+                      type: string
+                      nullable: true
+                      description: Alt text or aria-label of the logo.
                 animations:
                   type: object
                   nullable: true

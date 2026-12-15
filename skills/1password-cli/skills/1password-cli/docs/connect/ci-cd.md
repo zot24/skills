@@ -14,7 +14,7 @@ Load secrets from 1Password into CI/CD pipelines like GitHub Actions, CircleCI, 
 ## Using 1Password across your full deployment stack?
 
 
-## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_59deehkd74t9_" class="cursor-pointer">Get started</span>
+## <a href="#get-started" class="anchor-link" aria-label="Navigate to header: Get started"></a><span id="_R_59deehld74t9_" class="cursor-pointer">Get started</span>
 
 
 Was this page helpful?

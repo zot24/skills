@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/sveltekit.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -40,7 +48,13 @@ export const actions = {
     const data = await request.formData();
     const query = data.get("query") as string;
     const results = await firecrawl.search(query, { limit: 5 });
-    return { results: (results.web || []).map((r) => ({ title: r.title, url: r.url })) };
+    return {
+      results: (results.web || []).map((r) =>
+        "url" in r
+          ? { title: r.title, url: r.url }
+          : { title: r.metadata?.title, url: r.metadata?.sourceURL }
+      ),
+    };
   },
 };
 ```
@@ -114,6 +128,9 @@ export async function POST() {
   });
 
   const scrapeId = result.metadata?.scrapeId;
+  if (!scrapeId) {
+    return json({ error: "Missing scrapeId" }, { status: 500 });
+  }
 
   await firecrawl.interact(scrapeId, {
     prompt: "Search for iPhone 16 Pro Max",

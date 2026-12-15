@@ -4,7 +4,7 @@
 title: Getting Started
 description: Pick a guide to start building with Chat SDK.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 related:
   - /docs/usage
   - /docs/platform-adapters
@@ -35,6 +35,10 @@ Register handlers for mentions, messages, reactions, and platform-specific event
 #### [Posting Messages](/docs/posting-messages)
 
 Send plain text, markdown, cards, and streams with thread.post().
+
+#### [Observability](/docs/observability)
+
+Trace a reply, measure handler latency, and debug missing messages.
 
 ## Adapters
 

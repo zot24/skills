@@ -13,7 +13,7 @@ op completion <shell> [flags]
 ```
 
 
-#### <a href="#load-shell-completion-information-for-bash" class="anchor-link" aria-label="Navigate to header: Load shell completion information for Bash"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">Load shell completion information for Bash</span>
+#### <a href="#load-shell-completion-information-for-bash" class="anchor-link" aria-label="Navigate to header: Load shell completion information for Bash"></a><span id="_R_79deehld74t9_" class="cursor-pointer">Load shell completion information for Bash</span>
 
 
 ``` shiki
@@ -21,7 +21,7 @@ source <(op completion bash)
 ```
 
 
-#### <a href="#load-shell-completion-information-for-zsh" class="anchor-link" aria-label="Navigate to header: Load shell completion information for Zsh"></a><span id="_R_f9deehkd74t9_" class="cursor-pointer">Load shell completion information for Zsh</span>
+#### <a href="#load-shell-completion-information-for-zsh" class="anchor-link" aria-label="Navigate to header: Load shell completion information for Zsh"></a><span id="_R_f9deehld74t9_" class="cursor-pointer">Load shell completion information for Zsh</span>
 
 
 ``` shiki
@@ -29,7 +29,7 @@ eval "$(op completion zsh)"; compdef _op op
 ```
 
 
-#### <a href="#load-shell-completion-information-for-fish" class="anchor-link" aria-label="Navigate to header: Load shell completion information for fish"></a><span id="_R_l9deehkd74t9_" class="cursor-pointer">Load shell completion information for fish</span>
+#### <a href="#load-shell-completion-information-for-fish" class="anchor-link" aria-label="Navigate to header: Load shell completion information for fish"></a><span id="_R_l9deehld74t9_" class="cursor-pointer">Load shell completion information for fish</span>
 
 
 ``` shiki
@@ -37,7 +37,7 @@ op completion fish | source
 ```
 
 
-#### <a href="#load-shell-completion-information-for-powershell" class="anchor-link" aria-label="Navigate to header: Load shell completion information for PowerShell"></a><span id="_R_r9deehkd74t9_" class="cursor-pointer">Load shell completion information for PowerShell</span>
+#### <a href="#load-shell-completion-information-for-powershell" class="anchor-link" aria-label="Navigate to header: Load shell completion information for PowerShell"></a><span id="_R_r9deehld74t9_" class="cursor-pointer">Load shell completion information for PowerShell</span>
 
 
 ``` shiki

@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/usage-guides/choosing-the-data-extractor.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -8,13 +16,19 @@
 
 > Compare /agent, /extract, and /scrape (JSON mode) to pick the right tool for structured data extraction
 
-Firecrawl offers three approaches for extracting structured data from web pages. Each serves different use cases with varying levels of automation and control.
+> [!NOTE]
+>
+> `/extract` is deprecated and shutting down (removed for free plans on December 10, 2026; permanent removal on December 17, 2026, 15:00 UTC). For new work, use [`/agent`](https://docs.firecrawl.dev/features/agent) or [`/scrape` (JSON mode)](https://docs.firecrawl.dev/features/llm-extract). See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
+
+Firecrawl offers two active approaches for extracting structured data from web pages (`/agent` and `/scrape` with JSON mode), plus the legacy `/extract` endpoint shown below for migration context. Each serves different use cases with varying levels of automation and control.
+
+When the data has a source of record, such as company filings, court records or research papers, check [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) first. Its data tools return typed records from the provider, with a link back to the source, so there is no page to extract from.
 
 ## Quick Comparison
 
-| Feature | `/agent` | `/extract` | `/scrape` (JSON mode) |
+| Feature | `/agent` | `/extract` (Deprecated) | `/scrape` (JSON mode) |
 | - | - | - | - |
-| **Status** | Active | Use `/agent` instead | Active |
+| **Status** | Active | Deprecated (use `/agent` or `/scrape` JSON mode) | Active |
 | **URL Required** | No (optional) | Yes (wildcards supported) | Yes (single URL) |
 | **Scope** | Web-wide discovery | Multiple pages/domains | Single page |
 | **URL Discovery** | Autonomous web search | Crawls from given URLs | None |
@@ -124,11 +138,11 @@ For more details, see the [Agent documentation](https://docs.firecrawl.dev/featu
 
 ***
 
-## 2. `/extract` Endpoint
+## 2. `/extract` Endpoint (Deprecated)
 
 > [!WARNING]
 >
-> **`/extract` is deprecated and will be removed on Thursday, December 10, 2026, 15:00 UTC.** Move single-page extracts to `/scrape` with JSON mode, and wildcard, multi-page or web-search extracts to [`/agent`](https://docs.firecrawl.dev/features/agent). See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
+> **`/extract` is deprecated and shutting down (removed for free plans on December 10, 2026; permanent removal on December 17, 2026, 15:00 UTC).** Move single-page extracts to `/scrape` with JSON mode, per-page multi-URL extracts to [`/batch/scrape`](https://docs.firecrawl.dev/features/batch-scrape) with JSON mode, and wildcard, combined multi-page, or web-search extracts to [`/agent`](https://docs.firecrawl.dev/features/agent). See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
 
 The `/extract` endpoint collects structured data from specified URLs or entire domains using LLM-powered extraction.
 
@@ -354,6 +368,7 @@ For more details, see the [JSON mode documentation](https://docs.firecrawl.dev/f
 | "Monitor prices across multiple known URLs" | `/scrape` with batch processing |
 | "Research companies in a specific industry" | `/agent` |
 | "Extract contact info from 50 known company pages" | `/scrape` with batch processing |
+| "Get a company's filings or a court record" | An [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data tool |
 
 ***
 
@@ -362,7 +377,7 @@ For more details, see the [JSON mode documentation](https://docs.firecrawl.dev/f
 | Endpoint | Cost | Notes |
 | - | - | - |
 | `/scrape` (JSON mode) | 5 credits/page (1 base + 4 for JSON mode) | Fixed, predictable |
-| `/extract` | Token-based (1 credit = 15 tokens) | Variable based on content |
+| `/extract` *(deprecated)* | Token-based (1 credit = 15 tokens) | Variable based on content |
 | `/agent` | Dynamic | 5 free runs/day; varies by complexity |
 
 ### Example: "Find the founders of Firecrawl"
@@ -370,7 +385,7 @@ For more details, see the [JSON mode documentation](https://docs.firecrawl.dev/f
 | Endpoint | How It Works | Credits Used |
 | - | - | - |
 | `/scrape` | You find the URL manually, then scrape 1 page | \~1 credit |
-| `/extract` | You provide URL(s), it extracts structured data | Variable (token-based) |
+| `/extract` *(deprecated)* | You provide URL(s), it extracts structured data | Variable (token-based) |
 | `/agent` | Just send the prompt—agent finds and extracts | \~100–500 credits |
 
 **Tradeoff**: `/scrape` is cheapest but requires you to know the URL. `/agent` costs more but handles discovery automatically.
@@ -418,14 +433,18 @@ The key advantage: with `/agent`, you can drop the URLs entirely and just descri
 
 4. **Cost vs. convenience tradeoff**: `/scrape` is most cost-effective when you know your URLs; `/agent` costs more but eliminates manual URL discovery.
 
+5. **Data with a source of record?** Look for an [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data tool before extracting from pages. Discovery is free, and each tool lists its price.
+
 ***
 
 ## Further Reading
 
 * [Agent documentation](https://docs.firecrawl.dev/features/agent.md)
+* [Alexandria data providers](https://docs.firecrawl.dev/features/alexandria.md)
 * [Agent models](https://docs.firecrawl.dev/features/models)
 * [JSON mode documentation](https://docs.firecrawl.dev/features/llm-extract.md)
-* [Extract documentation](https://docs.firecrawl.dev/features/extract)
+* [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract)
+* [Extract documentation (deprecated)](https://docs.firecrawl.dev/features/extract)
 * [Batch scraping](https://docs.firecrawl.dev/features/batch-scrape.md)
 
 

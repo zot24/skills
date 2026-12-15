@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/quickstarts/rails.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -12,6 +20,10 @@
 
 * Ruby 3.0+ and Rails 7+
 * A Firecrawl API key — [get one free](https://www.firecrawl.dev/app/api-keys)
+
+> [!NOTE]
+>
+> Prefer an SDK? Install the official [Ruby SDK](https://docs.firecrawl.dev/sdks/ruby.md) (`gem "firecrawl-sdk"`). The guide below uses Ruby's built-in `Net::HTTP` against the REST API.
 
 ## Configuration
 
@@ -51,10 +63,9 @@ class FirecrawlService
     scrape_id = scrape_result.dig("data", "metadata", "scrapeId")
 
     # 2. Send first prompt
-    post("/scrape/#{scrape_id}/interact", { prompt: prompt })
+    result = post("/scrape/#{scrape_id}/interact", { prompt: prompt })
 
     # 3. Send follow-up prompt
-    result = nil
     if follow_up
       result = post("/scrape/#{scrape_id}/interact", { prompt: follow_up })
     end
@@ -62,7 +73,7 @@ class FirecrawlService
     # 4. Close the session
     delete("/scrape/#{scrape_id}/interact")
 
-    result || scrape_result
+    result
   end
 
   private

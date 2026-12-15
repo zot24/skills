@@ -8,7 +8,7 @@ Concepts
 # Item JSON template
 
 
-## <a href="#item-template-keys" class="anchor-link" aria-label="Navigate to header: Item template keys"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">Item template keys</span>
+## <a href="#item-template-keys" class="anchor-link" aria-label="Navigate to header: Item template keys"></a><span id="_R_79deehld74t9_" class="cursor-pointer">Item template keys</span>
 
 
 ``` shiki
@@ -84,7 +84,7 @@ View a field JSON object
 ```
 
 
-## <a href="#example-json-representation" class="anchor-link" aria-label="Navigate to header: Example JSON representation"></a><span id="_R_119deehkd74t9_" class="cursor-pointer">Example JSON representation</span>
+## <a href="#example-json-representation" class="anchor-link" aria-label="Navigate to header: Example JSON representation"></a><span id="_R_119deehld74t9_" class="cursor-pointer">Example JSON representation</span>
 
 
 - <div id="in-the-app">
@@ -209,7 +209,7 @@ View a field JSON object
 ```
 
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_179deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_179deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/cli/item-create/" class="link">Create an item</a>
 - <a href="/cli/reference/management-commands/item/" class="link">Work with items</a>

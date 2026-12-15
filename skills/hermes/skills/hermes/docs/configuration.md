@@ -123,6 +123,21 @@ On Linux with glibc, the gateway, `hermes serve` and `hermes dashboard` also cap
 
 glibc otherwise hands every new thread its own arena, up to eight per CPU core, and keeps each arena's freed pages; a long-running gateway with many short-lived worker threads ends up holding hundreds of MB of free-but-unreturned memory. The cap is set at startup, before the server starts any thread, and applies only to the Hermes server process itself — commands it runs (terminal tools, MCP servers, builds) keep glibc's default. An explicit `MALLOC_ARENA_MAX` (or `GLIBC_TUNABLES=glibc.malloc.arena_max=…`) takes precedence, whether exported before launch or set in the agent's `.env`. Set the value to `0`, `false`, or `null` to keep glibc's default. Other platforms ignore it.
 
+### <a href="#emergency-disk-reserve" data-card="">Emergency disk reserve</a><span class="sr-only">Copy Anchor Link</span>
+
+A completely full disk stops Hermes from saving a session, writing a log line or even starting, which also stops it from running the commands that would free space. To stay recoverable, the gateway keeps a small file of real data, `.disk_reserve`, in the Hermes root directory:
+
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>runtime:
+  disk_reserve_mb: 16</code></pre>
+</figure>
+
+When a command starts, a session write fails or the gateway's housekeeping runs and finds the disk full, Hermes deletes that file, says so, and carries on in the room it gave back. That is enough to start, record what happened and clean up, not to keep working: free space soon. `hermes worktree prune --emergency` reclaims what Hermes itself is holding (see [Git Worktrees](/docs/user-guide/git-worktrees#emergency-reclaim-on-a-full-disk)).
+
+The reserve is written only while at least 16 times its size is free, so it never causes the shortage and is not recreated until space has really been freed. There is one per Hermes root, shared by every profile, so the value is read from the root profile's `config.yaml`; `hermes backup` and `hermes profile create --clone-all` leave it out. Set `0`, `false`, or `null` to keep none. On filesystems with snapshots (APFS local Time Machine snapshots, btrfs, ZFS), deleting a file a snapshot still references frees nothing, so the reserve cannot help there.
+
+A reply you were shown but Hermes could not save is flagged under it ("This reply was not saved…") in the CLI, the TUI and the desktop app. The chat keeps it in mind for the rest of that run, but the stored session does not have it, so the exit summary prints no `--resume` command for that session: resuming would bring the conversation back without that reply.
+
 ## <a href="#database-settings" data-card="">Database Settings</a><span class="sr-only">Copy Anchor Link</span>
 
 The `database:` section controls how Hermes opens its SQLite state database (`state.db`), which stores sessions, messages, and gateway routing:
@@ -1009,6 +1024,12 @@ By default the new worktree branches from the **freshly-fetched remote tip** (th
 # worktree_sync: false # Branch from local HEAD (offline / pinned base)</code></pre>
 </figure>
 
+Hermes refuses to create a new worktree when the disk is nearly full: the disk holding `.worktrees/` must keep `worktree_min_free_gb` free plus twice the size of the checkout (agents that create worktrees in a loop are a common way to fill a disk). The refusal says how much is free and how to get past it: free space with `hermes worktree prune --emergency`, lower or turn off the margin, or go ahead once (see [Git Worktrees](/docs/user-guide/git-worktrees#when-the-disk-is-nearly-full)).
+
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>worktree_min_free_gb: 2   # Default; 0 turns the check off</code></pre>
+</figure>
+
 You can also list gitignored files to copy into worktrees via `.worktreeinclude` in your repo root:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
@@ -1386,7 +1407,7 @@ When a standing goal is active, Hermes judges whether each assistant response sa
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code>goals:
-  max_turns: 20   # Max continuation turns before Hermes auto-pauses the goal (default: 20)</code></pre>
+  max_turns: 250  # Max continuation turns before Hermes auto-pauses the goal (default: 250)</code></pre>
 </figure>
 
 `max_turns` caps how many continuation turns a goal can drive before Hermes auto-pauses it and asks the user to `/goal resume`. It protects against judge false negatives (goal actually done but judge says continue) and unbounded model spend on fuzzy or unachievable goals. See [Goals](/docs/user-guide/features/goals) for the full feature.
@@ -2756,7 +2777,7 @@ The final prompt is sent to the configured STT provider alongside the audio file
   endpoint_max_ms: 1400         # ...and for one that trails off</code></pre>
 </figure>
 
-Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. Set `concise_responses: false` when dictation should behave like typed input, without the short spoken-reply guidance Hermes adds on turns whose reply is heard (CLI/TUI/Desktop voice, messaging chats in `/voice` mode). `voice.instructions` holds your own words for every voice conversation (spoken turns and the GPT-Live persona). This does not change transcription language, TTS, tools, or persisted conversation history. See [Voice Mode](/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior.
+Use `/voice on` in the CLI to enable microphone mode, `record_key` to start/stop recording, and `/voice tts` to toggle spoken replies. Set `concise_responses: false` when dictation should behave like typed input, without the short spoken-reply guidance Hermes adds on turns whose reply is heard (CLI/TUI/Desktop voice, messaging chats in `/voice` mode). `voice.instructions` holds your own words for every voice conversation (spoken turns and the GPT-Live persona). This does not change transcription language, TTS, tools, or persisted conversation history. See [Voice Mode](/docs/user-guide/features/voice-mode) for end-to-end setup and platform-specific behavior. The Desktop live voice engines (`voice.voice_chat_mode`, `voice.gpt_live.*` with `auth: auto | subscription | api_key | nous`, where `nous` runs GPT-Live on a paid Nous account's credits, and `auto` uses them last, after your ChatGPT sign-in and OpenAI key, including when those cannot take the call) are covered in [Desktop: live voice engines](/docs/user-guide/features/voice-mode#desktop-live-voice-engines-gpt-live-grok-voice-gemini-live-elevenlabs-realtime).
 
 For gateway chats with no explicit per-chat `/voice` mode, `voice.auto_tts_mode` controls which replies receive audio when `voice.auto_tts` is enabled. The default, `all`, preserves the existing behavior: replies to both text and voice input include audio. Set it to `voice_only` to include audio only when the triggering message is voice input. Explicit `/voice off`, `/voice on`, and `/voice tts` choices still override the global default for that chat.
 

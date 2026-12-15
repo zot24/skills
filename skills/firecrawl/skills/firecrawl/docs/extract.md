@@ -12,13 +12,14 @@ Extract structured data from pages via LLMs
 
 
 - For **anything beyond one URL** — multiple URLs, URL patterns, or agentic discovery — see <a href="/features/agent" class="link">Agent</a>.
+- When the data has a source of record, such as company filings, court records or research papers, an <a href="/features/alexandria" class="link">Alexandria</a> data tool returns typed records from that source with a link back, so there is no page to parse.
 - Full comparison: <a href="/developer-guides/usage-guides/choosing-the-data-extractor" class="link">Choosing the Data Extractor</a>.
 
 
 For schema validation failures and other extraction errors, see <a href="/api-reference/errors" class="link">Errors</a> — extraction-specific issues typically surface as `400` or `422` responses.
 
 
-## <a href="#scrape-and-extract-structured-data-with-firecrawl" class="anchor-link" aria-label="Navigate to header: Scrape and extract structured data with Firecrawl"></a><span id="_R_99crmhkd74t9_" class="cursor-pointer">Scrape and extract structured data with Firecrawl</span>
+## <a href="#scrape-and-extract-structured-data-with-firecrawl" class="anchor-link" aria-label="Navigate to header: Scrape and extract structured data with Firecrawl"></a><span id="_R_99crmhld74t9_" class="cursor-pointer">Scrape and extract structured data with Firecrawl</span>
 
 
 1.  <span data-as="p">**Set the Schema (optional):** Define a JSON schema (using OpenAI’s format) to specify the data you want, or just provide a `prompt` if you don’t need a strict schema, along with the webpage URL.</span>
@@ -26,9 +27,9 @@ For schema validation failures and other extraction errors, see <a href="/api-re
 3.  <span data-as="p">**Get Your Data:** Get back clean, structured data matching your schema that you can use right away.</span>
 
 
-## <a href="#extract-structured-data" class="anchor-link" aria-label="Navigate to header: Extract structured data"></a><span id="_R_h9crmhkd74t9_" class="cursor-pointer">Extract structured data</span>
+## <a href="#extract-structured-data" class="anchor-link" aria-label="Navigate to header: Extract structured data"></a><span id="_R_h9crmhld74t9_" class="cursor-pointer">Extract structured data</span>
 
-### <a href="#json-mode-via-/scrape" class="anchor-link" aria-label="Navigate to header: JSON mode via /scrape"></a><span id="_R_j9crmhkd74t9_" class="cursor-pointer">JSON mode via /scrape</span>
+### <a href="#json-mode-via-/scrape" class="anchor-link" aria-label="Navigate to header: JSON mode via /scrape"></a><span id="_R_j9crmhld74t9_" class="cursor-pointer">JSON mode via /scrape</span>
 
 
 Python
@@ -154,13 +155,13 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
 
 
-### <a href="#structured-data-without-schema" class="anchor-link" aria-label="Navigate to header: Structured data without schema"></a><span id="_R_t9crmhkd74t9_" class="cursor-pointer">Structured data without schema</span>
+### <a href="#structured-data-without-schema" class="anchor-link" aria-label="Navigate to header: Structured data without schema"></a><span id="_R_t9crmhld74t9_" class="cursor-pointer">Structured data without schema</span>
 
 
 Python
@@ -232,7 +233,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
     "success": true,
     "data": {
       "json": {
-        "company_mission": "AI-powered web scraping and data extraction",
+        "company_mission": "AI-powered web scraping and data extraction"
       },
       "metadata": {
         "title": "Firecrawl",
@@ -245,13 +246,13 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
         "ogLocaleAlternate": [],
         "ogSiteName": "Firecrawl",
         "sourceURL": "https://firecrawl.dev/"
-      },
+      }
     }
 }
 ```
 
 
-### <a href="#real-world-example-extracting-company-information" class="anchor-link" aria-label="Navigate to header: Real-world example: Extracting company information"></a><span id="_R_179crmhkd74t9_" class="cursor-pointer">Real-world example: Extracting company information</span>
+### <a href="#real-world-example-extracting-company-information" class="anchor-link" aria-label="Navigate to header: Real-world example: Extracting company information"></a><span id="_R_179crmhld74t9_" class="cursor-pointer">Real-world example: Extracting company information</span>
 
 
 Python
@@ -368,7 +369,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 ```
 
 
-### <a href="#json-format-options" class="anchor-link" aria-label="Navigate to header: JSON format options"></a><span id="_R_1h9crmhkd74t9_" class="cursor-pointer">JSON format options</span>
+### <a href="#json-format-options" class="anchor-link" aria-label="Navigate to header: JSON format options"></a><span id="_R_1h9crmhld74t9_" class="cursor-pointer">JSON format options</span>
 
 
 - `schema`: JSON Schema describing the structured output you want (required for schema-based extraction).
@@ -376,7 +377,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 - `checkPromptInjection`: Deprecated. Use the top-level `checkPromptInjection` scrape option instead (see <a href="#prompt-injection-detection" class="link">Prompt injection detection</a>). A value set here is still honored.
 
 
-### <a href="#prompt-injection-detection" class="anchor-link" aria-label="Navigate to header: Prompt injection detection"></a><span id="_R_1t9crmhkd74t9_" class="cursor-pointer">Prompt injection detection</span>
+### <a href="#prompt-injection-detection" class="anchor-link" aria-label="Navigate to header: Prompt injection detection"></a><span id="_R_1t9crmhld74t9_" class="cursor-pointer">Prompt injection detection</span>
 
 
 ``` shiki
@@ -399,7 +400,7 @@ curl -X POST https://api.firecrawl.dev/v2/scrape \
 - The check is billed as **+4 credits** when it runs. If the scrape fails after the check has run (including when an injection is detected and the request is blocked), **5 credits** are billed instead of the usual 0 for a failed scrape, since the classifier call still ran.
 
 
-## <a href="#tips-for-consistent-extraction" class="anchor-link" aria-label="Navigate to header: Tips for consistent extraction"></a><span id="_R_2b9crmhkd74t9_" class="cursor-pointer">Tips for consistent extraction</span>
+## <a href="#tips-for-consistent-extraction" class="anchor-link" aria-label="Navigate to header: Tips for consistent extraction"></a><span id="_R_2b9crmhld74t9_" class="cursor-pointer">Tips for consistent extraction</span>
 
 
 - **Keep prompts short and focused.** Long prompts with many rules increase variability. Move specific constraints (like allowed values) into the schema instead.

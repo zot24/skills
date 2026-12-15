@@ -21,5 +21,5 @@
 - [プレイグラウンド](https://firecrawl.dev/playground)
 - [ブログ](https://firecrawl.dev/blog)
 - [コミュニティ](https://community.firecrawl.dev/)
-- [変更履歴](https://firecrawl.dev/changelog)
+- [変更履歴](https://www.firecrawl.dev/changelog)
 - [インテグレーション](https://www.firecrawl.dev/app)

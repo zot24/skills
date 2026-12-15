@@ -216,7 +216,7 @@ This page is the disambiguation page for all "supported" wiki links (i.e. typica
   - <a href="/sonarr/settings#import-lists" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 - <span id="imdblistimport">IMDb Lists</span>
   - <a href="/sonarr/settings#import-lists" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
-  - The IMDb import list was removed from Sonarr (February 2025) because IMDb changed how `ls`-number lists are served and the feature became defunct. Users on older versions may still see this option, but it will not function.
+  - The IMDb import list was removed in Sonarr v5 (February 2025) because IMDb changed how `ls`-number lists are served and the feature became defunct. Sonarr v4 still shows this option, but it will not function.
 - <span id="myanimelistimport">MyAnimeList</span>
   - <a href="/sonarr/settings#import-lists" class="is-internal-link is-valid-page">Refer to the Settings Page</a>
 - <span id="pleximport">Plex Watchlist</span>
@@ -245,7 +245,7 @@ This page is the disambiguation page for all "supported" wiki links (i.e. typica
 
   - Enable - Enable metadata file creation for this metadata type
 
-  > Kometa metadata is deprecated.
+  > Kometa metadata is deprecated in Sonarr v4 and removed in Sonarr v5.
 
 - <span id="xbmcmetadata">Kodi (XBMC) / Emby</span>
   - Enable - Enable metadata file creation for this metadata type

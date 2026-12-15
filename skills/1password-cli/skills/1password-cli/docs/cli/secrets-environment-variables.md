@@ -11,7 +11,7 @@ Load secrets
 Load secrets from 1Password into environment variables with op run, so your apps and scripts get the values they need without plaintext .env files.
 
 
-## <a href="#choose-your-configuration" class="anchor-link" aria-label="Navigate to header: Choose your configuration"></a><span id="_R_79deehkd74t9_" class="cursor-pointer">Choose your configuration</span>
+## <a href="#choose-your-configuration" class="anchor-link" aria-label="Navigate to header: Choose your configuration"></a><span id="_R_79deehld74t9_" class="cursor-pointer">Choose your configuration</span>
 
 
 - <span data-as="p">**<a href="/environments" class="link">1Password Environments</a>** allow you to create Environments in 1Password that contain all your secrets for a specific workflow. You can share Environments with your team and create separate Environments for each project, application, or development context (like staging or production).</span>
@@ -19,7 +19,7 @@ Load secrets from 1Password into environment variables with op run, so your apps
 - <span data-as="p">**Hybrid approach**: You can use `op run` to load secrets from a 1Password Environment alongside secret references from `.env` files or exported environment variables.</span>
 
 
-## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_h9deehkd74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
+## <a href="#requirements" class="anchor-link" aria-label="Navigate to header: Requirements"></a><span id="_R_h9deehld74t9_" class="min-w-0 break-words cursor-pointer">Requirements</span>
 
 
 - <div id="1password-environment">
@@ -51,7 +51,7 @@ Load secrets from 1Password into environment variables with op run, so your apps
 2.  <a href="/cli/get-started#step-1-install-1password-cli" class="link">Install 1Password CLI.</a>
 
 
-## <a href="#step-1-store-your-project-secrets-in-1password" class="anchor-link" aria-label="Navigate to header: Step 1: Store your project secrets in 1Password"></a><span id="_R_l9deehkd74t9_" class="cursor-pointer">Step 1: Store your project secrets in 1Password</span>
+## <a href="#step-1-store-your-project-secrets-in-1password" class="anchor-link" aria-label="Navigate to header: Step 1: Store your project secrets in 1Password"></a><span id="_R_l9deehld74t9_" class="cursor-pointer">Step 1: Store your project secrets in 1Password</span>
 
 
 - <div id="1password-environment-2">
@@ -81,7 +81,7 @@ Load secrets from 1Password into environment variables with op run, so your apps
 - Use the <a href="/cli/secret-reference-syntax#syntax-rules" class="link">secret reference syntax rules</a> to write secret references manually.
 
 
-## <a href="#step-2-pass-the-secrets-to-the-application" class="anchor-link" aria-label="Navigate to header: Step 2: Pass the secrets to the application"></a><span id="_R_p9deehkd74t9_" class="cursor-pointer">Step 2: Pass the secrets to the application</span>
+## <a href="#step-2-pass-the-secrets-to-the-application" class="anchor-link" aria-label="Navigate to header: Step 2: Pass the secrets to the application"></a><span id="_R_p9deehld74t9_" class="cursor-pointer">Step 2: Pass the secrets to the application</span>
 
 
 - <div id="1password-environment-3">
@@ -112,17 +112,17 @@ Load secrets from 1Password into environment variables with op run, so your apps
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_fakqcr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fakqcr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fikqcr9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fikqcr9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqkqcr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqkqcr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -130,7 +130,7 @@ Load secrets from 1Password into environment variables with op run, so your apps
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_ckqcr9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_ckqcr9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -159,17 +159,17 @@ Load secrets from 1Password into environment variables with op run, so your apps
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_faoqcr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_faoqcr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_fioqcr9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fioqcr9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_fqoqcr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_fqoqcr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -177,7 +177,7 @@ Load secrets from 1Password into environment variables with op run, so your apps
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coqcr9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_coqcr9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -202,7 +202,7 @@ Load secrets from 1Password into environment variables with op run, so your apps
     </div>
 
 
-### <a href="#step-1-map-secret-references-to-environment-variables" class="anchor-link" aria-label="Navigate to header: Step 1: Map secret references to environment variables"></a><span id="_R_1kr9deehkd74t9_" class="cursor-pointer">Step 1: Map secret references to environment variables</span>
+### <a href="#step-1-map-secret-references-to-environment-variables" class="anchor-link" aria-label="Navigate to header: Step 1: Map secret references to environment variables"></a><span id="_R_1kr9deehld74t9_" class="cursor-pointer">Step 1: Map secret references to environment variables</span>
 
 
 - <div id="environment-file">
@@ -241,17 +241,17 @@ Environment file syntax rules
 
   <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-  <div id="base-ui-_R_ulg9ahjkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_ulg9ahjkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
   </div>
 
-  <div id="base-ui-_R_v5g9ahjkr9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_v5g9ahjkr9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
   <span class="sr-only" role="status"></span>
 
   </div>
 
-  <div id="base-ui-_R_vlg9ahjkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_vlg9ahjkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
   </div>
 
@@ -259,7 +259,7 @@ Environment file syntax rules
 
   <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-  <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pg9ahjkr9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+  <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_pg9ahjkr9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
   <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -293,17 +293,17 @@ Environment file syntax rules
 
   <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-  <div id="base-ui-_R_ulh1ahjkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_ulh1ahjkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
   </div>
 
-  <div id="base-ui-_R_v5h1ahjkr9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_v5h1ahjkr9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
   <span class="sr-only" role="status"></span>
 
   </div>
 
-  <div id="base-ui-_R_vlh1ahjkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+  <div id="base-ui-_R_vlh1ahjkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
   </div>
 
@@ -311,7 +311,7 @@ Environment file syntax rules
 
   <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-  <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_ph1ahjkr9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+  <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_ph1ahjkr9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
   <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -345,7 +345,7 @@ Environment file syntax rules
 - <span data-as="p">These files should use UTF-8 character encoding.</span>
 
 
-### <a href="#optional-differentiate-between-environments" class="anchor-link" aria-label="Navigate to header: Optional: Differentiate between environments"></a><span id="_R_ljkr9deehkd74t9_" class="cursor-pointer">Optional: Differentiate between environments</span>
+### <a href="#optional-differentiate-between-environments" class="anchor-link" aria-label="Navigate to header: Optional: Differentiate between environments"></a><span id="_R_ljkr9deehld74t9_" class="cursor-pointer">Optional: Differentiate between environments</span>
 
 
 ``` shiki
@@ -401,7 +401,7 @@ $Env:GITHUB_TOKEN = "op://development/GitHub/credentials/personal_token"
 ```
 
 
-### <a href="#step-2-pass-the-resolved-secret-references-to-the-application" class="anchor-link" aria-label="Navigate to header: Step 2: Pass the resolved secret references to the application"></a><span id="_R_4kr9deehkd74t9_" class="cursor-pointer">Step 2: Pass the resolved secret references to the application</span>
+### <a href="#step-2-pass-the-resolved-secret-references-to-the-application" class="anchor-link" aria-label="Navigate to header: Step 2: Pass the resolved secret references to the application"></a><span id="_R_4kr9deehld74t9_" class="cursor-pointer">Step 2: Pass the resolved secret references to the application</span>
 
 
 - <div id="environment-file-2">
@@ -461,17 +461,17 @@ APP_ENV=dev op run --env-file="./app.env" -- myapp deploy
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_ulhallkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_ulhallkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5hallkr9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5hallkr9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vlhallkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vlhallkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -479,7 +479,7 @@ APP_ENV=dev op run --env-file="./app.env" -- myapp deploy
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_phallkr9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_phallkr9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -507,17 +507,17 @@ APP_ENV=dev op run --env-file="./app.env" -- myapp deploy
 
     <div class="absolute top-3 right-4 flex items-center gap-1.5 print:hidden" floating-buttons="true">
 
-    <div id="base-ui-_R_uliallkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_uliallkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
-    <div id="base-ui-_R_v5iallkr9deehkd74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_v5iallkr9deehld74t9_" class="code-block-copy-button z-10 select-none" base-ui-tooltip-trigger="">
 
     <span class="sr-only" role="status"></span>
 
     </div>
 
-    <div id="base-ui-_R_vliallkr9deehkd74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
+    <div id="base-ui-_R_vliallkr9deehld74t9_" class="z-10 select-none" base-ui-tooltip-trigger="">
 
     </div>
 
@@ -525,7 +525,7 @@ APP_ENV=dev op run --env-file="./app.env" -- myapp deploy
 
     <div class="w-0 min-w-full max-w-full h-full dark:bg-codeblock text-sm leading-6 transition-[height] duration-300 ease-in-out code-block-background **:ring-0 **:outline-0 **:focus:ring-0 **:focus:outline-0 rounded-2xl bg-white" role="presentation" style="position:relative;--scroll-area-corner-height:0px;--scroll-area-corner-width:0px;font-variant-ligatures:none;height:auto;background-color:#ffffff;--shiki-dark-bg:#0B0C0E" component-part="code-block-root">
 
-    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_piallkr9deehkd74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
+    <div class="size-full rounded-[inherit] [--scroll-area-fade-size:32px] py-3.5 px-4 focus-visible:outline-1! focus-visible:-outline-offset-2 focus-visible:outline-primary dark:focus-visible:outline-primary-light overflow-y-hidden! base-ui-disable-scrollbar" data-id="base-ui-_R_piallkr9deehld74t9_-viewport" tabindex="0" style="overflow:scroll" component-part="scroll-area-viewport">
 
     <div class="min-w-full! h-full children:my-0! children:shadow-none! children:bg-transparent!" role="presentation" style="min-width:fit-content" component-part="scroll-area-content">
 
@@ -570,13 +570,13 @@ op run --environment <ID> --env-file="./extra-secrets.env" -- <command>
 ```
 
 
-## <a href="#next-step-run-in-production" class="anchor-link" aria-label="Navigate to header: Next step: Run in production"></a><span id="_R_v9deehkd74t9_" class="cursor-pointer">Next step: Run in production</span>
+## <a href="#next-step-run-in-production" class="anchor-link" aria-label="Navigate to header: Next step: Run in production"></a><span id="_R_v9deehld74t9_" class="cursor-pointer">Next step: Run in production</span>
 
 
 - **<a href="/service-accounts/use-with-1password-cli" class="link">1Password Service Account</a>**: Automate access with a service account token. Service accounts support both secret references and 1Password Environments.
 - **<a href="/connect/cli/" class="link">1Password Connect Server</a>**: Best for self-hosting within your own infrastructure. Connect only supports secret references and does not currently support 1Password Environments.
 
-## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_159deehkd74t9_" class="cursor-pointer">Learn more</span>
+## <a href="#learn-more" class="anchor-link" aria-label="Navigate to header: Learn more"></a><span id="_R_159deehld74t9_" class="cursor-pointer">Learn more</span>
 
 - <a href="/service-accounts/use-with-1password-cli" class="link">Use 1Password Service Accounts with 1Password CLI</a>
 - <a href="/connect/cli#continuous-integration-ci-environments" class="link">Use 1Password Connect Server with 1Password CLI</a>

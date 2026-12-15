@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/rate-limits.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -72,7 +80,7 @@ Rate limits are measured in requests per minute and are primarily in place to pr
 
 The hosted Firecrawl MCP keyless endpoint exposes exactly **Search, Scrape, and Parse** without an API key. Other hosted MCP tools require an account connection or an API key.
 
-For official Firecrawl clients, the CLI, SDKs, and REST API, keyless access also includes **Interact**. On Firecrawl Cloud, research, developer, and government search endpoints can also be used without an API key. No other endpoints (crawl, extract, map, batch scrape, etc.) are available without a key.
+For official Firecrawl clients, the CLI, SDKs, and REST API, keyless access also includes **Interact**. On Firecrawl Cloud, research, developer, and government search endpoints can also be used without an API key. No other endpoints (crawl, map, batch scrape, agent, etc.) are available without a key.
 
 Keyless usage is free and capped per IP address per day by **two limits**, and exceeding either returns a `429`:
 
@@ -157,13 +165,17 @@ Keyless usage is free and capped per IP address per day by **two limits**, and e
 
 These rate limits are enforced to ensure fair usage and availability of the API for all users. If you require higher limits, please contact us at [help@firecrawl.com](mailto:help@firecrawl.com) to discuss custom plans.
 
-### Extract Endpoints
+### Extract Endpoints (Deprecated)
 
-The extract endpoints share limits with the corresponding /agent rate limits.
+> [!NOTE]
+>
+> `/extract` is deprecated and shutting down (removed for free plans on December 10, 2026; permanent removal on December 17, 2026, 15:00 UTC). See [Migrating from /extract](https://docs.firecrawl.dev/migrating-from-extract).
+
+The legacy extract endpoints share limits with the corresponding `/agent` rate limits.
 
 ### Batch Scrape Endpoints
 
-The batch scrape endpoints share limits with the corresponding /crawl rate limits.
+`POST /v2/batch/scrape` shares the `/scrape` rate limit. Batch scrape status, error, and cancel endpoints share the `/crawl` status rate limit.
 
 ### Government and Research Indexes
 

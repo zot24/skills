@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/mcp-server/connect.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -35,6 +43,16 @@ Use ChatGPT, Codex, Claude, or Grok Bot? Install the native Firecrawl connector 
 > [card] [Add to Grok Bot](https://x.ai/bot/plugin/789)
 >
 > Install the Firecrawl plugin in Grok Bot.
+
+Using Claude Code with a claude.ai login on a paid plan? Add the Claude connector from your terminal, so one sign-in covers Claude chat and Claude Code:
+
+```bash theme={null}
+claude mcp add --web firecrawl https://mcp.firecrawl.dev/v2/mcp-search
+```
+
+Then run `/reload-plugins` in Claude Code or start a new session.
+
+Keyless sessions get Search, Scrape, and Parse. Sign in or add an API key to also use [Alexandria](https://docs.firecrawl.dev/features/alexandria.md) data tools, which need an authenticated session.
 
 Using Claude Desktop, Cowork, or the Code tab? Follow the [Claude Desktop guide](https://docs.firecrawl.dev/quickstarts/claude-desktop.md) to connect once under the server name `firecrawl`. Setting up Grok Bot? See the [Grok Bot guide](https://docs.firecrawl.dev/quickstarts/grok-bot.md).
 

@@ -11,7 +11,7 @@ More
 Input a website and get all the urls on the website - extremely fast
 
 
-## <a href="#introducing-/map" class="anchor-link" aria-label="Navigate to header: Introducing /map"></a><span id="_R_19crmhkd74t9_" class="cursor-pointer">Introducing /map</span>
+## <a href="#introducing-/map" class="anchor-link" aria-label="Navigate to header: Introducing /map"></a><span id="_R_19crmhld74t9_" class="cursor-pointer">Introducing /map</span>
 
 
 - When you need to prompt the end-user to choose which links to scrape
@@ -23,12 +23,12 @@ Input a website and get all the urls on the website - extremely fast
 ## Try it in the Playground
 
 
-## <a href="#mapping" class="anchor-link" aria-label="Navigate to header: Mapping"></a><span id="_R_99crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Mapping</span>
+## <a href="#mapping" class="anchor-link" aria-label="Navigate to header: Mapping"></a><span id="_R_99crmhld74t9_" class="min-w-0 break-words cursor-pointer">Mapping</span>
 
-### <a href="#/map-endpoint" class="anchor-link" aria-label="Navigate to header: /map endpoint"></a><span id="_R_b9crmhkd74t9_" class="cursor-pointer">/map endpoint</span>
+### <a href="#/map-endpoint" class="anchor-link" aria-label="Navigate to header: /map endpoint"></a><span id="_R_b9crmhld74t9_" class="cursor-pointer">/map endpoint</span>
 
 
-### <a href="#installation" class="anchor-link" aria-label="Navigate to header: Installation"></a><span id="_R_h9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Installation</span>
+### <a href="#installation" class="anchor-link" aria-label="Navigate to header: Installation"></a><span id="_R_h9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Installation</span>
 
 
 Python
@@ -73,7 +73,7 @@ firecrawl login
 ```
 
 
-### <a href="#usage" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#usage" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_l9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 Python
@@ -126,7 +126,7 @@ firecrawl map https://firecrawl.dev --json --limit 100 --pretty
 ```
 
 
-### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_r9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
+### <a href="#response" class="anchor-link" aria-label="Navigate to header: Response"></a><span id="_R_r9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Response</span>
 
 
 ``` shiki
@@ -164,7 +164,7 @@ firecrawl map https://firecrawl.dev --json --limit 100 --pretty
 ```
 
 
-#### <a href="#map-with-search" class="anchor-link" aria-label="Navigate to header: Map with search"></a><span id="_R_139crmhkd74t9_" class="cursor-pointer">Map with search</span>
+#### <a href="#map-with-search" class="anchor-link" aria-label="Navigate to header: Map with search"></a><span id="_R_139crmhld74t9_" class="cursor-pointer">Map with search</span>
 
 
 ``` shiki
@@ -180,7 +180,7 @@ curl -X POST https://api.firecrawl.dev/v2/map \
 
 ``` shiki
 {
-  "status": "success",
+  "success": true,
   "links": [
     {
       "url": "https://docs.firecrawl.dev",
@@ -198,13 +198,13 @@ curl -X POST https://api.firecrawl.dev/v2/map \
 ```
 
 
-## <a href="#location-and-language" class="anchor-link" aria-label="Navigate to header: Location and Language"></a><span id="_R_1d9crmhkd74t9_" class="cursor-pointer">Location and Language</span>
+## <a href="#location-and-language" class="anchor-link" aria-label="Navigate to header: Location and Language"></a><span id="_R_1d9crmhld74t9_" class="cursor-pointer">Location and Language</span>
 
 
-### <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_1h9crmhkd74t9_" class="cursor-pointer">How it works</span>
+### <a href="#how-it-works" class="anchor-link" aria-label="Navigate to header: How it works"></a><span id="_R_1h9crmhld74t9_" class="cursor-pointer">How it works</span>
 
 
-### <a href="#usage-2" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_1l9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
+### <a href="#usage-2" class="anchor-link" aria-label="Navigate to header: Usage"></a><span id="_R_1l9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Usage</span>
 
 
 - `country`: ISO 3166-1 alpha-2 country code (e.g., ‘US’, ‘AU’, ‘DE’, ‘JP’). Defaults to ‘US’.
@@ -245,7 +245,7 @@ const res = await firecrawl.map('https://example.com', {
   location: { country: 'US', languages: ['en'] },
 });
 
-console.log(res.metadata);
+console.log(res.links);
 ```
 
 
@@ -260,7 +260,7 @@ curl -X POST "https://api.firecrawl.dev/v2/map" \
 ```
 
 
-## <a href="#considerations" class="anchor-link" aria-label="Navigate to header: Considerations"></a><span id="_R_1v9crmhkd74t9_" class="min-w-0 break-words cursor-pointer">Considerations</span>
+## <a href="#considerations" class="anchor-link" aria-label="Navigate to header: Considerations"></a><span id="_R_1v9crmhld74t9_" class="min-w-0 break-words cursor-pointer">Considerations</span>
 
 
 > <span data-as="p">Are you an AI agent that needs a Firecrawl API key? See <a href="https://www.firecrawl.dev/agent-onboarding/SKILL.md" class="link" target="_blank" rel="noreferrer">firecrawl.dev/agent-onboarding/SKILL.md</a> for automated onboarding instructions.</span>

@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/api-reference/endpoint/batch-scrape.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -95,13 +103,13 @@ paths:
                         your team's concurrency limit.
                     ignoreInvalidURLs:
                       type: boolean
-                      default: true
+                      default: false
                       description: >-
-                        If invalid URLs are specified in the urls array, they
-                        will be ignored. Instead of them failing the entire
-                        request, a batch scrape using the remaining valid URLs
-                        will be created, and the invalid URLs will be returned
-                        in the invalidURLs field of the response.
+                        When true, invalid URLs in the urls array are skipped.
+                        The batch runs on the remaining valid URLs, and the
+                        skipped URLs are returned in invalidURLs. When omitted
+                        or false, one invalid URL rejects the whole request with
+                        a 400 and no job is created.
                   required:
                     - urls
                 - $ref: '#/components/schemas/ScrapeOptions'
@@ -257,7 +265,7 @@ components:
             example, `["pdf"]` turns off image OCR, so image URLs fail as
             unsupported files. When an empty array is passed, the PDF file is
             returned in base64 encoding with a flat rate of 1 credit for the
-            entire PDF.
+            entire PDF, or 1 credit per page when the PDF is larger than 10 MB.
           items:
             oneOf:
               - title: Parser name
@@ -936,13 +944,28 @@ components:
           - type: object
             title: Video
             description: >-
-              Extract best-quality video from supported video URLs, e.g.
-              YouTube. Returns a signed GCS URL.
+              Extract video from supported video URLs, e.g. YouTube. Returns a
+              signed GCS URL.
             properties:
               type:
                 type: string
                 enum:
                   - video
+              maxResolution:
+                type: string
+                enum:
+                  - 144p
+                  - 240p
+                  - 360p
+                  - 480p
+                  - 720p
+                  - 1080p
+                  - 1440p
+                  - 2160p
+                description: >-
+                  Highest rendition to download. Omit it for best quality. If no
+                  rendition fits under the cap, the smallest available rendition
+                  is returned. Any other value returns a 400 error.
             required:
               - type
           - type: object

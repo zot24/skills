@@ -1,5 +1,13 @@
 > Source: https://honcho.dev/docs/v3/contributing/configuration.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://honcho.dev/docs/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://honcho.dev/docs/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -379,8 +387,6 @@ DIALECTIC_MAX_OUTPUT_TOKENS=8192
 DIALECTIC_MAX_INPUT_TOKENS=100000
 DIALECTIC_MAX_QUERY_LENGTH=10000  # Peer chat query limit, in characters
 DIALECTIC_SESSION_HISTORY_MAX_TOKENS=4096
-DIALECTIC_BUDGET_ENABLED=false  # budget line at levels with 3+ tool iterations
-DIALECTIC_BRIEF_ENABLED=false  # memory layout, counts, and dreamer map notes
 ```
 
 **Per-Level Configuration:**
@@ -479,6 +485,7 @@ DERIVER_STALE_SESSION_TIMEOUT_MINUTES=5
 
 # Queue management
 DERIVER_QUEUE_ERROR_RETENTION_SECONDS=2592000  # 30 days
+DERIVER_RECEIPT_RETENTION_SECONDS=518400  # 6 days: message write receipts
 
 # Observation settings
 DERIVER_DEDUPLICATE=true
@@ -516,6 +523,32 @@ SUMMARY_MESSAGES_PER_LONG_SUMMARY=60
 
 `SUMMARY_MAX_INPUT_TOKENS` caps the whole summary prompt: instructions, previous summary and messages. The messages in a summary are chosen by count (`SUMMARY_MESSAGES_PER_*`), so long messages can add up to more than the model accepts. When they do, the oldest messages are left out of that summary, with a warning in the log, and a single message larger than the budget on its own is clipped. Keep it below the context window of the summary model and of its fallback. It must be at least twice the larger of `SUMMARY_MAX_TOKENS_SHORT` and `SUMMARY_MAX_TOKENS_LONG`, because the previous summary is always sent in full and messages need room beside it.
 
+**Auto-Workspace Organizer (experimental):**
+
+When an auto workspace's suggestions are refreshed, the organizer works out who is who past the identity rules (see [Ingesting Source Records](https://honcho.dev/docs/v3/contributing/experimental/ingest.md)): one model call reads the workspace's roster (every account's tool, names and handle, an email marker, how much it wrote and a few messages that link elsewhere) and groups the accounts that are one person, with `ORGANIZER_MODEL_CONFIG` (Claude Sonnet 5.5 by default). `ORGANIZER_MODEL_ENABLED=false` leaves it to the rules, with no model calls; a workspace sets its own with `{"organizer": {"model_enabled": false}}` in its configuration.
+
+During a workspace's dry run, the organizer applies the `high` same-person suggestions after each refresh: it links them, and a person can undo each one. A link it applied whose two accounts later talk to each other is taken back at the next refresh and goes back to the person as a `low` suggestion. A workspace with `{"organizer": {"apply": false}}` in its configuration only gets suggestions. After the dry run the organizer only suggests.
+
+A refresh runs on its own once ingest has changed a workspace's records (created, edited or deleted one) and then gone quiet for `ORGANIZER_REFRESH_QUIET_SECONDS`, so an import of many batches is refreshed once, at its end. A source followed live may never go quiet: it gets a refresh after `ORGANIZER_REFRESH_MAX_WAIT_SECONDS` of changes. Each refresh with the model on makes a model call, so these two set how often a busy workspace pays for one. `ORGANIZER_AUTO_REFRESH=false` leaves refreshes to `POST /ingest/suggestions/refresh`.
+
+After the dry run, an account the workspace has never seen is held: its records wait outside memory (no message, no session membership, nothing derived) until the account is linked into a person, released, or discarded. At each refresh the organizer links a held account it is confident is someone already in the workspace (keeping that person) and releases it onto them, and releases a held account that matches no one as a new person once it has waited `ORGANIZER_HOLD_MINUTES`. A held account any other suggestion names waits for a person. `ORGANIZER_HOLD_NEW_ACCOUNTS=false` writes new accounts' records right away; a workspace sets its own with `{"organizer": {"hold_new_accounts": false}}` or `{"organizer": {"hold_minutes": 15}}`.
+
+The model's pairs go through the same check as the rules': accepting every `high` suggestion never joins two accounts of one source instance (those stay `low` for a person to decide), two accounts that talk to each other, or two that a person said are two people. With no API key for the model's transport (`LLM_ANTHROPIC_API_KEY` for the default) and no base URL, the organizer runs on the rules alone. On one team's real data (four sources, about 7M ingested tokens), the model costs about 8,600 tokens per million ingested, a few cents per refresh. A roster longer than `ORGANIZER_ROSTER_MAX_TOKENS` is read in overlapping batches, sorted by name.
+
+```bash theme={null}
+ORGANIZER_MODEL_ENABLED=true  # false: the identity rules only
+ORGANIZER_MODEL_CONFIG__TRANSPORT=anthropic
+ORGANIZER_MODEL_CONFIG__MODEL=claude-sonnet-5-5
+ORGANIZER_ROSTER_MAX_TOKENS=100000  # longer rosters are read in batches
+ORGANIZER_ROSTER_MAX_OUTPUT_TOKENS=16000
+ORGANIZER_CONCURRENCY=4  # a long roster's batches read at a time
+ORGANIZER_AUTO_REFRESH=true  # refresh on its own after ingest changes records
+ORGANIZER_REFRESH_QUIET_SECONDS=300  # once no change has come for this long
+ORGANIZER_REFRESH_MAX_WAIT_SECONDS=3600  # or after this long of changes that don't stop
+ORGANIZER_HOLD_NEW_ACCOUNTS=true  # after the dry run, hold new accounts' records for review
+ORGANIZER_HOLD_MINUTES=60  # a held account that matches no one is released after this long
+```
+
 **Dream Processing:**
 
 Dream processing consolidates and refines peer representations during idle periods.
@@ -529,11 +562,8 @@ DREAM_ENABLED_TYPES=["omni"]
 DREAM_MAX_TOOL_ITERATIONS=20  # card-refresh dreams only
 DREAM_DEDUCTION_MAX_TOOL_ITERATIONS=12
 DREAM_INDUCTION_MAX_TOOL_ITERATIONS=10
-DREAM_BRIEF_ENABLED=false  # memory layout, counts and the since-last-dream list
 DREAM_BRIEF_MAX_NEW_CONCLUSIONS=50
 DREAM_BRIEF_MAX_NEW_CONCLUSION_TOKENS=8000
-DREAM_BUDGET_ENABLED=false  # budget line + write window for deduction/induction
-DREAM_NOTES_MODE=off  # working notes between dreams: off | shadow | on
 DREAM_NOTES_MAX_TOKENS=3000
 # DREAM_WRITE_WINDOW_ITERATIONS=2  # default: 15% of each specialist's limit
 DREAM_HISTORY_ENABLED=true  # Representation History: record each dream's changes
@@ -684,6 +714,16 @@ List endpoints also accept a `cursor` query parameter (empty for the first page,
 ```bash theme={null}
 WEBHOOK_SECRET=your-webhook-signing-secret
 WEBHOOK_MAX_WORKSPACE_LIMIT=10
+```
+
+### Experimental Features
+
+Each [experimental feature](https://honcho.dev/docs/v3/contributing/experimental/overview.md) has one switch, off by default: `EXPERIMENTAL_<FEATURE>_ENABLED`, or `<FEATURE>_ENABLED` under `[experimental]` in `config.toml`. At startup the API logs the ones that are on, and `GET /v3/experimental` lists every feature with whether it's on. The features are registered in `EXPERIMENTAL_FEATURES` in `src/config.py`.
+
+[Auto workspaces](https://honcho.dev/docs/v3/contributing/experimental/auto-workspaces.md) and the ingest API are turned on with `EXPERIMENTAL_AUTO_WORKSPACES_ENABLED`. Off, creating a new workspace with `auto: true` on `POST /v3/workspaces` and every `/v3/workspaces/{workspace_id}/ingest` route answer 405, and nothing else changes. An auto workspace made while they were on stays auto, and its ingest routes work again once they're turned back on.
+
+```bash theme={null}
+EXPERIMENTAL_AUTO_WORKSPACES_ENABLED=true
 ```
 
 ### Conclusion Graph

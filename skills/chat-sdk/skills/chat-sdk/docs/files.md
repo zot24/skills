@@ -4,7 +4,7 @@
 title: File Uploads
 description: Send and receive files across chat platforms.
 docs_index: /llms.txt
-lastUpdated: 2026-11-12
+lastUpdated: 2026-12-14
 type: guide
 prerequisites:
   - /docs/usage
@@ -54,6 +54,8 @@ await thread.post({
 Outgoing `attachments` are available on `{ raw }`, `{ markdown }`, and `{ ast }` messages. Card messages use `files` for uploads, and `files` is also the choice for generic uploads.
 
 On Telegram, `files` always upload as documents, while `attachments` keep their image, audio, video, or file media type. Multiple Telegram `files` or compatible `attachments` are sent as media groups. Use `data` or `fetchData` for private or authenticated files. URL-only attachments must be public URLs that Telegram can fetch directly.
+
+On Teams, only image `attachments` are sent, and other types are skipped. An image with `data` or `fetchData` is sent inline, and an image with only an HTTPS `url` is sent by reference. See [Teams outgoing attachments](/adapters/official/teams#outgoing-attachments) for the limits.
 
 ### Multiple files
 

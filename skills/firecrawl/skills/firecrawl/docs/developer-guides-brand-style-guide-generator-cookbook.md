@@ -1,5 +1,13 @@
 > Source: https://docs.firecrawl.dev/developer-guides/cookbooks/brand-style-guide-generator-cookbook.md
 
+---
+agent:
+  instructions: Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.
+  endpoint: https://docs.firecrawl.dev/.well-known/search?q={query}
+  method: GET
+  documentation: https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
 > ## Documentation Index
 > Fetch the complete documentation index at: https://docs.firecrawl.dev/llms.txt
 > Use this file to discover all available pages before exploring further.
@@ -183,12 +191,12 @@ To generate a style guide for a different website, simply change the `URL` const
 1. **Header Creation**: Generates a colored header using the primary brand color
 2. **Logo Fetch**: Downloads and embeds the logo or favicon if available
 3. **Color Palette**: Renders each color as a visual swatch with metadata
-4. **Typography Section**: Documents font families, sizes, and weights
+4. **Typography Section**: Documents font families and sizes
 5. **Spacing Info**: Includes base units, border radius, and theme mode
 
 ### Branding Profile Structure
 
-The [branding format](https://docs.firecrawl.dev/features/scrape.md#%2Fscrape-with-branding-endpoint) returns detailed brand information:
+The [branding format](https://docs.firecrawl.dev/features/scrape.md#/scrape-with-branding-endpoint) returns detailed brand information:
 
 ```typescript theme={null}
 {
@@ -235,7 +243,6 @@ Captures the complete type system:
 
 * **Font Families**: Primary, heading, and monospace fonts
 * **Size Scale**: All heading and body text sizes
-* **Font Weights**: Available weight variations
 
 ### Visual Output
 
@@ -244,7 +251,6 @@ The PDF includes:
 * Color-coded header matching the brand
 * Embedded logo when available
 * Professional layout with clear hierarchy
-* Metadata footer with generation date
 
 ![Side-by-side comparison of original website and generated brand style guide PDF](https://mintcdn.com/firecrawl/cdt2w_aIKa5KajZT/images/guides/cookbooks/branding-format/website-to-brand-style-guide-comparison.png?fit=max\&auto=format\&n=cdt2w_aIKa5KajZT\&q=85\&s=90153b3c2c920eceb8cd454eb266f9d0)
 
