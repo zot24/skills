@@ -1,6 +1,6 @@
 {
   "name": "umbrel-app",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "description": "Umbrel app development plugin with CLI reference and AI agent operations",
   "sources": [
     {

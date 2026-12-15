@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.5](https://github.com/zot24/skills/compare/umami-v1.1.4...umami-v1.1.5) (2026-12-15)
+
+
+### Bug Fixes
+
+* **docs:** sync documentation from upstream ([#382](https://github.com/zot24/skills/issues/382)) ([e12f59c](https://github.com/zot24/skills/commit/e12f59c6321f3848b77202085499751cc730f156))
+
 ## [1.1.4](https://github.com/zot24/skills/compare/umami-v1.1.3...umami-v1.1.4) (2026-12-01)
 
 

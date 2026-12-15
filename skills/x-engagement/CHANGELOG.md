@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.6](https://github.com/zot24/skills/compare/x-engagement-v1.6.5...x-engagement-v1.6.6) (2026-12-15)
+
+
+### Bug Fixes
+
+* **docs:** sync documentation from upstream ([#382](https://github.com/zot24/skills/issues/382)) ([e12f59c](https://github.com/zot24/skills/commit/e12f59c6321f3848b77202085499751cc730f156))
+
 ## [1.6.5](https://github.com/zot24/skills/compare/x-engagement-v1.6.4...x-engagement-v1.6.5) (2026-12-01)
 
 
