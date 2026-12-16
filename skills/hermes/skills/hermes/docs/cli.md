@@ -46,7 +46,7 @@ hermes chat --provider openrouter  # Force OpenRouter
 hermes chat --toolsets &quot;web,terminal,skills&quot;
 
 # Start with one or more skills preloaded (rendered once into the session&#39;s prompt)
-hermes chat -s hermes-agent-dev,github-auth
+hermes chat -s codebase-inspection,github
 
 # Resume previous sessions
 hermes --resume &lt;session_id&gt;  # Resume a specific session by ID (-r)
@@ -296,26 +296,26 @@ You can define custom commands that run shell commands instantly without invokin
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code># ~/.hermes/config.yaml
 quick_commands:
-  status:
+  svc:
     type: exec
     command: systemctl status hermes-agent
   gpu:
     type: exec
     command: nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader
-  restart:
+  plat:
     type: alias
-    target: /gateway restart</code></pre>
+    target: /platforms list</code></pre>
 </figure>
 
-Then type `/status`, `/gpu`, or `/restart` in any chat. See the [Configuration guide](/docs/user-guide/configuration#quick-commands) for more examples.
+Then type `/svc`, `/gpu`, or `/plat` in any chat. The CLI runs a built-in command before a quick command of the same name, so give quick commands names that do not match a built-in such as `/status` or `/restart`. See the [Configuration guide](/docs/user-guide/configuration#quick-commands) for more examples.
 
 ## <a href="#preloading-skills-at-launch" data-card="">Preloading Skills at Launch</a><span class="sr-only">Copy Anchor Link</span>
 
 If you already know which skills you want active for the session, pass them at launch time:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes -s hermes-agent-dev,github-auth
-hermes chat -s github-pr-workflow -s github-auth</code></pre>
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes -s codebase-inspection,github
+hermes chat -s github -s codebase-inspection</code></pre>
 </figure>
 
 Hermes loads each named skill into the session prompt before the first turn. The same flag works in interactive mode and single-query mode.
@@ -328,7 +328,7 @@ To have the same skills active at the start of **every** new session — CLI, TU
 <pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
   auto_load:
     - hermes-agent-dev
-    - github-pr-workflow</code></pre>
+    - github</code></pre>
 </figure>
 
 Each entry is a skill name. The list is resolved once when a session's system prompt is first built and the rendered bytes are reused for the life of the conversation (model switches, compression), so prompt caching stays intact; config edits take effect in the next session. Missing or disabled skills log a warning and are skipped. `-s` names that overlap the list are loaded once.
@@ -342,7 +342,7 @@ Every installed skill in `~/.hermes/skills/` is automatically registered as a sl
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code>/excalidraw sketch the request flow for our API
 /axolotl help me fine-tune Llama 3 on my dataset
-/github-pr-workflow create a PR for the auth refactor
+/github create a PR for the auth refactor
 
 # Just the skill name loads it and lets the agent ask what you need:
 /excalidraw</code></pre>
@@ -656,7 +656,5 @@ For debug output:
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/cli.mdx" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 

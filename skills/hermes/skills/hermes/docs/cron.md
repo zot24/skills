@@ -50,6 +50,23 @@ Agent-backed runs retain their fire identity until output and a durable delivery
 
 An interrupted execution or a prepared fire that cannot be found stays paused for operator review. Recovery never creates another admission for it. Paused jobs are not automatically resumed, even when their completed result is recovered. `hermes cron run` exits nonzero for a known synchronous execution failure; background dispatch is not a terminal success/failure verdict.
 
+## <a href="#remember-a-cursor-between-runs" data-card="">Remember a cursor between runs</a><span class="sr-only">Copy Anchor Link</span>
+
+Use a job's notepad for small pieces of state, such as the last processed issue ID. Use the **job ID** from `hermes cron list`, not its display name:
+
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes cron notepad JOB_ID set cursor 42
+hermes cron notepad JOB_ID get cursor
+hermes cron notepad JOB_ID list
+hermes cron notepad JOB_ID delete cursor</code></pre>
+</figure>
+
+A scheduled agent sees nonempty notes in its prompt. Don't store secrets here. Advance the cursor only after processing succeeds. Each value can hold 16 KiB of UTF-8 text, with 64 KiB total per job including keys. Removing the job clears its notes.
+
+The Markdown files under `cron/output/JOB_ID/` are separate from notes and execution history. Hermes keeps the newest 50 per job by default. Set `cron.output_retention` to a nonpositive number only if you manage cleanup yourself.
+
+To re-arm a one-shot job, use `hermes cron resume JOB_ID --at 2030-01-01T09:00:00Z` with your desired future timestamp, **or** `hermes cron resume JOB_ID --run-now`. This changes the scheduled run, unlike a manual test fire.
+
 ## <a href="#creating-scheduled-tasks" data-card="">Creating scheduled tasks</a><span class="sr-only">Copy Anchor Link</span>
 
 ### <a href="#in-chat-with-cron" data-card="">In chat with <code>/cron</code></a><span class="sr-only">Copy Anchor Link</span>
@@ -124,9 +141,9 @@ A cron job can load one or more skills before it runs the prompt. Each skill loa
 ### <a href="#single-skill" data-card="">Single skill</a><span class="sr-only">Copy Anchor Link</span>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(
     action=&quot;create&quot;,
-    skill=&quot;blogwatcher&quot;,
+    skills=[&quot;blogwatcher&quot;],
     prompt=&quot;Check the configured feeds and summarize anything new.&quot;,
     schedule=&quot;0 9 * * *&quot;,
     name=&quot;Morning feeds&quot;,
@@ -138,7 +155,7 @@ A cron job can load one or more skills before it runs the prompt. Each skill loa
 Skills are loaded in order. The prompt becomes the task instruction layered on top of those skills.
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(
     action=&quot;create&quot;,
     skills=[&quot;blogwatcher&quot;, &quot;maps&quot;],
     prompt=&quot;Look for new local events and interesting nearby places, then combine them into one short brief.&quot;,
@@ -155,16 +172,16 @@ Cron jobs default to running detached from any repo — no `AGENTS.md`, `CLAUDE.
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code># Standalone CLI (schedule and prompt are positional)
-hermes cron create &quot;every 1d at 09:00&quot; \
+hermes cron create &quot;0 9 * * *&quot; \
   &quot;Audit open PRs, summarize CI health, and post to #eng&quot; \
   --workdir /home/me/projects/acme</code></pre>
 </figure>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code># From a chat, via the cronjob tool
-cronjob(
+cronjob_manage(
     action=&quot;create&quot;,
-    schedule=&quot;every 1d at 09:00&quot;,
+    schedule=&quot;0 9 * * *&quot;,
     workdir=&quot;/home/me/projects/acme&quot;,
     prompt=&quot;Audit open PRs, summarize CI health, and post to #eng&quot;,
 )</code></pre>
@@ -198,7 +215,7 @@ hermes cron create &quot;0 9 * * 1-5&quot; --timezone America/New_York &quot;US 
 - An offset-less one-shot timestamp (`2026-06-01T09:00:00`) is also read in the job's zone; a timestamp that carries its own offset is already an instant.
 - Changing the zone recomputes `next_run_at` immediately, so the next fire happens at the new zone's wall clock.
 - An `interval` job has a fixed duration and no wall clock, so a pin has no effect on it.
-- The run-time line the job's prompt carries (`[CURRENT RUN TIME: ...]`) is stated in the pinned zone, so a 09:00 New York job is told 09:00 EST, not the agent's local time. `hermes cron list`, `/cron list` and `cronjob(action="list")` show the pinned zone next to the schedule.
+- The run-time line the job's prompt carries (`[CURRENT RUN TIME: ...]`) is stated in the pinned zone, so a 09:00 New York job is told 09:00 EST, not the agent's local time. `hermes cron list`, `/cron list` and `cronjob_manage(action="list")` show the pinned zone next to the schedule.
 
 ### <a href="#pinned-and-local-time-jobs-in-a-shipped-profile" data-card="">Pinned and local-time jobs in a shipped agent</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -299,7 +316,7 @@ What they do:
 
 - `pause` — keep the job but stop scheduling it
 - `resume` — re-enable the job. A recurring job whose slot came due while it was paused keeps that slot due, so the next tick fires one catch-up run (or logs the skip when `cron.catch_up_missed: false`) instead of silently jumping to the next occurrence; otherwise the next future run is computed
-- `run` — trigger the job on the next scheduler tick. A manual run is an extra fire: the scheduled run still happens and the `repeat` count is not spent, so test-firing an `in 30m` reminder keeps the real one (a run once the slot is already due is that scheduled run)
+- `run` — request a manual run **now**, not a dry run. A local script can finish before the CLI returns, even without a running gateway. Check the reported outcome before retrying: a request can also be forwarded, queued or skipped. A manual run is an extra fire: the scheduled run still happens and the `repeat` count is not spent, so test-firing an `in 30m` reminder keeps the real one (a run once the slot is already due is that scheduled run)
 - `cancel` — stop the job's **current** run (see [Stopping a run in flight](#stopping-a-run-in-flight-hermes-cron-cancel))
 - `remove` — delete it entirely
 - `edit` — modify schedule, prompt, delivery, etc.
@@ -342,7 +359,13 @@ hermes cron resume &lt;job_id&gt;</code></pre>
 
 `--paused` stores `enabled: false`, `state: paused`, `next_run_at: null`, a pause timestamp and an auditable reason in the first locked write, without registering a trigger. Omit the reason to store "Created paused; awaiting operator approval." Omit `--paused` to retain normal enabled creation. `--paused-reason` requires `--paused`; invalid values are rejected before persistence.
 
-The same `paused` boolean and optional `paused_reason` string are accepted by `cron.jobs.create_job`, the cron management tool's `create` action, the gateway `POST /api/jobs`, and the dashboard `POST /api/cron/jobs`. Resume schedules the next future run. Pausing prevents automatic fires, not operator overrides: existing explicit **Run now** / force-run behavior remains available and can resume and run the job. It is not a security boundary against an operator who can run jobs.
+The same `paused` boolean and optional `paused_reason` string are accepted by `cron.jobs.create_job`, the cron management tool's `create` action, the gateway `POST /api/jobs`, and the dashboard `POST /api/cron/jobs`. Resume schedules the next future run.
+
+In the desktop app, choose **Save paused** to review the routine before pressing **Resume**. Desktop reads `GET /api/cron/jobs/paused/{draft_id}` to identify the machine and the actual profile behind the selected agent, including a remote alias. It sends `paused: true` in a single POST to the same route, guarded by `expected_install` and `expected_profile`. If the destination changes or an older server lacks the route, Desktop stops rather than creating an enabled routine or sending the draft to another agent.
+
+If the response is lost, retry **Save paused** in the same sheet on the same machine. Pressing Enter also retries paused. An unchanged retry opens the original routine. If you changed the draft after the server saved it, open the saved routine in **Routines** to edit it instead. Closing the sheet and starting a new routine creates a new draft, so check the list first. A retry cannot restore a deleted or expired routine. The profile keeps an empty marker named by a hash of the draft key, not the routine's name, instructions, or schedule.
+
+Pausing prevents automatic fires, not operator overrides: existing explicit **Run now** / force-run behavior remains available and can resume and run the job. It is not a security boundary against an operator who can run jobs.
 
 ## <a href="#agent-managed-scheduling-cron-jobs-that-manage-cron-jobs" data-card="">Agent-managed scheduling (cron jobs that manage cron jobs)</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -357,7 +380,7 @@ When enabled, a scheduled agent can manage the cron table like any chat session:
 
 - **One flat, user-owned table.** Jobs created from a cron run land in the same `jobs.json` as every other job with no special ownership — you can list, edit, or remove them exactly as if you had created them yourself.
 - **No dangling delivery.** A cron run is ephemeral, so `deliver: origin` from inside one is resolved **at create time** to the creating job's own concrete target (`platform:chat_id[:thread_id]`, or `local` if the creating job delivers nowhere). A job created by a scheduled agent can never point its output at a session that no longer exists. Explicit targets (`local`, `all`, `telegram:<chat_id>`) are honored verbatim.
-- **A job may remove itself and still report.** The "watch for X, tell me once, then stop" pattern — a recurring job whose run calls `cronjob(action="remove", job_id=<its own id>)` and then answers — delivers that final response and records the run as `completed`; the job record and its `cron/output/<job_id>/` directory are gone afterwards and the final run is not written there. Deleting the record from *outside* the run (another process, or a replacement job reusing the id) still discards the stale run's output, as before.
+- **A job may remove itself and still report.** The "watch for X, tell me once, then stop" pattern — a recurring job whose run calls `cronjob_manage(action="remove", job_id=<its own id>)` and then answers — delivers that final response and records the run as `completed`; the job record and its `cron/output/<job_id>/` directory are gone afterwards and the final run is not written there. Deleting the record from *outside* the run (another process, or a replacement job reusing the id) still discards the stale run's output, as before.
 
 Prefer prompts that update existing jobs (list first, then update by ID) over ones that create new jobs each run.
 
@@ -638,7 +661,7 @@ hermes cron edit &lt;job_id&gt; --wrap-response                               # 
 hermes cron edit &lt;job_id&gt; --inherit-wrap-response                       # follow the global setting again</code></pre>
 </figure>
 
-Through the `cronjob` tool, set `wrap_response` to `on`, `off` or `inherit`. Leaving it out keeps the job's current setting, and a new job inherits. The dashboard API accepts `true`, `false` or `null` (inherit); any other value, including the string `"false"`, is rejected rather than stored.
+Through the `cronjob_manage` tool, set `wrap_response` to `on`, `off` or `inherit`. Leaving it out keeps the job's current setting, and a new job inherits. The dashboard API accepts `true`, `false` or `null` (inherit); any other value, including the string `"false"`, is rejected rather than stored.
 
 ### <a href="#push-notifications-crondeliverynotify" data-card="">Push notifications (<code>cron.delivery.notify</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -667,7 +690,7 @@ and in `hermes cron doctor` as `last delivery unverified (...)`. The marker is c
 
 By default a cron delivery is fire-and-forget: the message is sent, but it does not live in the chat's conversation history, so if you reply to it the agent has no record of what it said. Set a job **continuable** and the delivered brief becomes a conversation you can reply into — the agent has the brief in context instead of asking "what is Task \#2?".
 
-Opt-in, **default off**. Enable globally in config, or per-job via the `cronjob` tool's `attach_to_session` (which overrides the global setting for that one job):
+Opt-in, **default off**. Enable globally in config, or per-job via the `cronjob_manage` tool's `attach_to_session` (which overrides the global setting for that one job):
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code># ~/.hermes/config.yaml
@@ -726,7 +749,7 @@ So for a continuable cron job delivered to a 1:1 DM, set `slack.dm_top_level_thr
 
 ### <a href="#silent-suppression" data-card="">Silent suppression</a><span class="sr-only">Copy Anchor Link</span>
 
-If the agent's final response contains `[SILENT]`, delivery is suppressed entirely. The output is still saved locally for audit (in `~/.hermes/cron/output/`), but no message is sent to the delivery target.
+For a successful run, return just `[SILENT]` to suppress delivery. The bracketed marker also works at the start of the response or on its own last line. A mention buried in a sentence, such as `Expected [SILENT] but found an error`, **does not** silence the alert. The output is still saved locally for audit (in `~/.hermes/cron/output/`), but no message is sent to the delivery target.
 
 This is useful for monitoring jobs that should only report when something is wrong:
 
@@ -849,7 +872,7 @@ The `cronjob_manage` tool's schema exposes `no_agent` to Hermes directly, so you
 Hermes will write the check script to `~/.hermes/scripts/` via `write_file`, then call:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, schedule=&quot;every 5m&quot;,
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, schedule=&quot;every 5m&quot;,
         script=&quot;memory-watchdog.sh&quot;, no_agent=True,
         deliver=&quot;telegram&quot;, name=&quot;memory-watchdog&quot;)</code></pre>
 </figure>
@@ -864,7 +887,7 @@ Cron jobs run in isolated sessions with no memory of previous runs. But sometime
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code># Job 1: Collect raw data
-cronjob(
+cronjob_manage(
     action=&quot;create&quot;,
     prompt=&quot;Fetch the top 10 AI/ML stories from Hacker News. Save them to ~/.hermes/data/briefs/raw.md in markdown format with title, URL, and score.&quot;,
     schedule=&quot;0 7 * * *&quot;,
@@ -872,8 +895,8 @@ cronjob(
 )
 
 # Job 2: Triage — receives Job 1&#39;s output as context
-# Get Job 1&#39;s ID from: cronjob(action=&quot;list&quot;)
-cronjob(
+# Get Job 1&#39;s ID from: cronjob_manage(action=&quot;list&quot;)
+cronjob_manage(
     action=&quot;create&quot;,
     prompt=&quot;Read ~/.hermes/data/briefs/raw.md. Score each story 1–10 for engagement potential and novelty. Output the top 5 to ~/.hermes/data/briefs/ranked.md.&quot;,
     schedule=&quot;30 7 * * *&quot;,
@@ -882,7 +905,7 @@ cronjob(
 )
 
 # Job 3: Ship — receives Job 2&#39;s output as context
-cronjob(
+cronjob_manage(
     action=&quot;create&quot;,
     prompt=&quot;Read ~/.hermes/data/briefs/ranked.md. Write 3 tweet drafts (hook + body + hashtags). Deliver to telegram:7976161601.&quot;,
     schedule=&quot;0 8 * * *&quot;,
@@ -914,7 +937,7 @@ Outputs are concatenated in the order listed.
 Set `continuity=true` and the job injects its *own* most recent output into each run. Recurring jobs normally start every run with amnesia — a news scout re-reports the same stories, a monitor re-alerts on the same condition. With continuity on, the job wakes up seeing what it reported last time and can dedupe and continue where it left off:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(
     action=&quot;create&quot;,
     prompt=&quot;Scan HN and arXiv for new agent-tooling papers. Report only items NOT already covered in your previous run&#39;s output.&quot;,
     schedule=&quot;every 6h&quot;,
@@ -1067,7 +1090,7 @@ Times accept `9am`, `9:30pm`, `14:00`, bare 24-hour hours (`at 7`), `noon`, and 
 You can override it:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(
     action=&quot;create&quot;,
     prompt=&quot;...&quot;,
     schedule=&quot;every 2h&quot;,
@@ -1077,28 +1100,29 @@ You can override it:
 
 ## <a href="#managing-jobs-programmatically" data-card="">Managing jobs programmatically</a><span class="sr-only">Copy Anchor Link</span>
 
-The agent-facing API is one tool:
+The agent uses `cronjob_manage`. These examples show tool arguments, not a Python import. Older sessions may use the alias `cronjob`.
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, ...)
-cronjob(action=&quot;list&quot;)
-cronjob(action=&quot;update&quot;, job_id=&quot;...&quot;)
-cronjob(action=&quot;pause&quot;, job_id=&quot;...&quot;)
-cronjob(action=&quot;resume&quot;, job_id=&quot;...&quot;)
-cronjob(action=&quot;run&quot;, job_id=&quot;...&quot;)
-cronjob(action=&quot;remove&quot;, job_id=&quot;...&quot;)</code></pre>
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, ...)
+cronjob_manage(action=&quot;list&quot;)
+cronjob_manage(action=&quot;update&quot;, job_id=&quot;...&quot;)
+cronjob_manage(action=&quot;pause&quot;, job_id=&quot;...&quot;)
+cronjob_manage(action=&quot;resume&quot;, job_id=&quot;...&quot;)
+cronjob_manage(action=&quot;run&quot;, job_id=&quot;...&quot;)
+cronjob_manage(action=&quot;cancel&quot;, job_id=&quot;...&quot;)
+cronjob_manage(action=&quot;remove&quot;, job_id=&quot;...&quot;)</code></pre>
 </figure>
 
 For `update`, pass `skills=[]` to remove all attached skills.
 
 ### <a href="#manual-runs-are-asynchronous" data-card="">Manual runs are asynchronous</a><span class="sr-only">Copy Anchor Link</span>
 
-`cronjob(action="run")` fires the job immediately **in the background** (like `delegate_task`): the tool call returns at once with a handle, and the job's outcome — success/failure, delivery target and next scheduled run — re-enters the conversation as a new message when the run finishes. The output excerpt is included only for `deliver: local` jobs and for runs whose delivery failed on every target: a job that delivered to a chat already posted its output there, so the excerpt is not copied into the conversation that ran it (which may be a different topic). The agent (and you) can keep working in the meantime, and a job that is already mid-run is refused with "already running" instead of double-firing.
+In a chat that supports asynchronous replies, `cronjob_manage(action="run")` fires the job immediately **in the background** (like `delegate_task`): the tool call returns at once with a handle, and the job's outcome — success/failure, delivery target and next scheduled run — re-enters the conversation as a new message when the run finishes. The output excerpt is included only for `deliver: local` jobs and for runs whose delivery failed on every target: a job that delivered to a chat already posted its output there, so the excerpt is not copied into the conversation that ran it (which may be a different topic). The agent (and you) can keep working in the meantime, and a job that is already mid-run is refused with "already running" instead of double-firing.
 
 You can also pass `prompt` with `action="run"` to inject transient per-run context:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;run&quot;, job_id=&quot;...&quot;, prompt=&quot;CONTEXT: focus on the EU region today&quot;)</code></pre>
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;run&quot;, job_id=&quot;...&quot;, prompt=&quot;CONTEXT: focus on the EU region today&quot;)</code></pre>
 </figure>
 
 The context is appended to the job's stored prompt under a `## Run Context` header for that single fire only — it is never persisted to the job definition, and it passes the same prompt-injection scan as stored prompts.
@@ -1118,7 +1142,7 @@ Cron runs each job in a fresh agent session with no chat platform attached. By d
 Tighter per-job control is available via the `enabled_toolsets` field on `cronjob.create` (or on an existing job via `cronjob.update`):
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, name=&quot;weekly-news-summary&quot;,
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, name=&quot;weekly-news-summary&quot;,
         schedule=&quot;every sunday 9am&quot;,
         enabled_toolsets=[&quot;web&quot;, &quot;file&quot;],      # just web + file, no terminal/browser/etc.
         prompt=&quot;Summarize this week&#39;s AI news: ...&quot;)</code></pre>
@@ -1175,7 +1199,7 @@ fi</code></pre>
 </figure>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, name=&quot;process-feed&quot;,
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, name=&quot;process-feed&quot;,
         schedule=&quot;every 30m&quot;,
         script=&quot;feed-changed.sh&quot;,
         prompt=&quot;A new ~/data/feed.json has landed. Summarize what changed.&quot;)</code></pre>
@@ -1195,7 +1219,7 @@ fi</code></pre>
 </figure>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, name=&quot;nightly-analysis&quot;,
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, name=&quot;nightly-analysis&quot;,
         schedule=&quot;0 9 * * *&quot;,
         script=&quot;flag-ready.sh&quot;,
         prompt=&quot;Run the nightly analysis over today&#39;s batch.&quot;)</code></pre>
@@ -1218,7 +1242,7 @@ else:
 </figure>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, name=&quot;summarize-new-msgs&quot;,
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, name=&quot;summarize-new-msgs&quot;,
         schedule=&quot;every 2h&quot;,
         script=&quot;new-rows.py&quot;,
         prompt=&quot;Summarize the new messages from the last 2 hours.&quot;)</code></pre>
@@ -1237,7 +1261,7 @@ Credit: this recipe set was prompted by @iankar8's exploration in <a href="https
 A cron job can consume the most recent successful output of one or more other jobs by listing their names (or IDs) in `context_from`:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob(action=&quot;create&quot;, name=&quot;daily-digest&quot;,
+<pre class="min-w-full w-max *:flex *:flex-col"><code>cronjob_manage(action=&quot;create&quot;, name=&quot;daily-digest&quot;,
         schedule=&quot;every day 7am&quot;,
         context_from=[&quot;ai-news-fetch&quot;, &quot;github-prs-fetch&quot;],
         prompt=&quot;Write the daily digest using the outputs above.&quot;)</code></pre>
@@ -1284,7 +1308,5 @@ A `curl` that sends an `Authorization` header built from a secret variable is bl
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/features/cron.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 

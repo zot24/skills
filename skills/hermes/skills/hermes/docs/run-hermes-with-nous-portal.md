@@ -36,7 +36,7 @@ This single command does five things:
 1.  Opens your browser to portal.nousresearch.com for OAuth login
 2.  Stores the refresh token at `~/.hermes/auth.json`
 3.  Sets `model.provider: nous` in `~/.hermes/config.yaml`
-4.  Picks a default agentic model (`anthropic/claude-sonnet-4.6` or similar)
+4.  Picks a default agentic model (`anthropic/claude-sonnet-5.5` or similar)
 5.  Turns on the Tool Gateway for web search, image generation, TTS, and browser automation
 
 When it finishes, you're back at your terminal ready to chat.
@@ -101,11 +101,11 @@ You should see Hermes call `web_search` (through the gateway) and respond with a
 `hermes setup --portal` lets you pick a model during setup, but the whole point of the subscription is access to the full catalog — switch any time with `/model` mid-session:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>/model anthropic/claude-sonnet-4.6     # best general-purpose agentic
-/model openai/gpt-5.4                  # strong reasoning + tool calling
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/model anthropic/claude-sonnet-5.5     # best general-purpose agentic
+/model openai/gpt-6.2-sol              # strong reasoning + tool calling
 /model google/gemini-3.8-flash         # huge context window
 /model deepseek/deepseek-v3.2          # cost-effective coder
-/model anthropic/claude-opus-4.6       # heavyweight for hard problems</code></pre>
+/model anthropic/claude-opus-5.5       # heavyweight for hard problems</code></pre>
 </figure>
 
 Or pop the picker to browse:
@@ -118,7 +118,7 @@ Pick a different default permanently:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code># in your terminal, outside any session
-hermes config set model.default anthropic/claude-sonnet-4.6</code></pre>
+hermes config set model.default anthropic/claude-sonnet-5.5</code></pre>
 </figure>
 
 ### <a href="#dont-pick-hermes-4-for-agent-work" data-card="">Don't pick Hermes-4 for agent work</a><span class="sr-only">Copy Anchor Link</span>
@@ -234,7 +234,7 @@ The quarantine clears automatically on successful re-login.
 The Portal catalog draws on OpenRouter's model list (300+) plus models served through proprietary or secondary providers. If a model is missing, try typing the OpenRouter-style slug directly:
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>/model anthropic/claude-opus-4.6
+<pre class="min-w-full w-max *:flex *:flex-col"><code>/model anthropic/claude-opus-5.5
 /model openai/o1-2025-12-17</code></pre>
 </figure>
 
@@ -282,7 +282,5 @@ That's the deal. If you're using more than two of those backends anyway, the sub
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/guides/run-hermes-with-nous-portal.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 

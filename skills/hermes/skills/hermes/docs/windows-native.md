@@ -211,6 +211,8 @@ What happens under the hood:
 
 Flags used when spawning: `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB`.
 
+On a terminal, `hermes gateway install` asks two questions, both defaulting to yes: start the gateway now, and start it automatically at login. Answer them ahead of time with `--start-now` / `--no-start-now` and `--start-on-login` / `--no-start-on-login`, or with `HERMES_GATEWAY_INSTALL_START_NOW` / `HERMES_GATEWAY_INSTALL_START_ON_LOGIN` set to `1` or `0`; without a terminal the defaults apply. `--start-on-login --no-start-now` registers login start without starting the gateway now. `--no-start-on-login` registers nothing: it only starts the gateway in the background (or, together with `--no-start-now`, does nothing and suggests `hermes gateway run`).
+
 ### <a href="#manage" data-card="">Manage</a><span class="sr-only">Copy Anchor Link</span>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
@@ -386,7 +388,5 @@ Consequence: any codepath that said "check if this PID is alive" via `os.kill(pi
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/windows-native.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 
