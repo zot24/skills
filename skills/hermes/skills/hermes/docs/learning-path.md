@@ -170,6 +170,7 @@ Not sure what's available? Here's a quick directory of major features:
 Based on where you are right now:
 
 - **Just finished installing?** → Head to the [Quickstart](/docs/getting-started/quickstart) to run your first conversation.
+- **Installed and chatting?** → Try [Your First Week](/docs/getting-started/first-week) to plan a day and draft a message. See [Memory in Plain English](/docs/getting-started/memory-explained) to check a saved preference.
 - **Completed the Quickstart?** → Read [CLI Usage](/docs/user-guide/cli) and [Configuration](/docs/user-guide/configuration) to customize your setup.
 - **Comfortable with the basics?** → Explore [Tools](/docs/user-guide/features/tools), [Skills](/docs/user-guide/features/skills), and [Memory](/docs/user-guide/features/memory) to unlock the full power of the agent.
 - **Setting up for a team?** → Read [Security](/docs/user-guide/security) and [Sessions](/docs/user-guide/sessions) to understand access control and conversation management.
@@ -181,7 +182,5 @@ You don't need to read everything. Pick the path that matches your goal, follow 
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/getting-started/learning-path.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 

@@ -94,21 +94,23 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 │   ├── callbacks.py          # Terminal callbacks (clarify, sudo, approval)
 │   └── gateway.py            # hermes gateway start/stop
 │
-├── tools/                    # Tool implementations (one file per tool)
+├── tools/                    # Tool implementations
 │   ├── registry.py           # Central tool registry
-│   ├── approval.py           # Dangerous command detection
 │   ├── terminal_tool.py      # Terminal orchestration
-│   ├── process_registry.py   # Background process management
-│   ├── file_tools.py         # read_file, write_file, patch, search_files
+│   ├── builtin/files/        # read_file, write_file, patch, search_files (tool.py + siblings)
 │   ├── web_tools.py          # web_search, web_extract
 │   ├── browser_use_cli.py    # browser_exec — Python over CDP (browser-harness)
 │   ├── code_execution_tool.py # execute_code sandbox
 │   ├── delegate_task_tool.py # The delegate_task tool (runtime: agent/subagents/)
-│   ├── mcp/                  # MCP client package (client.py + sibling modules)
-│   ├── credential_files.py   # File-based credential passthrough
-│   ├── env_passthrough.py    # Env var passthrough for sandboxes
-│   ├── ansi_strip.py         # ANSI escape stripping
-│   └── environments/         # Terminal backends (local, docker, ssh, modal, daytona, vercel_sandbox)
+│   └── mcp/                  # MCP client package (connection.py, manager.py,
+│                             #   runtime.py, transport.py, handlers.py, ...)
+│
+├── approval/                 # Dangerous command detection and approval gate (gate.py)
+│
+├── terminal_backends/        # Terminal backends: local, docker, ssh, modal,
+│                             #   managed_modal, daytona, vercel_sandbox; plus
+│                             #   process_registry.py (background processes),
+│                             #   credential_files.py, env_passthrough.py
 │
 ├── browser/                  # Browser sessions, Chromium launch and the CDP supervisor
 │   ├── session.py            # Per-task browser sessions (+ session_*.py siblings)
@@ -128,21 +130,23 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 │
 ├── plugins/platforms/        # Bundled platform plugins: telegram, discord, slack,
 │                             #   whatsapp, matrix, mattermost, email, sms,
-│                             #   feishu, irc, line, teams, google_chat,
+│                             #   irc, line, teams, google_chat, a2a,
 │                             #   buzz, ntfy, photon, raft, simplex, whatsapp_cloud,
-│                             #   signal, weixin, bluebubbles
-│                             #   (Home Assistant: `homeassistant` catalog plugin;
-│                             #    QQ Bot: official `qqbot` plugin, installed by default;
-│                             #    Yuanbao, DingTalk, WeCom: Hermes Labs plugins)
+│                             #   signal, bluebubbles
+│                             #   (Catalog plugins, installed separately:
+│                             #    official: feishu, weixin, homeassistant, and
+│                             #    qqbot (installed by default);
+│                             #    Hermes Labs: yuanbao, dingtalk, wecom)
 │
 ├── acp_adapter/              # ACP server (VS Code / Zed / JetBrains)
 ├── cron/                     # Scheduler (jobs.py, scheduler.py)
-├── plugins/memory/           # Memory provider plugins
-├── plugins/context_engine/   # Context engine plugins
+├── plugins/memory/           # Memory provider discovery (providers such as
+│                             #   honcho, mem0, openviking are catalog plugins)
+├── plugins/context_engine/   # Context engine plugin discovery
 ├── skills/                   # Bundled skills (always available)
 ├── optional-skills/          # Official optional skills (install explicitly)
 ├── apps/docs/                # Fumadocs documentation app
-└── tests/                    # Pytest suite (~25,000 tests across ~1,250 files)</code></pre>
+└── tests/                    # Pytest suite (~70,000 tests across ~9,400 files)</code></pre>
 </figure>
 
 ## <a href="#data-flow" data-card="">Data Flow</a><span class="sr-only">Copy Anchor Link</span>
@@ -150,11 +154,12 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 ### <a href="#cli-session" data-card="">CLI Session</a><span class="sr-only">Copy Anchor Link</span>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>User input → HermesCLI.process_input()
+<pre class="min-w-full w-max *:flex *:flex-col"><code>User input → HermesCLI.chat()
   → AIAgent.run_conversation()
-    → prompt_builder.build_system_prompt()
+    → system_prompt.build_system_prompt()
     → runtime_provider.resolve_runtime_provider()
-    → API call (chat_completions / codex_responses / anthropic_messages)
+    → API call (chat_completions / codex_responses / anthropic_messages /
+                bedrock_converse / codex_app_server)
     → tool_calls? → tools.calls.handle_function_call() → loop
     → final response → display → save to the session store</code></pre>
 </figure>
@@ -162,7 +167,7 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
 ### <a href="#gateway-message" data-card="">Gateway Message</a><span class="sr-only">Copy Anchor Link</span>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code>Platform event → Adapter.on_message() → MessageEvent
+<pre class="min-w-full w-max *:flex *:flex-col"><code>Platform event → adapter listener → MessageEvent → BasePlatformAdapter.handle_message()
   → GatewayRunner._handle_message()
     → authorize user
     → resolve session key
@@ -201,7 +206,7 @@ If you are new to the codebase:
 
 ### <a href="#agent-loop" data-card="">Agent Loop</a><span class="sr-only">Copy Anchor Link</span>
 
-The synchronous orchestration engine (`AIAgent`, exposed by the `run_agent.py` facade; the loop lives in `agent/conversation_loop.py` and `agent/turn_*.py`). Handles provider selection, prompt construction, tool execution, retries, fallback, callbacks, compression, and persistence. Supports three API modes for different provider backends.
+The synchronous orchestration engine (`AIAgent`, exposed by the `run_agent.py` facade; the loop lives in `agent/conversation_loop.py` and `agent/turn_*.py`). Handles provider selection, prompt construction, tool execution, retries, fallback, callbacks, compression, and persistence. Supports five API modes for different provider backends.
 
 → [Agent Loop Internals](/docs/developer-guide/agent-loop)
 
@@ -285,14 +290,12 @@ tools/*.py  (each calls registry.register() at import time)
        ↑
 tools/schemas.py  (imports tools/registry + triggers tool discovery)
        ↑
-run_agent.py, cli.py, batch_runner.py, environments/</code></pre>
+run_agent.py, cli.py, batch_runner.py</code></pre>
 </figure>
 
 This chain means tool registration happens at import time, before any agent instance is created. `discover_builtin_tools()` imports the tool modules named in `_TOOL_MODULES` in `tools/registry.py`; `just check` fails when a file that registers a tool is missing from that list.
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/developer-guide/architecture.md" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 

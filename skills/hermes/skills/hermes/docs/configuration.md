@@ -20,6 +20,8 @@ Easiest path to a working `config.yaml`
 Run `hermes setup --portal` — one OAuth gets you a model provider and all four Tool Gateway tools without hand-editing YAML. Portal subscribers also get 10% off token-billed providers. See [Nous Portal](/docs/integrations/nous-portal).
 
 
+See [advanced settings](/docs/reference/advanced-settings) for recovery, display, tool and diagnostic defaults.
+
 ## <a href="#directory-structure" data-card="">Directory Structure</a><span class="sr-only">Copy Anchor Link</span>
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
@@ -852,7 +854,7 @@ Pin skills so they are fully loaded at the start of every new session, on every 
 <pre class="min-w-full w-max *:flex *:flex-col"><code>skills:
   auto_load:
     - my-workflow
-    - github-pr-workflow</code></pre>
+    - github</code></pre>
 </figure>
 
 Resolved once per session when the system prompt is first built (so the prompt stays cache-stable; edits apply to the next session). Missing or disabled skills warn and are skipped; `--ignore-rules` / `HERMES_IGNORE_RULES=1` suppresses the list. Agent-scoped. See [CLI — persistent auto-load](/docs/user-guide/cli#persistent-auto-load-via-config).
@@ -3443,7 +3445,5 @@ Configuration for the deprecated [web dashboard](/docs/user-guide/features/web-d
 
 
 <a href="https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/content/en/user-guide/configuration.mdx" class="inline-flex items-center justify-center rounded-md p-2 font-medium transition-colors duration-100 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fd-ring border bg-fd-secondary text-fd-secondary-foreground hover:bg-fd-accent hover:text-fd-accent-foreground px-2 py-1.5 text-xs gap-1.5 not-prose" target="_blank" rel="noreferrer noopener">Edit on GitHub</a>
-
-Last updated on
 
 
