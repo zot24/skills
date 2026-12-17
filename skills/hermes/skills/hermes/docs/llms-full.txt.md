@@ -7566,7 +7566,7 @@ webapp:
   - **All interfaces (`0.0.0.0` or `::`):** reachable from other machines and requires a [Webapp sign-in provider](https://hermesagent.com/docs/user-guide/features/webapp-auth) (`hermes webapp register` or `hermes webapp password`). Without one, the gateway stays up for native clients only and `hermes webapp --status` explains why. Always use `0.0.0.0` inside Docker containers ([Docker → Running the Webapp](https://hermesagent.com/docs/user-guide/docker#running-the-webapp)).
   - **A single machine IP (LAN or Tailscale, e.g. `192.168.1.20` or `100.101.102.103`, IPv4 or IPv6):** serves the Webapp on that address behind the same sign-in gate, and also opens a companion loopback listener (`127.0.0.1` or `::1`) on the same port so local CLI, TUI, and Desktop clients keep working. If the IP is not assigned to an interface on this machine or the loopback port is taken, the Webapp stays off and `hermes webapp --status` reports why. If Nous sign-in was registered for a different address (`hermes webapp register` or **Web Access → Start**), `hermes webapp` warns that sign-in cannot finish there.
   - **Rejected addresses:** hostnames, non-standard loopback (`127.0.0.2`), broadcast/multicast/reserved ranges (`255.255.255.255`, `224.0.0.1`, `240.0.0.1`, `0.0.0.x`), IPv6 link-local (`fe80::1`, `fe80::1%eth0`), and IPv4-mapped IPv6 addresses keep the Webapp off. Only a unicast interface address qualifies (IPv4 link-local `169.254.x.x` is allowed).
-- `port` — default `9120`. A standalone agent with its own gateway needs its own port; **Settings → Web Access → Start** picks the first free port above `9120` when unset and saves it here without overwriting an explicit value. If the port is already in use, the gateway serves native clients only, rotates the browser session credential (so open tabs need `hermes webapp` once the port is free), and reports the conflict in `hermes webapp --status`.
+- `port` — default `9120`. A standalone agent with its own gateway needs its own port; **Settings → Machines → Web access → Start** picks the first free port above `9120` when unset and saves it here without overwriting an explicit value. If the port is already in use, the gateway serves native clients only, rotates the browser session credential (so open tabs need `hermes webapp` once the port is free), and reports the conflict in `hermes webapp --status`.
 - `public_url` — the external `http://` or `https://` address a reverse proxy or tunnel serves (forwarding to `host:port`). Setting it engages the Webapp sign-in gate even on a loopback `host`, adds that hostname to the allowed `Host`/`Origin` list, and sets the OAuth callback base URL (`<public_url>/auth/callback`). Credentials, query strings, and fragments are rejected. `dashboard.public_url` applies only to the deprecated `hermes dashboard` and is ignored here, while `dashboard.trusted_proxies` *does* apply so the Webapp trusts `X-Forwarded-*` headers from proxies outside loopback ([Docker → Behind a tunnel or reverse proxy](https://hermesagent.com/docs/user-guide/docker#webapp-behind-a-proxy)).
 
 Sign-in turns on whenever `host` is non-loopback or `public_url` is set. Behind the gate, `hermes webapp` opens the Webapp's address directly (one-use launch links are only for unauthenticated loopback binds). Local native clients (CLI, TUI, and Desktop app) connect over the gateway's local socket and do not go through browser sign-in.
@@ -93494,7 +93494,7 @@ Binding the Webapp beyond loopback (`0.0.0.0`, `::`, or a LAN/Tailscale IP) or s
 hermes auth add nous
 hermes webapp register --public-url https://hermes.example.com
 hermes webapp --host 127.0.0.1 --port 9120 --no-open   # keeps loopback when the tunnel/proxy runs on this machine
-hermes gateway restart                                 # reload public_url & OAuth registration if 9120 was already running
+hermes gateway restart --detach                        # reload public_url & OAuth registration if 9120 was already running
 hermes webapp --status
 
 # Local network only (plain HTTP — prefer HTTPS above; never port-forward 9120 to the web)
@@ -93541,7 +93541,7 @@ or subagent runs, stay read-only.
 
 ### Open it from your phone or another computer
 
-In the native app, **Settings → Web Access** turns the Webapp on for other devices, behind sign-in with
+In the native app, **Settings → Machines → Web access** (listed directly as **Settings → Web access** in the classic shell) turns the Webapp on for other devices, behind sign-in with
 your Nous account (Providers → Accounts). It appears only in the native app on its local connection,
 and only that app can change it: a browser signed in over the network cannot.
 
@@ -94130,7 +94130,7 @@ The connection has two halves: on the remote host you protect the gateway Webapp
 
 **Recommended sign-in & transport:**
 
-- **Sign-in — Nous Portal OAuth (recommended).** Authenticate through your Nous account via **Hermes Desktop** (**Settings → Providers** + **Settings → Web access → My own URL**) or the CLI (`hermes auth add nous` + `hermes webapp register --public-url`), and manage or revoke registered Webapp clients anytime at [Nous Portal (`/local-dashboards`)](https://portal.nousresearch.com/local-dashboards). A [self-hosted OIDC provider](https://hermesagent.com/docs/user-guide/features/webapp-auth#self-hosted-oidc) works the same way if your organization requires its own IdP.
+- **Sign-in — Nous Portal OAuth (recommended).** Authenticate through your Nous account via **Hermes Desktop** (**Settings → Providers** + **Settings → Machines → Web access → My own URL**) or the CLI (`hermes auth add nous` + `hermes webapp register --public-url`), and manage or revoke registered Webapp clients anytime at [Nous Portal (`/local-dashboards`)](https://portal.nousresearch.com/local-dashboards). A [self-hosted OIDC provider](https://hermesagent.com/docs/user-guide/features/webapp-auth#self-hosted-oidc) works the same way if your organization requires its own IdP.
 - **Transport — Tailscale Serve or Cloudflare Tunnel (recommended safe methods).** Keep `webapp.host` on loopback `127.0.0.1` (port `9120`) and terminate HTTPS through **Tailscale Serve** (private tailnet HTTPS) or **Cloudflare Tunnel** (your own domain, no open router ports). A TLS-terminating reverse proxy (Caddy, nginx, Traefik) works the same way.
 - **Username/password basic auth is discouraged.** It uses a single shared password with no MFA or external IdP; use it only as a last resort on an offline or isolated LAN where OAuth/OIDC is unavailable, and never on an internet-facing host.
 
@@ -94142,7 +94142,7 @@ A signed-in remote backend can read and write your `.env` (API keys, secrets) an
 
 Enable **Nous Portal OAuth** for your remote HTTPS URL (Tailscale Serve `ts.net` hostname or Cloudflare Tunnel hostname), either in the **Hermes Desktop** app or from the CLI:
 
-- **In Hermes Desktop:** Connect **Nous Portal** under **Settings → Providers** (`Accounts`), then open **Settings → Web access → My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
+- **In Hermes Desktop:** Connect **Nous Portal** under **Settings → Providers** (`Accounts`), then open **Settings → Machines → Web access → My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
 - **From the CLI (or headless hosts):**
 
 ```bash
@@ -94154,7 +94154,7 @@ hermes webapp register --public-url https://<your-hostname>
 
 # 3. Start (or reload) the gateway Webapp on loopback 127.0.0.1:9120 and confirm it is serving
 hermes webapp --host 127.0.0.1 --port 9120 --no-open
-hermes gateway restart   # required if the Webapp was already running on 127.0.0.1:9120 so it loads the new URL & OAuth client
+hermes gateway restart --detach   # required if the Webapp was already running on 127.0.0.1:9120 so it loads the new URL & OAuth client
 hermes webapp --status
 ```
 
@@ -104012,7 +104012,7 @@ If you don't want to configure tunnels, TLS reverse proxies, OAuth registration,
 hermes auth add nous            # sign in to Nous Portal (recommended auth)
 hermes webapp register --public-url https://hermes.example.com
 hermes webapp --host 127.0.0.1 --port 9120 --no-open   # keep loopback when the tunnel/proxy runs on this machine
-hermes gateway restart          # reload public_url & OAuth registration if 9120 was already running
+hermes gateway restart --detach # reload public_url & OAuth registration if 9120 was already running
 hermes webapp --status          # confirm: Serving at ...
 ```
 
@@ -104135,7 +104135,7 @@ Examples:
 hermes auth add nous
 hermes webapp register --public-url https://hermes.example.com
 hermes webapp --host 127.0.0.1 --port 9120 --no-open   # keeps loopback when proxy/tunnel runs on this host
-hermes gateway restart                                 # reload public_url & OAuth registration if 9120 was already running
+hermes gateway restart --detach                        # reload public_url & OAuth registration if 9120 was already running
 
 # Register for direct LAN access (plain HTTP)
 hermes webapp register --lan
@@ -104145,7 +104145,7 @@ hermes webapp --host 0.0.0.0
 hermes webapp register
 ```
 
-Native Hermes Desktop's **Settings → Web Access** writes the same `<gateway_home>/webapp/sign-in-registration.json` file, so registrations created from the CLI and from Desktop stay in sync.
+Native Hermes Desktop's **Settings → Machines → Web access** writes the same `<gateway_home>/webapp/sign-in-registration.json` file, so registrations created from the CLI and from Desktop stay in sync.
 
 ### Managing registrations in Nous Portal
 
@@ -104423,7 +104423,7 @@ dashboard:
 
 Tailscale Serve terminates tailnet-only HTTPS on `https://<machine>.<tailnet>.ts.net` while forwarding to loopback `127.0.0.1:9120`. **MagicDNS** is enabled by default on new tailnets; if **Serve** or **HTTPS Certificates** are not yet enabled on your tailnet, `tailscale serve` prints a one-click browser approval link.
 
-Check existing Serve routes first so you do not overwrite an existing port-443 mapping, start Tailscale Serve to get your `https://<machine>.<tailnet>.ts.net` URL, then register it with Nous Portal OAuth (either via **Settings → Web access → My own URL → Start** in Hermes Desktop, or via the CLI below):
+Check existing Serve routes first so you do not overwrite an existing port-443 mapping, start Tailscale Serve to get your `https://<machine>.<tailnet>.ts.net` URL, then register it with Nous Portal OAuth (either via **Settings → Machines → Web access → My own URL → Start** in Hermes Desktop, or via the CLI below):
 
 ```bash
 tailscale serve status                  # check existing port-443 routes first
@@ -104431,7 +104431,7 @@ tailscale serve --bg 9120               # prints https://<machine>.<tailnet>.ts.
 hermes auth add nous                    # if not already logged into Nous Portal
 hermes webapp register --public-url https://<machine>.<tailnet>.ts.net
 hermes webapp --host 127.0.0.1 --port 9120 --no-open
-hermes gateway restart                  # reload public_url & OAuth registration if 9120 was already running
+hermes gateway restart --detach         # reload public_url & OAuth registration if 9120 was already running
 hermes webapp --status                  # confirm: Serving at ...
 ```
 
@@ -104454,13 +104454,13 @@ Cloudflare Tunnel exposes your Webapp at `https://<your-hostname>` over an outbo
 1. In the [Cloudflare dashboard](https://dash.cloudflare.com/), go to **Networking → Tunnels** → **Create a tunnel**, give it a name (e.g. `hermes`), and select **Create Tunnel**.
 2. Under **Setup Environment**, pick your host's OS and architecture, then copy and run the commands under **Install and Run** on your Hermes host — this installs `cloudflared` and runs it as a background service (macOS, Linux, Windows, or Docker; see [Cloudflare Tunnel docs](https://developers.cloudflare.com/tunnel/get-started/) for full package options). Wait for the tunnel to connect and select **Continue**.
 3. On the tunnel's **Routes** tab, select **Add route** → **Published application**, choose your subdomain (`https://<your-hostname>`), set **Service URL** to `http://127.0.0.1:9120`, and select **Add route**.
-4. Register that URL with **Nous Portal OAuth** and start the Webapp on loopback `9120` — either via **Settings → Providers** + **Settings → Web access → My own URL → Start** in Hermes Desktop, or from the CLI:
+4. Register that URL with **Nous Portal OAuth** and start the Webapp on loopback `9120` — either via **Settings → Providers** + **Settings → Machines → Web access → My own URL → Start** in Hermes Desktop, or from the CLI:
 
 ```bash
 hermes auth add nous                    # if not already logged into Nous Portal
 hermes webapp register --public-url https://<your-hostname>
 hermes webapp --host 127.0.0.1 --port 9120 --no-open
-hermes gateway restart                  # reload public_url & OAuth registration if 9120 was already running
+hermes gateway restart --detach         # reload public_url & OAuth registration if 9120 was already running
 hermes webapp --status                  # confirm: Serving at ...
 ```
 
@@ -109143,7 +109143,7 @@ hermes plugins list
 # If missing or disabled:
 hermes plugins install hermes-mobile-app-connector
 hermes plugins enable hermes-mobile-app-connector
-hermes gateway restart
+hermes gateway restart --detach
 ```
 
 ## 2. Make sure the gateway runs in the background
@@ -109223,7 +109223,7 @@ Authenticate with **Nous Portal OAuth** (strongly recommended over basic usernam
 
 - **In the Hermes Desktop app:**
   1. Open **Settings → Providers** (`Accounts` tab) and sign in to **Nous Portal** (confirm it shows **Connected**).
-  2. Open **Settings → Web access**, select **My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
+  2. Open **Settings → Machines → Web access**, select **My own URL**, paste your `https://<your-hostname>` address, and click **Start**.
   3. Hermes registers the Nous OAuth client automatically and displays **Running** (*"Served through your URL."*).
 
 - **From the CLI (headless or terminal-only hosts):**
@@ -109232,7 +109232,7 @@ Authenticate with **Nous Portal OAuth** (strongly recommended over basic usernam
   hermes auth add nous
   hermes webapp register --public-url https://<your-hostname>
   hermes webapp --host 127.0.0.1 --port 9120 --no-open
-  hermes gateway restart   # reload public_url & OAuth registration if the Webapp was already running on 9120
+  hermes gateway restart --detach   # reload public_url & OAuth registration if the Webapp was already running on 9120
   hermes webapp --status
   ```
 
@@ -109272,11 +109272,72 @@ If your phone can't connect later, check these first:
 
 - **Tailscale is connected on your phone:** Open the Tailscale app, confirm the VPN toggle is on, and verify your host peer appears online.
 - **Your host computer is awake and logged in:** Keep **Run Hermes in the background at login** enabled in **Settings → System → Startup** (macOS LaunchAgents and Windows Task Scheduler tasks start at login; on Linux check `hermes gateway status` to confirm systemd linger is active).
-- **Web access still shows Running / Serving:** Confirm **Settings → Web access** shows **Running** in Hermes Desktop, or run `hermes webapp --status` on the host and verify it prints `Serving at http://127.0.0.1:9120`. If it prints `Unavailable` or `The gateway is not running`, address the printed reason and run `hermes gateway restart`.
+- **Web access still shows Running / Serving:** Confirm **Settings → Machines → Web access** shows **Running** in Hermes Desktop, or run `hermes webapp --status` on the host and verify it prints `Serving at http://127.0.0.1:9120`. If it prints `Unavailable` or `The gateway is not running`, address the printed reason and run `hermes gateway restart`.
 - **URL rejected or won't connect:** Make sure you entered `https://<your-hostname>` with **no `:9120` port** — Tailscale Serve and Cloudflare Tunnel both terminate HTTPS on standard port 443.
-- **Notification pairing fails or connector plugin is missing:** Run `hermes plugins list` on your host to confirm `hermes-mobile-app-connector` is installed and enabled. If it was skipped (`security.allow_lazy_installs: false`, previously disabled/removed, or an earlier download failure), run `hermes plugins install hermes-mobile-app-connector && hermes plugins enable hermes-mobile-app-connector && hermes gateway restart`, then retry **Set up notifications** in the mobile app.
+- **Notification pairing fails or connector plugin is missing:** Run `hermes plugins list` on your host to confirm `hermes-mobile-app-connector` is installed and enabled. If it was skipped (`security.allow_lazy_installs: false`, previously disabled/removed, or an earlier download failure), run `hermes plugins install hermes-mobile-app-connector && hermes plugins enable hermes-mobile-app-connector && hermes gateway restart --detach`, then retry **Set up notifications** in the mobile app.
 
 For other sign-in providers (such as self-hosted OIDC or deployment session tokens) and reverse-proxy details, see [Webapp Authentication](https://hermesagent.com/docs/user-guide/features/webapp-auth). Basic username/password auth is discouraged and should only be used as an offline/isolated LAN fallback.
+
+## FAQ
+
+### Where do I download the official Hermes Mobile app?
+
+Install the app published by **Nous Research**:
+
+- **iOS / iPadOS (Hermes Agent by Nous Research):** [App Store](https://apps.apple.com/us/app/hermes-agent-by-nous-research/id6807440627)
+- **Android (Hermes Agent by Nous Research):** [Google Play](https://play.google.com/store/apps/details?id=ai.nousresearch.hermes.mobile)
+- **Overview page:** [hermesagent.com/mobile](https://hermesagent.com/mobile)
+
+Only sign in or enter API keys in apps published by **Nous Research**. If you entered credentials in an unofficial app, revoke those keys at [portal.nousresearch.com](https://portal.nousresearch.com) and update any reused passwords.
+
+### Which phones, OS versions, and regions are supported?
+
+- **iPhone:** iOS 26.0 and newer
+- **Android:** Android 9 (API 28) and newer
+- **Regions:** Available everywhere the Apple App Store and Google Play support, except restricted jurisdictions and Mainland China on iOS.
+
+If your phone runs an older OS version, use the web app at [portal.nousresearch.com](https://portal.nousresearch.com).
+
+### Do I need a subscription to use Hermes Mobile with a self-hosted Hermes Agent?
+
+No. You do not need a Nous Cloud subscription to connect Hermes Mobile to your own self-hosted gateway. Choose **Connect to a Self-Hosted Server** on the welcome screen and follow Steps 1–6 above. In-app subscriptions and credit packs are only for [Hermes Cloud](https://portal.nousresearch.com/cloud) instances and Portal credits.
+
+### Are Device Access integrations (Calendar, Health, etc.) available?
+
+Device Access integrations (Calendar, Health, and similar on-device access) are not currently enabled. Updates will be announced in our release notes.
+
+### Do lock-screen push notifications show message content?
+
+No. Previews are end-to-end encrypted on your agent and decrypted only on your phone (see [Set up push notifications](#6-set-up-push-notifications)):
+
+- **Android:** Notification channels use private lock-screen visibility with a generic locked preview while your phone is locked.
+- **iOS:** When your phone is locked or the decryption key is unavailable, notifications fall back to a generic alert with no message content or actions.
+
+### How do I cancel or restore a mobile subscription?
+
+- **Cancel:** Deleting the app does not cancel a store subscription. Cancel directly in the [Apple App Store](https://support.apple.com/en-us/118428) or [Google Play](https://support.google.com/googleplay/answer/7018481). Access normally continues through the end of the current paid period. Note that Hermes Cloud agent hosting is separate from your subscription: cancelling does not stop or delete an existing Cloud agent, and ongoing hosting draws from account credits once the paid period ends.
+- **Restore on a new phone (iOS):** Sign in to your Nous account, open the in-app shop, and tap **Restore Purchases**.
+- **Restore on a new phone (Android):** Sign in with the same Google account and Nous account to sync automatically.
+- **Subscription tied to another store account:** Switch your phone's store sign-in back to the Apple ID or Google account used to purchase the plan.
+
+### Why are my existing plan or credits missing, or why is the mobile shop hidden?
+
+- **Missing plan or credits:** You may have signed into a second Nous account (for example via a different login provider or Apple's Hide My Email). Check the email shown in the bottom-left of [portal.nousresearch.com](https://portal.nousresearch.com), then log out in Hermes Mobile, tap **Switch account**, and sign in with that exact email.
+- **Mobile shop hidden:** The in-app shop is intentionally hidden when your account already has an active web subscription or an open web invoice, to prevent duplicate billing. Manage web plans and billing at [portal.nousresearch.com](https://portal.nousresearch.com).
+
+### What are the policies on refunds, account sharing, privacy, and age?
+
+- **Refunds:** Under our [Terms of Service](https://portal.nousresearch.com/terms), fees are non-refundable for unused or partial billing periods. For Apple App Store or Google Play purchases, submit refund requests directly through [Apple](https://reportaproblem.apple.com/) or [Google Play](https://support.google.com/googleplay/workflow/9813244). For suspected web billing errors, email `support@nousresearch.com`.
+- **Sharing:** Under our [Terms of Service](https://portal.nousresearch.com/terms), personal accounts are for one person. Teams should assign each member their own seat on a team account.
+- **Privacy & Privacy Mode:** See our [Privacy Policy](https://portal.nousresearch.com/privacy). Enable **Privacy Mode** in Portal Account Settings to opt out of inference payload storage and training. Email `privacy@nousresearch.com` for data exports or privacy requests.
+- **Minimum age:** Users must be at least 13 years old (or the higher local age of digital consent); ages 13 to 17 require parent or guardian permission, supervision, and payment details.
+- **Delete account:** In Hermes Mobile, open **Settings → Nous Portal** (Account page), tap the `...` menu, and select **Delete Account** (takes effect 7 days after confirmation). Cancel any Apple App Store or Google Play subscription in the store first so billing stops.
+
+### Need help?
+
+- **Community support:** Join the [Nous Research Discord](https://discord.gg/NousResearch) for setup questions and general troubleshooting (do not share account or billing details in public channels).
+- **Account or billing support:** Email `support@nousresearch.com` from the email on your Nous account (or include the email shown in the bottom-left of [portal.nousresearch.com](https://portal.nousresearch.com)).
+- **Privacy requests:** Email `privacy@nousresearch.com`.
 
 Source: https://hermesagent.com/docs/user-guide/mobile
 
