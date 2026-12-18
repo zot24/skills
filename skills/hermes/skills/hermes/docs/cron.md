@@ -376,6 +376,8 @@ By default, agents launched *by* the scheduler cannot use the `cronjob_manage` t
   allow_agent_scheduling: true   # default: false</code></pre>
 </figure>
 
+Cron applies managed settings even when the profile has no `config.yaml`. The exception is `cron.allow_agent_scheduling`: follow-up scheduling stays off until the file exists. An empty mapping (`{}`) is enough to use the managed value.
+
 When enabled, a scheduled agent can manage the cron table like any chat session: schedule follow-up one-shots from within scheduled work, tune its own cadence, or run a "cron librarian" job that reconciles the whole table (list, then update/remove/create as needed). Two properties keep this sane:
 
 - **One flat, user-owned table.** Jobs created from a cron run land in the same `jobs.json` as every other job with no special ownership — you can list, edit, or remove them exactly as if you had created them yourself.
@@ -579,8 +581,8 @@ A failed delivery stays visible after later runs:
 
 - **An incident, and a notice when there is somewhere else to send it.** Each failed send opens (or refreshes) one `delivery_failed` incident per job and target, listed by `hermes cron incidents`. One `ran, but delivering its result failed: <reason>` notice goes to the job's `failure_deliver` when set. Otherwise it goes to the home channel of the platform that refused, but only when that home is a different destination: the target that refused is never sent to again. With neither, nothing is sent and the failure stays in `hermes cron runs` and `hermes cron incidents`. The notice follows the same throttle as failure pings: a target that refuses every run sends one notice, then a reminder only after `cron.failure_repeat_alert_hours`. Acking the incident silences it. The next clean send resolves it. A notice that itself fails never triggers another notice. A refusal seen before any notice destination existed is notified on the next refusal after one is configured. A send cut off by a gateway exit may have arrived, so its notice says the result `may not have been delivered` instead.
 - **`last_delivery_error` survives silent runs.** A `[SILENT]` or `no_change` tick sends nothing, so it keeps the previous send's error. Only a later send clears it.
-- **`hermes cron runs` prints each run's delivery outcome**: `delivered`, `NOT delivered`, `delivery pending`, `not delivered: no target`, `nothing sent` (a silent run) or `notice withheld`.
-- **Continuity says when the user never saw the last output.** With `continuity=true`, if the previous run's message was refused, had no target, or was never confirmed, the injected "previous output" block says so. The next run then doesn't treat it as already reported.
+- **`hermes cron runs` prints each run's delivery outcome**: `delivered`, `NOT delivered`, `unknown (may have arrived)` (a send cut off mid-way, which is never retried), `delivery pending`, `not delivered: no target`, `nothing sent` (a silent run) or `notice withheld`. When the delivery queue file exists but cannot be read, a failed send shows as `failed or cut off (queue unreadable)` and a warning in the log names the file.
+- **Continuity says when the user never saw the last output.** With `continuity=true`, if the previous run's message was refused, had no target, or was never confirmed, the injected "previous output" block says so. The next run then doesn't treat it as already reported. When the send was cut off mid-way, the block says the message may already have arrived and that missing confirmation alone is no reason to resend it.
 
 ### <a href="#inbox-delivery-inbox" data-card="">Inbox delivery (<code>inbox</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
