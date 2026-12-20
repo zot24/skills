@@ -815,6 +815,12 @@ Once the gateway is running, use the `/platforms` slash command from any connect
 
 See also the broader status summary command [`/platforms`](/docs/reference/slash-commands#info).
 
+### <a href="#a-platform-still-installing-its-dependencies-at-startup" data-card="">A platform still installing its dependencies at startup</a><span class="sr-only">Copy Anchor Link</span>
+
+When an enabled platform's dependencies are missing at gateway start, its install runs in the background and the other platforms connect without waiting for it. Until the install finishes, `/platforms list` and `hermes status` show that platform as `retrying` (0 attempts). When the install succeeds, the platform connects by itself; when it fails, the platform is flagged as needing attention (the gateway log names the missing requirement), and the install is retried when that profile is rescanned or the gateway restarts. Installs run one at a time. A platform you `/platforms pause` while it installs stays paused after the install; `/platforms resume <name>` starts it.
+
+On a multiplexing gateway, a served profile's platform installs in the background the same way, and its runtime status is recorded under `<profile>:<platform>`. `/platforms list`, `pause` and `resume` act on the gateway's own profile only. To keep a served profile's platform from connecting once its install finishes, set `platforms.<name>.enabled: false` in that profile's `config.yaml`.
+
 ### <a href="#disabling-a-platform-whose-credentials-are-still-in-env" data-card="">Disabling a platform whose credentials are still in <code>.env</code></a><span class="sr-only">Copy Anchor Link</span>
 
 `platforms.<name>.enabled: false` in `~/.hermes/config.yaml` is authoritative. Credentials for that platform left in the environment (`TELEGRAM_BOT_TOKEN`, `WEIXIN_TOKEN`, `HASS_TOKEN`, `EMAIL_*`, `TWILIO_ACCOUNT_SID`, ...) are still wired into the platform's config so send-only tooling keeps working, but they no longer start the adapter:
