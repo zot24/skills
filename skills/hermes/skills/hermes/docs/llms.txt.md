@@ -35,7 +35,7 @@ Full text: https://hermesagent.com/docs/llms-full.txt. Append .md to an article 
 - [Hermes Docker Setup](https://hermesagent.com/docs/user-guide/docker): Running Hermes Agent in Docker and using Docker as a terminal backend
 - [Security](https://hermesagent.com/docs/user-guide/security): Security model, dangerous command approval, user authorization, container isolation, and production deployment best practices
 - [Checkpoints and /rollback](https://hermesagent.com/docs/user-guide/checkpoints-and-rollback): Filesystem safety nets for destructive operations using shadow git repos and automatic snapshots
-- [Backup & Transfer](https://hermesagent.com/docs/user-guide/backup-and-transfer): Back up your whole agent, or replace a Hermes Cloud agent with it, from Settings
+- [Backup & Transfer](https://hermesagent.com/docs/user-guide/backup-and-transfer): Back up your whole agent, or copy your agents into your Hermes Cloud machine, from Settings
 - [Agents](https://hermesagent.com/docs/user-guide/bot-mode): Turn your Hermes agents into a roster of named teammates — each with its own chat, role, model, memory, skills, and avatar. Agents run routines, share group chats, and message each other.
 - [Hermes Desktop](https://hermesagent.com/docs/user-guide/desktop): The native Hermes desktop app and browser Webapp — chat with streaming tool output, side-by-side previews, a file browser, voice, cron, agents, skills, and settings on macOS, Windows, and Linux.
 - [Egress proxy](https://hermesagent.com/docs/user-guide/egress): Optional outbound credential-injection firewall for remote terminal sandboxes. The sandbox only ever holds opaque proxy tokens; real API keys never leave the host.

@@ -245,6 +245,19 @@ hermes cron edit market-open --grace-minutes 180  # run up to 3h late</code></pr
 
 `0` means never catch up; `--grace-minutes ""` restores the computed window. It only applies to cron expressions — `once` and `interval` schedules have no missed wall clock to catch up on.
 
+## <a href="#jitter" data-card="">Jitter</a><span class="sr-only">Copy Anchor Link</span>
+
+Jobs that share a cron schedule all start in the same second, which can trip a provider's rate limit. `--jitter-seconds N` (0–3600) starts each scheduled run of that job a fixed 0–N seconds after its slot:
+
+<figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
+<pre class="min-w-full w-max *:flex *:flex-col"><code>hermes cron edit nightly-digest --jitter-seconds 300   # start somewhere in the first 5 minutes
+hermes cron edit nightly-digest --jitter-seconds 0     # back to starting on time</code></pre>
+</figure>
+
+The delay is never early and never moves the schedule: the 09:00 run is still the 09:00 run, the next one is still at its usual time, and each job keeps the same delay for a given slot across gateway restarts (it comes from the job, the slot and a random value stored once per profile). It is capped below the job's catch-up window, so a delayed run is never counted as missed. Until its delay passes the job simply is not due yet, so `hermes cron cancel` has nothing to stop and `hermes cron pause` still applies.
+
+The agent sets the same thing with the `jitter_seconds` field of the `cronjob` tool. Only cron-expression schedules are spread: one-shot reminders and `every` intervals run exactly, manual runs (`hermes cron run`, Run now) start immediately, and a job fired by an external scheduler provider is not delayed again.
+
 ## <a href="#editing-jobs" data-card="">Editing jobs</a><span class="sr-only">Copy Anchor Link</span>
 
 You do not need to delete and recreate jobs just to change them.
