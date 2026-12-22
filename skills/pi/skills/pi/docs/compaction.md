@@ -5,15 +5,15 @@
 # Compaction Reference
 
 
-This reference describes automatic compaction, branch summarization, persisted entries, and extension hooks. For the user workflow, see <a href="/latest/sessions#manage-conversation-context" class="link-module_root__svb26">Sessions and Context</a>.
+This reference describes automatic compaction, branch summarization, persisted entries, and extension hooks. For the user workflow, see <a href="/pi/latest/sessions#manage-conversation-context" class="link-module_root__svb26" data-variant="default">Sessions and Context</a>.
 
-**Source files** (<a href="https://github.com/earendil-works/pi" class="link-module_root__svb26">pi</a>):
+**Source files** (<a href="https://github.com/earendil-works/pi" class="link-module_root__svb26" data-variant="default">pi</a>):
 
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/compaction.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/compaction/compaction.ts</code></a> - Auto-compaction logic
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/compaction/branch-summarization.ts</code></a> - Branch summarization
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/utils.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/compaction/utils.ts</code></a> - Shared utilities (file tracking, serialization)
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/session-manager.ts</code></a> - Entry types (`CompactionEntry`, `BranchSummaryEntry`)
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/extensions/types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/extensions/types.ts</code></a> - Extension event types
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/compaction.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/compaction/compaction.ts</code></a> - Auto-compaction logic
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/compaction/branch-summarization.ts</code></a> - Branch summarization
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/utils.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/compaction/utils.ts</code></a> - Shared utilities (file tracking, serialization)
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/session-manager.ts</code></a> - Entry types (`CompactionEntry`, `BranchSummaryEntry`)
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/extensions/types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/extensions/types.ts</code></a> - Extension event types
 
 For TypeScript definitions in your project, inspect `node_modules/@earendil-works/pi-coding-agent/dist/`.
 
@@ -164,7 +164,7 @@ Preparation advances the kept boundary into a context-invisible suffix only when
 ### CompactionEntry Structure
 
 
-Defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">session-manager.ts</code></a>:
+Defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">session-manager.ts</code></a>:
 
 ``` code-snippet-module_root__tK5do
 interface CompactionEntry<T = unknown> {
@@ -189,7 +189,7 @@ interface CompactionDetails {
 
 Extensions can store any JSON-serializable data in `details`. The default compaction tracks file operations, but custom extension implementations can use their own structure. Generated and extension-provided summaries store their LLM `usage` when available so session totals include summarization work.
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/compaction.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">prepareCompaction()</code></a> and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/compaction.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">compact()</code></a> for the implementation. For direct programmatic summarization, `generateSummary()` returns the summary text and `generateSummaryWithUsage()` returns `{ text, usage }`.
+See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/compaction.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">prepareCompaction()</code></a> and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/compaction.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">compact()</code></a> for the implementation. For direct programmatic summarization, `generateSummary()` returns the summary text and `generateSummaryWithUsage()` returns `{ text, usage }`.
 
 
 ## Branch Summarization
@@ -239,7 +239,7 @@ File tracking therefore accumulates across default compactions and nested defaul
 ### BranchSummaryEntry Structure
 
 
-Defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">session-manager.ts</code></a>:
+Defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">session-manager.ts</code></a>:
 
 ``` code-snippet-module_root__tK5do
 interface BranchSummaryEntry<T = unknown> {
@@ -263,7 +263,7 @@ interface BranchSummaryDetails {
 
 Same as compaction, extensions can store custom data in `details`.
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">collectEntriesForBranchSummary()</code></a>, <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">prepareBranchEntries()</code></a>, and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">generateBranchSummary()</code></a> for the implementation.
+See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">collectEntriesForBranchSummary()</code></a>, <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">prepareBranchEntries()</code></a>, and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/branch-summarization.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">generateBranchSummary()</code></a> for the implementation.
 
 
 ## Summary Format
@@ -313,7 +313,7 @@ path/to/changed.ts
 ### Message Serialization
 
 
-Before summarization, messages are serialized to text via <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/utils.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">serializeConversation()</code></a>:
+Before summarization, messages are serialized to text via <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/compaction/utils.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">serializeConversation()</code></a>:
 
 ``` code-snippet-module_root__tK5do
 [User]: What they said
@@ -332,7 +332,7 @@ Tool results are truncated to 2000 characters during serialization. Content beyo
 ## Custom Summarization via Extensions
 
 
-Extensions can intercept and customize both compaction and branch summarization. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/extensions/types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">extensions/types.ts</code></a> for event type definitions.
+Extensions can intercept and customize both compaction and branch summarization. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/extensions/types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">extensions/types.ts</code></a> for event type definitions.
 
 
 ### session_before_compact
@@ -409,7 +409,7 @@ pi.on("session_before_compact", async (event, ctx) => {
 });
 ```
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/custom-compaction.ts" class="link-module_root__svb26">custom-compaction.ts</a> for a complete example using a different model.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/custom-compaction.ts" class="link-module_root__svb26" data-variant="default">custom-compaction.ts</a> for a complete example using a different model.
 
 
 ### session_compact_failed
@@ -514,6 +514,6 @@ Keys are exact, case-sensitive `provider/modelId` values, including any slashes 
 
 These resolved values are used for manual compaction, all automatic threshold checks, overflow recovery, and extension-visible `preparation.settings`. Model switches affect subsequent checks and compactions without changing ordinary settings. Compaction already in progress uses the model and settings captured for that operation. Branch summarization settings are unaffected.
 
-Overrides work in both global and project settings. The files merge recursively before lookup, so a global model-specific value beats a project-wide fallback; a project must override that model entry to change it. See <a href="/latest/settings#per-model-compaction-overrides" class="link-module_root__svb26">Settings</a> for details.
+Overrides work in both global and project settings. The files merge recursively before lookup, so a global model-specific value beats a project-wide fallback; a project must override that model entry to change it. See <a href="/pi/latest/settings#per-model-compaction-overrides" class="link-module_root__svb26" data-variant="default">Settings</a> for details.
 
 

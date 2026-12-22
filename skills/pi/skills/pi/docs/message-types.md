@@ -7,13 +7,13 @@
 
 Pi uses `AgentMessage` values in SDK state, lifecycle events, RPC responses, and persisted session message entries. This page defines those shared messages and their content blocks.
 
-Message timestamps are Unix timestamps in milliseconds. They are different from the ISO 8601 timestamps on <a href="/latest/session-format#entry-base" class="link-module_root__svb26">session entries</a>.
+Message timestamps are Unix timestamps in milliseconds. They are different from the ISO 8601 timestamps on <a href="/pi/latest/session-format#entry-base" class="link-module_root__svb26" data-variant="default">session entries</a>.
 
 Source definitions:
 
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/ai/src/types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/src/types.ts</code></a> defines provider-facing messages and content blocks.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/agent/src/types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/agent/src/types.ts</code></a> defines the extensible `AgentMessage` union.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/messages.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/messages.ts</code></a> adds coding-agent message roles.
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/ai/src/types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/src/types.ts</code></a> defines provider-facing messages and content blocks.
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/agent/src/types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/agent/src/types.ts</code></a> defines the extensible `AgentMessage` union.
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/messages.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/messages.ts</code></a> adds coding-agent message roles.
 
 
 ## Content blocks
@@ -228,7 +228,7 @@ The coding-agent package extends `AgentMessage` with four roles.
 ### BashExecutionMessage
 
 
-Created by direct shell commands, including the RPC <a href="/latest/rpc-commands#bash" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">bash</code></a> command. It is not an LLM tool result.
+Created by direct shell commands, including the RPC <a href="/pi/latest/rpc-commands#bash" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">bash</code></a> command. It is not an LLM tool result.
 
 ``` code-snippet-module_root__tK5do
 interface BashExecutionMessage {

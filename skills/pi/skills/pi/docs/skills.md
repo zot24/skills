@@ -9,7 +9,7 @@ Skills give Pi specialized instructions and supporting files for a particular ki
 
 Use a skill when a workflow needs more context than a prompt template but does not need a new executable integration point. Skills can bundle scripts, references, and assets alongside their instructions.
 
-Pi implements the <a href="https://agentskills.io/specification" class="link-module_root__svb26">Agent Skills specification</a>. Most invalid fields produce warnings rather than stopping startup.
+Pi implements the <a href="https://agentskills.io/specification" class="link-module_root__svb26" data-variant="default">Agent Skills specification</a>. Most invalid fields produce warnings rather than stopping startup.
 
 
 ## Create a skill
@@ -59,7 +59,7 @@ Arguments after `/skill:name` are appended to the loaded instructions as a user 
 /skill:pdf-tools extract report.pdf
 ```
 
-Set `disable-model-invocation: true` in frontmatter when a skill should be available only through its explicit command. The `enableSkillCommands` <a href="/latest/settings" class="link-module_root__svb26">setting</a> controls whether skill commands appear in interactive command discovery; manually entered `/skill:name` commands still work.
+Set `disable-model-invocation: true` in frontmatter when a skill should be available only through its explicit command. The `enableSkillCommands` <a href="/pi/latest/settings" class="link-module_root__svb26" data-variant="default">setting</a> controls whether skill commands appear in interactive command discovery; manually entered `/skill:name` commands still work.
 
 
 ## Add it to Pi
@@ -69,7 +69,7 @@ Place the skill in your user or project skills directory. Directories containing
 
 Pi also supports the Agent Skills locations `~/.agents/skills/` and `.agents/skills/`. Project `.agents/skills/` directories are discovered from the working directory through its ancestors, stopping at the repository root when one exists.
 
-Pi accepts some standalone Markdown skills, but a directory containing `SKILL.md` is the portable form and should be preferred. See <a href="/latest/settings#resources" class="link-module_root__svb26">Settings</a> and <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a> for additional locations.
+Pi accepts some standalone Markdown skills, but a directory containing `SKILL.md` is the portable form and should be preferred. See <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">Settings</a> and <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a> for additional locations.
 
 Project skills can instruct the model to run scripts or modify files. Review unfamiliar skills and their supporting files before granting project trust.
 
@@ -103,8 +103,8 @@ Malformed `SKILL.md` files and declared skills without descriptions are not load
 
 Run Pi from a location where the skill is discoverable, then inspect the startup diagnostics and `/skill:name` command. Run `/reload` after editing a skill during an active session.
 
-Use a <a href="/latest/packages" class="link-module_root__svb26">Pi package</a> to distribute one or more skills through npm or git. Keep environment setup inside the skill and declare any required runtime dependencies in the package.
+Use a <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi package</a> to distribute one or more skills through npm or git. Keep environment setup inside the skill and declare any required runtime dependencies in the package.
 
-For examples, see the <a href="https://github.com/anthropics/skills" class="link-module_root__svb26">Anthropic skills collection</a> and <a href="https://github.com/badlogic/pi-skills" class="link-module_root__svb26">Pi skills collection</a>.
+For examples, see the <a href="https://github.com/anthropics/skills" class="link-module_root__svb26" data-variant="default">Anthropic skills collection</a> and <a href="https://github.com/badlogic/pi-skills" class="link-module_root__svb26" data-variant="default">Pi skills collection</a>.
 
 

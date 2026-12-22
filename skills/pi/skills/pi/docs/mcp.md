@@ -5,7 +5,7 @@
 # MCP Servers
 
 
-Pi connects to <a href="https://modelcontextprotocol.io" class="link-module_root__svb26">Model Context Protocol</a> servers over stdio or streamable HTTP and makes their tools and resources available to the model.
+Pi connects to <a href="https://modelcontextprotocol.io" class="link-module_root__svb26" data-variant="default">Model Context Protocol</a> servers over stdio or streamable HTTP and makes their tools and resources available to the model.
 
 
 ## Quick setup
@@ -38,7 +38,7 @@ Use `/mcp` inside an interactive session to inspect connections, sign in, reconn
 ## Configure servers
 
 
-Pi reads user-level servers from `~/.pi/agent/mcp.json` and project servers from `.pi/mcp.json`. Project configuration is read only after <a href="/latest/security#understand-project-trust" class="link-module_root__svb26">project trust</a> is granted. A project entry replaces a user-level entry with the same name.
+Pi reads user-level servers from `~/.pi/agent/mcp.json` and project servers from `.pi/mcp.json`. Project configuration is read only after <a href="/pi/latest/security#understand-project-trust" class="link-module_root__svb26" data-variant="default">project trust</a> is granted. A project entry replaces a user-level entry with the same name.
 
 A project entry without `command`, `url`, or `type` overrides only `enabled`, `exposure`, and `toolExposure` of the user-level server with the same name and keeps the rest, including `env`, `headers`, and `auth`. For example, this turns off a user-level server in one project:
 
@@ -72,15 +72,15 @@ Add `"$schema": "https://pi.dev/schemas/mcp.schema.json"` to `mcp.json` for edit
 
 Stdio servers use `command`, `args`, `env`, and `cwd`. Relative `cwd` values resolve against the session directory. A leading `~/` in `command`, an argument, or `cwd` names the home directory.
 
-HTTP servers use `url`, `headers`, `oauth` (see <a href="#authenticate-with-oauth" class="link-module_root__svb26">Authenticate with OAuth</a>), and `auth` (see <a href="#send-a-provider-token-instead-of-oauth" class="link-module_root__svb26">Send a provider token instead of OAuth</a>). The legacy SSE transport is not supported.
+HTTP servers use `url`, `headers`, `oauth` (see <a href="#authenticate-with-oauth" class="link-module_root__svb26" data-variant="default">Authenticate with OAuth</a>), and `auth` (see <a href="#send-a-provider-token-instead-of-oauth" class="link-module_root__svb26" data-variant="default">Send a provider token instead of OAuth</a>). The legacy SSE transport is not supported.
 
 Both server types support:
 
 - `timeout`: per-request timeout in seconds (default 60). Progress notifications reset it.
-- `protocol`: `"2026-07-28"` to speak only the stateless MCP revision (see <a href="#protocol-versions" class="link-module_root__svb26">Protocol versions</a>). Default: `"auto"`.
+- `protocol`: `"2026-07-28"` to speak only the stateless MCP revision (see <a href="#protocol-versions" class="link-module_root__svb26" data-variant="default">Protocol versions</a>). Default: `"auto"`.
 - `enabled: false`: keep the entry without connecting to it.
-- `exposure` and `toolExposure`: control how tools reach the model (see <a href="#control-tool-exposure" class="link-module_root__svb26">Control tool exposure</a>).
-- `description`: what the server offers, in a sentence. It lists the server in the system prompt (see <a href="#control-tool-exposure" class="link-module_root__svb26">Control tool exposure</a>), tool search ranks the server's tools by it, and codemode's `describeNamespace()` returns it. Without it, the first line of the server instructions is used once the server connects.
+- `exposure` and `toolExposure`: control how tools reach the model (see <a href="#control-tool-exposure" class="link-module_root__svb26" data-variant="default">Control tool exposure</a>).
+- `description`: what the server offers, in a sentence. It lists the server in the system prompt (see <a href="#control-tool-exposure" class="link-module_root__svb26" data-variant="default">Control tool exposure</a>), tool search ranks the server's tools by it, and codemode's `describeNamespace()` returns it. Without it, the first line of the server instructions is used once the server connects.
 
 Keep personal servers and servers with credentials in the user-level file. Use the project file only for servers the project requires, and only in trusted projects.
 
@@ -95,7 +95,7 @@ Keep personal servers and servers with credentials in the user-level file. Use t
 - `env` and `headers` values can use environment variables such as `${GITHUB_TOKEN}`. They can also run a command with `!command`, but the command must make up the whole value, for example `"Authorization": "!echo Bearer $(gh auth token)"`.
 - Invalid entries are reported and skipped without preventing other servers from connecting.
 
-`pi mcp add` and `pi mcp remove` cover common changes from a shell. See <a href="/latest/cli#mcp-commands" class="link-module_root__svb26">MCP commands</a> for their options.
+`pi mcp add` and `pi mcp remove` cover common changes from a shell. See <a href="/pi/latest/cli#mcp-commands" class="link-module_root__svb26" data-variant="default">MCP commands</a> for their options.
 
 
 ### Inspect or change a server
@@ -227,7 +227,7 @@ Pi uses that document instead of discovery and trusts it as configured, so only 
 ### Send a provider token instead of OAuth
 
 
-For a server that accepts the credential of a Pi <a href="/latest/providers" class="link-module_root__svb26">provider</a> — one you sign into with `/login` or configure a key for — set `auth` instead of configuring OAuth:
+For a server that accepts the credential of a Pi <a href="/pi/latest/providers" class="link-module_root__svb26" data-variant="default">provider</a> — one you sign into with `/login` or configure a key for — set `auth` instead of configuring OAuth:
 
 ``` code-snippet-module_root__tK5do
 {
@@ -248,15 +248,15 @@ Each server tool is registered as `mcp__<server>__<tool>`. The server's `exposur
 
 | Exposure | Behavior | Typical use |
 |----|----|----|
-| `codemode` (default) | Callable from <a href="/latest/cli#tools" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">codemode</code></a> scripts, but not declared to the model. Scripts find tools with `api()`. | General MCP servers, especially when scripts should combine or filter calls. |
-| `deferred` | Not declared until <a href="/latest/cli#tools" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">tool_search</code></a> loads a match for the next model call. | Large servers whose tools should be called directly after discovery. |
+| `codemode` (default) | Callable from <a href="/pi/latest/cli#tools" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">codemode</code></a> scripts, but not declared to the model. Scripts find tools with `api()`. | General MCP servers, especially when scripts should combine or filter calls. |
+| `deferred` | Not declared until <a href="/pi/latest/cli#tools" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">tool_search</code></a> loads a match for the next model call. | Large servers whose tools should be called directly after discovery. |
 | `direct` | Declared to the model like a built-in tool and also callable from codemode. | Small, frequently used tool sets. |
 | `hidden` | Registered but unreachable. | Servers or tools that should remain unavailable. |
 
 
 `codemode-deferred` is accepted as an alias for `codemode`.
 
-Servers with `codemode` or `deferred` tools are listed in the `mcp_servers` section of the system prompt, with how their tools are reached and one line from the configured `description` or, once connected, from the server instructions. Pi updates the section when a prompt starts, after waiting for servers with `direct` tools. When it changed, for example because a server connected and its summary became available, Pi appends the new section to the conversation instead of changing tool declarations, so earlier messages stay cached. While `codemode` is active, a server that is connecting or connected is listed in the `codemode` section instead, as a namespace with the same summary (see <a href="/latest/codemode#find-tools" class="link-module_root__svb26">Find tools</a>); the `mcp_servers` section keeps servers that failed or need a sign-in. `api()`, `describeNamespace()`, and the `namespace` option of `searchTools()` accept `mcp__dev-radius`, `mcp__dev_radius`, `dev-radius`, or `dev_radius`.
+Servers with `codemode` or `deferred` tools are listed in the `mcp_servers` section of the system prompt, with how their tools are reached and one line from the configured `description` or, once connected, from the server instructions. Pi updates the section when a prompt starts, after waiting for servers with `direct` tools. When it changed, for example because a server connected and its summary became available, Pi appends the new section to the conversation instead of changing tool declarations, so earlier messages stay cached. While `codemode` is active, a server that is connecting or connected is listed in the `codemode` section instead, as a namespace with the same summary (see <a href="/pi/latest/codemode#find-tools" class="link-module_root__svb26" data-variant="default">Find tools</a>); the `mcp_servers` section keeps servers that failed or need a sign-in. `api()`, `describeNamespace()`, and the `namespace` option of `searchTools()` accept `mcp__dev-radius`, `mcp__dev_radius`, `dev-radius`, or `dev_radius`.
 
 Pi activates `codemode` when a server with `codemode` exposure connects. It activates `tool_search` for a server with `deferred` exposure. To make the model see a tool without searching, give it `direct` exposure with `toolExposure`. A `direct` tool with a parameter name some providers reject (anything outside letters, digits, `_`, `.`, and `-`, such as `$vectorSearch`) is reached from codemode instead, since declaring it would fail every request; Pi says so with the other problems that need attention.
 
@@ -282,9 +282,9 @@ Pi activates `codemode` when a server with `codemode` exposure connects. It acti
 
 Tools with `codemode` or `deferred` exposure can be reached through either indirect mechanism: codemode scripts can call them, and `tool_search` can load them. Codemode calls do not depend on the active tool set, so they remain available after `/tree`, resume, and fork. Tools loaded by `tool_search` are recorded in the transcript and remain declared on that branch.
 
-`--tools` does not remove MCP tools unless one of its entries starts with `mcp__`; `pi --tools read,codemode,'mcp__radius__*'` keeps only the tools of `radius`. `--exclude-tools` accepts the same patterns, and `--no-mcp` disables MCP for one run (see <a href="/latest/cli#mcp-tools" class="link-module_root__svb26">Tools</a>).
+`--tools` does not remove MCP tools unless one of its entries starts with `mcp__`; `pi --tools read,codemode,'mcp__radius__*'` keeps only the tools of `radius`. `--exclude-tools` accepts the same patterns, and `--no-mcp` disables MCP for one run (see <a href="/pi/latest/cli#mcp-tools" class="link-module_root__svb26" data-variant="default">Tools</a>).
 
-To keep `codemode` active without MCP servers, add `"defaultTools": ["+codemode"]` to <a href="/latest/settings#tools" class="link-module_root__svb26">settings</a>. To prevent automatic codemode activation, set `"autoEnableCodemode": false` beside `mcpServers`. A project value overrides the user-level value. Pi warns once when neither `codemode` nor `tool_search` is active and non-direct tools cannot be called.
+To keep `codemode` active without MCP servers, add `"defaultTools": ["+codemode"]` to <a href="/pi/latest/settings#tools" class="link-module_root__svb26" data-variant="default">settings</a>. To prevent automatic codemode activation, set `"autoEnableCodemode": false` beside `mcpServers`. A project value overrides the user-level value. Pi warns once when neither `codemode` nor `tool_search` is active and non-direct tools cannot be called.
 
 Text results over 20 KB reach the model with their middle removed around a `…N chars truncated…` marker. The full text is saved to a temporary file named in the result. Codemode scripts receive the complete result and can reduce it before returning output to the model.
 
@@ -294,7 +294,7 @@ Codemode scripts receive the complete MCP `CallToolResult`, including `content`,
 ## Use resources
 
 
-When a connected server offers <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/resources" class="link-module_root__svb26">resources</a>, Pi adds the resource tools used by Codex and OpenCode:
+When a connected server offers <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/resources" class="link-module_root__svb26" data-variant="default">resources</a>, Pi adds the resource tools used by Codex and OpenCode:
 
 - `list_mcp_resources` lists resources as JSON: `{ server?, resources: [{ server, uri, name, ... }], nextCursor? }`. With `server`, it lists one page; `cursor` continues with the next page. Without `server`, it lists every resource from every server.
 - `list_mcp_resource_templates` lists URI templates for resources the servers do not list directly.
@@ -312,7 +312,7 @@ Reading and listing resources is retried once after a transient HTTP error (408,
 
 Every MCP call passes through Pi's tool pipeline. Extension `tool_call` and `tool_result` handlers, including permission gates, therefore apply to MCP tools. Calls made from codemode scripts carry the codemode call ID as `parentToolCallId`.
 
-`pi.getAllTools()` reports the annotations declared by each server: `readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`. Permission extensions can use these hints to decide which calls require confirmation (see <a href="/latest/extensions#tool-exposure" class="link-module_root__svb26">Tool exposure</a>). Resource tools are marked read-only.
+`pi.getAllTools()` reports the annotations declared by each server: `readOnlyHint`, `destructiveHint`, `idempotentHint`, and `openWorldHint`. Permission extensions can use these hints to decide which calls require confirmation (see <a href="/pi/latest/extensions#tool-exposure" class="link-module_root__svb26" data-variant="default">Tool exposure</a>). Resource tools are marked read-only.
 
 
 ## Extensions and SDK
@@ -321,7 +321,7 @@ Every MCP call passes through Pi's tool pipeline. Extension `tool_call` and `too
 ### Add servers from extensions
 
 
-Extensions can add servers for the current session with `pi.registerMcpServer(name, config)`, using the same shape as an `mcpServers` entry (see <a href="/latest/extensions#mcp-servers" class="link-module_root__svb26">MCP servers in extensions</a>). Registered servers connect like configured servers and appear in `/mcp` with the extension as their source.
+Extensions can add servers for the current session with `pi.registerMcpServer(name, config)`, using the same shape as an `mcpServers` entry (see <a href="/pi/latest/extensions#mcp-servers" class="link-module_root__svb26" data-variant="default">MCP servers in extensions</a>). Registered servers connect like configured servers and appear in `/mcp` with the extension as their source.
 
 Changes to enabled state or exposure apply only to the current session. A file-configured server with the same name takes precedence, and `/mcp` lists the overridden registration. `pi mcp` shell commands do not load extensions and only see file-configured servers.
 
@@ -329,14 +329,14 @@ Changes to enabled state or exposure apply only to the current session. A file-c
 ### Replace the built-in MCP support
 
 
-An installed extension that registers `/mcp`, such as `pi-mcp-adapter`, replaces the built-in MCP support for sessions. Pi then does not read `mcp.json` or connect its servers in a session, and `/mcp` belongs to the extension. Remove the extension to restore the built-in behavior. To disable built-in MCP support without a replacement, disable `mcp` under Built-in in `pi config`, or set `"extensions": ["-builtin:mcp"]` in <a href="/latest/settings#resources" class="link-module_root__svb26">settings</a>. `--no-mcp` disables it for one run.
+An installed extension that registers `/mcp`, such as `pi-mcp-adapter`, replaces the built-in MCP support for sessions. Pi then does not read `mcp.json` or connect its servers in a session, and `/mcp` belongs to the extension. Remove the extension to restore the built-in behavior. To disable built-in MCP support without a replacement, disable `mcp` under Built-in in `pi config`, or set `"extensions": ["-builtin:mcp"]` in <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">settings</a>. `--no-mcp` disables it for one run.
 
-An extension that registers `codemode` or `tool_search` similarly replaces the built-in tool with that name. Pi activates the replacement for MCP servers and waits for the servers its calls need only when it declares <a href="/latest/extensions#tool-exposure" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">reachesTools</code></a>. Shell-level `pi mcp` commands always use the built-in implementation.
+An extension that registers `codemode` or `tool_search` similarly replaces the built-in tool with that name. Pi activates the replacement for MCP servers and waits for the servers its calls need only when it declares <a href="/pi/latest/extensions#tool-exposure" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">reachesTools</code></a>. Shell-level `pi mcp` commands always use the built-in implementation.
 
 
 ### Use MCP from the SDK
 
 
-SDK sessions do not load built-in extensions. Add the MCP extension, the codemode extension for `codemode` servers, and the tool-search extension for `deferred` servers to the resource loader. See <a href="/latest/sdk#codemode-mcp" class="link-module_root__svb26">Codemode and MCP</a>.
+SDK sessions do not load built-in extensions. Add the MCP extension, the codemode extension for `codemode` servers, and the tool-search extension for `deferred` servers to the resource loader. See <a href="/pi/latest/sdk#codemode-mcp" class="link-module_root__svb26" data-variant="default">Codemode and MCP</a>.
 
 

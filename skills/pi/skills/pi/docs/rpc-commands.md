@@ -5,7 +5,7 @@
 # RPC Commands
 
 
-This reference lists commands accepted on stdin in <a href="/latest/rpc" class="link-module_root__svb26">RPC mode</a>. Each command and response is one JSON object. Shared message values use the <a href="/latest/message-types" class="link-module_root__svb26">message types</a>.
+This reference lists commands accepted on stdin in <a href="/pi/latest/rpc" class="link-module_root__svb26" data-variant="default">RPC mode</a>. Each command and response is one JSON object. Shared message values use the <a href="/pi/latest/message-types" class="link-module_root__svb26" data-variant="default">message types</a>.
 
 
 ## Prompting
@@ -79,7 +79,7 @@ Response:
 
 `data.disposition` is `"handled"` if an input handler consumed this steer, or `"queued"` if Pi queued it (including after a handler transformed it). It does not guarantee this message remains queued.
 
-See <a href="#set_steering_mode" class="link-module_root__svb26">set_steering_mode</a> for controlling how steering messages are processed.
+See <a href="#set_steering_mode" class="link-module_root__svb26" data-variant="default">set_steering_mode</a> for controlling how steering messages are processed.
 
 
 ### follow_up
@@ -107,7 +107,7 @@ Response:
 
 `data.disposition` has the same `"handled"` or `"queued"` meaning as for `steer`, applied to this follow-up.
 
-See <a href="#set_follow_up_mode" class="link-module_root__svb26">set_follow_up_mode</a> for controlling how follow-up messages are processed.
+See <a href="#set_follow_up_mode" class="link-module_root__svb26" data-variant="default">set_follow_up_mode</a> for controlling how follow-up messages are processed.
 
 
 ### abort
@@ -216,7 +216,7 @@ Response:
 }
 ```
 
-The `model` field is a full <a href="#model-object" class="link-module_root__svb26">Model</a> object, or omitted when no model is selected. The `sessionName` field is the display name set via `set_session_name`, or omitted if not set.
+The `model` field is a full <a href="#model-object" class="link-module_root__svb26" data-variant="default">Model</a> object, or omitted when no model is selected. The `sessionName` field is the display name set via `set_session_name`, or omitted if not set.
 
 
 ### get_messages
@@ -239,7 +239,7 @@ Response:
 }
 ```
 
-Messages are `AgentMessage` objects (see <a href="/latest/message-types" class="link-module_root__svb26">Message Types</a>).
+Messages are `AgentMessage` objects (see <a href="/pi/latest/message-types" class="link-module_root__svb26" data-variant="default">Message Types</a>).
 
 
 ## Model
@@ -254,7 +254,7 @@ Switch to a specific model.
 {"type": "set_model", "provider": "anthropic", "modelId": "claude-sonnet-4-20250514"}
 ```
 
-Response contains the full <a href="#model-object" class="link-module_root__svb26">Model</a> object:
+Response contains the full <a href="#model-object" class="link-module_root__svb26" data-variant="default">Model</a> object:
 
 ``` code-snippet-module_root__tK5do
 {
@@ -290,7 +290,7 @@ Response:
 }
 ```
 
-The `model` field is a full <a href="#model-object" class="link-module_root__svb26">Model</a> object.
+The `model` field is a full <a href="#model-object" class="link-module_root__svb26" data-variant="default">Model</a> object.
 
 
 ### get_available_models
@@ -302,7 +302,7 @@ List all configured models.
 {"type": "get_available_models"}
 ```
 
-Response contains an array of full <a href="#model-object" class="link-module_root__svb26">Model</a> objects:
+Response contains an array of full <a href="#model-object" class="link-module_root__svb26" data-variant="default">Model</a> objects:
 
 ``` code-snippet-module_root__tK5do
 {
@@ -989,6 +989,6 @@ Model commands return the complete configured model definition. Costs are in US 
 }
 ```
 
-For model configuration, see <a href="/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26">Configure a compatible endpoint</a>. For TypeScript, use the exported `Model` type from `@earendil-works/pi-ai`.
+For model configuration, see <a href="/pi/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26" data-variant="default">Configure a compatible endpoint</a>. For TypeScript, use the exported `Model` type from `@earendil-works/pi-ai`.
 
 

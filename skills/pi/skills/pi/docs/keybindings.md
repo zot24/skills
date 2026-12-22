@@ -5,7 +5,7 @@
 # Keybindings Reference
 
 
-Pi exposes named actions, such as `app.session.new`, that can be assigned keybindings. You can change default assignments or bind unassigned actions in Pi's <a href="/latest/configuration#agent-directory" class="link-module_root__svb26">user configuration</a>.
+Pi exposes named actions, such as `app.session.new`, that can be assigned keybindings. You can change default assignments or bind unassigned actions in Pi's <a href="/pi/latest/configuration#agent-directory" class="link-module_root__svb26" data-variant="default">user configuration</a>.
 
 Run `/hotkeys` to see the active shortcuts for the main editor and application.
 
@@ -13,7 +13,7 @@ Run `/hotkeys` to see the active shortcuts for the main editor and application.
 ## Assign keybindings
 
 
-Create `<agent-dir>/keybindings.json`. The agent directory defaults to `~/.pi/agent` and is described in <a href="/latest/configuration#agent-directory" class="link-module_root__svb26">Agent directory</a>.
+Create `<agent-dir>/keybindings.json`. The agent directory defaults to `~/.pi/agent` and is described in <a href="/pi/latest/configuration#agent-directory" class="link-module_root__svb26" data-variant="default">Agent directory</a>.
 
 Map each action identifier to one key or a list of keys:
 

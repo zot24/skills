@@ -11,7 +11,7 @@ Pi uses environment variables in three ways:
 - Pi sets process markers so child processes can identify Pi as the launching agent.
 - Commands run by the LLM-callable shell tools receive `PI_*` variables describing the current session.
 
-Provider API-key variables are documented separately in <a href="/latest/providers#use-an-api-key-from-the-environment" class="link-module_root__svb26">Providers</a>.
+Provider API-key variables are documented separately in <a href="/pi/latest/providers#use-an-api-key-from-the-environment" class="link-module_root__svb26" data-variant="default">Providers</a>.
 
 
 ## Process Marker
@@ -99,17 +99,17 @@ These variables are read by Pi itself:
 | `PI_PACKAGE_DIR` | Override the package directory, useful for Nix/Guix store paths |
 | `PI_OFFLINE` | Disable automatic startup network requests to `pi.dev`, including both latest-version checks and model catalog refreshes |
 | `PI_SKIP_VERSION_CHECK` | Disable the `pi.dev` latest-version check on interactive start (does not stop model catalog refreshes) |
-| `PI_SELF_UPDATE_COMMAND` | Command `pi update` runs to update Pi itself, split on whitespace, with `{packageName}`, `{version}`, and `{installSpec}` placeholders. Takes precedence over the `selfUpdateCommand` setting. See <a href="/latest/cli#custom-update-command" class="link-module_root__svb26">Custom update command</a> |
-| `PI_CODEMODE_MAX_WORKERS` | Maximum codemode workers alive at once across all sessions in the process; default `2`. Each worker's script may use up to 256 MB. Raise it when one process runs several sessions, such as in-process subagents. Further scripts wait for a free worker. See <a href="/latest/codemode" class="link-module_root__svb26">Codemode</a> |
+| `PI_SELF_UPDATE_COMMAND` | Command `pi update` runs to update Pi itself, split on whitespace, with `{packageName}`, `{version}`, and `{installSpec}` placeholders. Takes precedence over the `selfUpdateCommand` setting. See <a href="/pi/latest/cli#custom-update-command" class="link-module_root__svb26" data-variant="default">Custom update command</a> |
+| `PI_CODEMODE_MAX_WORKERS` | Maximum codemode workers alive at once across all sessions in the process; default `2`. Each worker's script may use up to 256 MB. Raise it when one process runs several sessions, such as in-process subagents. Further scripts wait for a free worker. See <a href="/pi/latest/codemode" class="link-module_root__svb26" data-variant="default">Codemode</a> |
 | `PI_CACHE_RETENTION` | Set to `long` for extended provider prompt caching where supported |
 | `PI_SHARE_VIEWER_URL` | Override the base URL used by `/share` |
 | `PI_RADIUS_GATEWAY` | Override the Radius gateway origin used by `/bug` uploads |
-| `PI_CLEAR_ON_SHRINK` | Set to `1` to clear empty rows when rendered content shrinks; the `terminal.clearOnShrink` setting takes precedence. See <a href="/latest/settings" class="link-module_root__svb26">Settings</a> |
-| `PI_HARDWARE_CURSOR` | Set to `1` to show the hardware cursor; see <a href="/latest/terminal-setup" class="link-module_root__svb26">Terminal setup</a> |
+| `PI_CLEAR_ON_SHRINK` | Set to `1` to clear empty rows when rendered content shrinks; the `terminal.clearOnShrink` setting takes precedence. See <a href="/pi/latest/settings" class="link-module_root__svb26" data-variant="default">Settings</a> |
+| `PI_HARDWARE_CURSOR` | Set to `1` to show the hardware cursor; see <a href="/pi/latest/terminal-setup" class="link-module_root__svb26" data-variant="default">Terminal setup</a> |
 | `PI_CLIPBOARD_OSC52` | Set to `1` to also send copied text to the terminal with OSC 52 after the local clipboard write, as Pi does over SSH. Use it when a remote client reaches Pi without SSH variables, such as a multiplexer attached from another machine or a remote IDE daemon |
 | `PI_HYPERLINKS` | Override OSC 8 hyperlink detection with `1`, `0`, or `auto` |
-| `PI_PROGRAM_STATUS` | Override OSC 7501 program status detection: `1` always reports, `0` never reports; otherwise Pi reports only after the terminal confirms support. See <a href="/latest/terminal-setup#program-status" class="link-module_root__svb26">Terminal setup</a> |
-| `OSC7577_TOKEN` | Set by terminals that support OSC 7577 program resume, not by you. Pi reports how to resume the session and removes the variable from the environment of every process it starts. See <a href="/latest/terminal-setup#program-resume" class="link-module_root__svb26">Terminal setup</a> |
+| `PI_PROGRAM_STATUS` | Override OSC 7501 program status detection: `1` always reports, `0` never reports; otherwise Pi reports only after the terminal confirms support. See <a href="/pi/latest/terminal-setup#program-status" class="link-module_root__svb26" data-variant="default">Terminal setup</a> |
+| `OSC7577_TOKEN` | Set by terminals that support OSC 7577 program resume, not by you. Pi reports how to resume the session and removes the variable from the environment of every process it starts. See <a href="/pi/latest/terminal-setup#program-resume" class="link-module_root__svb26" data-variant="default">Terminal setup</a> |
 | `PI_IMAGE_PROTOCOL` | Override inline image detection with `kitty`, `iterm2`, `none`, or `auto` |
 | `PI_TRUE_COLOR` | Override truecolor detection with `1`, `0`, or `auto` |
 | `PI_TUI_ESC_TIMEOUT` | How long to wait after a lone ESC before treating it as Escape, in milliseconds; defaults to `100` over SSH and `10` otherwise. Increase if Alt-key input is misread as Escape |
@@ -117,6 +117,6 @@ These variables are read by Pi itself:
 | `HTTP_PROXY`, `HTTPS_PROXY` | Proxy outbound HTTP requests |
 
 
-Provider credentials such as `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and provider-specific configuration are listed in <a href="/latest/providers#use-an-api-key-from-the-environment" class="link-module_root__svb26">Providers</a>.
+Provider credentials such as `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and provider-specific configuration are listed in <a href="/pi/latest/providers#use-an-api-key-from-the-environment" class="link-module_root__svb26" data-variant="default">Providers</a>.
 
 

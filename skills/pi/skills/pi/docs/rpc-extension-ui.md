@@ -5,7 +5,7 @@
 # RPC Extension UI
 
 
-Extensions can request user interaction through `ctx.ui`. In RPC mode, supported calls become a request/response subprotocol alongside normal <a href="/latest/rpc-commands" class="link-module_root__svb26">RPC commands</a> and <a href="/latest/json" class="link-module_root__svb26">session events</a>.
+Extensions can request user interaction through `ctx.ui`. In RPC mode, supported calls become a request/response subprotocol alongside normal <a href="/pi/latest/rpc-commands" class="link-module_root__svb26" data-variant="default">RPC commands</a> and <a href="/pi/latest/json" class="link-module_root__svb26" data-variant="default">session events</a>.
 
 There are two categories of extension UI methods:
 
@@ -232,8 +232,8 @@ Dismiss any dialog method. The extension receives `undefined` (for select/input/
 ## Example
 
 
-See the checked <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26">RPC extension UI client</a> and its <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/rpc-demo.ts" class="link-module_root__svb26">demo extension</a>.
+See the checked <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26" data-variant="default">RPC extension UI client</a> and its <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/rpc-demo.ts" class="link-module_root__svb26" data-variant="default">demo extension</a>.
 
-The exported request and response unions are defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/rpc/rpc-types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">rpc-types.ts</code></a>. See <a href="/latest/extensions#ui-and-modes" class="link-module_root__svb26">Extensions</a> for mode-independent extension guidance.
+The exported request and response unions are defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/rpc/rpc-types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">rpc-types.ts</code></a>. See <a href="/pi/latest/extensions#ui-and-modes" class="link-module_root__svb26" data-variant="default">Extensions</a> for mode-independent extension guidance.
 
 

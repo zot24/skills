@@ -11,7 +11,7 @@ Extensions are TypeScript modules that extend Pi's behavior. They can subscribe 
 
 An extension runs inside the Pi process with the same operating-system permissions. It can inspect prompts, tool calls, files, credentials, and session history, so load extensions only from sources you trust.
 
-> **Placement for /reload:** Put extensions in `~/.pi/agent/extensions/` (global) or `.pi/extensions/` (project-local) for auto-discovery. Use `pi -e ./path.ts` only for quick tests. Extensions in auto-discovered locations can be hot-reloaded with `/reload`.
+> **Placement for /reload:** Put extensions in `~/.pi/agent/extensions/` (global) or <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/extensions" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/extensions/</code></a> (project-local) for auto-discovery. Use `pi -e ./path.ts` only for quick tests. Extensions in auto-discovered locations can be hot-reloaded with `/reload`.
 
 **Key capabilities:**
 
@@ -36,41 +36,41 @@ An extension runs inside the Pi process with the same operating-system permissio
 - External integrations (file watchers, webhooks, CI triggers)
 - Games while you wait (see `snake.ts` example)
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions" class="link-module_root__svb26">examples/extensions/</a> for working implementations.
+See <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions" class="link-module_root__svb26" data-variant="default">examples/extensions/</a> for working implementations.
 
 
 ## Table of Contents
 
 
-- <a href="#quick-start" class="link-module_root__svb26">Quick Start</a>
-- <a href="#extension-locations" class="link-module_root__svb26">Extension Locations</a>
-- <a href="#available-imports" class="link-module_root__svb26">Available Imports</a>
-- <a href="#writing-an-extension" class="link-module_root__svb26">Writing an Extension</a>
-  - <a href="#extension-styles" class="link-module_root__svb26">Extension Styles</a>
-- <a href="#events" class="link-module_root__svb26">Events</a>
-  - <a href="#lifecycle-overview" class="link-module_root__svb26">Lifecycle Overview</a>
-  - <a href="#handler-composition" class="link-module_root__svb26">Handler Composition</a>
-  - <a href="#startup-events" class="link-module_root__svb26">Startup Events</a>
-  - <a href="#resource-events" class="link-module_root__svb26">Resource Events</a>
-  - <a href="#session-events" class="link-module_root__svb26">Session Events</a>
-  - <a href="#agent-events" class="link-module_root__svb26">Agent Events</a>
-  - <a href="#model-events" class="link-module_root__svb26">Model Events</a>
-  - <a href="#tool-events" class="link-module_root__svb26">Tool Events</a>
-  - <a href="#user-bash-events" class="link-module_root__svb26">User Bash Events</a>
-  - <a href="#input-events" class="link-module_root__svb26">Input Events</a>
-- <a href="#extensioncontext" class="link-module_root__svb26">ExtensionContext</a>
-- <a href="#extensioncommandcontext" class="link-module_root__svb26">ExtensionCommandContext</a>
-- <a href="#extensionapi-methods" class="link-module_root__svb26">ExtensionAPI Methods</a>
-- <a href="#state-management" class="link-module_root__svb26">State Management</a>
-- <a href="#custom-tools" class="link-module_root__svb26">Custom Tools</a>
-  - <a href="#tool-exposure" class="link-module_root__svb26">Tool Exposure</a>
-  - <a href="#calling-other-tools" class="link-module_root__svb26">Calling Other Tools</a>
-  - <a href="#dynamic-tool-loading" class="link-module_root__svb26">Dynamic Tool Loading</a>
-- <a href="#mcp-servers" class="link-module_root__svb26">MCP Servers</a>
-- <a href="#custom-ui" class="link-module_root__svb26">Custom UI</a>
-- <a href="#error-handling" class="link-module_root__svb26">Error Handling</a>
-- <a href="#mode-behavior" class="link-module_root__svb26">Mode Behavior</a>
-- <a href="#examples-reference" class="link-module_root__svb26">Examples Reference</a>
+- <a href="#quick-start" class="link-module_root__svb26" data-variant="default">Quick Start</a>
+- <a href="#extension-locations" class="link-module_root__svb26" data-variant="default">Extension Locations</a>
+- <a href="#available-imports" class="link-module_root__svb26" data-variant="default">Available Imports</a>
+- <a href="#writing-an-extension" class="link-module_root__svb26" data-variant="default">Writing an Extension</a>
+  - <a href="#extension-styles" class="link-module_root__svb26" data-variant="default">Extension Styles</a>
+- <a href="#events" class="link-module_root__svb26" data-variant="default">Events</a>
+  - <a href="#lifecycle-overview" class="link-module_root__svb26" data-variant="default">Lifecycle Overview</a>
+  - <a href="#handler-composition" class="link-module_root__svb26" data-variant="default">Handler Composition</a>
+  - <a href="#startup-events" class="link-module_root__svb26" data-variant="default">Startup Events</a>
+  - <a href="#resource-events" class="link-module_root__svb26" data-variant="default">Resource Events</a>
+  - <a href="#session-events" class="link-module_root__svb26" data-variant="default">Session Events</a>
+  - <a href="#agent-events" class="link-module_root__svb26" data-variant="default">Agent Events</a>
+  - <a href="#model-events" class="link-module_root__svb26" data-variant="default">Model Events</a>
+  - <a href="#tool-events" class="link-module_root__svb26" data-variant="default">Tool Events</a>
+  - <a href="#user-bash-events" class="link-module_root__svb26" data-variant="default">User Bash Events</a>
+  - <a href="#input-events" class="link-module_root__svb26" data-variant="default">Input Events</a>
+- <a href="#extensioncontext" class="link-module_root__svb26" data-variant="default">ExtensionContext</a>
+- <a href="#extensioncommandcontext" class="link-module_root__svb26" data-variant="default">ExtensionCommandContext</a>
+- <a href="#extensionapi-methods" class="link-module_root__svb26" data-variant="default">ExtensionAPI Methods</a>
+- <a href="#state-management" class="link-module_root__svb26" data-variant="default">State Management</a>
+- <a href="#custom-tools" class="link-module_root__svb26" data-variant="default">Custom Tools</a>
+  - <a href="#tool-exposure" class="link-module_root__svb26" data-variant="default">Tool Exposure</a>
+  - <a href="#calling-other-tools" class="link-module_root__svb26" data-variant="default">Calling Other Tools</a>
+  - <a href="#dynamic-tool-loading" class="link-module_root__svb26" data-variant="default">Dynamic Tool Loading</a>
+- <a href="#mcp-servers" class="link-module_root__svb26" data-variant="default">MCP Servers</a>
+- <a href="#custom-ui" class="link-module_root__svb26" data-variant="default">Custom UI</a>
+- <a href="#error-handling" class="link-module_root__svb26" data-variant="default">Error Handling</a>
+- <a href="#mode-behavior" class="link-module_root__svb26" data-variant="default">Mode Behavior</a>
+- <a href="#examples-reference" class="link-module_root__svb26" data-variant="default">Examples Reference</a>
 
 
 ## Quick Start
@@ -133,7 +133,7 @@ pi -e ./my-extension.ts
 
 > **Security:** Extensions run with your full system permissions and can execute arbitrary code. Only install from sources you trust.
 
-Extensions are auto-discovered from trusted locations. Project-local `.pi/extensions` entries load only after the project is trusted.
+Extensions are auto-discovered from trusted locations. Project-local <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/extensions" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/extensions</code></a> entries load only after the project is trusted.
 
 
 | Location | Scope |
@@ -161,7 +161,7 @@ Additional paths via `settings.json`:
 }
 ```
 
-Settings also accept built-in extensions as `builtin:<name>` entries; see <a href="/latest/settings#resources" class="link-module_root__svb26">Settings</a>. To share extensions via npm or git as Pi packages, see <a href="/latest/packages" class="link-module_root__svb26">packages.md</a>.
+Settings also accept built-in extensions as `builtin:<name>` entries; see <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">Settings</a>. To share extensions via npm or git as Pi packages, see <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">packages.md</a>.
 
 
 ## Available Imports
@@ -181,7 +181,7 @@ Pi maps these imports to its own copies, so extensions share Pi's classes and re
 
 npm dependencies work too. Add a `package.json` next to your extension (or in a parent directory), run `npm install`, and imports from `node_modules/` are resolved automatically.
 
-For distributed Pi packages installed with `pi install` (npm or git), runtime deps must be in `dependencies`; `devDependencies` are not installed. Do not list the host-provided packages above in `dependencies`. See <a href="/latest/packages#declare-dependencies" class="link-module_root__svb26">Declare dependencies</a>.
+For distributed Pi packages installed with `pi install` (npm or git), runtime deps must be in `dependencies`; `devDependencies` are not installed. Do not list the host-provided packages above in `dependencies`. See <a href="/pi/latest/packages#declare-dependencies" class="link-module_root__svb26" data-variant="default">Declare dependencies</a>.
 
 
 ### Tool parameter schemas and TypeBox
@@ -226,7 +226,7 @@ export default function (pi: ExtensionAPI) {
 }
 ```
 
-Extensions are loaded via <a href="https://github.com/unjs/jiti" class="link-module_root__svb26">jiti</a>, so TypeScript works without compilation.
+Extensions are loaded via <a href="https://github.com/unjs/jiti" class="link-module_root__svb26" data-variant="default">jiti</a>, so TypeScript works without compilation.
 
 If the factory returns a `Promise`, Pi awaits it before continuing startup. That means async initialization completes before `session_start`, before `resources_discover`, and before provider registrations queued via `pi.registerProvider()` are flushed.
 
@@ -267,7 +267,7 @@ export default async function (pi: ExtensionAPI) {
 }
 ```
 
-This pattern makes the fetched models available during normal startup and to `pi --list-models`. For model lists that change while Pi runs, implement `refreshModels` instead; see <a href="#piregisterprovidername-config" class="link-module_root__svb26">pi.registerProvider()</a>.
+This pattern makes the fetched models available during normal startup and to `pi --list-models`. For model lists that change while Pi runs, implement `refreshModels` instead; see <a href="#piregisterprovidername-config" class="link-module_root__svb26" data-variant="default">pi.registerProvider()</a>.
 
 
 ### Long-lived resources and shutdown
@@ -502,13 +502,13 @@ pi.on("resources_discover", async (event, _ctx) => {
 #### mcp_servers_change
 
 
-Fired when an extension registers or unregisters an MCP server after extensions are bound. `event.servers` lists every registered server after the change. Handling this event marks the extension as the one that connects registered servers; see <a href="#mcp-servers" class="link-module_root__svb26">MCP Servers</a>.
+Fired when an extension registers or unregisters an MCP server after extensions are bound. `event.servers` lists every registered server after the change. Handling this event marks the extension as the one that connects registered servers; see <a href="#mcp-servers" class="link-module_root__svb26" data-variant="default">MCP Servers</a>.
 
 
 ### Session Events
 
 
-See <a href="/latest/session-format" class="link-module_root__svb26">Session Format</a> for session storage internals and the SessionManager API.
+See <a href="/pi/latest/session-format" class="link-module_root__svb26" data-variant="default">Session Format</a> for session storage internals and the SessionManager API.
 
 
 #### session_start
@@ -579,7 +579,7 @@ After a successful fork or clone, Pi emits `session_shutdown` for the old extens
 #### session_before_compact / session_compact / session_compact_failed
 
 
-Fired on compaction. See <a href="/latest/compaction" class="link-module_root__svb26">compaction.md</a> for details.
+Fired on compaction. See <a href="/pi/latest/compaction" class="link-module_root__svb26" data-variant="default">compaction.md</a> for details.
 
 ``` code-snippet-module_root__tK5do
 pi.on("session_before_compact", async (event, ctx) => {
@@ -622,7 +622,7 @@ pi.on("session_compact_failed", async (event, ctx) => {
 #### session_before_tree / session_tree
 
 
-Fired on `/tree` navigation. See <a href="/latest/sessions" class="link-module_root__svb26">Sessions</a> for tree navigation concepts.
+Fired on `/tree` navigation. See <a href="/pi/latest/sessions" class="link-module_root__svb26" data-variant="default">Sessions</a> for tree navigation concepts.
 
 ``` code-snippet-module_root__tK5do
 pi.on("session_before_tree", async (event, ctx) => {
@@ -872,13 +872,13 @@ pi.on("tool_execution_end", async (event, ctx) => {
 });
 ```
 
-All three events, `tool_call`, and `tool_result` carry `parentToolCallId` when another tool made the call; see <a href="#calling-other-tools" class="link-module_root__svb26">Calling Other Tools</a>.
+All three events, `tool_call`, and `tool_result` carry `parentToolCallId` when another tool made the call; see <a href="#calling-other-tools" class="link-module_root__svb26" data-variant="default">Calling Other Tools</a>.
 
 
 #### context
 
 
-Fired before each LLM call. Modify messages non-destructively. See <a href="/latest/session-format" class="link-module_root__svb26">Session Format</a> for message types.
+Fired before each LLM call. Modify messages non-destructively. See <a href="/pi/latest/session-format" class="link-module_root__svb26" data-variant="default">Session Format</a> for message types.
 
 ``` code-snippet-module_root__tK5do
 pi.on("context", async (event, ctx) => {
@@ -888,13 +888,13 @@ pi.on("context", async (event, ctx) => {
 });
 ```
 
-`event.messages` holds the conversation without system messages. The prompt and tool declarations belong to Pi and are not part of this hook: when the handler returns a changed list, Pi replays the current prompt sections and tool declarations into one leading system message ahead of the returned messages. Filtering, windowing, or slicing from a compaction summary therefore cannot drop the prompt or the tools. An unchanged list keeps mid-conversation system messages in place, so models that accept them retain their cached prefix. System messages a handler adds are kept after Pi's head. To change the prompt or the tool set durably, use <a href="#before_agent_start" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">before_agent_start</code></a> or `pi.setActiveTools()`; to edit system messages for one request, use <a href="#context_with_system" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">context_with_system</code></a>.
+`event.messages` holds the conversation without system messages. The prompt and tool declarations belong to Pi and are not part of this hook: when the handler returns a changed list, Pi replays the current prompt sections and tool declarations into one leading system message ahead of the returned messages. Filtering, windowing, or slicing from a compaction summary therefore cannot drop the prompt or the tools. An unchanged list keeps mid-conversation system messages in place, so models that accept them retain their cached prefix. System messages a handler adds are kept after Pi's head. To change the prompt or the tool set durably, use <a href="#before_agent_start" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">before_agent_start</code></a> or `pi.setActiveTools()`; to edit system messages for one request, use <a href="#context_with_system" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">context_with_system</code></a>.
 
 
 #### context_with_system
 
 
-Fired before each LLM call, after every `context` handler has run and Pi has restored the prompt and tool state. `event.messages` is the full transcript, including the leading system message and any mid-conversation prompt or tool patches (see <a href="/latest/session-format#sessionmessageentry" class="link-module_root__svb26">Session Format</a>). The returned messages are sent as they are: this hook owns the prompt and tool declarations for the request.
+Fired before each LLM call, after every `context` handler has run and Pi has restored the prompt and tool state. `event.messages` is the full transcript, including the leading system message and any mid-conversation prompt or tool patches (see <a href="/pi/latest/session-format#sessionmessageentry" class="link-module_root__svb26" data-variant="default">Session Format</a>). The returned messages are sent as they are: this hook owns the prompt and tool declarations for the request.
 
 ``` code-snippet-module_root__tK5do
 import { getCurrentSystemMessage } from "@earendil-works/pi-ai";
@@ -981,7 +981,7 @@ pi.on("provider_stream_event", (event, ctx) => {
 });
 ```
 
-`event.data` is not necessarily the original HTTP bytes or SSE frame. Treat it as read-only because mutation can affect normalization. Handlers are awaited in stream order, so slow handlers delay stream consumption. Handler errors are reported without changing the provider response. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/debug-provider.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">debug-provider.ts</code></a> for an opt-in viewer that groups raw events by assistant message.
+`event.data` is not necessarily the original HTTP bytes or SSE frame. Treat it as read-only because mutation can affect normalization. Handlers are awaited in stream order, so slow handlers delay stream consumption. Handler errors are reported without changing the provider response. See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/debug-provider.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">debug-provider.ts</code></a> for an opt-in viewer that groups raw events by assistant message.
 
 
 #### cache_warming_decision
@@ -1252,19 +1252,19 @@ pi.on("input", async (event, ctx) => {
 - `transform` - modify text/images, then continue to expansion
 - `handled` - skip agent entirely (first handler to return this wins)
 
-Transforms chain across handlers. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/input-transform.ts" class="link-module_root__svb26">input-transform.ts</a> and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/input-transform-streaming.ts" class="link-module_root__svb26">input-transform-streaming.ts</a> for `streamingBehavior`-aware routing.
+Transforms chain across handlers. See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/input-transform.ts" class="link-module_root__svb26" data-variant="default">input-transform.ts</a> and <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/input-transform-streaming.ts" class="link-module_root__svb26" data-variant="default">input-transform-streaming.ts</a> for `streamingBehavior`-aware routing.
 
 
 ## ExtensionContext
 
 
-All handlers receive `ctx: ExtensionContext`. Tool `execute()` receives `ExtensionToolContext`, which adds `ctx.tools` and `ctx.executeTool()` (see <a href="#calling-other-tools" class="link-module_root__svb26">Calling Other Tools</a>). Command handlers receive <a href="#extensioncommandcontext" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">ExtensionCommandContext</code></a>.
+All handlers receive `ctx: ExtensionContext`. Tool `execute()` receives `ExtensionToolContext`, which adds `ctx.tools` and `ctx.executeTool()` (see <a href="#calling-other-tools" class="link-module_root__svb26" data-variant="default">Calling Other Tools</a>). Command handlers receive <a href="#extensioncommandcontext" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">ExtensionCommandContext</code></a>.
 
 
 ### ctx.ui
 
 
-UI methods for user interaction. See <a href="#custom-ui" class="link-module_root__svb26">Custom UI</a> for full details.
+UI methods for user interaction. See <a href="#custom-ui" class="link-module_root__svb26" data-variant="default">Custom UI</a> for full details.
 
 
 ### ctx.mode
@@ -1276,7 +1276,7 @@ Current run mode: `"tui"`, `"rpc"`, `"json"`, or `"print"`. Use `ctx.mode === "t
 ### ctx.hasUI
 
 
-`true` in TUI and RPC modes. `false` in print mode (`-p`) and JSON mode. Use this to guard dialog methods (`select`, `confirm`, `input`, `editor`) and fire-and-forget methods (`notify`, `setStatus`, `setWidget`, `setTitle`, `setEditorText`) that work in both TUI and RPC modes. In RPC mode, some TUI-specific methods are no-ops or return defaults (see <a href="/latest/rpc-extension-ui" class="link-module_root__svb26">RPC Extension UI</a>).
+`true` in TUI and RPC modes. `false` in print mode (`-p`) and JSON mode. Use this to guard dialog methods (`select`, `confirm`, `input`, `editor`) and fire-and-forget methods (`notify`, `setStatus`, `setWidget`, `setTitle`, `setEditorText`) that work in both TUI and RPC modes. In RPC mode, some TUI-specific methods are no-ops or return defaults (see <a href="/pi/latest/rpc-extension-ui" class="link-module_root__svb26" data-variant="default">RPC Extension UI</a>).
 
 
 ### ctx.cwd
@@ -1310,7 +1310,7 @@ Use this before reading project-local extension configuration that should only b
 ### ctx.sessionManager
 
 
-Read-only access to session state: `getCwd()`, `getSessionDir()`, `getSessionId()`, `getSessionFile()`, `getSessionName()`, `getHeader()`, `getEntries()`, `getEntry()`, `getBranch()`, `getTree()`, `getLeafId()`, `getLeafEntry()`, `getLabel()`, `buildContextEntries()`, and `buildSessionProjection()`. See <a href="/latest/session-format" class="link-module_root__svb26">Session Format</a> for entry types.
+Read-only access to session state: `getCwd()`, `getSessionDir()`, `getSessionId()`, `getSessionFile()`, `getSessionName()`, `getHeader()`, `getEntries()`, `getEntry()`, `getBranch()`, `getTree()`, `getLeafId()`, `getLeafEntry()`, `getLabel()`, `buildContextEntries()`, and `buildSessionProjection()`. See <a href="/pi/latest/session-format" class="link-module_root__svb26" data-variant="default">Session Format</a> for entry types.
 
 For `tool_call`, this state is synchronized through the current assistant message before handlers run. In parallel tool execution mode it is still not guaranteed to include sibling tool results from the same assistant message.
 
@@ -1337,7 +1337,7 @@ Use `ctx.modelRegistry.streamSimple(model, context, options)` for provider-neutr
 
 `streamSimple()` returns an `AssistantMessageEventStream`. Iterate it for response events and await `.result()` for the final message. Setup failures produce error events and error results.
 
-For non-chat models, `findOfType()`, `getModelsOfType()`, `getAvailableOfType()`, and `getModelOfType()` look up image and decision (`"classifier"`) models, and `classify()` and `generateImages()` call them. See <a href="/latest/models#use-decision-models" class="link-module_root__svb26">Use decision models</a> and <a href="/latest/models#use-image-models" class="link-module_root__svb26">Use image models</a>.
+For non-chat models, `findOfType()`, `getModelsOfType()`, `getAvailableOfType()`, and `getModelOfType()` look up image and decision (`"classifier"`) models, and `classify()` and `generateImages()` call them. See <a href="/pi/latest/models#use-decision-models" class="link-module_root__svb26" data-variant="default">Use decision models</a> and <a href="/pi/latest/models#use-image-models" class="link-module_root__svb26" data-variant="default">Use image models</a>.
 
 
 ### ctx.signal
@@ -1511,7 +1511,7 @@ Options:
 
 - `parentSession`: parent session file to record in the new session header
 - `setup`: mutate the new session's `SessionManager` before `withSession` runs
-- `withSession`: run post-switch work against a fresh replacement-session context. Do not use captured old `pi` / command `ctx`; see <a href="#session-replacement-lifecycle-and-footguns" class="link-module_root__svb26">Session replacement lifecycle and footguns</a>.
+- `withSession`: run post-switch work against a fresh replacement-session context. Do not use captured old `pi` / command `ctx`; see <a href="#session-replacement-lifecycle-and-footguns" class="link-module_root__svb26" data-variant="default">Session replacement lifecycle and footguns</a>.
 
 
 ### ctx.fork(entryId, options?)
@@ -1540,7 +1540,7 @@ Options:
 
 - `position`: `"before"` (default) forks before the selected user message, restoring that prompt into the editor
 - `position`: `"at"` duplicates the active path through the selected entry without restoring editor text
-- `withSession`: run post-switch work against a fresh replacement-session context. Do not use captured old `pi` / command `ctx`; see <a href="#session-replacement-lifecycle-and-footguns" class="link-module_root__svb26">Session replacement lifecycle and footguns</a>.
+- `withSession`: run post-switch work against a fresh replacement-session context. Do not use captured old `pi` / command `ctx`; see <a href="#session-replacement-lifecycle-and-footguns" class="link-module_root__svb26" data-variant="default">Session replacement lifecycle and footguns</a>.
 
 
 ### ctx.navigateTree(targetId, options?)
@@ -1583,7 +1583,7 @@ if (result.cancelled) {
 
 Options:
 
-- `withSession`: run post-switch work against a fresh replacement-session context. Do not use captured old `pi` / command `ctx`; see <a href="#session-replacement-lifecycle-and-footguns" class="link-module_root__svb26">Session replacement lifecycle and footguns</a>.
+- `withSession`: run post-switch work against a fresh replacement-session context. Do not use captured old `pi` / command `ctx`; see <a href="#session-replacement-lifecycle-and-footguns" class="link-module_root__svb26" data-variant="default">Session replacement lifecycle and footguns</a>.
 
 To discover available sessions, use the static `SessionManager.list()` or `SessionManager.listAll()` methods:
 
@@ -1710,7 +1710,7 @@ pi.on("agent_settled", () => {
 });
 ```
 
-`expandPromptTemplates: true` dispatches the text as a command. Without it, or when queued with `deliverAs`, the text reaches the model as a plain user message. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/reload-runtime.ts" class="link-module_root__svb26">reload-runtime.ts</a>.
+`expandPromptTemplates: true` dispatches the text as a command. Without it, or when queued with `deliverAs`, the text reaches the model as a plain user message. See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/reload-runtime.ts" class="link-module_root__svb26" data-variant="default">reload-runtime.ts</a>.
 
 
 ## ExtensionAPI Methods
@@ -1719,7 +1719,7 @@ pi.on("agent_settled", () => {
 ### pi.on(event, handler)
 
 
-Subscribe to events. Returns an unsubscribe function that removes only that registration. See <a href="#events" class="link-module_root__svb26">Events</a> for event types and return values.
+Subscribe to events. Returns an unsubscribe function that removes only that registration. See <a href="#events" class="link-module_root__svb26" data-variant="default">Events</a> for event types and return values.
 
 ``` code-snippet-module_root__tK5do
 const unsubscribe = pi.on("agent_end", async (event) => {
@@ -1734,9 +1734,9 @@ Handlers run in extension load order, then registration order within each extens
 ### pi.registerTool(definition)
 
 
-Register a custom tool callable by the LLM. See <a href="#custom-tools" class="link-module_root__svb26">Custom Tools</a> for full details.
+Register a custom tool callable by the LLM. See <a href="#custom-tools" class="link-module_root__svb26" data-variant="default">Custom Tools</a> for full details.
 
-`pi.registerTool()` works both during extension load and after startup. You can call it inside `session_start`, command handlers, or other event handlers. New tools are refreshed immediately in the same session, so they appear in `pi.getAllTools()` without `/reload`. Registering a tool activates it unless it sets `defaultActive: false` or an <a href="#tool-exposure" class="link-module_root__svb26">exposure</a> other than `direct` or `model-only`.
+`pi.registerTool()` works both during extension load and after startup. You can call it inside `session_start`, command handlers, or other event handlers. New tools are refreshed immediately in the same session, so they appear in `pi.getAllTools()` without `/reload`. Registering a tool activates it unless it sets `defaultActive: false` or an <a href="#tool-exposure" class="link-module_root__svb26" data-variant="default">exposure</a> other than `direct` or `model-only`.
 
 Use `pi.setActiveTools()` to enable or disable tools (including dynamically added tools) at runtime.
 
@@ -1744,7 +1744,7 @@ Use `promptSnippet` to opt a custom tool into a one-line entry in the `<tools>` 
 
 **Important:** `promptGuidelines` bullets are appended flat to the `<rules>` section with no tool name prefix. Each guideline must name the tool it refers to — avoid "Use this tool when..." because the LLM cannot tell which tool "this" means. Write "Use my_tool when..." instead.
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/dynamic-tools.ts" class="link-module_root__svb26">dynamic-tools.ts</a> for a full example.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/dynamic-tools.ts" class="link-module_root__svb26" data-variant="default">dynamic-tools.ts</a> for a full example.
 
 ``` code-snippet-module_root__tK5do
 import { Type } from "typebox";
@@ -1781,7 +1781,7 @@ pi.registerTool({
 ### pi.sendMessage(message, options?)
 
 
-Inject a custom message into the session. Custom messages participate in LLM context. For durable TUI-only content that should not be sent to the LLM, use <a href="#piappendentrycustomtype-data" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.appendEntry()</code></a> with <a href="#piregisterentryrenderercustomtype-renderer" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.registerEntryRenderer()</code></a>.
+Inject a custom message into the session. Custom messages participate in LLM context. For durable TUI-only content that should not be sent to the LLM, use <a href="#piappendentrycustomtype-data" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.appendEntry()</code></a> with <a href="#piregisterentryrenderercustomtype-renderer" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.registerEntryRenderer()</code></a>.
 
 ``` code-snippet-module_root__tK5do
 pi.sendMessage({
@@ -1837,7 +1837,7 @@ pi.sendUserMessage("/review src/index.ts", { expandPromptTemplates: true });
 
 When not streaming, the message is sent immediately and triggers a new turn. When streaming without `deliverAs`, the message is rejected and Pi reports an extension error.
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/send-user-message.ts" class="link-module_root__svb26">send-user-message.ts</a> for a complete example.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/send-user-message.ts" class="link-module_root__svb26" data-variant="default">send-user-message.ts</a> for a complete example.
 
 
 ### pi.appendEntry(customType, data?)
@@ -1876,7 +1876,7 @@ pi.appendUsage({
 });
 ```
 
-See <a href="/latest/session-format#usageentry" class="link-module_root__svb26">UsageEntry</a> for the stored format.
+See <a href="/pi/latest/session-format#usageentry" class="link-module_root__svb26" data-variant="default">UsageEntry</a> for the stored format.
 
 
 ### pi.setSessionName(name)
@@ -1994,7 +1994,7 @@ Built-in interactive commands (like `/model` and `/settings`) are not included h
 ### pi.registerMessageRenderer(customType, renderer)
 
 
-Register a custom TUI renderer for custom messages with your `customType`. Custom messages are created with `pi.sendMessage()` and participate in LLM context. See <a href="#custom-ui" class="link-module_root__svb26">Custom UI</a>.
+Register a custom TUI renderer for custom messages with your `customType`. Custom messages are created with `pi.sendMessage()` and participate in LLM context. See <a href="#custom-ui" class="link-module_root__svb26" data-variant="default">Custom UI</a>.
 
 
 ### pi.registerMarkdownTransformer(transformer, options?)
@@ -2062,7 +2062,7 @@ pi.appendEntry("status-card", { title: "Indexed files", count: 17 });
 ### pi.registerShortcut(shortcut, options)
 
 
-Register a keyboard shortcut. See <a href="/latest/keybindings" class="link-module_root__svb26">keybindings.md</a> for the shortcut format and built-in keybindings.
+Register a keyboard shortcut. See <a href="/pi/latest/keybindings" class="link-module_root__svb26" data-variant="default">keybindings.md</a> for the shortcut format and built-in keybindings.
 
 ``` code-snippet-module_root__tK5do
 pi.registerShortcut("ctrl+shift+p", {
@@ -2146,7 +2146,7 @@ Typical `sourceInfo` values:
 ### pi.registerPendingNamespace(namespace, ready) / pi.getPendingNamespaces()
 
 
-Declare a <a href="#tool-exposure" class="link-module_root__svb26">namespace</a> whose tools are still coming, for example the tools of a server that is still starting. The tools must be named `<namespace.name>__<tool>`. The namespace is pending until `ready` settles: it resolves once the tools are registered, or rejects with why they will not come. Declaring the same name again replaces the earlier declaration. `pi.getPendingNamespaces()` returns the pending ones as `{ namespace, ready }`.
+Declare a <a href="#tool-exposure" class="link-module_root__svb26" data-variant="default">namespace</a> whose tools are still coming, for example the tools of a server that is still starting. The tools must be named `<namespace.name>__<tool>`. The namespace is pending until `ready` settles: it resolves once the tools are registered, or rejects with why they will not come. Declaring the same name again replaces the earlier declaration. `pi.getPendingNamespaces()` returns the pending ones as `{ namespace, ready }`.
 
 ``` code-snippet-module_root__tK5do
 const lab = { name: "lab", description: "Lab tools" };
@@ -2162,7 +2162,7 @@ While a pending namespace has none of its tools, the `codemode` section lists it
 ### pi.setModel(model)
 
 
-Set the model for the current session. The change is recorded in session history and restored when that session is resumed, but it does not change the configured `defaultProvider` or `defaultModel` used by new sessions. Returns `false` if authentication is not configured for the model's provider. See <a href="/latest/models" class="link-module_root__svb26">models.md</a> for configuring custom models.
+Set the model for the current session. The change is recorded in session history and restored when that session is resumed, but it does not change the configured `defaultProvider` or `defaultModel` used by new sessions. Returns `false` if authentication is not configured for the model's provider. See <a href="/pi/latest/models" class="link-module_root__svb26" data-variant="default">models.md</a> for configuring custom models.
 
 ``` code-snippet-module_root__tK5do
 const model = ctx.modelRegistry.find("anthropic", "claude-sonnet-4-5");
@@ -2325,7 +2325,7 @@ The object form accepts a complete pi-ai `Provider`, including native `auth`, `g
 - `oauth` - OAuth provider config for `/login` support. When provided, the provider appears in the login menu.
 - `streamSimple` - Custom streaming implementation for non-standard APIs.
 
-See <a href="/latest/custom-provider" class="link-module_root__svb26">custom-provider.md</a> for advanced topics: custom streaming APIs, OAuth details, model definition reference.
+See <a href="/pi/latest/custom-provider" class="link-module_root__svb26" data-variant="default">custom-provider.md</a> for advanced topics: custom streaming APIs, OAuth details, model definition reference.
 
 
 ### pi.unregisterProvider(name)
@@ -2348,13 +2348,13 @@ pi.registerCommand("my-setup-teardown", {
 ### pi.registerVirtualModel(model) / pi.unregisterVirtualModel(provider, id)
 
 
-Register a selectable catalog entry that routes each request to a physical model. `ctx.model` and the session's model selection name the virtual model; assistant messages record the physical model and thinking level the router picked. Registering the same provider and ID again replaces the virtual model. See <a href="/latest/virtual-models" class="link-module_root__svb26">Virtual Models</a>.
+Register a selectable catalog entry that routes each request to a physical model. `ctx.model` and the session's model selection name the virtual model; assistant messages record the physical model and thinking level the router picked. Registering the same provider and ID again replaces the virtual model. See <a href="/pi/latest/virtual-models" class="link-module_root__svb26" data-variant="default">Virtual Models</a>.
 
 
 ### pi.registerMcpServer(name, config) / pi.unregisterMcpServer(name) / pi.getMcpServers()
 
 
-Register an MCP server for the current session. See <a href="#mcp-servers" class="link-module_root__svb26">MCP Servers</a>.
+Register an MCP server for the current session. See <a href="#mcp-servers" class="link-module_root__svb26" data-variant="default">MCP Servers</a>.
 
 
 ### pi.registerToolRenderer(resolver)
@@ -2413,7 +2413,7 @@ export default function (pi: ExtensionAPI) {
 }
 ```
 
-Rebuild from `getBranch()`, not from every entry: abandoned branches represent alternative histories. Use <a href="#piappendentrycustomtype-data" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.appendEntry()</code></a> for durable data that should not reach the model.
+Rebuild from `getBranch()`, not from every entry: abandoned branches represent alternative histories. Use <a href="#piappendentrycustomtype-data" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.appendEntry()</code></a> for durable data that should not reach the model.
 
 
 ## Custom Tools
@@ -2526,7 +2526,7 @@ pi.registerTool({
 
 **Signaling errors:** To mark a tool execution as failed, throw an error from `execute`, or return a result with `isError: true`. Both report an error result to the LLM; a returned result also keeps `details` and `structuredContent` for rendering and scripts. Other returned values never set the error flag.
 
-**Early termination:** Return `terminate: true` from `execute()` to hint that the automatic follow-up LLM call should be skipped after the current tool batch. This only takes effect when every finalized tool result in that batch is terminating. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/structured-output.ts" class="link-module_root__svb26">examples/extensions/structured-output.ts</a> for a minimal example where the agent ends on a final structured-output tool call.
+**Early termination:** Return `terminate: true` from `execute()` to hint that the automatic follow-up LLM call should be skipped after the current tool batch. This only takes effect when every finalized tool result in that batch is terminating. See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/structured-output.ts" class="link-module_root__svb26" data-variant="default">examples/extensions/structured-output.ts</a> for a minimal example where the agent ends on a final structured-output tool call.
 
 ``` code-snippet-module_root__tK5do
 // Correct: throw to signal an error
@@ -2550,8 +2550,8 @@ async execute(toolCallId, params) {
 | Field | Purpose |
 |----|----|
 | `defaultActive` | Set `false` to register the tool inactive; `--tools`, the `defaultTools` setting, or `pi.setActiveTools()` activates it |
-| `exposure`, `namespace`, `annotations`, `reachesTools`, `prepareLoadout` | Control how the model and other tools reach the tool; see <a href="#tool-exposure" class="link-module_root__svb26">Tool Exposure</a> |
-| `renderShell`, `renderCall`, `renderResult` | Custom rendering; see <a href="#custom-rendering" class="link-module_root__svb26">Custom Rendering</a> |
+| `exposure`, `namespace`, `annotations`, `reachesTools`, `prepareLoadout`, `directCallError` | Control how the model and other tools reach the tool; see <a href="#tool-exposure" class="link-module_root__svb26" data-variant="default">Tool Exposure</a> |
+| `renderShell`, `renderCall`, `renderResult` | Custom rendering; see <a href="#custom-rendering" class="link-module_root__svb26" data-variant="default">Custom Rendering</a> |
 | `constrainedSampling` | Optional provider-side constrained sampling request for the tool's arguments |
 
 
@@ -2615,7 +2615,7 @@ Alternatively, use `--no-builtin-tools` to start without any built-in tools whil
 pi --no-builtin-tools -e ./my-extension.ts
 ```
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/tool-override.ts" class="link-module_root__svb26">examples/extensions/tool-override.ts</a> for a complete example that overrides `read` with logging and access control.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/tool-override.ts" class="link-module_root__svb26" data-variant="default">examples/extensions/tool-override.ts</a> for a complete example that overrides `read` with logging and access control.
 
 **Rendering:** Built-in renderer inheritance is resolved per slot. Execution override and rendering override are independent. If your override omits `renderCall`, the built-in `renderCall` is used. If your override omits `renderResult`, the built-in `renderResult` is used. If your override omits both, the built-in renderer is used automatically (syntax highlighting, diffs, etc.). This lets you wrap built-in tools for logging or access control without reimplementing the UI.
 
@@ -2625,14 +2625,14 @@ See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agen
 
 Built-in tool implementations:
 
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/read.ts" class="link-module_root__svb26">read.ts</a> - `ReadToolDetails`
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts" class="link-module_root__svb26">bash.ts</a> - `BashToolDetails`
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/powershell.ts" class="link-module_root__svb26">powershell.ts</a> - `PowerShellToolDetails`
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/edit.ts" class="link-module_root__svb26">edit.ts</a>
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/write.ts" class="link-module_root__svb26">write.ts</a>
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/grep.ts" class="link-module_root__svb26">grep.ts</a> - `GrepToolDetails`
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/find.ts" class="link-module_root__svb26">find.ts</a> - `FindToolDetails`
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/ls.ts" class="link-module_root__svb26">ls.ts</a> - `LsToolDetails`
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/read.ts" class="link-module_root__svb26" data-variant="default">read.ts</a> - `ReadToolDetails`
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/bash.ts" class="link-module_root__svb26" data-variant="default">bash.ts</a> - `BashToolDetails`
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/powershell.ts" class="link-module_root__svb26" data-variant="default">powershell.ts</a> - `PowerShellToolDetails`
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/edit.ts" class="link-module_root__svb26" data-variant="default">edit.ts</a>
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/write.ts" class="link-module_root__svb26" data-variant="default">write.ts</a>
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/grep.ts" class="link-module_root__svb26" data-variant="default">grep.ts</a> - `GrepToolDetails`
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/find.ts" class="link-module_root__svb26" data-variant="default">find.ts</a> - `FindToolDetails`
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/tools/ls.ts" class="link-module_root__svb26" data-variant="default">ls.ts</a> - `LsToolDetails`
 
 
 ### Remote Execution
@@ -2666,11 +2666,11 @@ pi.registerTool({
 
 The file tools take a path as written first. When it names nothing, `read`, `edit`, `ls`, `grep` and `find` try the spellings a model commonly gets wrong (a plain space for U+202F in macOS screenshot names, U+00A0 or U+3000 for a plain space, decomposed accents, a curly apostrophe); `write` never does. With custom operations they learn that a path names nothing from `exists` answering `false` (`ls`, `find`), or from `access` (`read`, `edit`) or `isDirectory` (`grep`) rejecting with an error whose `code` is `ENOENT`; any other rejection (`ENOTDIR` included) ends the lookup and is reported for the spelling it happened on. Without custom operations the tools look locally by `lstat`, so a folder or a dangling link named as written wins too. The `test -r` above fails alike for a missing and an unreadable file, so its read tries no other spelling.
 
-The `create*ToolDefinition()` factories, such as `createReadToolDefinition()`, return complete tool definitions, including the built-in prompt snippet and guidelines, for the same purpose. Rendering does not need copying: a tool registered under a built-in name inherits the built-in renderer for each slot it leaves out (see <a href="#overriding-built-in-tools" class="link-module_root__svb26">Overriding Built-in Tools</a>).
+The `create*ToolDefinition()` factories, such as `createReadToolDefinition()`, return complete tool definitions, including the built-in prompt snippet and guidelines, for the same purpose. Rendering does not need copying: a tool registered under a built-in name inherits the built-in renderer for each slot it leaves out (see <a href="#overriding-built-in-tools" class="link-module_root__svb26" data-variant="default">Overriding Built-in Tools</a>).
 
 **Operations interfaces:** `ReadOperations`, `WriteOperations`, `EditOperations`, `BashOperations`, `PowerShellOperations`, `LsOperations`, `GrepOperations`, `FindOperations`
 
-`GrepOperations` only covers the directory check: grep always runs the local `rg`. To search a remote system, override grep's `execute()` instead, as the <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/gondolin/index.ts" class="link-module_root__svb26">Gondolin example</a> does.
+`GrepOperations` only covers the directory check: grep always runs the local `rg`. To search a remote system, override grep's `execute()` instead, as the <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/gondolin/index.ts" class="link-module_root__svb26" data-variant="default">Gondolin example</a> does.
 
 For `user_bash`, extensions can reuse Pi's local shell backend via `createLocalBashOperations()` (or `createLocalPowerShellOperations()`) instead of reimplementing local process spawning, shell resolution, and process-tree termination.
 
@@ -2696,7 +2696,7 @@ const bashTool = createBashTool(cwd, {
 });
 ```
 
-See <a href="/latest/environment-variables#shell-tool-session-environment" class="link-module_root__svb26">Shell tool session environment</a> for variable semantics. See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/ssh.ts" class="link-module_root__svb26">examples/extensions/ssh.ts</a> for a complete SSH example with `--ssh` flag.
+See <a href="/pi/latest/environment-variables#shell-tool-session-environment" class="link-module_root__svb26" data-variant="default">Shell tool session environment</a> for variable semantics. See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/ssh.ts" class="link-module_root__svb26" data-variant="default">examples/extensions/ssh.ts</a> for a complete SSH example with `--ssh` flag.
 
 
 ### Output Truncation
@@ -2752,7 +2752,7 @@ async execute(toolCallId, params, signal, onUpdate, ctx) {
 - Always inform the LLM when output is truncated and where to find the full version
 - Document the truncation limits in your tool's description
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/truncated-tool.ts" class="link-module_root__svb26">examples/extensions/truncated-tool.ts</a> for a complete example wrapping `rg` (ripgrep) with proper truncation.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/truncated-tool.ts" class="link-module_root__svb26" data-variant="default">examples/extensions/truncated-tool.ts</a> for a complete example wrapping `rg` (ripgrep) with proper truncation.
 
 
 ### Multiple Tools
@@ -2778,7 +2778,7 @@ export default function (pi: ExtensionAPI) {
 ### Custom Rendering
 
 
-Tools can provide `renderCall` and `renderResult` for custom TUI display. See <a href="/latest/tui" class="link-module_root__svb26">tui.md</a> for the full component API and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/interactive/components/tool-execution.ts" class="link-module_root__svb26">tool-execution.ts</a> for how tool rows are composed.
+Tools can provide `renderCall` and `renderResult` for custom TUI display. See <a href="/pi/latest/tui" class="link-module_root__svb26" data-variant="default">tui.md</a> for the full component API and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/interactive/components/tool-execution.ts" class="link-module_root__svb26" data-variant="default">tool-execution.ts</a> for how tool rows are composed.
 
 By default, tool output is wrapped in a `Box` that handles background and horizontal padding from the `outputPad` setting. Tool renderers are also used in HTML exports. A defined `renderCall` or `renderResult` must return a `Component`. If a slot renderer is not defined, `tool-execution.ts` uses fallback rendering for that slot.
 
@@ -2809,7 +2809,7 @@ pi.registerTool({
 - `toolCallId`, `cwd`, `executionStarted`, `argsComplete`, `isPartial`, `expanded`, `showImages`, `isError`
 - `durationMs` - how long execution took, from the final result; `undefined` while running
 - `outputPad` - horizontal padding from the `outputPad` setting; renderers with `renderShell: "self"` apply it themselves
-- `keyText()`, `keyHint()` - format the user's configured keybindings, see <a href="#keybinding-hints" class="link-module_root__svb26">Keybinding Hints</a>
+- `keyText()`, `keyHint()` - format the user's configured keybindings, see <a href="#keybinding-hints" class="link-module_root__svb26" data-variant="default">Keybinding Hints</a>
 
 Use `context.state` for cross-slot shared state. Keep slot-local caches on the returned component instance when you want to reuse and mutate the same component across renders.
 
@@ -2890,7 +2890,7 @@ Use namespaced keybinding ids:
 - Coding-agent ids use the `app.*` namespace, for example `app.tools.expand`, `app.editor.external`, `app.session.rename`
 - Shared TUI ids use the `tui.*` namespace, for example `tui.select.confirm`, `tui.select.cancel`, `tui.input.tab`
 
-For the exhaustive list of keybinding ids and defaults, see <a href="/latest/keybindings" class="link-module_root__svb26">keybindings.md</a>. `keybindings.json` uses those same namespaced ids.
+For the exhaustive list of keybinding ids and defaults, see <a href="/pi/latest/keybindings" class="link-module_root__svb26" data-variant="default">keybindings.md</a>. `keybindings.json` uses those same namespaced ids.
 
 Custom editors and `ctx.ui.custom()` components receive `keybindings: KeybindingsManager` as an injected argument. They should use that injected manager directly instead of calling `getKeybindings()` or `setKeybindings()`.
 
@@ -2929,7 +2929,7 @@ The lifecycle is:
 2.  Keep loader tools, such as `search_tools`, active.
 3.  During loader execution, call `pi.setActiveTools()` with the desired active tool names. Names must already be registered; unknown and `hidden` names are ignored.
 
-Pi also ships a built-in `tool_search` tool. Register tools with `exposure: "deferred"` to make them findable by it instead of writing your own loader; see <a href="#tool-exposure" class="link-module_root__svb26">Tool Exposure</a>.
+Pi also ships a built-in `tool_search` tool. Register tools with `exposure: "deferred"` to make them findable by it instead of writing your own loader; see <a href="#tool-exposure" class="link-module_root__svb26" data-variant="default">Tool Exposure</a>.
 
 
 #### Search tool example
@@ -3058,9 +3058,9 @@ pi.on("tool_call", async (event, ctx) => {
 });
 ```
 
-A tool that orchestrates other tools can adjust what the model sees while it is active with `prepareLoadout(loadout)`. It runs whenever the active tools change and receives the declared tools, the callable tools, and every registered tool with its exposure, namespace, and prompt guidelines. It returns replacement `descriptions` for declared tools (including its own) and `hiddenDeclarations`: active tools whose declarations requests leave out while they stay active and callable. The default system prompt leaves hidden tools out of its tool list and rules, and names no tool in the skills hint when the file reader is hidden, so the orchestrating tool should present their guidelines itself. `codemode` uses only this hook, `exposure`, `reachesTools`, and `ctx.executeTool()`, so another tool can implement the same behavior under a different name.
+A tool that orchestrates other tools can adjust what the model sees while it is active with `prepareLoadout(loadout)`. It runs whenever the active tools change and receives the declared tools, the callable tools, and every registered tool with its exposure, namespace, and prompt guidelines. It returns replacement `descriptions` for declared tools (including its own) and `hiddenDeclarations`: active tools whose declarations requests leave out while they stay active and callable. While it is active, `directCallError(name, loadout)` gives the error text of the model's call of a tool the turn does not have, instead of `Tool <name> not found`, such as where to call a tool only scripts reach (undefined for a tool it knows nothing about); it is called at the call, with the loadout as it is then. A tool activated during the turn (by `tool_search` in a sequential batch) is in `loadout.declared` but still missing from the turn, so answer undefined for declared tools. The default system prompt leaves hidden tools out of its tool list and rules, and names no tool in the skills hint when the file reader is hidden, so the orchestrating tool should present their guidelines itself. `codemode` uses only these hooks, `exposure`, `reachesTools`, and `ctx.executeTool()`, so another tool can implement the same behavior under a different name.
 
-A tool that reaches other tools declares which ones a call may reach with `reachesTools(input)`: `"all"`, or the words of the input that may name them, where a word refers to every tool or namespace whose name it contains. `tool_search` returns `"all"`. Extensions that register tools late use it from their `tool_call` handler to finish registering the tools a call needs before it runs, as the MCP extension does for servers that are still connecting. A tool that waits for <a href="#piregisterpendingnamespacenamespace-ready--pigetpendingnamespaces" class="link-module_root__svb26">pending namespaces</a> itself returns `[]`, as `codemode` does: its scripts' calls wait for the tools they need. The MCP extension also activates `codemode` or `tool_search` for MCP tools only when the tool of that name declares `reachesTools`.
+A tool that reaches other tools declares which ones a call may reach with `reachesTools(input)`: `"all"`, or the words of the input that may name them, where a word refers to every tool or namespace whose name it contains. `tool_search` returns `"all"`. Extensions that register tools late use it from their `tool_call` handler to finish registering the tools a call needs before it runs, as the MCP extension does for servers that are still connecting. A tool that waits for <a href="#piregisterpendingnamespacenamespace-ready--pigetpendingnamespaces" class="link-module_root__svb26" data-variant="default">pending namespaces</a> itself returns `[]`, as `codemode` does: its scripts' calls wait for the tools they need. The MCP extension also activates `codemode` or `tool_search` for MCP tools only when the tool of that name declares `reachesTools`.
 
 
 ### Calling Other Tools
@@ -3078,7 +3078,7 @@ The `usage` of nested results, at every depth, is added to the calling tool's re
 ## MCP Servers
 
 
-`pi.registerMcpServer(name, config)` adds an MCP server for the current session. `config` has the shape of an `mcpServers` entry in <a href="/latest/mcp" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">mcp.json</code></a>: `command`, `args`, `env`, and `cwd` for stdio servers, `url`, `headers`, and `oauth` for HTTP servers, plus `exposure`, `toolExposure`, `description`, `enabled`, and `timeout`.
+`pi.registerMcpServer(name, config)` adds an MCP server for the current session. `config` has the shape of an `mcpServers` entry in <a href="/pi/latest/mcp" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">mcp.json</code></a>: `command`, `args`, `env`, and `cwd` for stdio servers, `url`, `headers`, and `oauth` for HTTP servers, plus `exposure`, `toolExposure`, `description`, `enabled`, and `timeout`.
 
 ``` code-snippet-module_root__tK5do
 pi.registerMcpServer("jira", { url: "https://mcp.example.com/jira", exposure: "codemode" });
@@ -3087,7 +3087,7 @@ pi.unregisterMcpServer("jira");
 
 Servers registered while the extension loads connect when the session starts, together with the `mcp.json` servers; servers registered later connect right away, and `pi.unregisterMcpServer()` closes the connection and makes the server's tools unreachable. Registrations are not saved: register again on every load, for example based on the extension's own settings. A server in `mcp.json` with the same name takes precedence, and `/mcp` shows the override. Registering the same name again replaces the extension's earlier registration; names registered by another extension, invalid names, and invalid configs throw.
 
-The built-in MCP support connects registered servers. When nothing does, because another extension replaced it (see <a href="/latest/mcp#replace-the-built-in-mcp-support" class="link-module_root__svb26">MCP</a>), each registration is reported as an extension error. Other MCP extensions can connect registered servers too: read them with `pi.getMcpServers()` on `session_start` and handle the `mcp_servers_change` event for later changes.
+The built-in MCP support connects registered servers. When nothing does, because another extension replaced it (see <a href="/pi/latest/mcp#replace-the-built-in-mcp-support" class="link-module_root__svb26" data-variant="default">MCP</a>), each registration is reported as an extension error. Other MCP extensions can connect registered servers too: read them with `pi.getMcpServers()` on `session_start` and handle the `mcp_servers_change` event for later changes.
 
 
 ## Custom UI
@@ -3095,7 +3095,7 @@ The built-in MCP support connects registered servers. When nothing does, because
 
 Extensions can interact with users via `ctx.ui` methods and customize how messages/tools render.
 
-For custom components, focus, overlays, themes, and rendering performance, see <a href="/latest/tui" class="link-module_root__svb26">Terminal UI</a>. The examples it lists show selection lists, settings toggles, cancellable loaders, footers, and widgets.
+For custom components, focus, overlays, themes, and rendering performance, see <a href="/pi/latest/tui" class="link-module_root__svb26" data-variant="default">Terminal UI</a>. The examples it lists show selection lists, settings toggles, cancellable loaders, footers, and widgets.
 
 
 ### Dialogs
@@ -3172,13 +3172,13 @@ if (confirmed) {
 }
 ```
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/timed-confirm.ts" class="link-module_root__svb26">examples/extensions/timed-confirm.ts</a> for complete examples.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/timed-confirm.ts" class="link-module_root__svb26" data-variant="default">examples/extensions/timed-confirm.ts</a> for complete examples.
 
 
 #### Program Status Kind
 
 
-While a dialog waits, terminals that support <a href="/latest/terminal-setup#program-status" class="link-module_root__svb26">program status</a> show pi as blocked, with the first line of the title as the message. `confirm()` reports `"permission"`, `select()` and `input()` report `"question"`. Pass `blockedKind` when the dialog asks for something else, for example a select that approves an action:
+While a dialog waits, terminals that support <a href="/pi/latest/terminal-setup#program-status" class="link-module_root__svb26" data-variant="default">program status</a> show pi as blocked, with the first line of the title as the message. `confirm()` reports `"permission"`, `select()` and `input()` report `"question"`. Pass `blockedKind` when the dialog asks for something else, for example a select that approves an action:
 
 ``` code-snippet-module_root__tK5do
 const choice = await ctx.ui.select("Deploy to production?", ["Deploy", "Deploy and tag", "Cancel"], {
@@ -3347,7 +3347,7 @@ pi.on("session_start", (_event, ctx) => {
 });
 ```
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/github-issue-autocomplete.ts" class="link-module_root__svb26">github-issue-autocomplete.ts</a> for a complete example that preloads the latest open GitHub issues with `gh issue list` and filters them locally for fast `#...` completion. It requires GitHub CLI (`gh`) and a GitHub repository checkout.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/github-issue-autocomplete.ts" class="link-module_root__svb26" data-variant="default">github-issue-autocomplete.ts</a> for a complete example that preloads the latest open GitHub issues with `gh issue list` and filters them locally for fast `#...` completion. It requires GitHub CLI (`gh`) and a GitHub repository checkout.
 
 
 ### Custom Components
@@ -3381,7 +3381,7 @@ The callback receives:
 - `keybindings` - App keybinding manager (for checking shortcuts)
 - `done(value)` - Call to close component and return value
 
-The factory can also return a `Promise` of a component. See <a href="/latest/tui#build-a-minimal-custom-screen" class="link-module_root__svb26">Terminal UI</a> for a complete custom screen with cached rendering.
+The factory can also return a `Promise` of a component. See <a href="/pi/latest/tui#build-a-minimal-custom-screen" class="link-module_root__svb26" data-variant="default">Terminal UI</a> for a complete custom screen with cached rendering.
 
 
 #### Overlay Mode (Experimental)
@@ -3418,7 +3418,7 @@ const result = await ctx.ui.custom<string | null>(
 
 A focused visible overlay can reclaim input after temporary non-overlay custom UI closes. If you intentionally want another component to keep input while the overlay stays visible, call `handle.unfocus({ target })`. Passing `{ target: null }` releases the overlay without focusing another component.
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/tui/src/tui.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">OverlayOptions</code> and <code class="inline-code-module_root__fGvLx" data-variant="soft">OverlayHandle</code></a> for the full API and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/overlay-qa-tests.ts" class="link-module_root__svb26">overlay-qa-tests.ts</a> for examples.
+See <a href="https://github.com/earendil-works/pi/blob/main/packages/tui/src/tui.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">OverlayOptions</code> and <code class="inline-code-module_root__fGvLx" data-variant="soft">OverlayHandle</code></a> for the full API and <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/overlay-qa-tests.ts" class="link-module_root__svb26" data-variant="default">overlay-qa-tests.ts</a> for examples.
 
 
 ### Custom Editor
@@ -3473,7 +3473,7 @@ ctx.ui.setEditorComponent((tui, theme, keybindings) =>
 );
 ```
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/modal-editor.ts" class="link-module_root__svb26">modal-editor.ts</a> for a complete example with a mode indicator.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/modal-editor.ts" class="link-module_root__svb26" data-variant="default">modal-editor.ts</a> for a complete example with a mode indicator.
 
 
 ### Message and Entry Rendering
@@ -3524,7 +3524,7 @@ pi.appendEntry("my-card", { status: "done" });
 ### Theme Colors
 
 
-All render functions receive a `theme` object. See <a href="/latest/themes" class="link-module_root__svb26">themes.md</a> for creating custom themes and the full color palette.
+All render functions receive a `theme` object. See <a href="/pi/latest/themes" class="link-module_root__svb26" data-variant="default">themes.md</a> for creating custom themes and the full color palette.
 
 ``` code-snippet-module_root__tK5do
 // Foreground colors
@@ -3546,7 +3546,7 @@ theme.strikethrough(text)
 theme.style(text, { fg: "success", bg: "toolSuccessBg", bold: true })
 ```
 
-`theme.colors` exposes concrete colors and `theme.appearance` is `"dark"` or `"light"`. See <a href="/latest/tui#apply-themes-correctly" class="link-module_root__svb26">Apply themes correctly</a>.
+`theme.colors` exposes concrete colors and `theme.appearance` is `"dark"` or `"light"`. See <a href="/pi/latest/tui#apply-themes-correctly" class="link-module_root__svb26" data-variant="default">Apply themes correctly</a>.
 
 For syntax highlighting in custom tool renderers:
 
@@ -3577,7 +3577,7 @@ const highlighted = highlightCode(code, lang);
 | Mode | `ctx.mode` | `ctx.hasUI` | Notes |
 |----|----|----|----|
 | Interactive | `"tui"` | `true` | Full TUI with terminal rendering |
-| RPC (`--mode rpc`) | `"rpc"` | `true` | Dialogs and notifications via JSON protocol; `custom()` returns `undefined`, component factories are ignored. See <a href="/latest/rpc-extension-ui" class="link-module_root__svb26">RPC Extension UI</a> |
+| RPC (`--mode rpc`) | `"rpc"` | `true` | Dialogs and notifications via JSON protocol; `custom()` returns `undefined`, component factories are ignored. See <a href="/pi/latest/rpc-extension-ui" class="link-module_root__svb26" data-variant="default">RPC Extension UI</a> |
 | JSON (`--mode json`) | `"json"` | `false` | Event stream to stdout; UI methods are no-ops |
 | Print (`-p`) | `"print"` | `false` | Extensions run but can't prompt |
 
@@ -3588,7 +3588,7 @@ Use `ctx.mode === "tui"` before TUI-specific features (`custom()`, component fac
 ## Examples Reference
 
 
-All examples in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions" class="link-module_root__svb26">examples/extensions/</a>.
+All examples in <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions" class="link-module_root__svb26" data-variant="default">examples/extensions/</a>.
 
 
 | Example | Description | Key APIs |

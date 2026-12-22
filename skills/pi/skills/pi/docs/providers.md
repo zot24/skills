@@ -12,13 +12,13 @@ Most hosted providers support one or both of these authentication methods:
 
 Use `/login [provider]` to see the methods supported by a provider. Amazon Bedrock and Google Vertex AI can also use ambient cloud credentials.
 
-To use a plan you already pay for, see <a href="/latest/subscriptions" class="link-module_root__svb26">Subscriptions</a>.
+To use a plan you already pay for, see <a href="/pi/latest/subscriptions" class="link-module_root__svb26" data-variant="default">Subscriptions</a>.
 
 
 ## Authenticate interactively
 
 
-Run `/login` and select a provider. Pi guides you through its OAuth or API-key flow and saves the resulting credential in <a href="/latest/configuration#agent-directory" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">auth.json</code></a>.
+Run `/login` and select a provider. Pi guides you through its OAuth or API-key flow and saves the resulting credential in <a href="/pi/latest/configuration#agent-directory" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">auth.json</code></a>.
 
 On a remote or headless machine, an OAuth callback may not reach the local process. When prompted, paste the final redirect URL or authorization code back into Pi.
 
@@ -37,7 +37,7 @@ export ANTHROPIC_API_KEY=sk-ant-...
 pi
 ```
 
-This table covers providers with a single primary API-key variable. Providers that need additional configuration or support ambient credentials are covered under <a href="#provider-specific-config" class="link-module_root__svb26">Provider Specific Config</a>.
+This table covers providers with a single primary API-key variable. Providers that need additional configuration or support ambient credentials are covered under <a href="#provider-specific-config" class="link-module_root__svb26" data-variant="default">Provider Specific Config</a>.
 
 
 | Provider | Environment variable |
@@ -59,7 +59,7 @@ This table covers providers with a single primary API-key variable. Providers th
 | ZAI Coding Plan (China) | `ZAI_CODING_CN_API_KEY` |
 | OpenCode Zen and Go | `OPENCODE_API_KEY` |
 | Radius | `RADIUS_API_KEY` |
-| TypeSafe (<a href="/latest/models#use-decision-models" class="link-module_root__svb26">decision models</a>) | `TYPESAFE_API_KEY` |
+| TypeSafe (<a href="/pi/latest/models#use-decision-models" class="link-module_root__svb26" data-variant="default">decision models</a>) | `TYPESAFE_API_KEY` |
 | Hugging Face | `HF_TOKEN` |
 | Fireworks | `FIREWORKS_API_KEY` |
 | Together AI | `TOGETHER_API_KEY` |
@@ -130,9 +130,11 @@ To get started, run `/login radius` in Pi. This adds Radius as a provider, and i
 
 Radius also has an MCP server, so Pi can manage Radius for you.
 
-Radius is currently in early alpha and evolving quickly. See <a href="https://radius.earendil.com" class="link-module_root__svb26">radius.earendil.com</a> for more.
+Radius is currently in early alpha and evolving quickly. See <a href="https://radius.earendil.com" class="link-module_root__svb26" data-variant="default">radius.earendil.com</a> for more.
 
-Radius authentication uses its gateway catalog and caches refreshed model metadata for later offline startup. A custom Radius gateway configured in `models.json` uses its own catalog rather than inheriting the public `radius.pi.dev` catalog.
+Pi tries the model from a resumed session first, then your saved `/model` choice. If neither is available, Pi asks Radius for your account’s recommended model. Pi caches the model list, not the recommendation. If the catalog can't be refreshed, Pi uses its built-in default when available.
+
+Pi keeps each custom Radius gateway’s catalog separate from the public catalog. If you use a custom gateway, configure its credentials explicitly: it can otherwise inherit `RADIUS_API_KEY` from your environment.
 
 
 ### OpenRouter
@@ -144,7 +146,7 @@ With a key, Pi lists only the OpenRouter chat models that key may use, with the 
 
 Pi refreshes the list in the background at startup in interactive mode, when `/model` opens, after `/login`, and on `pi update --models`. The last list is saved and used offline and in `pi -p` and RPC mode. After switching keys outside `/login`, the previous key's list stays until the next refresh.
 
-Regional endpoints filter models to their region. To use one, set the base URL in <a href="/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">models.json</code></a>:
+Regional endpoints filter models to their region. To use one, set the base URL in <a href="/pi/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">models.json</code></a>:
 
 ``` code-snippet-module_root__tK5do
 {
@@ -183,7 +185,7 @@ export AZURE_OPENAI_DEPLOYMENT_NAME_MAP=gpt-5.4=my-gpt-deployment,deepseek-v4-pr
 
 `AZURE_OPENAI_API_VERSION` overrides the API version for OpenAI models (default `v1`).
 
-To use a Foundry model that Pi does not include, add it under `azure` in <a href="/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">models.json</code></a> with `api: "openai-completions"`. Custom models require a `baseUrl`; `AZURE_OPENAI_BASE_URL` and `AZURE_OPENAI_RESOURCE_NAME` take priority over it when set:
+To use a Foundry model that Pi does not include, add it under `azure` in <a href="/pi/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">models.json</code></a> with `api: "openai-completions"`. Custom models require a `baseUrl`; `AZURE_OPENAI_BASE_URL` and `AZURE_OPENAI_RESOURCE_NAME` take priority over it when set:
 
 ``` code-snippet-module_root__tK5do
 {

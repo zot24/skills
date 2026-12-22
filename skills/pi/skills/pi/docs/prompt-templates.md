@@ -63,8 +63,8 @@ Arguments follow shell-like quoting, so `/review "API compatibility"` supplies o
 
 Place the template in your user or project prompt directory. Conventional prompt directories load direct `.md` children only.
 
-Settings and packages can select nested Markdown files; a package manifest can narrow discovery with explicit paths and globs. See <a href="/latest/settings#resources" class="link-module_root__svb26">Settings</a> and <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a> for these options.
+Settings and packages can select nested Markdown files; a package manifest can narrow discovery with explicit paths and globs. See <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">Settings</a> and <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a> for these options.
 
-Project templates become commands in the editor after trust is granted. Review their content before trusting an unfamiliar project. See <a href="/latest/security#understand-project-trust" class="link-module_root__svb26">Security</a>.
+Project templates become commands in the editor after trust is granted. Review their content before trusting an unfamiliar project. See <a href="/pi/latest/security#understand-project-trust" class="link-module_root__svb26" data-variant="default">Security</a>.
 
 

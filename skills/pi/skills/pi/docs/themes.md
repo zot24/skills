@@ -36,7 +36,7 @@ Pi asks the terminal for its colors when it starts. Terminals usually answer wit
 
 Open `/settings` and select **Theme**. You can use one theme for every terminal appearance or choose separate themes for light and dark terminals.
 
-The selection is saved as the `theme` <a href="/latest/settings#terminal-and-display" class="link-module_root__svb26">setting</a>:
+The selection is saved as the `theme` <a href="/pi/latest/settings#terminal-and-display" class="link-module_root__svb26" data-variant="default">setting</a>:
 
 ``` code-snippet-module_root__tK5do
 {
@@ -63,13 +63,13 @@ pi --use-theme light
 pi --use-theme light/dark
 ```
 
-See <a href="/latest/cli#resources" class="link-module_root__svb26">CLI resources</a> for the command-line option.
+See <a href="/pi/latest/cli#resources" class="link-module_root__svb26" data-variant="default">CLI resources</a> for the command-line option.
 
 
 ## Create a custom theme
 
 
-Copy one of the <a href="https://github.com/earendil-works/pi/tree/main/packages/coding-agent/src/modes/interactive/theme" class="link-module_root__svb26">built-in themes</a> or create a new JSON file conforming to the <a href="https://pi.dev/schemas/theme.schema.json" class="link-module_root__svb26">schema</a>. The built-in themes use OKHSL colors, with variables for colors that several roles share, so you can adjust a hue, saturation, or lightness directly.
+Copy one of the <a href="https://github.com/earendil-works/pi/tree/main/packages/coding-agent/src/modes/interactive/theme" class="link-module_root__svb26" data-variant="default">built-in themes</a> or create a new JSON file conforming to the <a href="https://pi.dev/schemas/theme.schema.json" class="link-module_root__svb26" data-variant="default">schema</a>. The built-in themes use OKHSL colors, with variables for colors that several roles share, so you can adjust a hue, saturation, or lightness directly.
 
 1.  Save the file as `<agent-dir>/themes/my-theme.json`. The agent directory defaults to `~/.pi/agent`.
 2.  Set its `name` to `my-theme`.
@@ -109,9 +109,9 @@ A color can be written in six forms:
 
 Terminal default colors render as the terminal's own colors. Where Pi needs a concrete value, such as HTML export or extension color math, it uses the default colors the terminal reports, or a black or white guess based on the theme's appearance.
 
-Pi resolves chained variable references. A missing variable or circular reference makes the theme invalid. Pi uses truecolor when available, gamut-maps OKLCH to sRGB, and approximates colors for 256-color terminals. HTML exports convert OKHSL values to hexadecimal because CSS does not support them. If colors differ from their source values, check your terminal's truecolor detection and contrast settings. See <a href="/latest/terminal-setup#override-detected-capabilities" class="link-module_root__svb26">Configure Your Terminal</a>.
+Pi resolves chained variable references. A missing variable or circular reference makes the theme invalid. Pi uses truecolor when available, gamut-maps OKLCH to sRGB, and approximates colors for 256-color terminals. HTML exports convert OKHSL values to hexadecimal because CSS does not support them. If colors differ from their source values, check your terminal's truecolor detection and contrast settings. See <a href="/pi/latest/terminal-setup#override-detected-capabilities" class="link-module_root__svb26" data-variant="default">Configure Your Terminal</a>.
 
-Use the <a href="https://pi.dev/schemas/theme.schema.json" class="link-module_root__svb26">theme JSON schema</a> for the exact properties, required colors, and accepted value types.
+Use the <a href="https://pi.dev/schemas/theme.schema.json" class="link-module_root__svb26" data-variant="default">theme JSON schema</a> for the exact properties, required colors, and accepted value types.
 
 Pi reports invalid theme files during startup and `/reload`.
 
@@ -155,9 +155,9 @@ If `export` colors are omitted, Pi derives HTML page and panel backgrounds from 
 ## Load a theme from a project or package
 
 
-Place a project theme in `.pi/themes/`. Project themes load only after <a href="/latest/security#understand-project-trust" class="link-module_root__svb26">project trust</a> is granted.
+Place a project theme in `.pi/themes/`. Project themes load only after <a href="/pi/latest/security#understand-project-trust" class="link-module_root__svb26" data-variant="default">project trust</a> is granted.
 
-You can also load theme files and directories through the `themes` setting or distribute them in a Pi package. See <a href="/latest/configuration" class="link-module_root__svb26">Configuration</a>, <a href="/latest/settings#resources" class="link-module_root__svb26">Settings</a>, and <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a>.
+You can also load theme files and directories through the `themes` setting or distribute them in a Pi package. See <a href="/pi/latest/configuration" class="link-module_root__svb26" data-variant="default">Configuration</a>, <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">Settings</a>, and <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a>.
 
 Each loaded theme must have a unique name. Pi reports duplicate names as resource collisions.
 

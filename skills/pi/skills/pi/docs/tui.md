@@ -7,7 +7,7 @@
 
 `@earendil-works/pi-tui` provides the terminal component system used by Pi. Extensions use it when built-in dialogs, notifications, status text, and widgets are not enough for the interaction they need.
 
-Start with `ctx.ui` methods from an <a href="/latest/extensions#interact-with-the-user" class="link-module_root__svb26">extension</a>. Build a custom component only when the UI needs its own rendering, keyboard or mouse input, focus, layout, or lifecycle.
+Start with `ctx.ui` methods from an <a href="/pi/latest/extensions#interact-with-the-user" class="link-module_root__svb26" data-variant="default">extension</a>. Build a custom component only when the UI needs its own rendering, keyboard or mouse input, focus, layout, or lifecycle.
 
 
 ## Choose an integration point
@@ -157,7 +157,7 @@ export default function (pi: ExtensionAPI) {
 
 This component does not display a text cursor, so it does not need `Focusable`. A component containing `Input` or `Editor` must implement `Focusable` and propagate its `focused` value to that child.
 
-Custom components do not report pi as waiting for the user, because `ctx.ui.custom()` also hosts loaders and other non-blocking UI. When a component waits for an answer, pass `blocked: { kind: "question", message: "Pick a color" }` so terminals that support <a href="/latest/terminal-setup#program-status" class="link-module_root__svb26">program status</a> show pi as blocked. `kind` is `"question"`, `"permission"`, or `"auth"`. An inline component reports blocked while it is visible: a newer dialog or component shown in its place reports its own status instead. An overlay reports blocked from when it is shown until it calls `done()`, also while it is hidden with `setHidden()` or covered by another overlay. When several blocking prompts are open, the most recently shown one supplies `kind` and `message`.
+Custom components do not report pi as waiting for the user, because `ctx.ui.custom()` also hosts loaders and other non-blocking UI. When a component waits for an answer, pass `blocked: { kind: "question", message: "Pick a color" }` so terminals that support <a href="/pi/latest/terminal-setup#program-status" class="link-module_root__svb26" data-variant="default">program status</a> show pi as blocked. `kind` is `"question"`, `"permission"`, or `"auth"`. An inline component reports blocked while it is visible: a newer dialog or component shown in its place reports its own status instead. An overlay reports blocked from when it is shown until it calls `done()`, also while it is hidden with `setHidden()` or covered by another overlay. When several blocking prompts are open, the most recently shown one supplies `kind` and `message`.
 
 Pass `overlay: true` to draw above existing content. Overlay options control size, anchors, offsets, margins, and responsive visibility. An overlay handle can change focus or temporarily hide and show the overlay with `setHidden()` while the interaction remains active.
 
@@ -167,7 +167,7 @@ Treat each custom component instance as belonging to one interaction. Create a n
 
 Finish the interaction with the completion callback supplied to the component factory. It resolves the `ctx.ui.custom()` promise and disposes the component. Do not call `OverlayHandle.hide()` on an overlay created by `ctx.ui.custom()`.
 
-See <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/overlay-qa-tests.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">overlay-qa-tests.ts</code></a> for positioning, stacking, focus, responsive visibility, and animation behavior.
+See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/overlay-qa-tests.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">overlay-qa-tests.ts</code></a> for positioning, stacking, focus, responsive visibility, and animation behavior.
 
 
 ## Apply themes correctly
@@ -197,7 +197,7 @@ Do not permanently store strings with theme colors unless `invalidate()` rebuild
 
 Theme callbacks evaluated during rendering do not need special rebuilding. Stateless components can also calculate themed output on every render.
 
-Use <a href="/latest/themes" class="link-module_root__svb26">Themes</a> to create terminal palettes. Use Pi’s `getMarkdownTheme()` when rendering Markdown that should match the active application theme.
+Use <a href="/pi/latest/themes" class="link-module_root__svb26" data-variant="default">Themes</a> to create terminal palettes. Use Pi’s `getMarkdownTheme()` when rendering Markdown that should match the active application theme.
 
 
 ## Keep rendering responsive
@@ -215,13 +215,13 @@ Use `PI_TUI_WRITE_LOG` to capture the raw ANSI stream when diagnosing rendering 
 
 The checked extension examples cover the main patterns:
 
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/preset.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">preset.ts</code></a> and <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/tools.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">tools.ts</code></a> use selection and settings lists.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/qna.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">qna.ts</code></a> uses cancellable asynchronous UI.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/modal-editor.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">modal-editor.ts</code></a> replaces the editor.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/custom-footer.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">custom-footer.ts</code></a> replaces the footer.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/widget-placement.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">widget-placement.ts</code></a> places persistent content around the editor.
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/doom-overlay" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">doom-overlay/</code></a> demonstrates a continuously rendered overlay.
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/preset.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">preset.ts</code></a> and <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/tools.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">tools.ts</code></a> use selection and settings lists.
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/qna.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">qna.ts</code></a> uses cancellable asynchronous UI.
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/modal-editor.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">modal-editor.ts</code></a> replaces the editor.
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/custom-footer.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">custom-footer.ts</code></a> replaces the footer.
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/widget-placement.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">widget-placement.ts</code></a> places persistent content around the editor.
+- <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/doom-overlay" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">doom-overlay/</code></a> demonstrates a continuously rendered overlay.
 
-The public exports are defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/tui/src/index.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/tui/src/index.ts</code></a>. See <a href="/latest/extensions" class="link-module_root__svb26">Extensions</a> for extension lifecycle, state, tools, events, and mode behavior.
+The public exports are defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/tui/src/index.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/tui/src/index.ts</code></a>. See <a href="/pi/latest/extensions" class="link-module_root__svb26" data-variant="default">Extensions</a> for extension lifecycle, state, tools, events, and mode behavior.
 
 

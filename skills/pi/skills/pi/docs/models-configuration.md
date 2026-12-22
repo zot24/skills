@@ -5,7 +5,7 @@
 # Models Configuration
 
 
-This reference lists the fields of `models.json`. See <a href="/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26">Configure a compatible endpoint</a> for examples and <a href="/latest/configuration#agent-directory" class="link-module_root__svb26">Configuration</a> for the file location.
+This reference lists the fields of `models.json`. See <a href="/pi/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26" data-variant="default">Configure a compatible endpoint</a> for examples and <a href="/pi/latest/configuration#agent-directory" class="link-module_root__svb26" data-variant="default">Configuration</a> for the file location.
 
 Add `"$schema": "https://pi.dev/schemas/models.schema.json"` to `models.json` for editor validation and completion.
 
@@ -21,31 +21,37 @@ Each key under `providers` is a provider ID. A built-in provider ID changes that
 | `name` | string |  | Display name. |
 | `baseUrl` | string |  | API base URL. Also applies to the provider's built-in models. |
 | `apiKey` | string |  | Literal key, "\$NAME" environment interpolation, or "!command" output. |
-| `api` | string |  | API for the provider's models, such as "openai-completions", "openai-responses", "anthropic-messages", or "google-generative-ai". |
+| `api` | string |  | API for the provider's chat models, such as "openai-completions", "openai-responses", "anthropic-messages", or "google-generative-ai". |
 | `oauth` | `"radius"` |  | OAuth login flow. Requires baseUrl. |
 | `headers` | object |  | Request headers. Values resolve like apiKey. |
-| `compat` | <a href="#compatibility" class="link-module_root__svb26">object</a> |  | Provider and model compatibility overrides. |
+| `compat` | <a href="#compatibility" class="link-module_root__svb26" data-variant="default">object</a> |  | Provider and model compatibility overrides. |
 | `authHeader` | boolean | `false` | Whether to send the resolved API key as Authorization: Bearer. |
-| `models` | <a href="#models" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">object[]</code></a> |  |  |
-| `modelOverrides` | <a href="#model-overrides" class="link-module_root__svb26">object</a> |  |  |
+| `models` | <a href="#models" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">object[]</code></a> |  |  |
+| `modelOverrides` | <a href="#model-overrides" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
+| `imageModelOverrides` | <a href="#image-model-overrides" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
+| `classifierModelOverrides` | <a href="#classifier-model-overrides" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
 
 
 ## Models
 
 
-Each `models` entry adds a model to the provider. An entry whose `id` matches an existing model replaces it.
+Each `models` entry adds a model to the provider. `type` says what the model is for: `"chat"` (the default) for conversations, `"image"` for image generation, `"classifier"` for decision models. An entry whose `type` and `id` match an existing model replaces it; a chat model and a decision model may share an `id`.
+
+The provider `api` applies to chat models. Image and decision models set `api` themselves, unless they replace the provider's model of the same type and `id`, whose `api` they keep. A built-in API of another model type is rejected.
+
+
+### Chat models
 
 
 | Field | Type | Default | Description |
 |----|----|----|----|
+| `type` | `"chat"` | `"chat"` | A chat model. |
 | `id` | string |  | Required. Model ID sent to the API. |
 | `name` | string |  | Display name, also matched by --model patterns. |
 | `api` | string |  | Overrides the provider api. |
 | `baseUrl` | string |  | Overrides the provider baseUrl. |
-| `reasoning` | boolean | `false` | Whether the model supports thinking. |
-| `thinkingLevelMap` | object |  | Provider value sent for each thinking level. A string is sent to the provider; null hides the level. Levels left out use the provider's default value for off through high; xhigh and max are opt-in and only offered when mapped to a string. |
 | `input` | `("text" | "image")[]` | `["text"]` |  |
-| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26">object</a> |  |  |
+| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
 | `cost` | object |  |  |
 | `cost.input` | number |  | Required. Input cost in USD per million tokens. |
 | `cost.output` | number |  | Required. Output cost in USD per million tokens. |
@@ -58,19 +64,78 @@ Each `models` entry adds a model to the provider. An entry whose `id` matches an
 | `cost.tiers[].output` | number |  | Required. Output cost in USD per million tokens. |
 | `cost.tiers[].cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
 | `cost.tiers[].cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
+| `headers` | object |  | Request headers. Values resolve like apiKey. |
+| `reasoning` | boolean | `false` | Whether the model supports thinking. |
+| `thinkingLevelMap` | object |  | Provider value sent for each thinking level. A string is sent to the provider; null hides the level. Levels left out use the provider's default value for off through high; xhigh and max are opt-in and only offered when mapped to a string. |
 | `promptCache` | object |  | Best-effort prompt cache lifetime in seconds for the short and long retention tiers. Pi warms only tiers with a known lifetime. |
 | `contextWindow` | number | `128000` | Context window in tokens. |
 | `maxTokens` | number | `16384` | Maximum output tokens. |
 | `samplingParams` | object |  | Fields merged into every request body. Applies only to OpenAI-compatible APIs. |
 | `samplingParamsByThinkingLevel` | object |  | samplingParams per thinking level, merged over samplingParams. |
+| `compat` | <a href="#compatibility" class="link-module_root__svb26" data-variant="default">object</a> |  | Provider and model compatibility overrides. |
+
+
+### Image models
+
+
+| Field | Type | Default | Description |
+|----|----|----|----|
+| `type` | `"image"` |  | Required. An image generation model. |
+| `id` | string |  | Required. Model ID sent to the API. |
+| `name` | string |  | Display name, also matched by --model patterns. |
+| `api` | string |  | API for this model. Required unless the entry replaces the provider's model of the same type and ID, whose api it then keeps; the provider api applies to chat models only. |
+| `baseUrl` | string |  | Overrides the provider baseUrl. |
+| `input` | `("text" | "image")[]` | `["text"]` |  |
+| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
+| `cost` | object |  |  |
+| `cost.input` | number |  | Required. Input cost in USD per million tokens. |
+| `cost.output` | number |  | Required. Output cost in USD per million tokens. |
+| `cost.cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
+| `cost.cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
+| `cost.imageOutput` | number |  | Image output cost in USD per million tokens, for models that generate images. Image output tokens use this rate and the rest of output (text and reasoning) uses `output`. Unset means image tokens cost `output`. |
+| `cost.tiers` | `object[]` |  | Request-wide pricing tiers. The highest matching input threshold applies to the full request. |
+| `cost.tiers[].inputTokensAbove` | number |  | Required. Use this tier when total request input exceeds this token count. |
+| `cost.tiers[].input` | number |  | Required. Input cost in USD per million tokens. |
+| `cost.tiers[].output` | number |  | Required. Output cost in USD per million tokens. |
+| `cost.tiers[].cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
+| `cost.tiers[].cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
 | `headers` | object |  | Request headers. Values resolve like apiKey. |
-| `compat` | <a href="#compatibility" class="link-module_root__svb26">object</a> |  | Provider and model compatibility overrides. |
+| `output` | `("text" | "image")[]` | `["image"]` | Output modalities. Must include "image"; "text" means the model can also return text. |
+
+
+### Classifier models
+
+
+| Field | Type | Default | Description |
+|----|----|----|----|
+| `type` | `"classifier"` |  | Required. A decision model. |
+| `id` | string |  | Required. Model ID sent to the API. |
+| `name` | string |  | Display name, also matched by --model patterns. |
+| `api` | string |  | API for this model. Required unless the entry replaces the provider's model of the same type and ID, whose api it then keeps; the provider api applies to chat models only. |
+| `baseUrl` | string |  | Overrides the provider baseUrl. |
+| `input` | `("text" | "image")[]` | `["text"]` |  |
+| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
+| `cost` | object |  |  |
+| `cost.input` | number |  | Required. Input cost in USD per million tokens. |
+| `cost.output` | number |  | Required. Output cost in USD per million tokens. |
+| `cost.cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
+| `cost.cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
+| `cost.imageOutput` | number |  | Image output cost in USD per million tokens, for models that generate images. Image output tokens use this rate and the rest of output (text and reasoning) uses `output`. Unset means image tokens cost `output`. |
+| `cost.tiers` | `object[]` |  | Request-wide pricing tiers. The highest matching input threshold applies to the full request. |
+| `cost.tiers[].inputTokensAbove` | number |  | Required. Use this tier when total request input exceeds this token count. |
+| `cost.tiers[].input` | number |  | Required. Input cost in USD per million tokens. |
+| `cost.tiers[].output` | number |  | Required. Output cost in USD per million tokens. |
+| `cost.tiers[].cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
+| `cost.tiers[].cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
+| `headers` | object |  | Request headers. Values resolve like apiKey. |
+| `contextWindow` | number |  | Required. Context window in tokens. |
+| `compat` | <a href="#typesafe-system-one" class="link-module_root__svb26" data-variant="default">object</a> |  | Compatibility settings for System One classifier APIs. |
 
 
 ## Model overrides
 
 
-Each `modelOverrides` key is the ID of a built-in or extension model. Unknown IDs are ignored. Object fields, such as `cost`, merge with the model's value field by field; other fields replace it.
+Each `modelOverrides` key is the ID of a built-in or extension chat model. Unknown IDs are ignored. Object fields, such as `cost`, merge with the model's value field by field; other fields replace it. `imageModelOverrides` and `classifierModelOverrides` do the same for image and decision models, so a chat model and an image model with the same ID can each be changed.
 
 
 | Field | Type | Default | Description |
@@ -79,7 +144,7 @@ Each `modelOverrides` key is the ID of a built-in or extension model. Unknown ID
 | `reasoning` | boolean |  | Whether the model supports thinking. |
 | `thinkingLevelMap` | object |  | Provider value sent for each thinking level. A string is sent to the provider; null hides the level. Levels left out use the provider's default value for off through high; xhigh and max are opt-in and only offered when mapped to a string. |
 | `input` | `("text" | "image")[]` |  |  |
-| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26">object</a> |  |  |
+| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
 | `cost` | object |  |  |
 | `cost.input` | number |  | Input cost in USD per million tokens. |
 | `cost.output` | number |  | Output cost in USD per million tokens. |
@@ -98,13 +163,68 @@ Each `modelOverrides` key is the ID of a built-in or extension model. Unknown ID
 | `samplingParams` | object |  | Fields merged into every request body. Applies only to OpenAI-compatible APIs. |
 | `samplingParamsByThinkingLevel` | object |  | samplingParams per thinking level, merged over samplingParams. |
 | `headers` | object |  | Request headers. Values resolve like apiKey. |
-| `compat` | <a href="#compatibility" class="link-module_root__svb26">object</a> |  | Provider and model compatibility overrides. |
+| `compat` | <a href="#compatibility" class="link-module_root__svb26" data-variant="default">object</a> |  | Provider and model compatibility overrides. |
+
+
+### Image model overrides
+
+
+Each `imageModelOverrides` key is the ID of an image model.
+
+
+| Field | Type | Default | Description |
+|----|----|----|----|
+| `name` | string |  | Display name, also matched by --model patterns. |
+| `input` | `("text" | "image")[]` |  |  |
+| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
+| `cost` | object |  |  |
+| `cost.input` | number |  | Input cost in USD per million tokens. |
+| `cost.output` | number |  | Output cost in USD per million tokens. |
+| `cost.cacheRead` | number |  | Cache-read cost in USD per million tokens. |
+| `cost.cacheWrite` | number |  | Cache-write cost in USD per million tokens. |
+| `cost.imageOutput` | number |  | Image output cost in USD per million tokens, for models that generate images. Image output tokens use this rate and the rest of output (text and reasoning) uses `output`. Unset means image tokens cost `output`. |
+| `cost.tiers` | `object[]` |  | Request-wide pricing tiers. The highest matching input threshold applies to the full request. |
+| `cost.tiers[].inputTokensAbove` | number |  | Required. Use this tier when total request input exceeds this token count. |
+| `cost.tiers[].input` | number |  | Required. Input cost in USD per million tokens. |
+| `cost.tiers[].output` | number |  | Required. Output cost in USD per million tokens. |
+| `cost.tiers[].cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
+| `cost.tiers[].cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
+| `headers` | object |  | Request headers. Values resolve like apiKey. |
+| `output` | `("text" | "image")[]` |  | Output modalities. Must include "image"; "text" means the model can also return text. |
+
+
+### Classifier model overrides
+
+
+Each `classifierModelOverrides` key is the ID of a decision model.
+
+
+| Field | Type | Default | Description |
+|----|----|----|----|
+| `name` | string |  | Display name, also matched by --model patterns. |
+| `input` | `("text" | "image")[]` |  |  |
+| `inputLimits` | <a href="#input-limits" class="link-module_root__svb26" data-variant="default">object</a> |  |  |
+| `cost` | object |  |  |
+| `cost.input` | number |  | Input cost in USD per million tokens. |
+| `cost.output` | number |  | Output cost in USD per million tokens. |
+| `cost.cacheRead` | number |  | Cache-read cost in USD per million tokens. |
+| `cost.cacheWrite` | number |  | Cache-write cost in USD per million tokens. |
+| `cost.imageOutput` | number |  | Image output cost in USD per million tokens, for models that generate images. Image output tokens use this rate and the rest of output (text and reasoning) uses `output`. Unset means image tokens cost `output`. |
+| `cost.tiers` | `object[]` |  | Request-wide pricing tiers. The highest matching input threshold applies to the full request. |
+| `cost.tiers[].inputTokensAbove` | number |  | Required. Use this tier when total request input exceeds this token count. |
+| `cost.tiers[].input` | number |  | Required. Input cost in USD per million tokens. |
+| `cost.tiers[].output` | number |  | Required. Output cost in USD per million tokens. |
+| `cost.tiers[].cacheRead` | number |  | Required. Cache-read cost in USD per million tokens. |
+| `cost.tiers[].cacheWrite` | number |  | Required. Cache-write cost in USD per million tokens. |
+| `headers` | object |  | Request headers. Values resolve like apiKey. |
+| `contextWindow` | number |  | Context window in tokens. |
+| `compat` | <a href="#typesafe-system-one" class="link-module_root__svb26" data-variant="default">object</a> |  | Compatibility settings for System One classifier APIs. |
 
 
 ## Input limits
 
 
-See <a href="/latest/models#describe-model-input-and-caching" class="link-module_root__svb26">Describe model input and caching</a>.
+See <a href="/pi/latest/models#describe-model-input-and-caching" class="link-module_root__svb26" data-variant="default">Describe model input and caching</a>.
 
 
 | Field | Type | Default | Description |
@@ -146,8 +266,8 @@ See <a href="/latest/models#describe-model-input-and-caching" class="link-module
 | `thinkingFormat` | `"openai" | "openrouter" | "deepseek" | "ant-ling" | "together" | "baseten" | "zai" | "qwen" | "chat-template" | "qwen-chat-template" | "string-thinking"` |  | Format for reasoning or thinking parameters. When omitted, Pi auto-detects the format from the provider URL. "openai" uses reasoning_effort, "openrouter" uses reasoning.effort, "deepseek" (deprecated alias: "ant-ling") uses thinking.type plus reasoning_effort when supported, "together" uses reasoning.enabled plus reasoning_effort when supported, "baseten" uses configurable chat_template_args plus reasoning_effort when supported, "zai" uses thinking.type, "qwen" uses top-level enable_thinking, "qwen-chat-template" uses chat_template_kwargs.enable_thinking and preserve_thinking, "chat-template" uses configurable chat_template_kwargs, and "string-thinking" uses top-level thinking. |
 | `chatTemplateKwargs` | object |  | Kwargs sent as chat_template_kwargs when thinkingFormat is "chat-template". Use \$var with "thinking.enabled", "thinking.effort", or "thinking.budget" for pi-controlled values. |
 | `chatTemplateArgs` | object |  | Arguments sent as chat_template_args when thinkingFormat is "baseten". Use \$var with "thinking.enabled", "thinking.effort", or "thinking.budget" for pi-controlled values. |
-| `openRouterRouting` | object |  | OpenRouter provider routing preferences. Controls which upstream providers OpenRouter routes requests to. Sent as the provider field in the OpenRouter API request body. See <a href="https://openrouter.ai/docs/guides/routing/provider-selection" class="link-module_root__svb26">https://openrouter.ai/docs/guides/routing/provider-selection</a>. |
-| `vercelGatewayRouting` | object |  | Vercel AI Gateway routing preferences. Controls which upstream providers the gateway routes requests to. See <a href="https://vercel.com/docs/ai-gateway/models-and-providers/provider-options" class="link-module_root__svb26">https://vercel.com/docs/ai-gateway/models-and-providers/provider-options</a>. |
+| `openRouterRouting` | object |  | OpenRouter provider routing preferences. Controls which upstream providers OpenRouter routes requests to. Sent as the provider field in the OpenRouter API request body. See <a href="https://openrouter.ai/docs/guides/routing/provider-selection" class="link-module_root__svb26" data-variant="default">https://openrouter.ai/docs/guides/routing/provider-selection</a>. |
+| `vercelGatewayRouting` | object |  | Vercel AI Gateway routing preferences. Controls which upstream providers the gateway routes requests to. See <a href="https://vercel.com/docs/ai-gateway/models-and-providers/provider-options" class="link-module_root__svb26" data-variant="default">https://vercel.com/docs/ai-gateway/models-and-providers/provider-options</a>. |
 | `zaiToolStream` | boolean | `false` | Whether z.ai supports top-level tool_stream for streaming tool call deltas. |
 | `thinkingTokenBudgetField` | `"thinking_token_budget" | "thinking_budget" | "thinking_budget_tokens"` |  | Top-level request field used to cap reasoning tokens from thinkingBudgets. Reasoning and the answer share max_tokens on these endpoints. "thinking_token_budget" is vLLM, "thinking_budget" is Qwen, DashScope, or SGLang, and "thinking_budget_tokens" is llama.cpp. Off by default and not set on the generated catalog. |
 | `supportsThinkingTokenBudget` | boolean | `false` | Alias for thinkingTokenBudgetField: "thinking_token_budget" (vLLM). Prefer thinkingTokenBudgetField. |
@@ -232,7 +352,9 @@ Also applies to `google-vertex`.
 
 | Field | Type | Default | Description |
 |----|----|----|----|
-| `supportsStrictMode` | boolean |  | Whether the model enforces strict tools through Gemini's VALIDATED function-calling mode. Default: true for model IDs containing gemini-3 or a later version, such as gemini-3-pro or vendor-gemini-4-argon, false otherwise. Set true for Gemini 3+ models served under IDs without the version. |
+| `supportsStrictMode` | boolean |  | Whether the model enforces strict tools through Gemini's VALIDATED function-calling mode. The built-in catalog sets it for Gemini 3 and later. When omitted: true for model IDs containing gemini-3 or a later version, such as gemini-3-pro or vendor-gemini-4-argon, false otherwise. Set true for Gemini 3+ models served under IDs without the version, such as gemini-helium. |
+| `thinkingConfig` | `"level" | "budget"` |  | How the model takes its thinking setting. "level" sends thinkingConfig.thinkingLevel (Gemini 3 and later, Gemma 4), "budget" sends thinkingConfig.thinkingBudget in tokens (Gemini 2.5). The built-in catalog sets it. When omitted: "level" for model IDs of Gemini 3 Pro or Flash, Gemini 4 or later, gemini-flash-latest, gemini-flash-lite-latest and Gemma 4, "budget" otherwise. Set "level" for Gemini 3+ models served under IDs without the version, such as gemini-helium. |
+| `requiresToolCallId` | boolean |  | Whether function calls and responses must carry the tool call ID. The built-in catalog sets it for Gemini 3 and later. When omitted: true for model IDs containing gemini-3 or a later version and for claude-\* and gpt-oss-\* models, false otherwise. Set true for Gemini 3+ models served under IDs without the version, such as gemini-helium. |
 
 
 ### `typesafe-system-one`
@@ -243,7 +365,7 @@ Also applies to `cloudflare-workers-ai-system-one`.
 
 | Field | Type | Default | Description |
 |----|----|----|----|
-| `imageInput` | `"assets" | "images" | "state-image-urls"` |  | How the service takes classifier images. "assets" sends TypeSafe's assets map (PNG and JPEG) and references the images from the state, as TypeSafe and Jev on Workers AI expect. "images" sends Clef's images list of data URLs (PNG, JPEG, and WebP, at most four), as Clef on Workers AI expects. "state-image-urls" places image_url parts before the state, as OpenRouter expects; OpenRouter drops assets without an error. Auto-detected from the provider, baseUrl, and model ID. Classifier models read it from the provider-level compat; models and modelOverrides entries apply to chat models only. |
+| `imageInput` | `"assets" | "images" | "state-image-urls"` |  | How the service takes classifier images. "assets" sends TypeSafe's assets map (PNG and JPEG) and references the images from the state, as TypeSafe and Jev on Workers AI expect. "images" sends Clef's images list of data URLs (PNG, JPEG, and WebP; the model's inputLimits.images.maxPerRequest caps the count), as Clef on Workers AI expects. "state-image-urls" places image_url parts before the state, as OpenRouter expects; OpenRouter drops assets without an error. Auto-detected from the provider, baseUrl, and model ID. Classifier models read it from the provider-level compat, their models entry, and their classifierModelOverrides entry. |
 | `sendImageOptInHeader` | boolean |  | Whether requests with images send the TypeSafe-Danger-Zone-Images: true header, which TypeSafe's own API requires for its experimental image input. Defaults to true for the typesafe-system-one API unless the model is detected as OpenRouter. |
 
 

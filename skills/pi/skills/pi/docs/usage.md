@@ -5,11 +5,11 @@
 # Use Pi in the terminal
 
 
-Run `pi` from the folder you want to work in. Pi uses that folder to discover files, instructions, and configuration, and to group saved sessions. If you have not installed Pi or chosen a model yet, follow the <a href="/latest/quickstart" class="link-module_root__svb26">Quickstart</a>.
+Run `pi` from the folder you want to work in. Pi uses that folder to discover files, instructions, and configuration, and to group saved sessions. If you have not installed Pi or chosen a model yet, follow the <a href="/pi/latest/quickstart" class="link-module_root__svb26" data-variant="default">Quickstart</a>.
 
-Pi may ask whether you trust the working folder before loading its project resources. See <a href="/latest/security#understand-project-trust" class="link-module_root__svb26">Project trust</a>.
+Pi may ask whether you trust the working folder before loading its project resources. See <a href="/pi/latest/security#understand-project-trust" class="link-module_root__svb26" data-variant="default">Project trust</a>.
 
-<img src="/latest/images/interactive-mode.png" class="image-module_root__h-f8n" decoding="async" width="750" alt="Pi interactive mode showing a conversation, editor, and status information" />
+<img src="/assets/pi/dadd95045c6902b9c05c4f19a0e35bd7c788c553/images/interactive-mode.png" class="image-module_root__h-f8n" decoding="async" width="750" alt="Pi interactive mode showing a conversation, editor, and status information" />
 
 The transcript shows your prompts, Pi's responses, tool calls, results, and errors. You write prompts and commands in the editor. The footer shows the current folder, session, model, context usage, and accumulated usage and cost.
 
@@ -33,7 +33,7 @@ Pi shows each tool call and result while it works. Press `Ctrl+O` to expand or c
 
 The startup header lists the instructions and resources Pi loaded. The editor border indicates the current thinking level. The footer updates as the model uses context and reports usage.
 
-Pi does not ask before every tool call. Review commands and changed files, and use a sandbox for untrusted or unattended work. See <a href="/latest/security" class="link-module_root__svb26">Security</a>.
+Pi does not ask before every tool call. Review commands and changed files, and use a sandbox for untrusted or unattended work. See <a href="/pi/latest/security" class="link-module_root__svb26" data-variant="default">Security</a>.
 
 
 ## Change direction
@@ -52,7 +52,7 @@ You can send more input while Pi is working:
 
 A message sent with `Enter` waits until the current response and its tool calls finish, then guides the next response. A follow-up sent with `Alt+Enter` waits until Pi finishes the current task. Aborting returns queued messages to the editor.
 
-Windows Terminal reserves some Alt shortcuts. See <a href="/latest/terminal-setup" class="link-module_root__svb26">Terminal Setup</a> for the Windows alternatives.
+Windows Terminal reserves some Alt shortcuts. See <a href="/pi/latest/terminal-setup" class="link-module_root__svb26" data-variant="default">Terminal Setup</a> for the Windows alternatives.
 
 
 ## Change the model or settings
@@ -65,7 +65,7 @@ Type `/` to search the available commands. The commands you will use most often 
 - `/login` and `/logout` manage provider access.
 - `/settings` changes common preferences.
 
-Prompt templates, skills, and extensions can add more commands to the same menu. See <a href="/latest/models" class="link-module_root__svb26">Choose a Model</a>, <a href="/latest/configuration" class="link-module_root__svb26">Configuration</a>, or the complete <a href="/latest/slash-commands" class="link-module_root__svb26">Slash Commands reference</a>.
+Prompt templates, skills, and extensions can add more commands to the same menu. See <a href="/pi/latest/models" class="link-module_root__svb26" data-variant="default">Choose a Model</a>, <a href="/pi/latest/configuration" class="link-module_root__svb26" data-variant="default">Configuration</a>, or the complete <a href="/pi/latest/slash-commands" class="link-module_root__svb26" data-variant="default">Slash Commands reference</a>.
 
 
 ## Continue or start over
@@ -78,7 +78,7 @@ Pi saves sessions automatically unless session persistence is disabled.
 - `/name` gives the current session a recognizable name.
 - `/session` shows its file, ID, message count, token usage, and cost.
 
-Use `/tree`, `/fork`, or `/clone` when you want to explore another approach without losing existing work. Use `/compact` to reduce the conversation history sent to the model. See <a href="/latest/sessions" class="link-module_root__svb26">Sessions and Context</a> for these workflows.
+Use `/tree`, `/fork`, or `/clone` when you want to explore another approach without losing existing work. Use `/compact` to reduce the conversation history sent to the model. See <a href="/pi/latest/sessions" class="link-module_root__svb26" data-variant="default">Sessions and Context</a> for these workflows.
 
 After leaving Pi, run `pi --continue` from the same folder to resume its most recent session.
 
@@ -100,7 +100,7 @@ Use `!!` when you want to run a command without sending its output to the model.
 
 Press `Ctrl+X` or run `/copy` to copy the last assistant response. Use `/export` to save the session as HTML or JSONL.
 
-Use `/share` to upload the session and get a viewer link. By default, Radius authentication makes the artifact visible to your Radius organization; otherwise, Pi creates a private GitHub gist through the GitHub CLI. The <a href="/latest/settings#sessions-and-context" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">sessionShareDestination</code></a> setting can force either destination. Review the session first because it can contain prompts, tool output, file contents, and credentials exposed during the conversation.
+Use `/share` to upload the session and get a viewer link. By default, Radius authentication makes the artifact visible to your Radius organization; otherwise, Pi creates a private GitHub gist through the GitHub CLI. The <a href="/pi/latest/settings#sessions-and-context" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">sessionShareDestination</code></a> setting can force either destination. Review the session first because it can contain prompts, tool output, file contents, and credentials exposed during the conversation.
 
 
 ## Adjust the terminal
@@ -108,13 +108,13 @@ Use `/share` to upload the session and get a viewer link. By default, Radius aut
 
 Fullscreen mode, the default, keeps the editor and status area fixed while the transcript scrolls within the terminal window. Regular mode uses the terminal's normal scrollback. Choose a mode through `/settings` or `--tui-mode`.
 
-Terminal support for mouse input, keyboard shortcuts, and inline images varies. See <a href="/latest/terminal-setup" class="link-module_root__svb26">Terminal Setup</a> for platform-specific configuration and <a href="/latest/keybindings" class="link-module_root__svb26">Keybindings</a> for every configurable shortcut. Run `/hotkeys` to inspect the shortcuts active in your current session.
+Terminal support for mouse input, keyboard shortcuts, and inline images varies. See <a href="/pi/latest/terminal-setup" class="link-module_root__svb26" data-variant="default">Terminal Setup</a> for platform-specific configuration and <a href="/pi/latest/keybindings" class="link-module_root__svb26" data-variant="default">Keybindings</a> for every configurable shortcut. Run `/hotkeys` to inspect the shortcuts active in your current session.
 
 
 ## Collect diagnostic information
 
 
-When troubleshooting terminal rendering or conversation state, run `/debug`. Pi writes the rendered terminal lines and current session messages to `pi-debug.log` in your <a href="/latest/configuration#agent-directory" class="link-module_root__svb26">agent directory</a>.
+When troubleshooting terminal rendering or conversation state, run `/debug`. Pi writes the rendered terminal lines and current session messages to `pi-debug.log` in your <a href="/pi/latest/configuration#agent-directory" class="link-module_root__svb26" data-variant="default">agent directory</a>.
 
 Review this file before sharing it. It can contain prompts, model responses, tool output, file contents, and terminal data.
 
