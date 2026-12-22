@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.78](https://github.com/zot24/skills/compare/hermes-v1.1.77...hermes-v1.1.78) (2026-12-22)
+
+
+### Bug Fixes
+
+* **hermes:** sync for upstream release v1.0.8 ([#390](https://github.com/zot24/skills/issues/390)) ([8cd362a](https://github.com/zot24/skills/commit/8cd362a9dc9fe25e1e8b406f8321255b97f6f69c))
+
 ## [1.1.77](https://github.com/zot24/skills/compare/hermes-v1.1.76...hermes-v1.1.77) (2026-12-18)
 
 
