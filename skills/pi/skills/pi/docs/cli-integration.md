@@ -9,7 +9,7 @@ By default, running `pi` opens the interactive terminal interface. When input or
 
 All four modes use the same agent, sessions, resources, and tools. The mode determines how input enters Pi, how output is exposed, and whether the process remains available for more commands.
 
-The SDK is not a CLI mode. It embeds the agent directly in a Node.js or Bun process. See the <a href="/latest/sdk" class="link-module_root__svb26">SDK</a> when direct TypeScript access is preferable to a process boundary.
+The SDK is not a CLI mode. It embeds the agent directly in a Node.js or Bun process. See the <a href="/pi/latest/sdk" class="link-module_root__svb26" data-variant="default">SDK</a> when direct TypeScript access is preferable to a process boundary.
 
 
 ## Choose a mode
@@ -23,7 +23,7 @@ The SDK is not a CLI mode. It embeds the agent directly in a Node.js or Bun proc
 | RPC | JSONL commands, responses, and events | Long-lived | A process needs bidirectional control |
 
 
-CLI options still select the working directory, model, tools, resources, and session persistence independently of the mode. See <a href="/latest/cli" class="link-module_root__svb26">Command Line</a> for the complete startup options.
+CLI options still select the working directory, model, tools, resources, and session persistence independently of the mode. See <a href="/pi/latest/cli" class="link-module_root__svb26" data-variant="default">Command Line</a> for the complete startup options.
 
 
 ## Print to stdout
@@ -61,7 +61,7 @@ Streaming `message_update` records contain deltas rather than a growing message 
 
 `agent_end` can be followed by automatic recovery or queued work. `agent_settled` marks the end of automatic work for the current run.
 
-Stdout is reserved for JSONL. Diagnostics and application logging are written to stderr. See <a href="/latest/json" class="link-module_root__svb26">JSON Event Stream</a> for framing, event shapes, and reconstruction rules.
+Stdout is reserved for JSONL. Diagnostics and application logging are written to stderr. See <a href="/pi/latest/json" class="link-module_root__svb26" data-variant="default">JSON Event Stream</a> for framing, event shapes, and reconstruction rules.
 
 
 ## Control Pi with RPC
@@ -85,13 +85,13 @@ Extension dialogs form a request-response subprotocol. Other extension UI update
 
 For Node.js or TypeScript integrations, prefer `RpcClient` from `@earendil-works/pi-coding-agent`. It starts a Pi RPC child process, correlates requests, exposes typed command methods, and delivers session events to listeners.
 
-The <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26">RPC client example</a> sends one prompt, streams text and tool activity, waits for `agent_settled`, and shuts down the child process. It is included in the repository’s TypeScript checks.
+The <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client example</a> sends one prompt, streams text and tool activity, waits for `agent_settled`, and shuts down the child process. It is included in the repository’s TypeScript checks.
 
 `RpcClient.promptAndWait()` installs its event listener before sending the prompt, avoiding a race with fast completions. For separate operations, subscribe before calling `prompt()` and call `waitForIdle()` only while a run is active.
 
 The client requires a path to a runnable Pi CLI. The repository example points at `dist/cli.js`, so the package must be built before that example runs from a checkout.
 
-If you are building a client without `RpcClient`, start with <a href="/latest/rpc" class="link-module_root__svb26">RPC Protocol</a>, then use <a href="/latest/rpc-commands" class="link-module_root__svb26">RPC Commands</a> and <a href="/latest/json" class="link-module_root__svb26">JSON Event Stream</a> as the wire references.
+If you are building a client without `RpcClient`, start with <a href="/pi/latest/rpc" class="link-module_root__svb26" data-variant="default">RPC Protocol</a>, then use <a href="/pi/latest/rpc-commands" class="link-module_root__svb26" data-variant="default">RPC Commands</a> and <a href="/pi/latest/json" class="link-module_root__svb26" data-variant="default">JSON Event Stream</a> as the wire references.
 
 
 ## Fork and rebrand Pi
@@ -114,13 +114,13 @@ Change the top-level `bin` field to set the executable name. These settings affe
 ## Examples and references
 
 
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26">RPC client</a>: typed Node.js integration
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26">RPC extension UI</a>: custom terminal client with extension dialogs
-- <a href="/latest/cli" class="link-module_root__svb26">Command Line</a>: startup options and mode selection
-- <a href="/latest/json" class="link-module_root__svb26">JSON Event Stream</a>: JSON event reference
-- <a href="/latest/rpc" class="link-module_root__svb26">RPC Protocol</a>: RPC lifecycle, framing, errors, and shutdown
-- <a href="/latest/rpc-commands" class="link-module_root__svb26">RPC Commands</a>: command and response reference
-- <a href="/latest/rpc-extension-ui" class="link-module_root__svb26">RPC Extension UI</a>: extension interaction subprotocol
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/sdk" class="link-module_root__svb26">SDK examples</a>: in-process TypeScript integrations
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client</a>: typed Node.js integration
+- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26" data-variant="default">RPC extension UI</a>: custom terminal client with extension dialogs
+- <a href="/pi/latest/cli" class="link-module_root__svb26" data-variant="default">Command Line</a>: startup options and mode selection
+- <a href="/pi/latest/json" class="link-module_root__svb26" data-variant="default">JSON Event Stream</a>: JSON event reference
+- <a href="/pi/latest/rpc" class="link-module_root__svb26" data-variant="default">RPC Protocol</a>: RPC lifecycle, framing, errors, and shutdown
+- <a href="/pi/latest/rpc-commands" class="link-module_root__svb26" data-variant="default">RPC Commands</a>: command and response reference
+- <a href="/pi/latest/rpc-extension-ui" class="link-module_root__svb26" data-variant="default">RPC Extension UI</a>: extension interaction subprotocol
+- <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/sdk" class="link-module_root__svb26" data-variant="default">SDK examples</a>: in-process TypeScript integrations
 
 

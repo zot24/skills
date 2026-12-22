@@ -21,7 +21,7 @@ pi install git:github.com/example/pi-tools@v1
 pi install ./local-package
 ```
 
-`pi list` shows configured packages. Use `pi remove <source>` to remove one and `pi update --extensions` to reconcile package installations. See <a href="/latest/cli#package-commands" class="link-module_root__svb26">Command Line</a> for every package command and option.
+`pi list` shows configured packages. Use `pi remove <source>` to remove one and `pi update --extensions` to reconcile package installations. See <a href="/pi/latest/cli#package-commands" class="link-module_root__svb26" data-variant="default">Command Line</a> for every package command and option.
 
 If a configured package fails to install at startup, for example because npm cannot reach the registry, Pi warns about it, skips that package's resources, and keeps running. Pi tries to install it again on the next start or `/reload`. `pi install` and `pi update --extensions` still report the failure and exit non-zero.
 
@@ -87,7 +87,7 @@ Use an explicit manifest when resources live elsewhere or need filtering:
 
 Paths are relative to the package root. Arrays accept glob patterns and exclusions. List dot-prefixed or symlinked resource roots directly when traversal through a glob would not discover them.
 
-The `pi-package` keyword makes an npm package eligible for discovery in the <a href="https://pi.dev/packages" class="link-module_root__svb26">Pi package gallery</a>. Optional `pi.image` and `pi.video` fields add gallery previews.
+The `pi-package` keyword makes an npm package eligible for discovery in the <a href="https://pi.dev/packages" class="link-module_root__svb26" data-variant="default">Pi package gallery</a>. Optional `pi.image` and `pi.video` fields add gallery previews.
 
 
 ## Show a changelog
@@ -170,6 +170,6 @@ The same package can appear in personal and project settings. A project entry no
 
 Pi identifies npm packages by package name, git packages by repository URL without the ref, and local packages by resolved absolute path. This prevents the same package from loading twice through equivalent declarations.
 
-Use <a href="/latest/extensions" class="link-module_root__svb26">Extensions</a>, <a href="/latest/skills" class="link-module_root__svb26">Skills</a>, <a href="/latest/prompt-templates" class="link-module_root__svb26">Prompt Templates</a>, and <a href="/latest/themes" class="link-module_root__svb26">Themes</a> to design each resource before packaging it.
+Use <a href="/pi/latest/extensions" class="link-module_root__svb26" data-variant="default">Extensions</a>, <a href="/pi/latest/skills" class="link-module_root__svb26" data-variant="default">Skills</a>, <a href="/pi/latest/prompt-templates" class="link-module_root__svb26" data-variant="default">Prompt Templates</a>, and <a href="/pi/latest/themes" class="link-module_root__svb26" data-variant="default">Themes</a> to design each resource before packaging it.
 
 

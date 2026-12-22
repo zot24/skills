@@ -29,7 +29,7 @@ The working folder controls resource discovery and the default location for tool
 
 Whichever option you choose, only provide the files and services required for the task. Keep credentials outside the environment where possible, or use narrowly scoped, short-lived credentials. Restrict network access when commands do not need it.
 
-For setup instructions and the limitations of each isolation method, see <a href="/latest/containerization" class="link-module_root__svb26">Run Pi in an isolated environment</a>.
+For setup instructions and the limitations of each isolation method, see <a href="/pi/latest/containerization" class="link-module_root__svb26" data-variant="default">Run Pi in an isolated environment</a>.
 
 
 ## Understand project trust
@@ -49,7 +49,7 @@ Pi requires a project-trust decision when it finds any of these resources from t
 
 - `.pi/settings.json`
 - `.pi/mcp.json`
-- `.pi/extensions`, `.pi/skills`, `.pi/prompts`, or `.pi/themes`
+- <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/extensions" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/extensions</code></a>, <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/skills" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/skills</code></a>, <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/prompts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/prompts</code></a>, or `.pi/themes`
 - `.pi/SYSTEM.md` or `.pi/APPEND_SYSTEM.md`
 - project `.agents/skills` in the current directory or an ancestor directory
 
@@ -113,7 +113,7 @@ These practices do not replace isolation, but they reduce exposure or make recov
 ## Report a security issue
 
 
-Follow the repository <a href="https://github.com/earendil-works/pi/blob/main/SECURITY.md" class="link-module_root__svb26">Security Policy</a>. Do not open a public issue for a security-sensitive report.
+Follow the repository <a href="https://github.com/earendil-works/pi/blob/main/SECURITY.md" class="link-module_root__svb26" data-variant="default">Security Policy</a>. Do not open a public issue for a security-sensitive report.
 
 Expected local-agent behavior, prompt injection from untrusted content, lack of a built-in sandbox, and behavior from user-installed extensions or skills are generally outside the security boundary unless the report demonstrates a privilege-boundary bypass or access that the local user did not already have.
 

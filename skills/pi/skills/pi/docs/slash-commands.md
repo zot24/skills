@@ -74,6 +74,6 @@ Review a session before exporting or sharing it. Sessions can contain prompts, t
 - Each prompt template is available under its template name.
 - Skills are available as `/skill:name` when skill commands are enabled.
 
-Use `/reload` after adding or changing a discovered command resource. See <a href="/latest/extensions" class="link-module_root__svb26">Extensions</a>, <a href="/latest/prompt-templates" class="link-module_root__svb26">Prompt Templates</a>, and <a href="/latest/skills" class="link-module_root__svb26">Skills</a> for their loading and naming rules.
+Use `/reload` after adding or changing a discovered command resource. See <a href="/pi/latest/extensions" class="link-module_root__svb26" data-variant="default">Extensions</a>, <a href="/pi/latest/prompt-templates" class="link-module_root__svb26" data-variant="default">Prompt Templates</a>, and <a href="/pi/latest/skills" class="link-module_root__svb26" data-variant="default">Skills</a> for their loading and naming rules.
 
 

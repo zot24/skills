@@ -5,18 +5,18 @@
 # Run Pi with NVIDIA RTX and llama.cpp
 
 
-<a href="https://nvidia.github.io/local-ai-inference-recipes/index.html" class="link-module_root__svb26">NVIDIA Local AI Inference Recipes</a> provides llama.cpp settings tuned for specific NVIDIA hardware and models. Each recipe gives a single-model `llama-server` command. Pi works with the llama.cpp router, which can serve and manage several models, so this guide converts the recipe command into a router preset and starts it with `llama serve`. `llama serve` accepts the same options as `llama-server`.
+<a href="https://nvidia.github.io/local-ai-inference-recipes/index.html" class="link-module_root__svb26" data-variant="default">NVIDIA Local AI Inference Recipes</a> provides llama.cpp settings tuned for specific NVIDIA hardware and models. Each recipe gives a single-model `llama-server` command. Pi works with the llama.cpp router, which can serve and manage several models, so this guide converts the recipe command into a router preset and starts it with `llama serve`. `llama serve` accepts the same options as `llama-server`.
 
-The examples below use Windows PowerShell. See <a href="/latest/llama-cpp" class="link-module_root__svb26">Local Models with llama.cpp</a> for Pi's complete router and model-management reference.
+The examples below use Windows PowerShell. See <a href="/pi/latest/llama-cpp" class="link-module_root__svb26" data-variant="default">Local Models with llama.cpp</a> for Pi's complete router and model-management reference.
 
 
 ## Before you begin
 
 
-1.  Open the <a href="https://nvidia.github.io/local-ai-inference-recipes/index.html" class="link-module_root__svb26">recipe catalog</a>, select your hardware, operating system, and model, then choose **llama.cpp**. Check the prerequisites and memory requirements. Keep the recipe's launch command for the conversion below.
+1.  Open the <a href="https://nvidia.github.io/local-ai-inference-recipes/index.html" class="link-module_root__svb26" data-variant="default">recipe catalog</a>, select your hardware, operating system, and model, then choose **llama.cpp**. Check the prerequisites and memory requirements. Keep the recipe's launch command for the conversion below.
 2.  Install llama.cpp with the recipe's setup instructions. The recipe's settings depend on its build, for example CUDA support or speculative decoding options.
 3.  Run `llama serve --help` and check that it lists `--models-preset`. If the build has no `llama` program or the option is missing, it cannot load the recipe as a router preset. Use a newer build that still meets the recipe's requirements.
-4.  Install Pi with the <a href="/latest/quickstart" class="link-module_root__svb26">Quickstart</a>. On native Windows, also see <a href="/latest/windows" class="link-module_root__svb26">Run Pi on Windows</a>.
+4.  Install Pi with the <a href="/pi/latest/quickstart" class="link-module_root__svb26" data-variant="default">Quickstart</a>. On native Windows, also see <a href="/pi/latest/windows" class="link-module_root__svb26" data-variant="default">Run Pi on Windows</a>.
 
 
 ## Convert the recipe to a preset
@@ -100,13 +100,13 @@ Open PowerShell in the llama.cpp folder and run:
 
 If the recipe requires a Hugging Face token, set `$env:HF_TOKEN` in the same PowerShell window before starting the router. On its first start, the router downloads the model files.
 
-Use the <a href="/latest/llama-cpp#troubleshooting" class="link-module_root__svb26">router health checks</a> to confirm that the server is ready. In Windows PowerShell, use `curl.exe` rather than `curl`, which PowerShell maps to a different command. The model is ready when `/models` lists `qwen3.8-27b` with the status `loaded`.
+Use the <a href="/pi/latest/llama-cpp#troubleshooting" class="link-module_root__svb26" data-variant="default">router health checks</a> to confirm that the server is ready. In Windows PowerShell, use `curl.exe` rather than `curl`, which PowerShell maps to a different command. The model is ready when `/models` lists `qwen3.8-27b` with the status `loaded`.
 
 
 ## Use the model in Pi
 
 
-Follow <a href="/latest/llama-cpp#configure-pi" class="link-module_root__svb26">Configure Pi</a> and connect to `http://127.0.0.1:9931`. The preset section name is the model ID, so select `qwen3.8-27b` in `/model` for this example.
+Follow <a href="/pi/latest/llama-cpp#configure-pi" class="link-module_root__svb26" data-variant="default">Configure Pi</a> and connect to `http://127.0.0.1:9931`. The preset section name is the model ID, so select `qwen3.8-27b` in `/model` for this example.
 
 NVIDIA recipe memory settings assume that only the selected model uses the GPU. If `/llama` shows other loaded models, unload them before using the recipe model.
 

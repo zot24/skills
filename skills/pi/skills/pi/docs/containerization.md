@@ -101,7 +101,7 @@ The command should report `/workspace`. Changes under `/workspace` write through
 ## Run Pi with Docker Sandboxes
 
 
-<a href="https://docs.docker.com/ai/sandboxes/" class="link-module_root__svb26">Docker Sandboxes</a> runs the complete Pi process inside a managed sandbox. Its proxy can keep the real provider credential on the host and substitute it when requests leave the sandbox.
+<a href="https://docs.docker.com/ai/sandboxes/" class="link-module_root__svb26" data-variant="default">Docker Sandboxes</a> runs the complete Pi process inside a managed sandbox. Its proxy can keep the real provider credential on the host and substitute it when requests leave the sandbox.
 
 Configure credentials before creating the sandbox. Do not run `/login` inside the sandbox because that writes a real credential into it.
 
@@ -140,13 +140,13 @@ For an existing sandbox, run Pi non-interactively with:
 sbx exec <sandbox-name> -- pi -p "list the failing tests"
 ```
 
-See the <a href="https://github.com/docker/sbx-kits-contrib/tree/main/pi" class="link-module_root__svb26">Pi kit documentation</a> for other providers, troubleshooting, and image pinning.
+See the <a href="https://github.com/docker/sbx-kits-contrib/tree/main/pi" class="link-module_root__svb26" data-variant="default">Pi kit documentation</a> for other providers, troubleshooting, and image pinning.
 
 
 ## Run Pi with OpenShell
 
 
-<a href="https://docs.nvidia.com/openshell/about/overview" class="link-module_root__svb26">NVIDIA OpenShell</a> provides local or remote sandboxes with filesystem, process, network, credential, and inference policies.
+<a href="https://docs.nvidia.com/openshell/about/overview" class="link-module_root__svb26" data-variant="default">NVIDIA OpenShell</a> provides local or remote sandboxes with filesystem, process, network, credential, and inference policies.
 
 
 ### Select a gateway
@@ -186,7 +186,7 @@ OpenShell inference routing can keep raw model credentials outside the sandbox. 
 ## Route tools through Gondolin
 
 
-<a href="https://github.com/earendil-works/gondolin" class="link-module_root__svb26">Gondolin</a> is a local Linux micro-VM. Its example extension keeps the Pi process and file-based provider credentials on the host while routing the built-in tools and user `!` commands into the VM.
+<a href="https://github.com/earendil-works/gondolin" class="link-module_root__svb26" data-variant="default">Gondolin</a> is a local Linux micro-VM. Its example extension keeps the Pi process and file-based provider credentials on the host while routing the built-in tools and user `!` commands into the VM.
 
 Commands inside the VM inherit the host process environment. Provider keys supplied through environment variables can therefore be visible inside the VM. Do not use this pattern as a credential boundary unless you remove sensitive variables or change the extension's environment handling.
 
@@ -218,6 +218,6 @@ pi -e ~/.pi/agent/extensions/gondolin
 
 The extension mounts the host working folder at `/workspace` in the VM and overrides `read`, `write`, `edit`, `bash`, `grep`, `find`, and `ls`. File changes under `/workspace` write through to the host.
 
-Other extension tools still run on the host unless they explicitly delegate their operations. Review the <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/gondolin" class="link-module_root__svb26">Gondolin example</a> before adding tools that could bypass the VM boundary.
+Other extension tools still run on the host unless they explicitly delegate their operations. Review the <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/gondolin" class="link-module_root__svb26" data-variant="default">Gondolin example</a> before adding tools that could bypass the VM boundary.
 
 

@@ -5,7 +5,7 @@
 # Local Models with llama.cpp
 
 
-Pi supports the <a href="https://llama.app" class="link-module_root__svb26">llama.cpp</a> router server. The router discovers multiple GGUF models and loads or unloads them on demand.
+Pi supports the <a href="https://llama.app" class="link-module_root__svb26" data-variant="default">llama.cpp</a> router server. The router discovers multiple GGUF models and loads or unloads them on demand.
 
 
 ## Install llama.cpp
@@ -13,7 +13,7 @@ Pi supports the <a href="https://llama.app" class="link-module_root__svb26">llam
 
 You can easily install llama.cpp on your machine:
 
-- **Mac and Windows**: install the <a href="https://llama.app" class="link-module_root__svb26">Llama app</a>, a minimalist desktop app that sits on your system tray
+- **Mac and Windows**: install the <a href="https://llama.app" class="link-module_root__svb26" data-variant="default">Llama app</a>, a minimalist desktop app that sits on your system tray
 - **Linux (or if you only want the command line)**: one-line install command:
 
 ``` code-snippet-module_root__tK5do
@@ -26,15 +26,15 @@ Verify the installation:
 llama --version
 ```
 
-See the <a href="https://llama.app/docs/installation" class="link-module_root__svb26">official install page</a> for other installation methods, including package managers and building from source.
+See the <a href="https://llama.app/docs/installation" class="link-module_root__svb26" data-variant="default">official install page</a> for other installation methods, including package managers and building from source.
 
 
 ## Start the router
 
 
-If you installed the desktop app, `llama serve` is already running. You can check by browsing the model list on <a href="http://localhost:9931/v1/models" class="link-module_root__svb26">localhost:9931</a>.
+If you installed the desktop app, `llama serve` is already running. You can check by browsing the model list on <a href="http://localhost:9931/v1/models" class="link-module_root__svb26" data-variant="default">localhost:9931</a>.
 
-If not, start `llama serve` without `--model`, `-m`, or `-hf`. Passing a model starts single-model mode instead of router mode. See the <a href="https://llama.app/docs/serve#serving-multiple-models-router-mode" class="link-module_root__svb26">llama.cpp server guide</a> for router configuration.
+If not, start `llama serve` without `--model`, `-m`, or `-hf`. Passing a model starts single-model mode instead of router mode. See the <a href="https://llama.app/docs/serve#serving-multiple-models-router-mode" class="link-module_root__svb26" data-variant="default">llama.cpp server guide</a> for router configuration.
 
 You have two options:
 
@@ -66,7 +66,7 @@ By default, models will be stored in the standard huggingface local cache direct
     └── snapshots/<rev>/Inkling-2-Mini-IQ4_NL.gguf
 ```
 
-The router also supports preset files via `--models-preset`, as described in the <a href="https://llama.app/docs/serve#serving-multiple-models-router-mode" class="link-module_root__svb26">server guide</a>.
+The router also supports preset files via `--models-preset`, as described in the <a href="https://llama.app/docs/serve#serving-multiple-models-router-mode" class="link-module_root__svb26" data-variant="default">server guide</a>.
 
 If you prefer manual loading, add `--no-models-autoload` to the `llama serve` command and use Pi's `/llama` command to load or unload models.
 
@@ -127,7 +127,7 @@ If the router disconnects, `/llama` shows **Retry** and **Close**. Retry reconne
 
 Pi reads each model's thinking support from its chat template, through the router's `/props`:
 
-- If the template renders distinct reasoning effort levels, `/thinking` offers exactly those levels. Pi sends the choice as `reasoning_effort` in `chat_template_kwargs`, with `enable_thinking: true`, so a level also turns thinking on when the server or preset sets `reasoning = off`. Qwen3.8, for example, offers `low`, `medium`, and `xhigh`. Off sends `enable_thinking: false`, plus `reasoning_effort: "none"` when the template renders `none` as a level of its own. llama.cpp reports these levels in `chat_template_caps.reasoning_effort_levels` since <a href="https://github.com/ggml-org/llama.cpp/pull/31271" class="link-module_root__svb26">ggml-org/llama.cpp#31271</a>.
+- If the template renders distinct reasoning effort levels, `/thinking` offers exactly those levels. Pi sends the choice as `reasoning_effort` in `chat_template_kwargs`, with `enable_thinking: true`, so a level also turns thinking on when the server or preset sets `reasoning = off`. Qwen3.8, for example, offers `low`, `medium`, and `xhigh`. Off sends `enable_thinking: false`, plus `reasoning_effort: "none"` when the template renders `none` as a level of its own. llama.cpp reports these levels in `chat_template_caps.reasoning_effort_levels` since <a href="https://github.com/ggml-org/llama.cpp/pull/31271" class="link-module_root__svb26" data-variant="default">ggml-org/llama.cpp#31271</a>.
 - If the template reads only `enable_thinking`, or the server is too old to report levels, `/thinking` offers off and medium, which turn thinking off and on.
 
 Loaded and sleeping models report their template; asking does not wake a sleeping model. An unloaded model keeps the thinking levels Pi found while it last ran. A model that never ran since Pi first connected has no thinking levels until it is loaded and the catalog refreshes.
@@ -136,9 +136,9 @@ Loaded and sleeping models report their template; asking does not wake a sleepin
 ## Classification
 
 
-Decision models answer typed `choice`, `bool`, and `score` questions about JSON state, like TypeSafe's Jev models. The model reaches them from <a href="/latest/cli#enable-codemode" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">codemode</code></a> scripts, and extensions through `ctx.modelRegistry.classify()`; see <a href="/latest/models#use-decision-models" class="link-module_root__svb26">Use decision models</a>. Pi lists llama.cpp models under the `classifier` model type in two ways:
+Decision models answer typed `choice`, `bool`, and `score` questions about JSON state, like TypeSafe's Jev models. The model reaches them from <a href="/pi/latest/cli#enable-codemode" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">codemode</code></a> scripts, and extensions through `ctx.modelRegistry.classify()`; see <a href="/pi/latest/models#use-decision-models" class="link-module_root__svb26" data-variant="default">Use decision models</a>. Pi lists llama.cpp models under the `classifier` model type in two ways:
 
-- **Decision models** such as <a href="https://huggingface.co/collections/ggml-org/decision-models-6abf80cca3c83f127060a769" class="link-module_root__svb26">Julia-1, Laya, Kev, lev, and OpenJev</a> answer natively through llama.cpp's `/v1/systemone` endpoint. They appear only under the `classifier` model type, with the `typesafe-system-one` API, and not in `/model`.
+- **Decision models** such as <a href="https://huggingface.co/collections/ggml-org/decision-models-6abf80cca3c83f127060a769" class="link-module_root__svb26" data-variant="default">Julia-1, Laya, Kev, lev, and OpenJev</a> answer natively through llama.cpp's `/v1/systemone` endpoint. They appear only under the `classifier` model type, with the `typesafe-system-one` API, and not in `/model`.
 - **Chat models** are also listed under the `classifier` model type with the same ID and the `llama-cpp-classify` API, which reads answers from next-token probabilities as described below.
 
 llama.cpp 0.6.0 and later report decision models in the router's model list: their `architecture.output_modalities` contains `decisions`. The router reads this from the GGUF metadata without loading the model, so Pi recognizes unloaded and sleeping decision models too. Older llama.cpp builds do not report it, and Pi lists their decision models as chat models.
@@ -165,11 +165,11 @@ curl http://127.0.0.1:9931/health
 curl http://127.0.0.1:9931/models
 ```
 
-- **No models in `/llama`:** Check `--models-dir` or the local huggingface cache, the directory layout, and restart the router. Make sure your server URL (<a href="http://127.0.0.1:9931" class="link-module_root__svb26">http://127.0.0.1:9931</a>) and optional API Key, if you used one, are correct.
+- **No models in `/llama`:** Check `--models-dir` or the local huggingface cache, the directory layout, and restart the router. Make sure your server URL (<a href="http://127.0.0.1:9931" class="link-module_root__svb26" data-variant="default">http://127.0.0.1:9931</a>) and optional API Key, if you used one, are correct.
 - **Model missing from `/model` with `--no-models-autoload`:** Load it with `/llama` first.
 - **Load fails or uses too much memory:** Lower `-c` or unload another model.
 - **Server is not in router mode:** Start it without `--model`, `-m`, or `-hf`.
 
-To remove the `llama.cpp` provider and `/llama`, disable `llama.cpp` under Built-in in `pi config`, or set `"extensions": ["-builtin:llama.cpp"]` in <a href="/latest/settings#resources" class="link-module_root__svb26">settings</a>.
+To remove the `llama.cpp` provider and `/llama`, disable `llama.cpp` under Built-in in `pi config`, or set `"extensions": ["-builtin:llama.cpp"]` in <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">settings</a>.
 
 

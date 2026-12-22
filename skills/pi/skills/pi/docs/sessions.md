@@ -40,7 +40,7 @@ Other modes exit with an error.
 
 Use `/name` or `--name` to assign a recognizable session name. Run `/session` to verify the current session file, ID, message count, token usage, and cost.
 
-The session picker lets you search, rename, and delete sessions. It can also show paths, change sorting, and limit results to named sessions. See <a href="/latest/keybindings#sessions" class="link-module_root__svb26">Keybindings</a> for its shortcuts.
+The session picker lets you search, rename, and delete sessions. It can also show paths, change sorting, and limit results to named sessions. See <a href="/pi/latest/keybindings#sessions" class="link-module_root__svb26" data-variant="default">Keybindings</a> for its shortcuts.
 
 
 ## Choose how to branch
@@ -60,21 +60,21 @@ In `/tree`, select a user message to put its text back in the editor. Edit and s
 
 When you leave a branch, Pi can summarize it and attach that summary to the branch you enter. This preserves relevant work from the abandoned path without including every message from it.
 
-For the persisted tree and entry types, see <a href="/latest/session-format" class="link-module_root__svb26">Session Format</a>.
+For the persisted tree and entry types, see <a href="/pi/latest/session-format" class="link-module_root__svb26" data-variant="default">Session Format</a>.
 
 
 ## Manage conversation context
 
 
-The model receives the active branch, not every branch in the session file. Pi combines that history with the system prompt, discovered context files, available tools, and loaded skill descriptions. <a href="/latest/how-pi-works#context" class="link-module_root__svb26">How Pi Works</a> describes how those inputs are assembled.
+The model receives the active branch, not every branch in the session file. Pi combines that history with the system prompt, discovered context files, available tools, and loaded skill descriptions. <a href="/pi/latest/how-pi-works#context" class="link-module_root__svb26" data-variant="default">How Pi Works</a> describes how those inputs are assembled.
 
 The footer shows current context usage. When the active context approaches the model's limit, Pi normally compacts older history automatically. Compaction adds a summary and keeps recent messages. It does not delete the original session entries.
 
-Run `/compact` to compact manually. You can add instructions when the summary should preserve a particular topic or decision. Configure automatic compaction and retained history through <a href="/latest/settings#compaction" class="link-module_root__svb26">Settings</a>.
+Run `/compact` to compact manually. You can add instructions when the summary should preserve a particular topic or decision. Configure automatic compaction and retained history through <a href="/pi/latest/settings#compaction" class="link-module_root__svb26" data-variant="default">Settings</a>.
 
 Compaction can fail if the provider is unavailable or cannot accept the summarization request. Correct the provider problem and run `/compact` again. Disabling automatic compaction does not disable the manual command.
 
-See <a href="/latest/compaction" class="link-module_root__svb26">Compaction Reference</a> for thresholds, retained boundaries, branch-summary behavior, and extension hooks.
+See <a href="/pi/latest/compaction" class="link-module_root__svb26" data-variant="default">Compaction Reference</a> for thresholds, retained boundaries, branch-summary behavior, and extension hooks.
 
 
 ## Control session storage
@@ -90,7 +90,7 @@ Use `--no-session` for an ephemeral run. An ephemeral session cannot be resumed 
 ## Export or share a session
 
 
-Use `/export` to write the current session as HTML or JSONL. Use `/share` to upload it and get a viewer link. By default, Pi uses a Radius artifact when Radius authentication is configured; otherwise, it uses a private GitHub gist. Set <a href="/latest/settings#sessions-and-context" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">sessionShareDestination</code></a> to `gist` or `radius` to force one destination.
+Use `/export` to write the current session as HTML or JSONL. Use `/share` to upload it and get a viewer link. By default, Pi uses a Radius artifact when Radius authentication is configured; otherwise, it uses a private GitHub gist. Set <a href="/pi/latest/settings#sessions-and-context" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">sessionShareDestination</code></a> to `gist` or `radius` to force one destination.
 
 Review exported or shared sessions first. They can contain prompts, model responses, tool arguments, command output, file contents, and extension messages.
 

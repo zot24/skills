@@ -11,9 +11,9 @@ JSON mode emits structured progress for one invocation:
 pi --mode json "Review this repository"
 ```
 
-Pi writes one session header followed by session events, then exits after the supplied prompts finish. RPC mode emits the same session-event shapes but has no session header because it is a bidirectional, long-lived protocol. See <a href="/latest/rpc" class="link-module_root__svb26">RPC Mode</a>.
+Pi writes one session header followed by session events, then exits after the supplied prompts finish. RPC mode emits the same session-event shapes but has no session header because it is a bidirectional, long-lived protocol. See <a href="/pi/latest/rpc" class="link-module_root__svb26" data-variant="default">RPC Mode</a>.
 
-This page is the canonical reference for events shared by JSON and RPC mode. Message values use the <a href="/latest/message-types" class="link-module_root__svb26">shared message types</a>.
+This page is the canonical reference for events shared by JSON and RPC mode. Message values use the <a href="/pi/latest/message-types" class="link-module_root__svb26" data-variant="default">shared message types</a>.
 
 
 ## Framing and process I/O
@@ -29,13 +29,13 @@ Read stdout continuously. A reader that stops consuming records can stall Pi whe
 ## Session header
 
 
-The first JSON-mode record is the current <a href="/latest/session-format#sessionheader" class="link-module_root__svb26">session header</a>:
+The first JSON-mode record is the current <a href="/pi/latest/session-format#sessionheader" class="link-module_root__svb26" data-variant="default">session header</a>:
 
 ``` code-snippet-module_root__tK5do
 {"type":"session","version":3,"id":"uuid","timestamp":"2024-12-03T14:00:00.000Z","cwd":"/path"}
 ```
 
-RPC mode does not emit this record. Use <a href="/latest/rpc-commands#get_state" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">get_state</code></a> for its current session ID and file.
+RPC mode does not emit this record. Use <a href="/pi/latest/rpc-commands#get_state" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">get_state</code></a> for its current session ID and file.
 
 
 ## Event sequence
@@ -149,7 +149,7 @@ Use `toolCallId` to correlate the lifecycle. `partialResult` is the latest parti
 | `thinking_level_changed` | `level` | The active thinking level changed. |
 
 
-The `entry` value uses a persisted <a href="/latest/session-format#entry-types" class="link-module_root__svb26">session entry type</a>.
+The `entry` value uses a persisted <a href="/pi/latest/session-format#entry-types" class="link-module_root__svb26" data-variant="default">session entry type</a>.
 
 
 ## Compaction events
@@ -184,7 +184,7 @@ The `entry` value uses a persisted <a href="/latest/session-format#entry-types" 
 
 If compaction was aborted, `result` is absent and `aborted` is true. If it failed, `result` is absent, `aborted` is false, and `errorMessage` describes the failure. Successful overflow recovery sets `willRetry` to true before Pi retries the prompt.
 
-See <a href="/latest/compaction" class="link-module_root__svb26">Compaction and Branch Summaries</a> for result semantics.
+See <a href="/pi/latest/compaction" class="link-module_root__svb26" data-variant="default">Compaction and Branch Summaries</a> for result semantics.
 
 
 ## Retry events
@@ -213,7 +213,7 @@ For a branch summary, `source` is `"branchSummary"` and `reason` is absent. The 
 ## RPC-only events
 
 
-A direct RPC <a href="/latest/rpc-commands#bash" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">bash</code></a> command emits one `bash_execution_update` for each output chunk. Its optional `id` matches the command ID. The final command response can contain truncated output, but these events stream all output:
+A direct RPC <a href="/pi/latest/rpc-commands#bash" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">bash</code></a> command emits one `bash_execution_update` for each output chunk. Its optional `id` matches the command ID. The final command response can contain truncated output, but these events stream all output:
 
 ``` code-snippet-module_root__tK5do
 {"type":"bash_execution_update","id":"req-1","delta":"total 48\n"}
@@ -225,7 +225,7 @@ RPC also adds `extension_error` when an extension handler throws:
 {"type":"extension_error","extensionPath":"/path/to/extension.ts","event":"tool_call","error":"Error message"}
 ```
 
-Extension UI records are a separate RPC subprotocol, not `AgentSessionEvent` values. See <a href="/latest/rpc-extension-ui" class="link-module_root__svb26">RPC Extension UI</a>.
+Extension UI records are a separate RPC subprotocol, not `AgentSessionEvent` values. See <a href="/pi/latest/rpc-extension-ui" class="link-module_root__svb26" data-variant="default">RPC Extension UI</a>.
 
 
 ## TypeScript types
@@ -249,7 +249,7 @@ type JsonAgentSessionEvent =
     };
 ```
 
-Use the exported `JsonAgentSessionEvent` type from `@earendil-works/pi-coding-agent`. Its implementation is in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/json-event.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">json-event.ts</code></a>.
+Use the exported `JsonAgentSessionEvent` type from `@earendil-works/pi-coding-agent`. Its implementation is in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/json-event.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">json-event.ts</code></a>.
 
 
 ## Example

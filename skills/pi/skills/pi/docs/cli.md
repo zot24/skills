@@ -32,7 +32,7 @@ git diff | pi --print "Review this change"
 pi --mode json "Inspect this repository" > events.jsonl
 ```
 
-With terminal stdin and stdout, Pi opens the terminal UI unless `--print`, `--mode json`, or `--mode rpc` selects another interface. When either stream is redirected and neither JSON nor RPC mode is selected, Pi uses print mode. See <a href="/latest/cli-integration" class="link-module_root__svb26">CLI Integration</a> for choosing between interactive, print, JSON, RPC, and SDK integration.
+With terminal stdin and stdout, Pi opens the terminal UI unless `--print`, `--mode json`, or `--mode rpc` selects another interface. When either stream is redirected and neither JSON nor RPC mode is selected, Pi uses print mode. See <a href="/pi/latest/cli-integration" class="link-module_root__svb26" data-variant="default">CLI Integration</a> for choosing between interactive, print, JSON, RPC, and SDK integration.
 
 
 | Input       | Behavior                                           |
@@ -57,7 +57,7 @@ Pi resolves `@path` from the current working directory. The working directory al
 | `--export <input> [output]` | Export a session file to HTML and exit; derive the destination when `output` is omitted |
 
 
-RPC mode rejects `@file` arguments. JSON and RPC modes reserve stdout for protocol records. See <a href="/latest/json" class="link-module_root__svb26">JSON Event Stream</a> and <a href="/latest/rpc" class="link-module_root__svb26">RPC Protocol</a>.
+RPC mode rejects `@file` arguments. JSON and RPC modes reserve stdout for protocol records. See <a href="/pi/latest/json" class="link-module_root__svb26" data-variant="default">JSON Event Stream</a> and <a href="/pi/latest/rpc" class="link-module_root__svb26" data-variant="default">RPC Protocol</a>.
 
 
 ## Models
@@ -67,7 +67,7 @@ RPC mode rejects `@file` arguments. JSON and RPC modes reserve stdout for protoc
 pi --model sonnet:high
 ```
 
-See <a href="/latest/models" class="link-module_root__svb26">Choose a Model</a> for model selection and <a href="/latest/providers" class="link-module_root__svb26">Providers</a> for credentials.
+See <a href="/pi/latest/models" class="link-module_root__svb26" data-variant="default">Choose a Model</a> for model selection and <a href="/pi/latest/providers" class="link-module_root__svb26" data-variant="default">Providers</a> for credentials.
 
 - `--provider <name>`  
   Restricts `--model` lookup to one provider. It requires `--model`.
@@ -90,7 +90,7 @@ See <a href="/latest/models" class="link-module_root__svb26">Choose a Model</a> 
 pi --continue
 ```
 
-See <a href="/latest/sessions" class="link-module_root__svb26">Sessions and Context</a> for resuming, forking, naming, and storing sessions.
+See <a href="/pi/latest/sessions" class="link-module_root__svb26" data-variant="default">Sessions and Context</a> for resuming, forking, naming, and storing sessions.
 
 - `-c`, `--continue`  
   Continues the most recent session for the current directory.
@@ -125,10 +125,10 @@ Constraints:
 pi --tools read,grep,find,ls --print "Review this project"
 ```
 
-See <a href="/latest/settings#tools" class="link-module_root__svb26">Settings</a> for configuring the default tool selection.
+See <a href="/pi/latest/settings#tools" class="link-module_root__svb26" data-variant="default">Settings</a> for configuring the default tool selection.
 
 - `-t`, `--tools <list>`  
-  Replaces the default selection with a comma-separated allowlist of built-in, extension, or custom tools. Entries are tool names or patterns where `*` matches any characters. MCP tools are kept unless an entry starts with `mcp__` (see <a href="#mcp-tools" class="link-module_root__svb26">MCP tools</a>). A list of only `+name` and `-name` entries is not an allowlist; it changes the default selection instead.
+  Replaces the default selection with a comma-separated allowlist of built-in, extension, or custom tools. Entries are tool names or patterns where `*` matches any characters. MCP tools are kept unless an entry starts with `mcp__` (see <a href="#mcp-tools" class="link-module_root__svb26" data-variant="default">MCP tools</a>). A list of only `+name` and `-name` entries is not an allowlist; it changes the default selection instead.
 - `-xt`, `--exclude-tools <list>`  
   Disables comma-separated tool names or patterns after all other selection options, MCP tools included.
 - `-nbt`, `--no-builtin-tools`  
@@ -139,13 +139,13 @@ See <a href="/latest/settings#tools" class="link-module_root__svb26">Settings</a
 Default enabled tools are `read`, `bash`, `edit`, and `write`, unless `defaultTools` changes them. `--tools` with plain names replaces the whole selection, so name every tool you want. Like `defaultTools`, it also accepts a list of only `+name` and `-name` entries, which adds tools to or removes them from the default selection: `pi --tools +codemode,-write` keeps the other default tools, enables `codemode`, and disables `write`. These entries take exact tool names, not `*` patterns; use `--exclude-tools` to disable tools by pattern. Plain names and `+name`/`-name` entries cannot be mixed. `/reload` enables tools newly added to `defaultTools`, but a tool removed with `-name` stays removed.
 
 
-`--tools` selects the tools declared to the model. It does not remove MCP tools, whose reach is set by their <a href="/latest/mcp#control-tool-exposure" class="link-module_root__svb26">exposure</a>: `pi --tools read,codemode` keeps every MCP tool callable from codemode scripts. An MCP tool that no entry names or matches is never declared directly, whatever its exposure; only `tool_search`, if listed, can load it. Once an entry starts with `mcp__`, `--tools` filters MCP tools too, so this keeps only the tools of the `radius` server:
+`--tools` selects the tools declared to the model. It does not remove MCP tools, whose reach is set by their <a href="/pi/latest/mcp#control-tool-exposure" class="link-module_root__svb26" data-variant="default">exposure</a>: `pi --tools read,codemode` keeps every MCP tool callable from codemode scripts. An MCP tool that no entry names or matches is never declared directly, whatever its exposure; only `tool_search`, if listed, can load it. Once an entry starts with `mcp__`, `--tools` filters MCP tools too, so this keeps only the tools of the `radius` server:
 
 ``` code-snippet-module_root__tK5do
 pi --tools read,bash,codemode,'mcp__radius__*'
 ```
 
-The MCP resource tools (`list_mcp_resources`, `list_mcp_resource_templates`, `read_mcp_resource`) count as MCP tools. To remove MCP tools, use `--exclude-tools 'mcp__*'` or <a href="#resource-options" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">--no-mcp</code></a>.
+The MCP resource tools (`list_mcp_resources`, `list_mcp_resource_templates`, `read_mcp_resource`) count as MCP tools. To remove MCP tools, use `--exclude-tools 'mcp__*'` or <a href="#resource-options" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">--no-mcp</code></a>.
 
 
 | Built-in     | Purpose                                           |
@@ -160,7 +160,7 @@ The MCP resource tools (`list_mcp_resources`, `list_mcp_resource_templates`, `re
 | `ls`         | List directory contents                           |
 
 
-Built-in extensions add two more tools. They are off by default; the MCP extension turns them on when an MCP server needs them (see <a href="/latest/mcp#control-tool-exposure" class="link-module_root__svb26">MCP</a>). To enable them yourself, name them in `--tools` or `defaultTools`.
+Built-in extensions add two more tools. They are off by default; the MCP extension turns them on when an MCP server needs them (see <a href="/pi/latest/mcp#control-tool-exposure" class="link-module_root__svb26" data-variant="default">MCP</a>). To enable them yourself, name them in `--tools` or `defaultTools`.
 
 
 | Built-in extension | Purpose |
@@ -186,13 +186,13 @@ This keeps `read`, `bash`, `edit`, and `write` and adds `codemode`. For one invo
 pi --tools +codemode
 ```
 
-Codemode is useful without MCP: scripts can run several tool calls in parallel, filter large output before it reaches the model, call decision models such as TypeSafe's Jev through `models.classify()` (see <a href="/latest/models#use-decision-models" class="link-module_root__svb26">Use decision models</a>), and generate images through `models.generateImages()` (see <a href="/latest/models#use-image-models" class="link-module_root__svb26">Use image models</a>).
+Codemode is useful without MCP: scripts can run several tool calls in parallel, filter large output before it reaches the model, call decision models such as TypeSafe's Jev through `models.classify()` (see <a href="/pi/latest/models#use-decision-models" class="link-module_root__svb26" data-variant="default">Use decision models</a>), and generate images through `models.generateImages()` (see <a href="/pi/latest/models#use-image-models" class="link-module_root__svb26" data-variant="default">Use image models</a>).
 
 
 ### How codemode works
 
 
-Scripts run in a QuickJS sandbox and reach the other tools through `tools.<name>(args)`. <a href="/latest/codemode" class="link-module_root__svb26">Codemode</a> describes the script API, how tools are listed and found, the `store()` and `models` globals, and the limits.
+Scripts run in a QuickJS sandbox and reach the other tools through `tools.<name>(args)`. <a href="/pi/latest/codemode" class="link-module_root__svb26" data-variant="default">Codemode</a> describes the script API, how tools are listed and found, the `store()` and `models` globals, and the limits.
 
 
 ### Tool search
@@ -208,7 +208,7 @@ Scripts run in a QuickJS sandbox and reach the other tools through `tools.<name>
 pi --extension ./review.ts
 ```
 
-See <a href="/latest/configuration" class="link-module_root__svb26">Configuration</a> for conventional directories and project trust, <a href="/latest/settings#resources" class="link-module_root__svb26">Settings</a> for configured paths, and <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a> for package sources.
+See <a href="/pi/latest/configuration" class="link-module_root__svb26" data-variant="default">Configuration</a> for conventional directories and project trust, <a href="/pi/latest/settings#resources" class="link-module_root__svb26" data-variant="default">Settings</a> for configured paths, and <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a> for package sources.
 
 - `-e`, `--extension <path>`  
   Loads an extension file or directory, or a built-in extension such as `builtin:mcp`, and is repeatable.
@@ -243,7 +243,7 @@ Resource paths apply only to the current process. Relative paths resolve from th
 pi --append-system-prompt ./instructions.md
 ```
 
-See <a href="/latest/configuration" class="link-module_root__svb26">Configuration</a> for saved configuration, <a href="/latest/security#understand-project-trust" class="link-module_root__svb26">Security</a> for project trust, and <a href="/latest/environment-variables" class="link-module_root__svb26">Environment Variables</a> for process controls.
+See <a href="/pi/latest/configuration" class="link-module_root__svb26" data-variant="default">Configuration</a> for saved configuration, <a href="/pi/latest/security#understand-project-trust" class="link-module_root__svb26" data-variant="default">Security</a> for project trust, and <a href="/pi/latest/environment-variables" class="link-module_root__svb26" data-variant="default">Environment Variables</a> for process controls.
 
 - `--system-prompt <text|path>`  
   Replaces the default system prompt with text or the contents of an existing file.
@@ -274,7 +274,7 @@ Extensions may register additional long-form options. Unknown short options are 
 pi install npm:@scope/package
 ```
 
-See <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a> for source formats, filtering, installation, and project scope.
+See <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a> for source formats, filtering, installation, and project scope.
 
 
 ### Common tasks
@@ -353,7 +353,7 @@ pi auth logout radius
 pi auth check --provider openai --json
 ```
 
-The other authentication commands require `--provider <provider>` or `--model <model>`. See <a href="/latest/providers" class="link-module_root__svb26">Providers</a> for supported methods.
+The other authentication commands require `--provider <provider>` or `--model <model>`. See <a href="/pi/latest/providers" class="link-module_root__svb26" data-variant="default">Providers</a> for supported methods.
 
 
 | Command | Description |
@@ -379,7 +379,7 @@ Credential-printing commands write secrets to stdout.
 ## MCP commands
 
 
-These commands work outside a session, so agents can run them through `bash`. See <a href="/latest/mcp" class="link-module_root__svb26">MCP Servers</a>.
+These commands work outside a session, so agents can run them through `bash`. See <a href="/pi/latest/mcp" class="link-module_root__svb26" data-variant="default">MCP Servers</a>.
 
 
 | Command | Description |
@@ -392,7 +392,7 @@ These commands work outside a session, so agents can run them through `bash`. Se
 | `pi mcp logout <server> [-l]` | Delete the stored OAuth credentials of a server |
 
 
-`add` and `remove` change `~/.pi/agent/mcp.json`, or `.pi/mcp.json` in the current directory with `--local` (`-l`). `add` also takes `--exposure <mode>` (see <a href="/latest/mcp#control-tool-exposure" class="link-module_root__svb26">Exposure</a>) and `--description <text>` and does not connect; run `pi mcp list` to check the server.
+`add` and `remove` change `~/.pi/agent/mcp.json`, or `.pi/mcp.json` in the current directory with `--local` (`-l`). `add` also takes `--exposure <mode>` (see <a href="/pi/latest/mcp#control-tool-exposure" class="link-module_root__svb26" data-variant="default">Exposure</a>) and `--description <text>` and does not connect; run `pi mcp list` to check the server.
 
 Project `.pi/mcp.json` files are only read for projects that are already trusted.
 

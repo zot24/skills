@@ -15,14 +15,14 @@ Provider extensions run inside Pi and can inspect credentials, prompts, tool def
 
 | Requirement | Use |
 |----|----|
-| Add models behind a supported API | <a href="/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">models.json</code></a> |
+| Add models behind a supported API | <a href="/pi/latest/models#configure-a-compatible-endpoint" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">models.json</code></a> |
 | Change an existing provider endpoint or headers | `models.json` or a small provider extension |
 | Discover models dynamically | A provider with `refreshModels` |
 | Add a `/login` flow | A provider with native or legacy OAuth configuration |
 | Implement an unsupported wire protocol | A provider with `stream` or `streamSimple` |
 
 
-A provider extension is an <a href="/latest/extensions" class="link-module_root__svb26">extension</a>, so it follows the same loading, trust, reload, and error behavior.
+A provider extension is an <a href="/pi/latest/extensions" class="link-module_root__svb26" data-variant="default">extension</a>, so it follows the same loading, trust, reload, and error behavior.
 
 
 ## Register a provider
@@ -37,7 +37,7 @@ There are two registration forms:
 
 Prefer a complete provider for new integrations that own more than static endpoint and model metadata. Pi composes `models.json` overrides above a registered native provider.
 
-Registering only `baseUrl` or `headers` for an existing provider preserves its built-in models. Supplying `models` in the legacy form replaces that provider's models across chat, image, and classifier operations. An omitted `type` means `"chat"`; image and classifier models require explicit discriminants and implementations keyed by their `api` values through the `images` and `classifiers` fields.
+Registering only `baseUrl` or `headers` for an existing provider preserves its built-in models. Supplying `models` in the legacy form replaces that provider's models across chat, image, and classifier operations. An omitted `type` means `"chat"`; image and classifier models require explicit discriminants. Their implementations come from the `images` and `classifiers` fields, keyed by `api`; a model on a built-in image or classifier API, such as `typesafe-system-one`, works without one. A model on a built-in API of another type is rejected.
 
 
 ### Redirect an existing provider
@@ -137,7 +137,7 @@ Model-level `baseUrl` values take precedence over the provider endpoint. If no `
 
 Calls made after initial extension loading take effect immediately. Use `pi.unregisterProvider()` to remove the dynamic provider and restore built-in behavior that it replaced.
 
-See the checked <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/examples/extensions/custom-provider-gitlab-duo" class="link-module_root__svb26">GitLab Duo provider</a> for a complete registration that delegates streaming to built-in API implementations.
+See the checked <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/custom-provider-gitlab-duo" class="link-module_root__svb26" data-variant="default">GitLab Duo provider</a> for a complete registration that delegates streaming to built-in API implementations.
 
 
 ## Provide authentication
@@ -201,7 +201,7 @@ This is safer than copying a stream implementation because it preserves Pi’s m
 ## Implement custom streaming
 
 
-Implement `streamSimple` only when no existing API implementation can represent the service. Study the implementations under <a href="https://github.com/earendil-works/pi/tree/main/packages/ai/src/api" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/src/api</code></a> first.
+Implement `streamSimple` only when no existing API implementation can represent the service. Study the implementations under <a href="https://github.com/earendil-works/pi/tree/main/packages/ai/src/api" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/src/api</code></a> first.
 
 The stream receives a normalized `TranscriptContext`. System prompts and tool declarations live in transcript system messages, so read them with `getCurrentSystemPrompt(context.messages)` and `getCurrentTools(context.messages)` rather than expecting `context.systemPrompt` or `context.tools`. A model that supports mid-conversation system messages can receive them in place; otherwise call `collapseSystemMessages(context)` to fold later system messages into the leading one.
 
@@ -254,8 +254,8 @@ Test at least:
 - cross-provider session handoff
 - authentication refresh and cancellation
 
-The provider tests under <a href="https://github.com/earendil-works/pi/tree/main/packages/ai/test" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/test</code></a> define the behavior expected from built-in providers. Adapt the relevant suites rather than relying only on manual prompts.
+The provider tests under <a href="https://github.com/earendil-works/pi/tree/main/packages/ai/test" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/test</code></a> define the behavior expected from built-in providers. Adapt the relevant suites rather than relying only on manual prompts.
 
-Run the extension directly while developing, then move it to a discovered extension location or distribute it through a <a href="/latest/packages" class="link-module_root__svb26">Pi package</a>. Use `/reload` after changing a discovered provider extension in an active session.
+Run the extension directly while developing, then move it to a discovered extension location or distribute it through a <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi package</a>. Use `/reload` after changing a discovered provider extension in an active session.
 
 

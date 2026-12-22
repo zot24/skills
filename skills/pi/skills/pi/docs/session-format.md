@@ -7,7 +7,7 @@
 
 Sessions are stored as JSONL (JSON Lines) files. Each line is a JSON object with a `type` field. Session entries form a tree structure via `id`/`parentId` fields, enabling in-place branching without creating new files.
 
-For programmatic creation, persistence, and tree navigation, see the <a href="/latest/sdk#sessionmanager-api" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">SessionManager</code> API</a>.
+For programmatic creation, persistence, and tree navigation, see the <a href="/pi/latest/sdk#sessionmanager-api" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">SessionManager</code> API</a>.
 
 
 ## File Location
@@ -43,13 +43,13 @@ Existing sessions are automatically migrated to the current version (v3) when lo
 ## Source Files
 
 
-Source on GitHub (<a href="https://github.com/earendil-works/pi" class="link-module_root__svb26">pi</a>):
+Source on GitHub (<a href="https://github.com/earendil-works/pi" class="link-module_root__svb26" data-variant="default">pi</a>):
 
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/session-manager.ts</code></a> - Session entry types and SessionManager
-- <a href="/latest/message-types" class="link-module_root__svb26">Message Types</a> - Shared message and content-block reference
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/messages.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/messages.ts</code></a> - Extended message types
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/ai/src/types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/src/types.ts</code></a> - Base message and content-block types
-- <a href="https://github.com/earendil-works/pi/blob/main/packages/agent/src/types.ts" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/agent/src/types.ts</code></a> - Extensible `AgentMessage` union
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/session-manager.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/session-manager.ts</code></a> - Session entry types and SessionManager
+- <a href="/pi/latest/message-types" class="link-module_root__svb26" data-variant="default">Message Types</a> - Shared message and content-block reference
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/core/messages.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/coding-agent/src/core/messages.ts</code></a> - Extended message types
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/ai/src/types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/ai/src/types.ts</code></a> - Base message and content-block types
+- <a href="https://github.com/earendil-works/pi/blob/main/packages/agent/src/types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">packages/agent/src/types.ts</code></a> - Extensible `AgentMessage` union
 
 For TypeScript definitions in your project, inspect `node_modules/@earendil-works/pi-coding-agent/dist/` and `node_modules/@earendil-works/pi-ai/dist/`.
 
@@ -57,7 +57,7 @@ For TypeScript definitions in your project, inspect `node_modules/@earendil-work
 ## Messages
 
 
-A `message` entry stores an <a href="/latest/message-types" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">AgentMessage</code></a>. Message content blocks, roles, usage, and message timestamps are defined in <a href="/latest/message-types" class="link-module_root__svb26">Message Types</a>.
+A `message` entry stores an <a href="/pi/latest/message-types" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">AgentMessage</code></a>. Message content blocks, roles, usage, and message timestamps are defined in <a href="/pi/latest/message-types" class="link-module_root__svb26" data-variant="default">Message Types</a>.
 
 Session entry timestamps are ISO 8601 strings. The nested message timestamp is a Unix timestamp in milliseconds.
 
@@ -120,7 +120,7 @@ Assistant messages name the model that produced them. Newer messages also record
 ### ModelChangeEntry
 
 
-Emitted when the user switches models mid-session. The latest entry is the selected model, which may be a <a href="/latest/virtual-models" class="link-module_root__svb26">virtual model</a>; assistant messages then name the physical model that answered.
+Emitted when the user switches models mid-session. The latest entry is the selected model, which may be a <a href="/pi/latest/virtual-models" class="link-module_root__svb26" data-variant="default">virtual model</a>; assistant messages then name the physical model that answered.
 
 ``` code-snippet-module_root__tK5do
 {"type":"model_change","id":"d4e5f6g7","parentId":"c3d4e5f6","timestamp":"2024-12-03T14:05:00.000Z","provider":"openai","modelId":"gpt-4o"}
@@ -140,7 +140,7 @@ Emitted when the user changes the thinking/reasoning level.
 ### UsageEntry
 
 
-Records model-attributed usage that is not an assistant message and does not participate in LLM context. `kind` is an arbitrary string identifying the operation; for example, cache warming uses `"cache_warm"`. Extensions write usage entries with <a href="/latest/extensions#piappendusagerecord" class="link-module_root__svb26"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.appendUsage()</code></a>.
+Records model-attributed usage that is not an assistant message and does not participate in LLM context. `kind` is an arbitrary string identifying the operation; for example, cache warming uses `"cache_warm"`. Extensions write usage entries with <a href="/pi/latest/extensions#piappendusagerecord" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">pi.appendUsage()</code></a>.
 
 ``` code-snippet-module_root__tK5do
 {"type":"usage","id":"f6g7h8i9","parentId":"e5f6g7h8","timestamp":"2024-12-03T14:08:00.000Z","kind":"cache_warm","provider":"anthropic","model":"claude-sonnet-4-5","usage":{"input":0,"output":0,"cacheRead":50000,"cacheWrite":0,"totalTokens":50000,"cost":{"input":0,"output":0,"cacheRead":0.015,"cacheWrite":0,"total":0.015}}}
@@ -209,7 +209,7 @@ Extension state persistence. Does NOT participate in LLM context.
 
 Use `customType` to identify your extension's entries on reload. Interactive mode can render custom entries via `pi.registerEntryRenderer(customType, renderer)`, but they still do not participate in LLM context.
 
-Pi stores <a href="/latest/virtual-models" class="link-module_root__svb26">virtual model</a> router state as custom entries with `customType` `pi.virtual-model-state` and `data` `{ provider, modelId, state }`.
+Pi stores <a href="/pi/latest/virtual-models" class="link-module_root__svb26" data-variant="default">virtual model</a> router state as custom entries with `customType` `pi.virtual-model-state` and `data` `{ provider, modelId, state }`.
 
 
 ### CustomMessageEntry

@@ -5,7 +5,7 @@
 # Codemode
 
 
-The `codemode` tool lets the model write a JavaScript script that calls pi's other tools and runs non-LLM models, such as decision models and image models. Only the script's output reaches the model, so a script can run calls in parallel and filter large results before the model sees them. To turn it on, see <a href="/latest/cli#enable-codemode" class="link-module_root__svb26">Enable codemode</a>.
+The `codemode` tool lets the model write a JavaScript script that calls pi's other tools and runs non-LLM models, such as decision models and image models. Only the script's output reaches the model, so a script can run calls in parallel and filter large results before the model sees them. To turn it on, see <a href="/pi/latest/cli#enable-codemode" class="link-module_root__svb26" data-variant="default">Enable codemode</a>.
 
 
 ## Scripts
@@ -30,19 +30,19 @@ The result starts with `Script completed` or `Script failed`, the wall time, and
 
 | Global | Purpose |
 |----|----|
-| `tools.<name>(args)` | Call a tool. See <a href="#call-tools" class="link-module_root__svb26">Call tools</a>. |
+| `tools.<name>(args)` | Call a tool. See <a href="#call-tools" class="link-module_root__svb26" data-variant="default">Call tools</a>. |
 | `text(value)` | Add a text item to the output. Strings are added as is, other values as JSON. |
 | `image(value)` | Add an image to the output: a base64 `data:` URL, an `{ image_url }` object, or an image block `{ type: "image", data, mimeType }` such as those returned by MCP tools and `models.generateImages()`. Remote URLs are not supported. PNG, JPEG, GIF, and WebP are accepted. Each image is also saved to a temp file, and the result names the path before the image. |
 | `console.log(...)` | Add a line to the `<console_output>` block after the other output. Arguments are joined with spaces; `info`, `warn`, `error`, and `debug` do the same. |
 | `return value` | A top-level `return` adds the value like `text()`. |
 | `exit()` | End the script successfully. |
-| `store(key, value)` / `load(key)` | Keep small JSON values across `codemode` calls. See <a href="#store-values" class="link-module_root__svb26">Store values</a>. |
-| `api(...args)` | Look up tool APIs. See <a href="#find-tools" class="link-module_root__svb26">Find tools</a>. |
+| `store(key, value)` / `load(key)` | Keep small JSON values across `codemode` calls. See <a href="#store-values" class="link-module_root__svb26" data-variant="default">Store values</a>. |
+| `api(...args)` | Look up tool APIs. See <a href="#find-tools" class="link-module_root__svb26" data-variant="default">Find tools</a>. |
 | `ALL_TOOLS` | Every callable tool as `{ name, description }`, including tools the prompt does not list. |
 | `searchTools(query, { limit?, namespace? })` | Rank callable tools by relevance (BM25, default limit 8). Resolves to `{ name, description }[]`. |
 | `describeTool(name)` | Resolves to a tool's description and TypeScript declaration, or `undefined`. |
 | `describeNamespace(name)` | Resolves to `{ name, description?, instructions?, tools }` for a namespace such as an MCP server, or `undefined`. |
-| `models` | List and run non-LLM models. See <a href="#models" class="link-module_root__svb26">Models</a>. |
+| `models` | List and run non-LLM models. See <a href="#models" class="link-module_root__svb26" data-variant="default">Models</a>. |
 
 
 ## Call tools
@@ -63,7 +63,7 @@ A call that fails, is blocked, or gets invalid arguments rejects with an `Error`
 ## Find tools
 
 
-The `codemode` tool's description stays the same. While the tool is active, the `codemode` section of the system prompt names the tools scripts can call and lists their namespaces (for example one MCP server) one line each. Tools with `deferred` exposure, which includes MCP tools with the default `codemode` exposure, are not named, but their namespaces are listed. A namespace whose tools are still coming, such as an MCP server that is still connecting, is listed as `connecting` while none of its tools are there: scripts can call its tools by name in any spelling (`tools.mcp__blender__render(...)`, `tools.MCP.Blender.Render(...)`), and the call waits for the server, a minute at most. A lookup that names such a namespace (`api("blender")`, `describeNamespace("blender")`) waits for it the same way; a search across namespaces answers right away and names the namespaces it could not search yet. Pi updates the section when a prompt starts and appends it to the conversation when it changed. Declarations are listed only within `codemode.inlineBudget` in <a href="/latest/settings#tools" class="link-module_root__svb26">settings</a> (estimated tokens, default 0), except for the tools `only` mode hides from the model.
+The `codemode` tool's description stays the same. While the tool is active, the `codemode` section of the system prompt names the tools scripts can call and lists their namespaces (for example one MCP server) one line each. Tools with `deferred` exposure, which includes MCP tools with the default `codemode` exposure, are not named, but their namespaces are listed. A namespace whose tools are still coming, such as an MCP server that is still connecting, is listed as `connecting` while none of its tools are there: scripts can call its tools by name in any spelling (`tools.mcp__blender__render(...)`, `tools.MCP.Blender.Render(...)`), and the call waits for the server, a minute at most. A lookup that names such a namespace (`api("blender")`, `describeNamespace("blender")`) waits for it the same way; a search across namespaces answers right away and names the namespaces it could not search yet. Pi updates the section when a prompt starts and appends it to the conversation when it changed. Declarations are listed only within `codemode.inlineBudget` in <a href="/pi/latest/settings#tools" class="link-module_root__svb26" data-variant="default">settings</a> (estimated tokens, default 0), except for the tools `only` mode hides from the model.
 
 Scripts look up APIs with `await api(...)`, which answers in compact TypeScript. Each argument is one of:
 
@@ -75,7 +75,7 @@ Scripts look up APIs with `await api(...)`, which answers in compact TypeScript.
 
 Signatures show the first sentence of a description, marked `…` when there is more (search hits show up to 600 characters whole), and parameter notes up to 120 characters; outputs in lists are shown two levels deep. Ask for everything at once: `return await api("github", { query: "latest release" })`. `searchTools()`, `describeTool()`, `describeNamespace()`, and `ALL_TOOLS` answer as before.
 
-While `codemode` is active, `codemode.mode` in <a href="/latest/settings#tools" class="link-module_root__svb26">settings</a> decides how the other tools are presented. With `on` (default) declared tools stay declared, and the descriptions of those that resolve to a value say how scripts call them and what the call resolves to; tools that resolve to their text say nothing, as text is the default. With `only` they are hidden from the model and listed in the `codemode` section instead, so the model calls them through scripts. Tool declarations in the `codemode` section, `api()`, `describeTool()`, and `ALL_TOOLS` carry the tools' prompt guidelines, since the system prompt rules only cover declared tools.
+While `codemode` is active, `codemode.mode` in <a href="/pi/latest/settings#tools" class="link-module_root__svb26" data-variant="default">settings</a> decides how the other tools are presented. With `on` (default) declared tools stay declared, and the descriptions of those that resolve to a value say how scripts call them and what the call resolves to; tools that resolve to their text say nothing, as text is the default. With `only` they are hidden from the model and listed in the `codemode` section instead, so the model calls them through scripts. Tool declarations in the `codemode` section, `api()`, `describeTool()`, and `ALL_TOOLS` carry the tools' prompt guidelines, since the system prompt rules only cover declared tools.
 
 
 ## Store values
@@ -89,7 +89,7 @@ The store is for small state such as IDs, cursors, or summaries. One value may h
 ## Models
 
 
-`models` reaches the model catalog and runs non-LLM models with the session's credentials: decision models (type `"classifier"`), which answer typed questions about JSON state and, for some models, images, and image models, which generate images. Chat models are listed but cannot be run from scripts. Which decision and image models exist is described in <a href="/latest/models#use-decision-models" class="link-module_root__svb26">Use decision models</a> and <a href="/latest/models#use-image-models" class="link-module_root__svb26">Use image models</a>.
+`models` reaches the model catalog and runs non-LLM models with the session's credentials: decision models (type `"classifier"`), which answer typed questions about JSON state and, for some models, images, and image models, which generate images. Chat models are listed but cannot be run from scripts. Which decision and image models exist is described in <a href="/pi/latest/models#use-decision-models" class="link-module_root__svb26" data-variant="default">Use decision models</a> and <a href="/pi/latest/models#use-image-models" class="link-module_root__svb26" data-variant="default">Use image models</a>.
 
 ``` code-snippet-module_root__tK5do
 type ModelType = "chat" | "image" | "classifier";

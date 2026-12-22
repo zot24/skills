@@ -5,7 +5,7 @@
 # Settings Reference
 
 
-This reference lists user-configurable settings, their types, defaults, and purposes. Project settings override agent-directory settings. Resource lists are combined. See <a href="/latest/configuration" class="link-module_root__svb26">Configuration</a> for file locations and trust behavior.
+This reference lists user-configurable settings, their types, defaults, and purposes. Project settings override agent-directory settings. Resource lists are combined. See <a href="/pi/latest/configuration" class="link-module_root__svb26" data-variant="default">Configuration</a> for file locations and trust behavior.
 
 Add `"$schema": "https://pi.dev/schemas/settings.schema.json"` to `settings.json` for editor validation and completion.
 
@@ -29,9 +29,9 @@ Add `"$schema": "https://pi.dev/schemas/settings.schema.json"` to `settings.json
 | `cacheWarming` | `"off" | "streaming" | "idle"` | `"idle"` | Keep eligible provider prompt caches warm during active runs and, with `"idle"`, for up to 30 minutes between runs. `"streaming"` warms only during active runs. Global setting only. |
 
 
-Cache warming runs only when the model declares a cache lifetime and Pi estimates at least \$0.05 in avoided cache-miss cost. Refresh usage counts toward session totals but does not enter model context. `/session` shows the next decision; extensions can override it with `cache_warming_decision`. See <a href="/latest/models#prompt-cache-lifetimes" class="link-module_root__svb26">Prompt Cache Lifetimes</a>.
+Cache warming runs only when the model declares a cache lifetime and Pi estimates at least \$0.05 in avoided cache-miss cost. Refresh usage counts toward session totals but does not enter model context. `/session` shows the next decision; extensions can override it with `cache_warming_decision`. See <a href="/pi/latest/models#prompt-cache-lifetimes" class="link-module_root__svb26" data-variant="default">Prompt Cache Lifetimes</a>.
 
-See <a href="/latest/models" class="link-module_root__svb26">Choose a Model</a> for model selection and thinking controls.
+See <a href="/pi/latest/models" class="link-module_root__svb26" data-variant="default">Choose a Model</a> for model selection and thinking controls.
 
 
 ## Interaction
@@ -71,7 +71,7 @@ This replaces `bash` with `powershell` and enables `grep`: `["-bash", "+powershe
 
 `/reload` enables tools newly added to `defaultTools`. It does not disable tools removed from it or re-enable unchanged tools you turned off. `--tools` with plain names, `--no-tools`, and `--no-builtin-tools` override `defaultTools`, also on reload.
 
-CLI tool options override this setting for one invocation. `--tools` with only `+name` and `-name` entries changes the resolved `defaultTools` selection instead, for example `pi --tools +codemode`. On `/reload`, these entries apply to the reloaded setting too, so a tool removed with `-name` stays removed. See <a href="/latest/cli#tools" class="link-module_root__svb26">Command Line</a>.
+CLI tool options override this setting for one invocation. `--tools` with only `+name` and `-name` entries changes the resolved `defaultTools` selection instead, for example `pi --tools +codemode`. On `/reload`, these entries apply to the reloaded setting too, so a tool removed with `-name` stays removed. See <a href="/pi/latest/cli#tools" class="link-module_root__svb26" data-variant="default">Command Line</a>.
 
 
 ## Sessions and context
@@ -96,7 +96,7 @@ CLI tool options override this setting for one invocation. `--tools` with only `
 
 Compaction token values must be non-negative safe integers. Each value resolves independently from the matching model override, then the ordinary compaction setting, then the built-in default. Project and user objects merge before model lookup.
 
-See <a href="/latest/compaction" class="link-module_root__svb26">Compaction Reference</a> for trigger, summarization, and validation behavior.
+See <a href="/pi/latest/compaction" class="link-module_root__svb26" data-variant="default">Compaction Reference</a> for trigger, summarization, and validation behavior.
 
 
 ### Branch summaries
@@ -138,7 +138,7 @@ See <a href="/latest/compaction" class="link-module_root__svb26">Compaction Refe
 | `markdown.showLinkUrls` | boolean | `false` | Print link targets after link text, also when the terminal makes links clickable. |
 
 
-See <a href="/latest/themes" class="link-module_root__svb26">Themes</a> and <a href="/latest/terminal-setup" class="link-module_root__svb26">Terminal Setup</a> for format and platform details.
+See <a href="/pi/latest/themes" class="link-module_root__svb26" data-variant="default">Themes</a> and <a href="/pi/latest/terminal-setup" class="link-module_root__svb26" data-variant="default">Terminal Setup</a> for format and platform details.
 
 
 ## Network and retries
@@ -170,10 +170,10 @@ Keep `retry.provider.maxRetries` at `0` unless provider-level retries are requir
 | `shellPath` | string | Platform default | Custom shell executable path. Supports a leading `~`. |
 | `shellCommandPrefix` | string | None | Prefix prepended to every shell command. |
 | `npmCommand` | `string[]` | `npm` | Command and arguments used for npm package lookup and installation. |
-| `selfUpdateCommand` | `string[]` | None | Command and arguments `pi update` runs to update Pi itself, with `{packageName}`, `{version}`, and `{installSpec}` placeholders. `PI_SELF_UPDATE_COMMAND` takes precedence. **Can only be set in agent-directory settings.** See <a href="/latest/cli#custom-update-command" class="link-module_root__svb26">Custom update command</a>. |
+| `selfUpdateCommand` | `string[]` | None | Command and arguments `pi update` runs to update Pi itself, with `{packageName}`, `{version}`, and `{installSpec}` placeholders. `PI_SELF_UPDATE_COMMAND` takes precedence. **Can only be set in agent-directory settings.** See <a href="/pi/latest/cli#custom-update-command" class="link-module_root__svb26" data-variant="default">Custom update command</a>. |
 
 
-See <a href="/latest/shell-aliases" class="link-module_root__svb26">Shell aliases</a> for shell setup and <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a> for package-manager behavior.
+See <a href="/pi/latest/shell-aliases" class="link-module_root__svb26" data-variant="default">Shell aliases</a> for shell setup and <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a> for package-manager behavior.
 
 
 ## Resources
@@ -184,7 +184,7 @@ Resource paths in user settings resolve from the agent directory. Paths in proje
 
 | Setting | Type | Default | Description |
 |----|----|----|----|
-| `packages` | array | `[]` | npm, git, or local Pi package sources. See <a href="/latest/packages" class="link-module_root__svb26">Pi Packages</a>. |
+| `packages` | array | `[]` | npm, git, or local Pi package sources. See <a href="/pi/latest/packages" class="link-module_root__svb26" data-variant="default">Pi Packages</a>. |
 | `extensions` | `string[]` | `[]` | Extension files or directories. |
 | `skills` | `string[]` | `[]` | Skill files or directories. |
 | `prompts` | `string[]` | `[]` | Prompt-template files or directories. |
