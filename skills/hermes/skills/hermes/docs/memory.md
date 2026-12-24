@@ -199,6 +199,20 @@ When you try to add an entry that would exceed the limit, the tool returns an er
 
 The agent then reissues one `operations` batch that frees at least the stated number of characters (removes, or shortening `patch`es) and adds the new entry; the limit is checked only on the batch's final result. A `patch`/`remove` whose `old_text` matches no entry fails the same way, with the entries it most resembles under `closest_entries`.
 
+### <a href="#long-references-that-can-never-fit" data-card="">Long references that can never fit</a><span class="sr-only">Copy Anchor Link</span>
+
+A single entry longer than the whole store's limit (a full checklist, a long reference) cannot fit however much is removed, so the tool does not ask for compaction. This applies to every write: an add, a `patch` that grows an entry past the limit, or an `operations` batch. A batch is judged on its final result, so an entry added and then shortened in the same batch is fine.
+
+The tool saves nothing, never truncates the text, and tells the agent it can shorten the entry. The space shown assumes the retry includes the same other changes, including any removals. If even one character per entry cannot fit, the message reports the extra space needed, including separators. For a reusable procedure or reference in `memory`, it also offers a way to keep the full text:
+
+1.  Save the full text as a skill with `skill_manage`. A skill shows up as one line in the next session's skills list and loads in full only when needed.
+2.  Read it back with `skill_view` to confirm it was saved.
+3.  Only then add a short pointer to memory, e.g. `Release checklist: see skill release-checklist`, so memory never points to a note that failed to save.
+
+Personal facts do not belong in a skill, so the `user` store is only told to shorten the entry.
+
+If only built-in memory is selected, the message also suggests `hermes memory setup`, which can add a provider that stores long notes outside the system prompt. If an external provider is configured, the message names it as an option when its tools are available in the session.
+
 **Best practice:** When memory is above 80% capacity (visible in the system prompt header), consolidate entries before adding new ones. For example, merge three separate "project uses X" entries into one comprehensive project description entry.
 
 ### <a href="#practical-examples-of-good-memory-entries" data-card="">Practical Examples of Good Memory Entries</a><span class="sr-only">Copy Anchor Link</span>
@@ -302,9 +316,9 @@ With only `memory_enabled: false` (user profile still on), the tool stays — it
 
 ### <a href="#external-recall-size" data-card="">External recall size</a><span class="sr-only">Copy Anchor Link</span>
 
-External memory providers return their full prefetched context by default, up to a safety ceiling of 10× `hooks.output_spill.max_chars` (at least 100,000 characters); recall above that still spills so a runaway provider can't overflow the context window. `memory.prefetch_spill_enabled: true` opts the active agent into replacing oversized recall with a head/tail preview and a file path. This can reduce replayed context, but the relevance-ranked middle is no longer immediately visible to the model. Prefer your provider's own recall budget when available.
+External memory providers return their full prefetched context by default, up to a safety ceiling of 100,000 characters, or 10× `hooks.output_spill.max_chars` when you set that and it is more; recall above that still spills so a runaway provider can't overflow the context window. `memory.prefetch_spill_enabled: true` opts the active agent into replacing oversized recall with a head/tail preview and a file path. This can reduce replayed context, but the relevance-ranked middle is no longer immediately visible to the model. Prefer your provider's own recall budget when available.
 
-The opt-in uses the shared `hooks.output_spill` threshold, preview lengths, and directory; `hooks.output_spill.enabled: false` still disables it. Normal plugin hooks continue to spill by default, independently of the memory opt-in. Settings are captured at provider registration: restart Hermes after changing them. See [oversized prefetch results](/docs/developer-guide/memory-provider-plugin#oversized-prefetch-results) for the configuration details.
+The opt-in spills recall over 10,000 characters, or over `hooks.output_spill.max_chars` when you set it, and shares that block's preview lengths and directory; `hooks.output_spill.enabled: false` still disables it. Normal plugin hooks continue to spill by default, independently of the memory opt-in. Settings are captured at provider registration: restart Hermes after changing them. See [oversized prefetch results](/docs/developer-guide/memory-provider-plugin#oversized-prefetch-results) for the configuration details.
 
 ## <a href="#controlling-memory-writes-write_approval" data-card="">Controlling memory writes (<code>write_approval</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -435,7 +449,7 @@ On a cloud provider the review finishes in seconds and runs alongside whatever y
 | `never` | Old behavior everywhere: spawn immediately at turn end, even on the managed local GPU. |
 
 
-Queued reviews coalesce per session (a newer turn's snapshot replaces the older one — the review replays the whole conversation, so nothing is lost), a review preempted by a new prompt is re-queued instead of discarded, and a review that has waited longer than `defer_max_age_s` runs even if the machine never goes idle. Explicit `/refine` always runs immediately. The queue is in-memory: reviews still pending when the app exits are dropped, same as an in-flight fork would have been.
+Queued reviews coalesce per session (a newer turn's snapshot replaces the older one — the review replays the whole conversation, so nothing is lost — and a queued memory review and skill review become one review of both), a review preempted by a new prompt is re-queued instead of discarded, and a review that has waited longer than `defer_max_age_s` runs even if the machine never goes idle. Explicit `/refine` always runs immediately. The queue is in-memory: reviews still pending when the app exits are dropped, same as an in-flight fork would have been.
 
 ## <a href="#controlling-skill-writes-skillswrite_approval" data-card="">Controlling skill writes (<code>skills.write_approval</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
