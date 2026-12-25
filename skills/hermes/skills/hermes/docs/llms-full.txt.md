@@ -5348,7 +5348,7 @@ In the messaging gateway the compaction does not wait for you to come back: the 
 
 **Compaction before the prompt cache expires** is step 2 of the prompt-cache lifecycle; see [Keeping the prompt cache warm](#keeping-the-prompt-cache-warm) below.
 
-`prepare_ahead` (default `true`; set `false` to write every summary when compaction runs) writes the next compaction summary in the background once the session is close to the trigger, while tools run and between turns. One summary is prepared per compaction. When automatic compaction fires, or you type a plain `/compress`, and the summarized messages are still the same messages (text edits by plugins are fine; a dropped message or a rewind is not), the prepared summary is used instead of a summary call at that moment, and every message newer than it stays outside it, in the uncompressed tail. If the prepared summary is still being written when compaction fires, compaction waits for it (within the usual compression time limit) rather than writing it again. If there is no prepared summary or it no longer matches, compaction runs exactly as it does without the option. A prepared summary that would not make the conversation smaller is skipped the same way. A finished summary survives closing the chat or switching to another one: it is saved with the session and used by the next compaction after you come back to it, while `/new` and `/reset` throw it away. `/compress <focus>` and `/compress here [N]` always write a new summary, since they ask for a different one. It spends an auxiliary summary call that may go unused, and it does not apply to plugin context engines or native/app-server compaction. With a memory provider that adds context to compaction summaries it switches itself off after the first compaction, since every prepared summary would be discarded.
+`prepare_ahead` (default `true`; set `false` to write every summary when compaction runs) writes the next compaction summary in the background once the session is close to the trigger, while tools run and between turns. One summary is prepared per compaction. When automatic compaction fires, or you type a plain `/compress`, and the summarized messages are still the same messages (text edits by plugins are fine; a dropped message or a rewind is not), the prepared summary is used instead of a summary call at that moment, and every message newer than it stays outside it, in the uncompressed tail. If the prepared summary is still being written when automatic compaction fires, the next request goes out without it as long as that request, with room for the reply, still fits the context window. Otherwise, and for a plain `/compress`, compaction waits for the summary (within the usual compression time limit) rather than writing it again. If there is no prepared summary or it no longer matches, compaction runs exactly as it does without the option. A prepared summary that would not make the conversation smaller is skipped the same way. A finished summary survives closing the chat or switching to another one: it is saved with the session and used by the next compaction after you come back to it, while `/new` and `/reset` throw it away. `/compress <focus>` and `/compress here [N]` always write a new summary, since they ask for a different one. It spends an auxiliary summary call that may go unused, and it does not apply to plugin context engines or native/app-server compaction. With a memory provider that adds context to compaction summaries it switches itself off after the first compaction, since every prepared summary would be discarded.
 
 `proactive_prune_tokens` enables a deterministic, no-LLM prune of old tool-result payloads that runs independently of `threshold`. On large-window models the `threshold` compaction (≈50% of the window) rarely fires, so bulky tool outputs (terminal dumps, file reads, web extracts) ride along in history and get re-sent on every subsequent turn. When re-sent history exceeds `proactive_prune_tokens` (default `0` = off), the prune dedupes identical results and summarizes older oversized tool results, protecting the most recent `protect_last_n` messages and never calling the model. Tool-call arguments are execution records and are never rewritten by pruning; the summary model has a separate bounded serializer for copies included in its prompt. The pressure pass likewise demotes tool-result bodies only. During full semantic compaction the carried head/tail rows keep those tool-result demotions (so an oversized tail can still compress), while tool-call arguments stay byte-exact. Each committed prune rewrites already-sent history and breaks the prompt cache, so `proactive_prune_min_reclaim_tokens` (default `4096`) keeps those commits episodic; `proactive_prune_min_result_chars` (default `8000`, clamped to ≥ 200) sets the size below which a tool result is left untouched.
 
@@ -7530,6 +7530,8 @@ delegation:
   #       sort: throughput
   max_iterations: null                      # Tool-calling turns per child; null = unlimited (default), same values as agent.max_turns, a positive int caps.
   max_concurrent_children: 10               # Parallel children per batch and concurrent background units (floor 1, no ceiling).
+  max_tasks_per_call: 0                     # Longest tasks list per call; above max_concurrent_children the rest queue and start as slots free. 0 = max_concurrent_children (longer lists refused).
+  max_cost_usd_per_call: 0                  # Stop starting a call's queued children once its finished ones spent this much (USD, estimated). 0 = no ceiling.
   prefix_stagger_seconds: 0                 # Prompt-cache warm-up for batches: siblings start when their cache group's first child's response starts streaming; N (max 60) only caps that wait, it is not a fixed stagger. 0 = off.
   worktree_isolation: false                 # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.
   max_spawn_depth: 1                        # Delegation tree depth cap (floor 1, no ceiling). 1 = flat (default): parent spawns leaves that cannot delegate. 2 = orchestrator children can spawn leaf grandchildren. 3 = three levels.
@@ -7570,7 +7572,7 @@ The delegation provider uses the same credential resolution as CLI/gateway start
 
 **One-shot runs:** a finite `hermes chat -q` / `--oneshot` session has no later turn to consume delegated results and no later session to learn for, so it runs a smaller footprint: the skills prompt asks for domain skills only rather than process skills (`skill_manage` stays available, so the run can still author skills), and `oneshot_max_children` caps the total subagents the run may spawn (default `2`, `0` = unlimited). If a batch exceeds the remaining allowance, no children in that batch start. The error reports how many slots are left so the agent can request a smaller batch. Once no slots remain, the agent finishes inline. Nobody can answer or steer a one-shot either, so it also runs without the `clarify` tool, without the system prompt's mid-turn steering note, and with a `delegate_task` schema that omits the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`): its children are joined inside the call, so there is never a running child to control.
 
-**Width and depth:** `max_concurrent_children` caps how many subagents run in parallel per batch (default `10`, floor of 1, no ceiling). When the model submits a `tasks` array longer than the cap, `delegate_task` returns a tool error explaining the limit rather than silently truncating. `max_spawn_depth` controls the delegation tree depth (floor of 1, no ceiling). At the default `1`, delegation is flat: children cannot spawn grandchildren. Raise to `2` so children can spawn leaf grandchildren; `3` for three-level trees. The runtime decides from depth which children may delegate (`delegate_task` has no `role` parameter); `orchestrator_enabled: false` makes every child a leaf regardless. Cost scales multiplicatively — at `max_spawn_depth: 3` with `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. See [Subagent Delegation → Depth Limit and Nested Orchestration](https://hermesagent.com/docs/user-guide/features/delegation#depth-limit-and-nested-orchestration) for usage patterns.
+**Width and depth:** `max_concurrent_children` caps how many subagents run in parallel per batch (default `10`, floor of 1, no ceiling). When the model submits a `tasks` array longer than the cap, `delegate_task` returns a tool error explaining the limit rather than silently truncating, unless `max_tasks_per_call` is raised above it: then up to that many tasks are accepted and run at most `max_concurrent_children` at a time, optionally stopping at a `max_cost_usd_per_call` spend ceiling (see [Subagent Delegation → Large fan-outs](https://hermesagent.com/docs/user-guide/features/delegation#large-fan-outs)). `max_spawn_depth` controls the delegation tree depth (floor of 1, no ceiling). At the default `1`, delegation is flat: children cannot spawn grandchildren. Raise to `2` so children can spawn leaf grandchildren; `3` for three-level trees. The runtime decides from depth which children may delegate (`delegate_task` has no `role` parameter); `orchestrator_enabled: false` makes every child a leaf regardless. Cost scales multiplicatively — at `max_spawn_depth: 3` with `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. See [Subagent Delegation → Depth Limit and Nested Orchestration](https://hermesagent.com/docs/user-guide/features/delegation#depth-limit-and-nested-orchestration) for usage patterns.
 
 **Child process notifications:** background processes started by subagents route their completion/watch notifications to the parent conversation, but those are **suppressed** there by default — the child's consolidated result is the deliverable. Set `delegation.surface_child_process_notifications: true` to deliver them (with subagent attribution). Delegation results themselves are never suppressed. See [Subagent Delegation → Child background-process notifications](https://hermesagent.com/docs/user-guide/features/delegation#child-background-process-notifications).
 
@@ -21090,13 +21092,41 @@ This is off by default because every unit is a new turn for the orchestrator: a 
 
 The dispatch handle lists each unit (`units[].delegation_id`, `group`, `task_indexes`); unit ids are the call's id suffixed `-1`, `-2`, …, and every unit of one call shares a single slot of `delegation.max_concurrent_children`, so grouping never changes capacity accounting (the worker pool grows to the number of live units so no unit waits behind a full pool). An orchestrator subagent waits for its whole batch in the current turn so it can synthesize the results.
 
-- **Maximum concurrency:** 10 tasks by default (configurable via `delegation.max_concurrent_children`; floor of 1, no hard ceiling). Batches larger than the limit return a tool error rather than being silently truncated.
+- **Maximum concurrency:** 10 tasks by default (configurable via `delegation.max_concurrent_children`; floor of 1, no hard ceiling). By default a `tasks` list longer than the limit returns a tool error rather than being silently truncated; see [Large fan-outs](#large-fan-outs) to queue the rest instead.
 - **Thread pool:** Uses `ThreadPoolExecutor` with the configured concurrency limit as max workers
 - **Progress display:** In CLI mode, a tree-view shows tool calls from each subagent in real-time with per-task completion lines. In gateway mode, progress is batched and relayed to the parent's progress callback. CLI and TUI completion notices use task-first titles such as `Subagent Task Completed: Review changes`; multi-task groups use the group name and task count. Unsuccessful or incomplete work gets a corresponding status label. These compact notices do not replace the full results delivered to the parent agent.
-- **Result ordering:** Within a unit, results are sorted by task index to match input order regardless of completion order; `TASK i/N` labels index the whole call
+- **Result ordering:** Within a unit, results are sorted by task index to match input order regardless of completion order; `TASK i/N` labels index the whole call. Start order is not guaranteed (see [Launch order and result order](#launch-order-and-result-order))
 - **Cancellation:** Follow-up messages and stopping the current turn (Ctrl+C, Esc, the Desktop/TUI Stop button, an ACP cancel) do not cancel a top-level background batch. The `/stop` command (gateway or CLI) or closing/resetting the owning session ends its background children and every synchronous descendant beneath them, and `delegate_task(action="stop", subagent_id=...)` stops one child. Whether a stopped child's result reaches the parent depends on the stop (see [Lifetime and Durability](#lifetime-and-durability))
 
 Synchronous single-task delegation from an orchestrator runs directly without thread pool overhead.
+
+### Large fan-outs
+
+Set `delegation.max_tasks_per_call` above `max_concurrent_children` to let one call list more tasks than may run at once, for example one subagent per file in a 40-file migration:
+
+```yaml
+delegation:
+  max_concurrent_children: 4
+  max_tasks_per_call: 40      # 0 (default) = same as max_concurrent_children: longer lists are refused
+  max_cost_usd_per_call: 5    # optional: stop starting queued tasks once finished ones spent $5 (0 = no ceiling)
+```
+
+- **Rolling window:** at most `max_concurrent_children` of the call's subagents run at once, counted across every completion unit the call was split into. As slots free up, waiting tasks take their place, but not necessarily in list order (see below). Results keep their `task_index` and come back in list order within each group. A list longer than `max_tasks_per_call` is a tool error.
+- **Keys:** each task may carry a `key` (a file path, a ticket id); its result entry carries the same `key`. Two tasks with the same key refuse the whole call before anything starts.
+- **Spend ceiling:** once the call's finished subagents have spent `max_cost_usd_per_call` (their estimated cost), queued tasks are not started; running ones finish. Each skipped task still gets a result entry: `status: "cancelled"`, `not_started: true` and an `error` naming the ceiling.
+- **Fail-fast:** collecting every result is the default. A call with `fail_fast: true` is for work where every task is required: the first failed task cancels the not-yet-started tasks that would return in the same result message, then asks that message's running tasks to stop (their entries carry `cancel_requested_by: <task_index>`). Finished results are kept, the result names the trigger under `fail_fast` (`trigger_task_index`, `trigger_key`, `trigger_status`, `trigger_goal`), and tasks returning in other messages (other `group`s under `independent_completions`) keep running.
+
+#### Launch order and result order
+
+Three orders are different things:
+
+- **Launch order** (when each subagent gets a slot) is not guaranteed. A free slot goes to the lowest-numbered task already waiting for one, but each completion unit starts its own workers, one unit after another. With `independent_completions` on and groups interleaved, e.g. tasks `0,2,4` in group `a` and `1,3,5` in group `b` with 2 slots, group `a`'s second task can start before group `b`'s first: launch order `0, 2, 1, ...`, and later slots go to whichever tasks are waiting when they free. Within one unit, start order is usually but not strictly list order.
+- **Completion order** is whatever order the subagents finish in; a short task listed late can finish first.
+- **Result order** is guaranteed: each result message (the whole call, or one group with `independent_completions`) lists its tasks by `task_index`, and every entry keeps its `task_index` and `key`, regardless of launch or completion order. Different groups' messages arrive in the order the groups finish.
+
+If one task must start or finish before another, do not rely on list position: dispatch them in separate calls.
+
+With `max_tasks_per_call` at its default the `delegate_task` schema is unchanged; once it is raised, the schema states the window and offers `key` and `fail_fast`. The handler accepts both either way.
 
 ### Durable background completions
 
@@ -28160,10 +28190,13 @@ browser:
   use_real_profile: true
 ```
 
-When enabled, Hermes copies your default browser's **active** profile — the one
-you actually browse (`Local State → profile.last_used`), with its cookies, saved
-logins, and preferences — into a managed snapshot under
-`~/.hermes/browser-profile/<browser>/`, then launches your **real browser
+In Hermes Desktop, the same switch is in **Settings → Browser**, with a list of the
+installed browsers and their profiles to choose from.
+
+When enabled, Hermes copies one browser profile (unless you [choose
+another](#choose-the-browser-and-profile), your default browser's last-used one),
+with its cookies, saved logins, and preferences, into a managed snapshot under
+`~/.hermes/browser-profile/`, then launches your **real browser
 binary** on that snapshot and attaches its browsing engine to it. Launching the
 real binary (instead of a bundled Chromium with mock-keychain switches) is what
 keeps OS-encrypted cookies decryptable — on macOS, Chrome cookies are encrypted
@@ -28174,8 +28207,8 @@ snapshot is a separate directory, so it doesn't fight your running browser for
 the profile lock and it sidesteps Chrome 136+'s block on remote-debugging the
 default profile directory. The auth files (cookies/logins/preferences) are
 re-synced from your real profile whenever a fresh session is launched, so logins
-you do in your own browser show up in the agent's session. Only the active
-profile is copied — other Chrome profiles are never snapshotted.
+you do in your own browser show up in the agent's session. Only that one
+profile is copied — your other profiles are never snapshotted.
 
 The snapshot browser runs **headless** — it drives your profile in the
 background with no visible window and never steals focus, so you can keep
@@ -28186,20 +28219,37 @@ same [headed-mode](#headed-mode-visible-browser-window) toggle applies —
 `browser.headed: true` opens a visible window for real-profile browsing too. On a display-less host (servers, CI) it always runs
 headless regardless.
 
-If your browser has several profiles (say a work profile and a personal one)
-and you don't want "whichever profile you touched last" deciding the agent's
-identity, pin the snapshot source explicitly:
+### Choose the browser and profile
+
+By default the agent uses whichever profile you touched last in your default
+browser. To fix its identity (say, your work profile, or Chrome when your default
+is Firefox), pick a browser and profile in **Settings → Browser**, or set them in
+`config.yaml`:
 
 ```yaml
 # ~/.hermes/config.yaml
 browser:
   use_real_profile: true
-  real_profile_pin: "Profile 2"   # directory name under the browser's user-data dir
+  real_profile_browser: chrome    # chrome, chromium, brave, brave-origin or edge; empty = system default
+  real_profile_pin: "Profile 2"   # directory name under the browser's user-data dir; empty = last used
 ```
+
+`hermes browser profiles` lists what is installed, with each profile's directory
+and display name. Each Hermes profile has its own choice.
+
+A new choice applies the next time the agent opens a browser session: Hermes
+closes its own copy of the old profile, so a task still using it loses that
+browser, and deletes the copied logins once nothing uses them. Pinning the profile
+already in use, or clearing that pin, keeps the copy.
 
 A pin naming a profile directory that doesn't exist never silently falls back to
 the last-used profile: the agent gets a fresh browser without your logins and a
-message naming the bad pin.
+message naming the bad pin. The same happens when Hermes can't read your settings
+or can't tell which profile you last used: it says so instead of guessing.
+
+That fresh browser never uses `browser.user_data_dir`, which may be signed in. When
+a cloud browser is configured and the agent asked for your local one, Hermes runs
+nothing instead if the only other local browser keeps its own sign-ins.
 
 When you turn the toggle back off, Hermes deletes the snapshot store
 (`~/.hermes/browser-profile/`) on the next browser use, so the copied
@@ -28749,14 +28799,24 @@ Which auxiliary model handles the text-description path is configurable under `a
 
 ### Audio files and videos
 
-Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. A video reaches any vision-capable model as up to 32 evenly spaced, timestamped frames. Its soundtrack rides along as audio when the model also takes audio. Voice notes keep going through speech-to-text.
+Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. Voice notes keep going through speech-to-text.
+
+How a video is sent depends on what the provider accepts:
+
+| Model and route | What Hermes sends |
+|-----------------|-------------------|
+| A model that lists video input (Gemini, Qwen, MiMo, Kimi, GLM and others on Nous Portal, OpenRouter or a compatible API) | The video file, with its soundtrack |
+| GPT-6.3 Astra on the OpenAI API | A reference to the video. Astra asks for the time ranges, frame rate and size it wants, and Hermes cuts those frames and audio from the file on your machine |
+| Any other vision-capable model, including Astra on a Codex subscription or Nous Portal | Up to 32 evenly spaced, timestamped frames, plus the soundtrack when the model takes audio |
+
+Providers limit the size of a request (10 MB on Nous Portal), so a larger clip, or one that is not an MP4, is re-encoded to fit before it is sent. A clip too long to fit at a usable quality is sent as frames. When several clips share one request, the newest takes priority. If a provider refuses the file, Hermes retries with frames. To mark a custom model as video-capable, set `supports_video: true` and `supports_vision: true` in its `models:` entry.
 
 Two `config.yaml` keys choose the path, with the same values as `agent.image_input_mode`:
 
 | Key | `auto` (default) | `native` | `text` |
 |-----|------------------|----------|--------|
 | `agent.audio_input_mode` | Native audio when the model reports audio input (`supports_audio` override, the Nous Portal catalog, or models.dev) | Always attach the audio | Leave a file-path note for a transcription or media tool |
-| `agent.video_input_mode` | Frames when the model takes images natively (the image decision above) | Always attach frames | Leave a file-path note for `video_analyze` |
+| `agent.video_input_mode` | Attach the video when the model takes images natively, in the form listed above | Always attach it | Leave a file-path note for `video_analyze` |
 
 A clip is converted to MP3 unless it is already WAV or MP3. A recording longer than 20 minutes is not attached: the model's limit is 20 minutes per clip, and the user is told why. To mark a custom model as audio-capable, set `supports_audio: true` next to `supports_vision` in its `models:` entry.
 
@@ -28801,6 +28861,12 @@ vision:
 - Replay reaches only images whose kept copy still exists. On the gateway, the kept copy of an image attached in chat is removed once it is older than the media-cache age (24 hours), so a follow-up more than a day later sees `[screenshot]` again. The removal can also happen in the middle of a session, which changes the request once. Images sent to the API server stay with the API request record that carried them and are not removed by that 24-hour cleanup.
 - Images outside the window, images sent as remote URLs (they can expire, which would fail every later turn), and retained files that are missing or changed keep the `[screenshot]` text.
 - With `agent.image_input_mode: text`, or a model without native vision, nothing is re-sent. A value that is not a non-negative integer logs a warning and disables the replay.
+
+### Audio files and videos in follow-up turns
+
+An audio file or video you attached is re-sent the same way, from the same kept copy, when the model takes that kind of input. Only the newest message that holds one gets it back, and `replay_recent_images` does not affect it. Hermes opens only files the chat itself recorded as attached; a path or label typed into a message opens nothing. For an older clip, or one whose kept copy is gone (after about 24 hours), the model is told the clip is not visible and where its file was, so attach it again to ask more about it.
+
+A large video is re-encoded once to fit the request. That copy is kept beside the original and removed with it, so later requests repeat the same bytes and the prompt cache stays valid.
 
 Source: https://hermesagent.com/docs/user-guide/features/vision
 
@@ -50699,7 +50765,10 @@ inline call would have: a pass that recovered on the main model after the summar
 over that fallback (later compactions use the main model, and the user sees the broken-model
 warning), and the attempt telemetry carries the pass's aux call with `prepared_summary: true`.
 
-When no completed candidate fits but the pass still running would, compaction waits for that pass
+When no completed candidate fits but the pass still running would, the turn loop skips compaction for
+now if the next request still fits the window together with its output cap. That is the cap the last
+request with the same model and settings was built with, or a higher one a plugin gave it, not just a
+configured `max_tokens`. The assembled request is checked once more before it is sent. Otherwise compaction waits for that pass
 instead of writing the same summary again. Each streamed chunk of the pass touches the waiting
 compaction's progress hook, so the host's idle watchdog treats the wait like an inline summary
 stream, and time a llama.cpp server spends reading the pass's prompt pushes the host's deadline back
@@ -79440,9 +79509,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/public-api
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Public imports from `hermes_sdk` and its submodules.
 
@@ -79774,9 +79843,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -80069,9 +80138,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/commands
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -80249,9 +80318,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/context
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -80496,9 +80565,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/gemini
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -82512,9 +82581,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/hook-types
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -83346,9 +83415,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/hooks
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -83421,9 +83490,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/memory
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -83790,9 +83859,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/middleware
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -84538,9 +84607,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/models
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -85739,9 +85808,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/platform
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -86320,9 +86389,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/plugin
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -86804,9 +86873,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/provider-profil
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -88776,9 +88845,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/providers
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -90958,9 +91027,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/services
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -91140,9 +91209,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/surface
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -91705,9 +91774,9 @@ Source: https://hermesagent.com/docs/developer-guide/plugins/sdk/terminal
 
 <!-- Generated by apps/docs/scripts/generate-sdk-docs.py. Edit the Python source. -->
 
-**Note — Unreleased**
+**Note — Beta**
 
-No minimum Hermes Agent version has been announced.
+Requires Hermes Agent v1.1.0 or later. The API can still change while it is in beta.
 
 Part of the [Python plugin SDK reference](https://hermesagent.com/docs/developer-guide/plugins/sdk).
 
@@ -108357,7 +108426,7 @@ The center of the app. You get:
 - **A conversation timeline rail** — long chats get a slim rail of markers along the edge of the transcript, one per prompt. Hover it to pop open the list of prompts, click one to jump straight to that point in the conversation. After a jump, **Show earlier** at the top of the transcript keeps paging backwards from that prompt all the way to the start of the session. (It appears once the chat has a handful of turns.)
 - **Reading-position memory** — when you scroll up, Desktop remembers a visible saved reply and its position on screen. If new output arrives while you’re away, returning to the chat keeps that reply in place. If the reply isn’t available, Desktop uses the saved distance from the bottom instead. Sessions left at the bottom continue following new output. Use **Scroll to bottom** to return to the live edge. Positions are kept in this Desktop installation's local storage; they are not synchronized through the backend.
 - **Find in page** — press **Cmd/Ctrl+F** to open a find bar that searches the rendered chat transcript. Enter / Shift+Enter (or Cmd/Ctrl+G / Cmd/Ctrl+Shift+G while the bar is open) step through matches; Esc closes it.
-- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.hermes`), with whatever the agent says between steps. When the turn finishes, the thoughts and tool calls fold into one **Worked for 1m 3s** line above the answer. What the agent wrote to you never folds: a report it gave before a last check stays in view where it was written. Click that line to bring the steps back, and click a step to see the command it ran and its output. Generated images and setup cards stay outside the fold, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
+- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.hermes`), with whatever the agent says between steps. When the turn finishes, the thoughts and tool calls fold into a **Worked for 1m 3s** line right where they happened, and nothing changes place. What the agent wrote to you never folds: if it wrote a note, worked, wrote another note and worked again, each stretch of work gets its own line under the note it followed, with its own length. Click a line to bring its steps back, and click a step to see the command it ran and its output. Generated images and setup cards stay outside the fold, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
 
 Async cron and delegation completions appear as collapsed timeline disclosures. Open the completion label to read the result body (including job output) as Markdown; long reports scroll within the disclosure. Task instructions and delivery envelopes are not shown as report content.
 
@@ -111137,8 +111206,9 @@ in total. If a later group stops, earlier actions still count. Never replay them
 
 For a control that appears asynchronously in the same window, use
 `yield refresh("Next")` instead of guessing a sleep duration. Hermes asks the
-installed driver to wait for the text (1.5-second sampling budget), then checks
-for one exact label in a fresh, complete control list. This spends one of the
+installed driver to wait for the text (1.5-second sampling budget). With a
+supported driver, a window change can wake the wait between checks. Hermes
+still requires one exact label in a fresh, complete control list. This spends one of the
 four reads. Missing or duplicate labels, incomplete scans, unsupported drivers
 and changed windows stop the program. Inspect the receipt instead of repeating
 earlier clicks. A label does not prove a control is enabled.
@@ -112463,7 +112533,7 @@ process tree on a timeout or when the agent's turn is interrupted.
 
 Ask the agent to "save the attachment to `./invoices` on my computer" or "attach `./report.pdf` from my computer". For supported tools, the agent sets `device="user"`. A relative path starts in the chat's working directory on your computer. The Hermes CLI on that computer must support `hermes connector-transfer`.
 
-For downloads, `pull_to` names a folder. An attachment can go into an existing folder without replacing a file. A whole directory needs a missing or empty folder. To download a second copy, choose another folder. Hermes does not keep a sync record.
+For downloads, `pull_to` names a folder. An attachment can go into an existing folder without replacing a file. A whole directory needs a missing or empty folder. Inside the Hermes home, only its `workspace` folder can receive downloads. To download a second copy, choose another folder. Hermes does not keep a sync record.
 
 If you decline, disconnect, or lack a compatible CLI, the transfer stops. Hermes does not retry on the agent's machine. Without `device="user"`, connectors use the agent's local files or a mounted Docker path. Automatic downloads on a local agent go to `downloads/connectors` under its profile and expire after seven days.
 
