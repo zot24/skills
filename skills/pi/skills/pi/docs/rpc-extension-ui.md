@@ -232,7 +232,7 @@ Dismiss any dialog method. The extension receives `undefined` (for select/input/
 ## Example
 
 
-See the checked <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26" data-variant="default">RPC extension UI client</a> and its <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/rpc-demo.ts" class="link-module_root__svb26" data-variant="default">demo extension</a>.
+See the checked <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26" data-variant="default">RPC extension UI client</a> and its <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/extensions/rpc-demo.ts" class="link-module_root__svb26" data-variant="default">demo extension</a>.
 
 The exported request and response unions are defined in <a href="https://github.com/earendil-works/pi/blob/main/packages/coding-agent/src/modes/rpc/rpc-types.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">rpc-types.ts</code></a>. See <a href="/pi/latest/extensions#ui-and-modes" class="link-module_root__svb26" data-variant="default">Extensions</a> for mode-independent extension guidance.
 

@@ -9,7 +9,7 @@ Run `pi` from the folder you want to work in. Pi uses that folder to discover fi
 
 Pi may ask whether you trust the working folder before loading its project resources. See <a href="/pi/latest/security#understand-project-trust" class="link-module_root__svb26" data-variant="default">Project trust</a>.
 
-<img src="/assets/pi/dadd95045c6902b9c05c4f19a0e35bd7c788c553/images/interactive-mode.png" class="image-module_root__h-f8n" decoding="async" width="750" alt="Pi interactive mode showing a conversation, editor, and status information" />
+<img src="/assets/pi/f925ebc1f8d8ed718a105937e4647ceff3642ac2/images/interactive-mode.png" class="image-module_root__h-f8n" decoding="async" width="750" alt="Pi interactive mode showing a conversation, editor, and status information" />
 
 The transcript shows your prompts, Pi's responses, tool calls, results, and errors. You write prompts and commands in the editor. The footer shows the current folder, session, model, context usage, and accumulated usage and cost.
 

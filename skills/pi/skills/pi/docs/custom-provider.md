@@ -137,7 +137,7 @@ Model-level `baseUrl` values take precedence over the provider endpoint. If no `
 
 Calls made after initial extension loading take effect immediately. Use `pi.unregisterProvider()` to remove the dynamic provider and restore built-in behavior that it replaced.
 
-See the checked <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/custom-provider-gitlab-duo" class="link-module_root__svb26" data-variant="default">GitLab Duo provider</a> for a complete registration that delegates streaming to built-in API implementations.
+See the checked <a href="https://github.com/earendil-works/pi/tree/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/extensions/custom-provider-gitlab-duo" class="link-module_root__svb26" data-variant="default">GitLab Duo provider</a> for a complete registration that delegates streaming to built-in API implementations.
 
 
 ## Provide authentication

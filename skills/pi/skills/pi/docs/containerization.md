@@ -218,6 +218,6 @@ pi -e ~/.pi/agent/extensions/gondolin
 
 The extension mounts the host working folder at `/workspace` in the VM and overrides `read`, `write`, `edit`, `bash`, `grep`, `find`, and `ls`. File changes under `/workspace` write through to the host.
 
-Other extension tools still run on the host unless they explicitly delegate their operations. Review the <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/gondolin" class="link-module_root__svb26" data-variant="default">Gondolin example</a> before adding tools that could bypass the VM boundary.
+Other extension tools still run on the host unless they explicitly delegate their operations. Review the <a href="https://github.com/earendil-works/pi/tree/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/extensions/gondolin" class="link-module_root__svb26" data-variant="default">Gondolin example</a> before adding tools that could bypass the VM boundary.
 
 
