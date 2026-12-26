@@ -41,9 +41,9 @@ The agent directory is shown as `<agent-dir>` below. Set its location with the `
 | `.pi/mcp.json` | Project <a href="/pi/latest/mcp" class="link-module_root__svb26" data-variant="default">MCP servers</a>. |
 | `.pi/SYSTEM.md` | Replaces the system prompt for the project. |
 | `.pi/APPEND_SYSTEM.md` | Adds project-specific instructions to the system prompt. |
-| <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/extensions" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/extensions/</code></a> | Project extensions. |
-| <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/skills" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/skills/</code></a> | Project skills and supporting files. |
-| <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/.pi/prompts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/prompts/</code></a> | Project prompt templates exposed as slash commands. |
+| <a href="https://github.com/earendil-works/pi/tree/f925ebc1f8d8ed718a105937e4647ceff3642ac2/.pi/extensions" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/extensions/</code></a> | Project extensions. |
+| <a href="https://github.com/earendil-works/pi/tree/f925ebc1f8d8ed718a105937e4647ceff3642ac2/.pi/skills" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/skills/</code></a> | Project skills and supporting files. |
+| <a href="https://github.com/earendil-works/pi/tree/f925ebc1f8d8ed718a105937e4647ceff3642ac2/.pi/prompts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">.pi/prompts/</code></a> | Project prompt templates exposed as slash commands. |
 | `.pi/themes/` | Project theme files. |
 
 

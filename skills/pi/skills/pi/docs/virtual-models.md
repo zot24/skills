@@ -129,6 +129,6 @@ The transcript already records the selection and every dispatched model, and `ct
 
 Routers can call other models through `ctx.modelRegistry`, for example `ctx.modelRegistry.classify()` with a classifier model from `ctx.modelRegistry.findOfType("classifier", provider, id)`. The call adds latency before the first token of the turn.
 
-See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/jev-router.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">jev-router.ts</code></a> for a complete router. It plans on a strong OpenAI Codex model chosen by the Jev classifier, lets that model make the first edit, and then switches once to a cheaper model, accepting a single prompt-cache miss. It keeps the phase as router state.
+See <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/extensions/jev-router.ts" class="link-module_root__svb26" data-variant="default"><code class="inline-code-module_root__fGvLx" data-variant="soft">jev-router.ts</code></a> for a complete router. It plans on a strong OpenAI Codex model chosen by the Jev classifier, lets that model make the first edit, and then switches once to a cheaper model, accepting a single prompt-cache miss. It keeps the phase as router state.
 
 

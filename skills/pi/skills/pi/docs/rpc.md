@@ -155,7 +155,7 @@ process.stdin.close()
 process.wait()
 ```
 
-For maintained TypeScript clients, use the checked <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client example</a>. It requires a built Pi CLI because the repository example points to `dist/cli.js`.
+For maintained TypeScript clients, use the checked <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client example</a>. It requires a built Pi CLI because the repository example points to `dist/cli.js`.
 
 
 ## Reference

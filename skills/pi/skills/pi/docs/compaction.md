@@ -409,7 +409,7 @@ pi.on("session_before_compact", async (event, ctx) => {
 });
 ```
 
-See <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/extensions/custom-compaction.ts" class="link-module_root__svb26" data-variant="default">custom-compaction.ts</a> for a complete example using a different model.
+See <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/extensions/custom-compaction.ts" class="link-module_root__svb26" data-variant="default">custom-compaction.ts</a> for a complete example using a different model.
 
 
 ### session_compact_failed

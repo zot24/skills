@@ -58,7 +58,7 @@ pi
 
 The working folder helps Pi discover relevant files, instructions, and configuration. Pi also uses it to group saved sessions.
 
-<img src="/assets/pi/dadd95045c6902b9c05c4f19a0e35bd7c788c553/images/interactive-mode.png" class="image-module_root__h-f8n" decoding="async" width="750" alt="Pi running in a terminal with a conversation, input editor, and status footer" />
+<img src="/assets/pi/f925ebc1f8d8ed718a105937e4647ceff3642ac2/images/interactive-mode.png" class="image-module_root__h-f8n" decoding="async" width="750" alt="Pi running in a terminal with a conversation, input editor, and status footer" />
 
 The interface shows your conversation, an editor for prompts and commands, and a footer with the current folder, model, and session status. See <a href="/pi/latest/usage" class="link-module_root__svb26" data-variant="default">Use Pi in the terminal</a> to learn how to add files, run commands, direct ongoing work, and manage results.
 

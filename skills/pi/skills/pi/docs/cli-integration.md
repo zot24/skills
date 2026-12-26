@@ -85,7 +85,7 @@ Extension dialogs form a request-response subprotocol. Other extension UI update
 
 For Node.js or TypeScript integrations, prefer `RpcClient` from `@earendil-works/pi-coding-agent`. It starts a Pi RPC child process, correlates requests, exposes typed command methods, and delivers session events to listeners.
 
-The <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client example</a> sends one prompt, streams text and tool activity, waits for `agent_settled`, and shuts down the child process. It is included in the repository’s TypeScript checks.
+The <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client example</a> sends one prompt, streams text and tool activity, waits for `agent_settled`, and shuts down the child process. It is included in the repository’s TypeScript checks.
 
 `RpcClient.promptAndWait()` installs its event listener before sending the prompt, avoiding a race with fast completions. For separate operations, subscribe before calling `prompt()` and call `waitForIdle()` only while a run is active.
 
@@ -114,13 +114,13 @@ Change the top-level `bin` field to set the executable name. These settings affe
 ## Examples and references
 
 
-- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client</a>: typed Node.js integration
-- <a href="https://github.com/earendil-works/pi/blob/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26" data-variant="default">RPC extension UI</a>: custom terminal client with extension dialogs
+- <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/rpc-client.ts" class="link-module_root__svb26" data-variant="default">RPC client</a>: typed Node.js integration
+- <a href="https://github.com/earendil-works/pi/blob/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/rpc-extension-ui.ts" class="link-module_root__svb26" data-variant="default">RPC extension UI</a>: custom terminal client with extension dialogs
 - <a href="/pi/latest/cli" class="link-module_root__svb26" data-variant="default">Command Line</a>: startup options and mode selection
 - <a href="/pi/latest/json" class="link-module_root__svb26" data-variant="default">JSON Event Stream</a>: JSON event reference
 - <a href="/pi/latest/rpc" class="link-module_root__svb26" data-variant="default">RPC Protocol</a>: RPC lifecycle, framing, errors, and shutdown
 - <a href="/pi/latest/rpc-commands" class="link-module_root__svb26" data-variant="default">RPC Commands</a>: command and response reference
 - <a href="/pi/latest/rpc-extension-ui" class="link-module_root__svb26" data-variant="default">RPC Extension UI</a>: extension interaction subprotocol
-- <a href="https://github.com/earendil-works/pi/tree/dadd95045c6902b9c05c4f19a0e35bd7c788c553/packages/coding-agent/examples/sdk" class="link-module_root__svb26" data-variant="default">SDK examples</a>: in-process TypeScript integrations
+- <a href="https://github.com/earendil-works/pi/tree/f925ebc1f8d8ed718a105937e4647ceff3642ac2/packages/coding-agent/examples/sdk" class="link-module_root__svb26" data-variant="default">SDK examples</a>: in-process TypeScript integrations
 
 
