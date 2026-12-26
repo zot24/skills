@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.38](https://github.com/zot24/skills/compare/pi-v1.1.37...pi-v1.1.38) (2026-12-26)
+
+
+### Bug Fixes
+
+* **pi:** sync for upstream release v1.12.0 ([#397](https://github.com/zot24/skills/issues/397)) ([88d361e](https://github.com/zot24/skills/commit/88d361ef026bd66650421151f294bc8d4e409c0b))
+
 ## [1.1.37](https://github.com/zot24/skills/compare/pi-v1.1.36...pi-v1.1.37) (2026-12-22)
 
 
