@@ -42,6 +42,18 @@ A job Hermes makes without naming toolsets, and that only messages you, runs wit
 
 **Deny** saves nothing. **Always allow new jobs** is permanent: it is stored as `cron_create` in `command_allowlist` in `config.yaml` and holds in every later session until you delete that entry (**Allow for this chat** lasts only for the session). It stops the *Hermes suggested* cards: those jobs save at once and Hermes says in one line what it saved. It still asks for jobs that act outward, and for every edit. **Change this job?** lists each change to an existing job's prompt, schedule, runs, delivery, monitor, script, toolsets, working directory or model as old → new, and also asks before Hermes resumes a job you paused; pausing, running and removing never ask. A card answered after the run time it showed has passed saves nothing; when that run comes before the card's own deadline, the card says *Answer before …*.
 
+#### <a href="#repeating-a-task-you-just-had-done" data-card="">Repeating a task you just had done</a><span class="sr-only">Copy Anchor Link</span>
+
+In the CLI, TUI and Desktop app, Hermes can also offer to repeat a task it just finished: a morning news brief, a weekly report, an inbox digest, a price or status check. The offer comes on the same card, under the reply, with a schedule and instructions already filled in and *you just had this done once* as the reason. Nothing is saved unless you allow it. If the task used files, the terminal or your apps, the card says the job can use them too.
+
+This is being tried out first: half of new installs that [share metrics](/docs/developer-guide/relay-shared-metrics) get it, chosen at random on your machine. Everyone else waits for the result.
+
+Each task is offered once. If you deny the card, or type your next message instead of answering it, Hermes doesn't offer that task again, in this chat or a later one. A chat shows at most one such offer. There is none for one-off work (writing, translating, fixing something, looking up a fact), for a task one of your jobs already covers, in a scheduled run, a subagent, `hermes chat -q` or a messaging app, once you have chosen **Always allow new jobs**, or with a model on a local server.
+
+To decide, Hermes asks your chat's model one short extra question after the reply, only when the task used tools and at most three times per chat. The question reuses the chat's prompt cache and appears in the session's usage as `routine_offer`.
+
+#### <a href="#approvals-and-turning-it-off" data-card="">Approvals and turning it off</a><span class="sr-only">Copy Anchor Link</span>
+
 Cards do not follow `approvals.mode`: with approvals off or yolo, new jobs and edits still ask. Where nobody can answer a card (a cron run that may schedule, `hermes chat -q`, kanban workers, the API server and other unattended platforms) jobs save at once, as before, and Hermes is not told to propose any. Jobs you create from the CLI, the dashboard or Desktop's Scheduled Jobs page never ask. Paused jobs are listed everywhere (`/cron list` in chat, `hermes cron list`, the dashboard), tagged paused.
 
 To keep Hermes to the jobs you ask for:
@@ -51,7 +63,7 @@ To keep Hermes to the jobs you ask for:
   proactive: false   # default: true</code></pre>
 </figure>
 
-This withholds the instruction to propose jobs, starting with the next session. Asking for a reminder still works and goes through the tiers above.
+This withholds the instruction to propose jobs, starting with the next session. Asking for a reminder still works and goes through the tiers above. Offers to repeat a finished task stop at once.
 
 It also stops new suggested automations (`/suggestions`) from being added on their own, for example when an installed skill offers a schedule or a plugin proposes one. The setting is read from the profile the suggestion would be saved to, at the moment it is saved, so an offer that started under another profile is not added after you switch. A value Hermes cannot read as on or off (`proactive: maybe`) counts as off until you fix it. `/suggestions catalog` still adds the starters you asked for, and pending suggestions stay listed.
 
@@ -509,6 +521,8 @@ Each job tracks a `failure_streak` — consecutive failed runs (delivery failure
 ### <a href="#automatic-re-runs-when-the-model-was-unreachable" data-card="">Automatic re-runs when the model was unreachable</a><span class="sr-only">Copy Anchor Link</span>
 
 A recurring job whose run fails with a transient network or DNS error before a single model call was made — the classic case is a fire right after the computer wakes, while the VPN or Wi-Fi is still reconnecting — does not sit out a whole period. The scheduler re-runs it automatically after **5, 15, and 30 minutes** (inspired by Claude Cowork's scheduled-task re-runs), then falls back to the normal schedule. Because zero API calls were made, the re-run is spend-neutral and cannot duplicate any side effect. Re-runs also do not count toward a job's `repeat` limit: the occurrence they repeat already counted once.
+
+The same ladder covers a provider outage before the first reply: when the model's server answers every attempt with a 5xx error, an overload (529/503) or a timeout, and the agent's own retries run out without a single completed model call, the run is re-run on the same schedule. Rate limits and usage walls are handled by the quota hold below; authentication, billing and policy refusals are never re-run.
 
 The same protection covers a narrower storage outage: if a turn fails closed because the session store stayed locked **before any tool ran in that turn**, it re-runs after **1 and 5 minutes**. A locked-store failure after a tool may have run is never re-run automatically, because repeating it could duplicate that tool's effects.
 

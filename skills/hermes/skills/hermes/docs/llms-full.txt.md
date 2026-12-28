@@ -981,6 +981,11 @@ own. Once staging finishes, the update button switches from **Update now** to
 **Restart to update**. Microsoft Store installs and source checkouts do not use
 background pre-staging.
 
+On Linux, staging also unpacks the new version's runtime beside the current one,
+so the restart only has to switch to it. Until the old version's copy is removed,
+this takes about 2.8 GB of disk space. If less than about 4 GB is free, the new
+version unpacks on its first launch instead, which takes longer to open.
+
 To opt out (deferring download and staging until you click **Update now**),
 turn off **Settings → About → Prepare updates in the background**, or set
 `"backgroundPrestage": false` in `updates.json` inside the Desktop app's
@@ -996,11 +1001,11 @@ through `electron-updater` (`AppImageUpdater`). Apply first checks that the
 AppImage's folder is writable; if it is not, Apply stops and asks you to download
 the new AppImage and replace the file yourself. Otherwise it downloads the update
 (a differential download against the AppImage's embedded blockmap when the feed
-entry lists its `blockMapSize`, else, or if that fails, the full image), stops app-owned
-backends, moves the new AppImage into the same folder, and relaunches into the
-new version (which, when it runs from its FUSE mount, unpacks its `agent-payload`
-into a new `$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/`
-directory and updates CLI links). A versioned file name such as
+entry lists its `blockMapSize`, else, or if that fails, the full image), unpacks its
+`agent-payload` into a new
+`$XDG_DATA_HOME/hermes/bundles/<version>-<commit>-<build time>/` directory (when
+Hermes runs from its FUSE mount), stops app-owned backends, moves the new AppImage
+into the same folder, and relaunches into the new version, which updates CLI links. A versioned file name such as
 `HermesBundled-<version>-linux-x86_64.AppImage` gives way to the new version's
 file name, and the old file is removed once the new one is in place; a file name
 without a version number is kept.
@@ -1141,7 +1146,8 @@ that could do it refuses instead of corrupting history:
   cannot read** (a saved-state feature it does not know) refuses to take the store over
   before it recovers, replays or runs any of that work. For the launch profile the boot
   fails with `incompatible_saved_state` and names the blocking features; a served secondary
-  profile is parked and the others are served. Go back to the newer release to finish or
+  profile is parked and the others are served. Desktop, the TUI and the CLI name this reason
+  when they cannot start the gateway. Go back to the newer release to finish or
   cancel that work, or restore the pre-update state as below.
 
 To go back anyway, restore the state from before the update instead of running the
@@ -3480,7 +3486,7 @@ display:
 
 **Info**
 
-Pasting multi-line text is supported — use any of the newline keys above, or simply paste content directly.
+Pasting multi-line text is supported — use any of the newline keys above, or simply paste content directly. A paste stays as ordinary text you can edit until it reaches 50 lines or 10,000 characters; a larger one is saved to a file and shown as a placeholder, and its full text is still sent. A paste that Enter would run as a command (it starts with `/` or `!`, or in the TUI contains `{!…}`) becomes a placeholder from 5 lines or 2,000 characters. Change the limits with [`paste_collapse_threshold` and `paste_collapse_char_threshold`](https://hermesagent.com/docs/reference/advanced-settings).
 
 In terminals using the Kitty keyboard protocol, `Alt+Enter` on the numeric keypad also inserts a newline, including next to a collapsed paste. Modified keypad navigation keys follow their non-keypad equivalents.
 
@@ -5285,7 +5291,6 @@ compression:
   tail_mode: lean                                   # Tail retention: "lean" (default — clamped 2.5% tail, 10K-25K, never above 20% of the window, with a detailed session log + anchor index + session_search recovery pointers in the summary, all from ONE auxiliary summarizer call; ~3x fewer retained tokens after compaction) or "legacy" (0.20×threshold verbatim tail)
   protect_last_n: 20                                # Min recent messages to keep uncompressed
   protect_first_n: 3                                # Non-system head messages pinned across compactions (0 = pin nothing)
-  in_place: true                                    # Compact on the same session id (no rotation) — see below
   idle_compact_after_seconds: 0                     # Opt-in idle compaction (0 = disabled) — see below
   prepare_ahead: true                               # Prepare the next summary in the background — see below
   hygiene_hard_message_limit: 5000                  # Gateway safety valve — see below
@@ -5338,7 +5343,7 @@ The value is the **first rung** of an escalating ladder, not a fixed interval: c
 
 `protect_first_n` controls how many **non-system** head messages are pinned across every compaction. Default `3` — the opening user/assistant exchange survives every summarizer pass so the original goal stays visible. On long-running rolling-compaction sessions where the opening turn is no longer relevant, set `protect_first_n: 0` to pin nothing but the system prompt + summary + tail. The system prompt itself is always preserved regardless of this setting.
 
-`in_place` (default `true`) controls what happens to the session identity when compaction fires. When `true`, compaction rewrites the message list and rebuilds the system prompt **without rotating the session id** — the conversation keeps one durable id for its whole life (no `parent_session_id` chain, no `name #2` / `#3` renumbering in session lists). Compaction is non-destructive: the live context is compacted, but the pre-compaction turns are soft-archived under the same id (marked inactive/compacted) — still searchable via `session_search` and recoverable, not deleted. Hooks see the mode via the `in_place` field on the `session:compress` event. Set `in_place: false` to restore the legacy behavior where each compaction rotates to a new session id linked to the old one.
+Compaction always runs **in place**: it rewrites the message list and rebuilds the system prompt **without rotating the session id** — the conversation keeps one durable id for its whole life (no `parent_session_id` chain, no `name #2` / `#3` renumbering in session lists). Compaction is non-destructive: the live context is compacted, but the pre-compaction turns are soft-archived under the same id (marked inactive/compacted) — still searchable via `session_search` and recoverable, not deleted. The `compression.in_place` key is deprecated and ignored: an existing `in_place: false` still loads, logs a one-time deprecation warning and compacts in place. Remove the key to silence the warning. Sessions an older release rotated stay readable and resumable.
 
 `threshold_tokens` sets an optional **absolute token cap** for the compression trigger. When set, compression fires at the lower of the ratio-based `threshold` and this absolute count, so compaction never fires later than that token count regardless of which model is active. Use it when you want a fixed cost ceiling per call, for example `threshold_tokens: 256000` to compact a 1M-window model at 256K instead of 500K. The cap is clamped to the model's context length, so a value above the window is a no-op. Default `null` (disabled — ratio-based threshold only). The cap survives model switches and fallback activations.
 
@@ -5352,7 +5357,7 @@ In the messaging gateway the compaction does not wait for you to come back: the 
 
 `proactive_prune_tokens` enables a deterministic, no-LLM prune of old tool-result payloads that runs independently of `threshold`. On large-window models the `threshold` compaction (≈50% of the window) rarely fires, so bulky tool outputs (terminal dumps, file reads, web extracts) ride along in history and get re-sent on every subsequent turn. When re-sent history exceeds `proactive_prune_tokens` (default `0` = off), the prune dedupes identical results and summarizes older oversized tool results, protecting the most recent `protect_last_n` messages and never calling the model. Tool-call arguments are execution records and are never rewritten by pruning; the summary model has a separate bounded serializer for copies included in its prompt. The pressure pass likewise demotes tool-result bodies only. During full semantic compaction the carried head/tail rows keep those tool-result demotions (so an oversized tail can still compress), while tool-call arguments stay byte-exact. Each committed prune rewrites already-sent history and breaks the prompt cache, so `proactive_prune_min_reclaim_tokens` (default `4096`) keeps those commits episodic; `proactive_prune_min_result_chars` (default `8000`, clamped to ≥ 200) sets the size below which a tool result is left untouched.
 
-**When the cache has already expired** (on by default, with no setting of its own): once the session's prompt-cache clock (the same window `/context` shows) says the cached prompt is gone, rewriting old history costs nothing extra. That is true past the end of a proven or declared window (a Claude tier ends at its TTL after the last cache hit; every other model is treated as 30 minutes after its last cache hit, or 24 hours when the request asks for 24-hour retention, as on Meta and Bedrock Mantle; a local or private-network endpoint such as llama.cpp, vLLM or Ollama never expires on the clock), and right after a model or provider switch (`/model`, a fallback), because the new route has never seen this prompt. A window that may still be warm, or one the clock only assumes (such as a session saved before the clock existed), never counts as expired. Hermes then prunes old tool output: at the start of the next turn, after a tool round that outlasted the window, and, for a chat you type into, as soon as the window passes while the chat sits idle (so it is already small when you come back) or when the idle chat is released from memory. It runs without needing `proactive_prune_tokens`, and only when it frees at least 16,000 tokens (or `proactive_prune_min_reclaim_tokens`, if the warm prune is on with a lower value). It never touches the warm prune's regrowth wait, and what it frees counts toward the next warm gate. Turning `compression.enabled` off turns it off too. Each shortened result stays readable: before a result is shortened, its full original is written to `$HERMES_HOME/cache/pruned/<session>_<UTC time>_<tool>_<id>.json` (`.txt` when the output is not JSON), read back and compared byte-for-byte, and the one-line note ends with `— full result: <path>` so the model reads the exact output back with `read_file` (which pages a long one-line archive too) instead of re-running the tool. On the `local` backend the path is the host file. The built-in sandboxed backends see the folder the way they see `cache/spillover`: docker mounts it read-only at `/root/.hermes/cache/pruned`, and modal, ssh, daytona and vercel_sandbox sync it (`/root/.hermes/...` on modal, `~/.hermes/...` on the others), so the note names that path and `read_file` pushes a just-written file before opening it. A persistent docker container created before this folder was mounted is replaced on its next start (its mount list is part of the reuse fingerprint), except an explicitly shared container, which keeps its original mounts until it is recreated; there `read_file` reports the archive as missing. If the file cannot be written, or the backend is one that does not publish the folder (a plugin backend, or a hosted sandbox), the result is left whole. The protected recent tail never starts in the middle of one assistant step's parallel tool results (each older result is still judged on its own size), and the results of the turn in progress are never shortened; if Hermes cannot tell where that turn starts, it skips the prune for that round. The originals also stay in `state.db` (archived, still found by `session_search`).
+**When the cache has already expired** (on by default, with no setting of its own): once the session's prompt-cache clock (the same window `/context` shows) says the cached prompt is gone, rewriting old history costs nothing extra. That is true past the end of a proven or declared window (a Claude tier ends at its TTL after the last cache hit; every other model is treated as 30 minutes after its last cache hit, or 24 hours when the request asks for 24-hour retention, as on Meta and Bedrock Mantle; a local or private-network endpoint such as llama.cpp, vLLM or Ollama never expires on the clock), and right after a model or provider switch (`/model`, a fallback), because the new route has never seen this prompt. A window that may still be warm, or one the clock only assumes (such as a session saved before the clock existed), never counts as expired. Hermes then prunes old tool output: at the start of the next turn, after a tool round that outlasted the window, and, for a chat you type into, as soon as the window passes while the chat sits idle (so it is already small when you come back) or when the idle chat is released from memory. It runs without needing `proactive_prune_tokens`, and only when it frees at least 16,000 tokens (or `proactive_prune_min_reclaim_tokens`, if the warm prune is on with a lower value). It never touches the warm prune's regrowth wait, and what it frees counts toward the next warm gate. Turning `compression.enabled` off turns it off too. Each shortened result stays readable: before a result is shortened, its full original is written to `$HERMES_HOME/cache/pruned/<session>_<UTC time>_<tool>_<id>_<digest>.json` (`.txt` when the output is not JSON), read back and compared byte-for-byte, and the one-line note ends with `— full result: <path>` so the model reads the exact output back with `read_file` (which pages a long one-line archive too) instead of re-running the tool. On the `local` backend the path is the host file. The built-in sandboxed backends see the folder the way they see `cache/spillover`: docker mounts it read-only at `/root/.hermes/cache/pruned`, and modal, ssh, daytona and vercel_sandbox sync it (`/root/.hermes/...` on modal, `~/.hermes/...` on the others), so the note names that path and `read_file` pushes a just-written file before opening it. A persistent docker container created before this folder was mounted is replaced on its next start (its mount list is part of the reuse fingerprint), except an explicitly shared container, which keeps its original mounts until it is recreated; there `read_file` reports the archive as missing. If the file cannot be written, or the backend is one that does not publish the folder (a plugin backend, or a hosted sandbox), the result is left whole. The protected recent tail never starts in the middle of one assistant step's parallel tool results (each older result is still judged on its own size), and the results of the turn in progress are never shortened; if Hermes cannot tell where that turn starts, it skips the prune for that round. The originals also stay in `state.db` (archived, still found by `session_search`).
 
 Archive files follow the spillover rules: a file is kept while any `state.db` row still points at it and is otherwise swept after `sessions.retention_days`. Rows keep pointing at it after a compaction (as inactive rows), so a referenced archive stays on disk until its session is deleted, and `sessions.auto_prune` is off by default: without it, archives are never removed. The prune never runs when `compression.checkpoint_required` is on (also after a live config change) or when the session has no store row to archive the originals into. This runs only under the built-in `compressor` engine; other context engines inherit a no-op.
 
@@ -5896,6 +5901,12 @@ If you do not want Hermes to auto-generate titles after the first exchange, set
 `auxiliary.title_generation.enabled: false`. Manual titles still work through
 `/title` and `hermes sessions rename`.
 
+When the opening message only points at something, such as "investigate this" with a link or a
+screenshot, there is no topic to name yet. Hermes gives the chat a temporary title and renames it
+from what the agent says during that turn: up to three of its progress updates, then its answer,
+which sets the final title. Those requests send the start of that text to the title model. A chat
+with a clear opening message makes one title request, and a title you set yourself is never replaced.
+
 To keep the instant derived title (the first line of your opening message) but never
 spend a model call upgrading it, set `auxiliary.title_generation.model_upgrade_enabled: false`.
 No background `auto-title` thread starts and no automatic title-model request is sent; the
@@ -5909,7 +5920,7 @@ provider or `base_url`. A single-slot local server that receives the `json_schem
 request while decoding the reply can otherwise answer the reply with `{"title": ...}`,
 which is then stored and replayed as the assistant's turn.
 
-In Hermes Desktop, a plain-text paste over 3,000 characters becomes a generated `.txt`
+In Hermes Desktop, a plain-text paste over 10,000 characters becomes a generated `.txt`
 attachment. The first ~1,000 characters of that paste are handed to the title stages as a
 title-only hint (the agent turn still sees only the attachment reference), so a "summarize
 this" plus a large paste is named after the pasted topic. Files you attach yourself are never
@@ -6473,7 +6484,7 @@ Differences from `agent.service_tier`: the tier is always on for that provider (
 
 ## Tool-Use Enforcement
 
-Some models occasionally describe intended actions as text instead of making tool calls ("I would run the tests..." instead of actually calling the terminal). Tool-use enforcement injects system prompt guidance that steers the model back to actually calling tools.
+Models tend to stop short in the same way: asked why something is broken, they find the cause and then describe the fix, or ask whether to make it. Hermes adds one "Following through" block to the system prompt that steers them to finish.
 
 ```yaml
 agent:
@@ -6482,56 +6493,24 @@ agent:
 
 | Value | Behavior |
 |-------|----------|
-| `"auto"` (default) | Enabled for models matching: `gpt`, `codex`, `gemini`, `gemma`, `grok`, `glm`, `qwen`, `deepseek`, `muse`. Disabled for all others (e.g. Claude). |
-| `true` | Always enabled, regardless of model. Useful if you notice your current model describing actions instead of performing them. |
+| `"auto"` (default) | Enabled for models matching: `gpt`, `codex`, `claude`, `gemini`, `gemma`, `grok`, `glm`, `qwen`, `deepseek`, `muse`, `kimi`, `minimax`, `mimo`, `mistral`. |
+| `true` | Always enabled, regardless of model. |
 | `false` | Always disabled, regardless of model. |
 | `["gpt", "codex", "qwen", "llama"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive). |
 
 ### What it injects
 
-When enabled, two layers of guidance may be added to the system prompt:
+In a session where a person is asking, the block tells the model that a question about something broken is a request to fix it, that looking into a problem includes fixing it, to act on a finished subagent or background job, and to take dates and arithmetic from a tool. Reviews, opinions, planning and questions about how something works still get an answer with nothing changed, and destructive, costly or public steps still wait for your approval.
 
-1. **General tool-use enforcement** (all matched models) — instructs the model to make tool calls immediately instead of describing intentions, keep working until the task is complete, and never end a turn with a promise of future action.
+Where no person asked, the block is shorter: finish the task, check the result, and do not widen it, so a saved check does not turn into a repair. That covers cron jobs, webhooks, subagents, Kanban cards, `hermes -z`, and runs that Hermes itself launched. With `"auto"`, Claude gets no block there; `true` or a matching list turns it on.
 
-2. **Google operational guidance** (Gemini and Gemma models only) — conciseness, absolute paths, parallel tool calls, and verify-before-edit patterns.
+Gemini and Gemma also get **Google operational guidance**: conciseness, absolute paths and verify-before-edit patterns.
 
-These are transparent to the user and only affect the system prompt. Models that already use tools reliably (like Claude) don't need this guidance, which is why `"auto"` excludes them.
+The block is chosen once at session start from the model name, so the system prompt stays byte-stable and prompt-cache-friendly for the life of the conversation.
 
-### When to turn it on
+### `execution_guidance`
 
-If you're using a model not in the default auto list and notice it frequently describes what it *would* do instead of doing it, set `tool_use_enforcement: true` or add the model substring to the list:
-
-```yaml
-agent:
-  tool_use_enforcement: ["gpt", "codex", "gemini", "grok", "my-custom-model"]
-```
-
-## Execution-Discipline Guidance
-
-Separately from tool-use enforcement, Hermes injects an **execution-discipline** block for model families that share a set of agentic failure modes observed in eval traces: doing arithmetic in prose instead of code, skipping read-back verification after external writes, "repairing" malformed identifiers, claiming completeness despite count mismatches, and declaring "done" without verifying every acceptance criterion.
-
-```yaml
-agent:
-  execution_guidance: "auto"   # "auto" | true | false | ["model-substring", ...]
-```
-
-| Value | Behavior |
-|-------|----------|
-| `"auto"` (default) | Enabled for models matching: `gpt`, `codex`, `grok`, `deepseek`, `kimi`, `qwen`, `glm`, `minimax`, `mimo`, `mistral`, `muse`. |
-| `true` | Always enabled, regardless of model. |
-| `false` | Always disabled, regardless of model. |
-| `["deepseek", "my-custom-model"]` | Enabled only when the model name contains one of the listed substrings (case-insensitive). |
-
-The injected block covers:
-
-- **Tool persistence** — keep calling tools until the task is complete *and* verified; retry empty, partial, or suspiciously narrow lookup results with a broader or different query before concluding.
-- **Mandatory tool use** — arithmetic, hashes, dates, system state, and file facts always come from a tool, never from mental computation.
-- **External-write read-back** — after any state-changing write to an external system, read back the exact target before claiming success (internal file edits a tool already confirmed are not re-verified).
-- **Count reconciliation** — declared totals (`total`, `reply_count`, `has_more`) are hard assertions; on mismatch, re-fetch or parse programmatically.
-- **Literal preservation** — never normalize or "repair" identifiers that fail a stated format; a successful lookup does not validate a malformed source token.
-- **Verification-gated completion** — "done" means every named acceptance criterion is verified, never a plausible subset.
-
-The gate is independent of `tool_use_enforcement` — either can be on without the other. The guidance is chosen once at session start keyed on the model name, so the system prompt stays byte-stable (and prompt-cache-friendly) for the life of the conversation. Gemini/Gemma are excluded from the auto list because they receive the more specific Google operational guidance; Claude is excluded because it doesn't exhibit these failure modes — opt any model in with `true` or a substring list.
+`agent.execution_guidance` used to control a second, separate "execution discipline" block. The one above replaced both. Existing configs keep working: `true`, or a list that matches the model, still turns the guidance on, while `"auto"` and `false` have no effect. To turn the guidance off, use `tool_use_enforcement: false`.
 
 ## Tool-Loop Guardrails
 
@@ -6581,7 +6560,7 @@ This mirrors Claude Code's per-session WebSearch and subagent caps (v2.1.212), w
 
 ### Runtime anti-stall guards
 
-Complementing the failure-based guardrails above, `agent.stall_guards` (default `true`) enables two conservative runtime guards against wasted turns. First, an **identical-call loop breaker**: when the same tool is called 3+ consecutive times with identical arguments *and* returns an identical result, a short one-line notice is appended to that tool result telling the model not to repeat the call — it never blocks the call, and legitimately-repeatable pollers (`process_manage`, `*_get_result`, `*_poll`) are exempt. Once the streak reaches `hard_stop_after.idempotent_no_progress` consecutive identical calls — for **any** tool, not just the read-only ones the `idempotent_no_progress` guardrail tracks — the notice becomes a steer (`identical_call_streak_steer`, `identical_cycle_steer` for a repeating batch) telling the model it has made that exact call N times with the same result and must change approach or answer; the turn continues on every surface. Second, a **continue-intent recovery**: when the model ends a turn with no tool calls but its short reply trails off announcing an action ("Let me now update the file…"), Hermes re-prompts it to act via the same bounded continuation mechanism used for intent-ack recovery (max 2 re-prompts per turn). Both are cache-safe (notices are added at result construction, never retroactively) and can be disabled together:
+Complementing the failure-based guardrails above, `agent.stall_guards` (default `true`) enables two conservative runtime guards against wasted turns. First, an **identical-call loop breaker**: when the same tool is called 3+ consecutive times with identical arguments *and* returns an identical result, a short one-line notice is appended to that tool result telling the model not to repeat the call — it never blocks the call, and legitimately-repeatable pollers (`process_manage`, `*_get_result`, `*_poll`) are exempt. Once the streak reaches `hard_stop_after.idempotent_no_progress` consecutive identical calls — for **any** tool, not just the read-only ones the `idempotent_no_progress` guardrail tracks — the notice becomes a steer (`identical_call_streak_steer`, `identical_cycle_steer` for a repeating batch) telling the model it has made that exact call N times with the same result and must change approach or answer; the turn continues on every surface. Second, a **continue-intent recovery**: when the model ends a turn with no tool calls but its short reply trails off announcing an action ("Let me now update the file…"), Hermes re-prompts it to act via the same bounded continuation mechanism used for intent-ack recovery (max 2 re-prompts per turn). A reply that waits for you (it asks a question, or says it will go on once you approve or say go) is final and is never re-prompted. Both are cache-safe (notices are added at result construction, never retroactively) and can be disabled together:
 
 ```yaml
 agent:
@@ -6633,10 +6612,11 @@ tts:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts"   # or gemini-3.1-flash-tts-preview
+    model: "gemini-3.8-flash-tts"   # or gemini-3.8-flash-lite-tts
     voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, etc.
     audio_tags: false           # Hidden Gemini 3.1 TTS audio-tag insertion
     persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
+    style: ""                    # Gemini 3.8: optional speech_metadata.style; overrides persona file
   xai:
     voice_id: "eve"             # xAI TTS voice
     language: "en"              # ISO 639-1
@@ -6820,7 +6800,7 @@ Example footer appended to a Telegram/Discord/Slack reply:
 — claude-opus-4.7 · 12 tool calls · 2m 14s · $0.042
 ```
 
-Only the **final** message of a turn gets the footer; interim updates stay clean. When that final message would otherwise be the footer on its own (a streamed reply, whose text is already on screen, or a reply that is only a `MEDIA:` photo), the footer goes into the last photo's caption instead, on platforms with photo captions (Telegram), and only if it fits the caption limit (1,024 characters on Telegram). Otherwise it is sent as its own short message, as before.
+Only the **final** message of a turn gets the footer; interim updates stay clean. In the Desktop app and Webapp the footer is drawn under the reply, outside its text, and it is still there when you reopen the chat. When that final message would otherwise be the footer on its own (a streamed reply, whose text is already on screen, or a reply that is only a `MEDIA:` photo), the footer goes into the last photo's caption instead, on platforms with photo captions (Telegram), and only if it fits the caption limit (1,024 characters on Telegram). Otherwise it is sent as its own short message, as before.
 
 ### Per-platform progress overrides
 
@@ -7530,8 +7510,6 @@ delegation:
   #       sort: throughput
   max_iterations: null                      # Tool-calling turns per child; null = unlimited (default), same values as agent.max_turns, a positive int caps.
   max_concurrent_children: 10               # Parallel children per batch and concurrent background units (floor 1, no ceiling).
-  max_tasks_per_call: 0                     # Longest tasks list per call; above max_concurrent_children the rest queue and start as slots free. 0 = max_concurrent_children (longer lists refused).
-  max_cost_usd_per_call: 0                  # Stop starting a call's queued children once its finished ones spent this much (USD, estimated). 0 = no ceiling.
   prefix_stagger_seconds: 0                 # Prompt-cache warm-up for batches: siblings start when their cache group's first child's response starts streaming; N (max 60) only caps that wait, it is not a fixed stagger. 0 = off.
   worktree_isolation: false                 # Give each child its own git worktree branched from HEAD (local backend + git repos only; inspired by Muse Code). See Subagent Delegation → Worktree Isolation.
   max_spawn_depth: 1                        # Delegation tree depth cap (floor 1, no ceiling). 1 = flat (default): parent spawns leaves that cannot delegate. 2 = orchestrator children can spawn leaf grandchildren. 3 = three levels.
@@ -7572,7 +7550,7 @@ The delegation provider uses the same credential resolution as CLI/gateway start
 
 **One-shot runs:** a finite `hermes chat -q` / `--oneshot` session has no later turn to consume delegated results and no later session to learn for, so it runs a smaller footprint: the skills prompt asks for domain skills only rather than process skills (`skill_manage` stays available, so the run can still author skills), and `oneshot_max_children` caps the total subagents the run may spawn (default `2`, `0` = unlimited). If a batch exceeds the remaining allowance, no children in that batch start. The error reports how many slots are left so the agent can request a smaller batch. Once no slots remain, the agent finishes inline. Nobody can answer or steer a one-shot either, so it also runs without the `clarify` tool, without the system prompt's mid-turn steering note, and with a `delegate_task` schema that omits the live-control parameters (`action` list/steer/stop, `subagent_id`, `message`): its children are joined inside the call, so there is never a running child to control.
 
-**Width and depth:** `max_concurrent_children` caps how many subagents run in parallel per batch (default `10`, floor of 1, no ceiling). When the model submits a `tasks` array longer than the cap, `delegate_task` returns a tool error explaining the limit rather than silently truncating, unless `max_tasks_per_call` is raised above it: then up to that many tasks are accepted and run at most `max_concurrent_children` at a time, optionally stopping at a `max_cost_usd_per_call` spend ceiling (see [Subagent Delegation → Large fan-outs](https://hermesagent.com/docs/user-guide/features/delegation#large-fan-outs)). `max_spawn_depth` controls the delegation tree depth (floor of 1, no ceiling). At the default `1`, delegation is flat: children cannot spawn grandchildren. Raise to `2` so children can spawn leaf grandchildren; `3` for three-level trees. The runtime decides from depth which children may delegate (`delegate_task` has no `role` parameter); `orchestrator_enabled: false` makes every child a leaf regardless. Cost scales multiplicatively — at `max_spawn_depth: 3` with `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. See [Subagent Delegation → Depth Limit and Nested Orchestration](https://hermesagent.com/docs/user-guide/features/delegation#depth-limit-and-nested-orchestration) for usage patterns.
+**Width and depth:** `max_concurrent_children` caps how many subagents run in parallel per batch (default `10`, floor of 1, no ceiling). When the model submits a `tasks` array longer than the cap, `delegate_task` returns a tool error explaining the limit rather than silently truncating. `max_spawn_depth` controls the delegation tree depth (floor of 1, no ceiling). At the default `1`, delegation is flat: children cannot spawn grandchildren. Raise to `2` so children can spawn leaf grandchildren; `3` for three-level trees. The runtime decides from depth which children may delegate (`delegate_task` has no `role` parameter); `orchestrator_enabled: false` makes every child a leaf regardless. Cost scales multiplicatively — at `max_spawn_depth: 3` with `max_concurrent_children: 3`, the tree can reach 3×3×3 = 27 concurrent leaf agents. See [Subagent Delegation → Depth Limit and Nested Orchestration](https://hermesagent.com/docs/user-guide/features/delegation#depth-limit-and-nested-orchestration) for usage patterns.
 
 **Child process notifications:** background processes started by subagents route their completion/watch notifications to the parent conversation, but those are **suppressed** there by default — the child's consolidated result is the deliverable. Set `delegation.surface_child_process_notifications: true` to deliver them (with subagent attribution). Delegation results themselves are never suppressed. See [Subagent Delegation → Child background-process notifications](https://hermesagent.com/docs/user-guide/features/delegation#child-background-process-notifications).
 
@@ -7721,6 +7699,7 @@ dashboard:
     min_secret_chars: 43      # entropy bar (url-safe-b64 chars; 43 ≈ 256 bits)
   ws_ping_interval: 20.0      # Non-loopback WebSocket keepalive ping interval (seconds); null or 0 = off
   ws_ping_timeout: 20.0       # Non-loopback WebSocket keepalive pong timeout (seconds); null or 0 = off
+  replay_coalesce_deltas: true # Reconnect replay keeps one entry per streamed block, not per token
   ws_orphan_reap_grace_s: 20.0 # Grace before a WS-detached session is reaped (seconds)
   ssh_isolated_idle_grace_s: 900.0 # Desktop-over-SSH backend exits after this long with no client and no running turn
   ws_orphan_activity_stale_s: 600.0 # Activity idle bound before a detached RUNNING turn is interrupted (seconds)
@@ -7735,6 +7714,7 @@ dashboard:
 - `trusted_proxies` — IP addresses or bounded CIDR networks allowed to supply `X-Forwarded-Proto` and `X-Forwarded-For`. Loopback remains trusted automatically. Configure this when the TLS reverse proxy connects from another container or host. Prefer the proxy's exact IP; use a small dedicated network only when its address is dynamic. Wildcards and `/0` networks are rejected. The gateway's [Webapp](#webapp) listener reads the same list.
 - `oauth` / `basic_auth` / `drain_auth` — auth provider config read by the bundled sign-in plugins. Use `hermes webapp register` or `hermes webapp password` to configure interactive sign-in; the drain secret itself is provisioned via the `HERMES_DASHBOARD_DRAIN_SECRET` env var. See [Webapp Authentication](https://hermesagent.com/docs/user-guide/features/webapp-auth) for full auth setup.
 - `ws_ping_interval` / `ws_ping_timeout` — WebSocket keepalive for non-loopback binds, used by both the standalone `hermes serve` / `hermes dashboard` listener and the gateway's [Webapp](#webapp) listener (loopback connections never ping). A client whose OS suspends it (a backgrounded desktop app, a sleeping laptop) answers no pongs, and a single missed pong used to drop its socket at `interval + timeout` (40 s at the defaults). A missed pong is now treated as inconclusive: the server fails the connection only after **two consecutive** missed pongs (`interval + 2 × timeout`, 60 s at the defaults), so a client that wakes inside that window keeps its socket. Two strikes apply only while `interval + 2 × timeout` stays at or under 100 s, so half-open detection still beats the ~100 s idle cap of a Cloudflare Tunnel; a slower cadence keeps a single cycle. For genuinely remote clients (Tailscale, distant tunnels) the recommended values are `ws_ping_interval: 60` and `ws_ping_timeout: 40`: one 100 s cycle that still beats the proxy. If you bind to `0.0.0.0` but only local clients connect, set either key to `null` or `0` to turn the server ping off entirely (a dead local client still closes its TCP connection). The two-strike tolerance needs a uvicorn whose default WebSocket transport has its own keepalive; on an older uvicorn the server logs one warning and keeps the single-strike behavior.
+- `replay_coalesce_deltas` (default `true`) — a reconnecting Desktop, dashboard or TUI client asks the server for the events it missed, from a 512-entry buffer per session. Consecutive chunks of one text block (or up to 4 KiB per run for one agent terminal's output, splitting into additional runs instead of dropping older chunks) share one entry, so the client gets one catch-up chunk with everything it missed in that block, and a long reply does not push its own beginning out of the buffer. Set `false` to give every streamed token its own entry: a client that drops during a long reply is then told its window was truncated and reloads the transcript. Read when `hermes serve` / the gateway listener starts; restart to apply.
 - `ssh_isolated_idle_grace_s` (default `900`) — a Desktop-owned `hermes serve --isolated` backend reached over SSH is detached from the SSH session on purpose, so a laptop that sleeps mid-connection cannot tear it down; each dark-wake reconnect used to leave another backend holding `state.db`. The backend now retires itself once no client WebSocket has been connected for this long and no agent turn is running (a turn keeps it alive; an unreadable turn state keeps it alive too). Set high if you rely on a detached backend finishing long work after the laptop sleeps. Such backends also send a slow WebSocket ping (60 s, 10 min timeout) so a half-open tunnel is noticed. Independently of this grace, a backend retires (between turns) once the Desktop's ownership lock on the remote host names a newer spawn of the same connection, so a reconnect storm cannot stack detached backends; this covers POSIX and native Windows SSH hosts.
 - `ws_orphan_reap_grace_s` — how long a WS-detached session waits before the orphan reaper collects it. Raise alongside the keepalive values if clients reconnect slowly. Periodic session maintenance also completes cleanup for closed sockets and re-arms a missing orphan timer, so a detached chat cannot keep its ownership lease solely because its initial cleanup or timer was lost. Reconnecting cancels that timer; active delegated work and healthy running turns remain protected by the normal orphan-reaper checks. (`HERMES_TUI_WS_ORPHAN_REAP_GRACE_S` remains as an internal override.)
 - `ws_orphan_activity_stale_s` (default `600`) — how long a detached **running** turn's activity clock (the same clock the `agent.turn_liveness` watchdog samples: API waits, stream tokens, tool heartbeats) must be idle before the orphan reaper interrupts it. A client-absent turn that is still actively producing keeps running to completion detached — closing the laptop, backgrounding the mobile app, or a desktop update no longer cancels healthy long turns; only a genuinely wedged turn is interrupted. Set `0` to interrupt at the grace window regardless of activity (old behavior).
@@ -11610,7 +11590,7 @@ The full set of keys:
 
 | Mode | Behavior |
 |------|----------|
-| **smart** (default) | Use an auxiliary LLM to assess risk. Low-risk commands (e.g., `python -c "print('hello')"`) are auto-approved for that command only. Genuinely dangerous commands are auto-denied. Uncertain cases escalate to a manual prompt. One class never reaches the auxiliary LLM: `osascript` that can destroy work the agent did not create (closing a document with `saving no`, quitting an app, deleting files, sending keystrokes, `do shell script`), or whose script is not visible on the command line. Only the operator can consent to that, so it always prompts, and the answer covers that one command. |
+| **smart** (default) | Use an auxiliary LLM to assess risk. Low-risk commands (e.g., `python -c "print('hello')"`) are auto-approved for that command only. Genuinely dangerous commands are auto-denied. Commands with a specific serious risk (a force push to `main`, stopping a service, discarding uncommitted work) escalate to a manual prompt. One class never reaches the auxiliary LLM: `osascript` that can destroy work the agent did not create (closing a document with `saving no`, quitting an app, deleting files, sending keystrokes, `do shell script`), or whose script is not visible on the command line. Only the operator can consent to that, so it always prompts, and the answer covers that one command. |
 | **manual** | Always prompt the user for approval on dangerous commands. |
 | **off** | Disable all approval checks — equivalent to running with `--yolo`. All commands execute without prompts, and write calls on `trust: untrusted` MCP servers run without the trust prompt. An MCP server's declared spend limit still asks (see [YOLO mode](#yolo-mode)). |
 
@@ -11970,6 +11950,8 @@ The four options:
 - **session** — allow this pattern for the rest of the session
 - **always** — add to permanent allowlist (saved to `config.yaml`)
 - **deny** (default) — block the command
+
+For the first half second after the prompt appears in the CLI or TUI, Enter and number keys that would allow the command are ignored, so a keystroke meant for the input line (sending a message just as the prompt pops up) cannot approve it. Deny works right away. In the TUI, Esc denies too. In the classic CLI Esc does nothing here: choose deny, or press Ctrl+C, which denies and also stops the current turn.
 
 #### Why you are being asked
 
@@ -12916,6 +12898,12 @@ Checkpoints are taken automatically before:
 
 The agent creates **at most one checkpoint per directory per turn**, so long-running sessions don't spam snapshots.
 
+## File versions in Desktop
+
+In Desktop, turn on checkpoints under **Settings → Safety → Checkpoints** before starting work. To recover one file without undoing the conversation, open **Version history** on the file in Desktop. You can also open history from the changed-files card in chat. Pick a saved version by time to preview it or compare text with the file on disk. Checkpoints that didn't change the file don't add another row. For example, if you edited a proposal and a spreadsheet together, you can restore the earlier proposal and keep the new spreadsheet. Review the selected version before confirming. If the file has changed since you compared it, refresh and compare again.
+
+History uses the same checkpoints as `/rollback`. It belongs to the project folder on the machine running the session, not just to the current chat. The time shown is when Hermes saved the snapshot, not necessarily when someone last edited the file. Enabling checkpoints now won't recover earlier changes. Open the folder that owns the checkpoint or a parent project containing it. If a nested project has its own checkpoints, Hermes looks there first; it never restores from outside the conversation’s folder. Only existing regular files in that folder are supported, not symlinks, deleted files or files in a sandbox. Excluded files and pruned snapshots don't appear. A file can have versions even when its format or size prevents a preview.
+
 ## Quick Reference
 
 In-session slash commands:
@@ -13346,6 +13334,7 @@ See [Toolsets Reference](https://hermesagent.com/docs/reference/toolsets-referen
 A few tool behaviors are worth knowing when you read agent transcripts:
 
 - **Signal deaths are explained.** When a terminal command is killed by a signal, the result carries a human-readable note instead of a bare numeric code — e.g. exit `-9`/`137` becomes "terminated by signal 9: SIGKILL — often the kernel OOM killer on memory exhaustion, or an explicit kill -9", and segfaults, aborts, SIGTERM, broken pipes, and CPU/file-size limits are labeled the same way. Negative codes (subprocess semantics) are stated definitively; the shell's `128+signum` convention is hedged with "usually" since an application can legitimately exit with those codes.
+- **Patching numbered records.** If a line in `old_string` starts with a numeric field followed by a tab, comma, or pipe, `patch` skips similarity-based guesses. Exact matches, formatting normalization, and recovery of copied `read_file` line numbers still work. On a miss, read the current rows before retrying. Matching is still text-based, not a table lookup; include surrounding lines to disambiguate repeated text.
 - **UTF-16 text files are transcoded, not refused.** `read_file` detects UTF-16 (BOM or byte-pattern heuristic, either endianness — common for Windows Notepad files and PowerShell `>` redirects) and transcodes it to UTF-8 for display instead of flagging the file as binary. The result includes a hint disclosing the conversion; edits via `patch`/`write_file` re-encode as UTF-8. Files over 10 MB and genuinely binary files still get the binary-file refusal.
 
 ## Terminal Backends
@@ -15315,13 +15304,30 @@ The format includes:
 - Individual entries separated by `§` (section sign) delimiters
 - Entries can be multiline
 
-**Frozen snapshot pattern:** The system prompt injection is captured once at session start and never changes mid-session. This is intentional — it preserves the LLM's prefix cache for performance. When the agent adds/removes memory entries during a session, the changes are persisted to disk immediately but won't appear in the system prompt until the next session starts. Tool responses always show the live state.
+**Frozen snapshot pattern:** The system prompt injection is captured once at session start and never changes mid-session. This is intentional — it preserves the LLM's prefix cache for performance. When the agent adds/removes memory entries during a session, the changes are persisted to disk immediately but won't appear in the system prompt until the next session starts or the conversation is compacted. Tool responses always show the live state.
+
+### Changes made while a chat is open
+
+An open chat still hears about memory that changed somewhere else: saved from another chat, edited by hand in `MEMORY.md` or `USER.md`, or approved with `/memory approve`. The next message you send in that chat carries a short note for the model listing only the entries that were added, removed or changed:
+
+```
+[System: Saved memory changed after you last saw it in this conversation. What changed is listed below and supersedes the earlier copy.]
+Changed in memory: "Staging uses port 8080" -> "Staging uses port 9090"
+Added to user profile: "Birthday is 3 May"
+```
+
+- Each change is sent once, including after a restart or when you resume an old chat. If you undo the message that carried it, your next message carries it again.
+- Nothing is added when nothing changed, or when this chat's own agent made the change with the `memory` tool.
+- If most entries changed and listing the changes would be longer than the file, the note gives the current entries of that file instead.
+- The note is for the model only. It isn't shown in the chat, and undo, retry and session search see just what you typed.
+
+Chats on the Codex app-server runtime don't get the note; they pick up the change in a new session.
 
 ## Memory Needs Session Boundaries
 
 The whole memory system is built around the moment a session **ends**: `MEMORY.md` and `USER.md` carry the essentials into the next session, and `session_search` fills the gaps once the old context is gone. Inside a single session none of that machinery has a reason to run — everything important is still in the live context, so the agent rarely consults `session_search` and mostly compacts memory entries instead of curating them.
 
-This matters on messaging platforms (Telegram, Discord, etc.), where a chat is deliberately [one continuous session](https://hermesagent.com/docs/user-guide/sessions#session-continuity) that survives restarts, gateway crashes, and machine reboots. Shutting the machine down overnight does **not** end the session — the next message picks it up exactly where it left off. If you never reset, a chat can run for weeks as a single session: convenient, but it grows expensive (compaction runs repeatedly over an ever-longer history) and the learning loop of *forget → recall from memory → search past sessions* almost never gets to fire. Fresh memory entries also stay invisible to the running session because of the frozen snapshot above.
+This matters on messaging platforms (Telegram, Discord, etc.), where a chat is deliberately [one continuous session](https://hermesagent.com/docs/user-guide/sessions#session-continuity) that survives restarts, gateway crashes, and machine reboots. Shutting the machine down overnight does **not** end the session — the next message picks it up exactly where it left off. If you never reset, a chat can run for weeks as a single session: convenient, but it grows expensive (compaction runs repeatedly over an ever-longer history) and the learning loop of *forget → recall from memory → search past sessions* almost never gets to fire. The running chat also keeps the memory block it started with, plus a note for each later change, until it is compacted.
 
 **Practice:** run `/new` at natural boundaries — a finished task, a change of topic, the start of a day. Each boundary is when memory pays off: the agent re-reads the updated `MEMORY.md`/`USER.md` snapshot, starts from a cheap short context, and reaches for `session_search` when it actually needs history. On the CLI this mostly takes care of itself (every invocation is a new session); on gateways the boundary is yours to create.
 
@@ -15344,7 +15350,7 @@ The most common report looks like this: you tell the agent where something lives
 
 4. **Check memory is enabled.** `memory.memory_enabled: false` (or `memory` under `agent.disabled_toolsets`) removes the tool entirely — the model cannot save anything, whatever it says. See [Configuration](#configuration).
 
-5. **Remember the snapshot is frozen at session start.** A fact saved in the current session is visible to the *next* session, not to another session that was already running. Start a new session (`/new`, or a fresh CLI invocation) after the write.
+5. **Send a message in the other chat.** A chat that was already open learns about a fact saved elsewhere with the next message you send in it, not before. See [Changes made while a chat is open](#changes-made-while-a-chat-is-open).
 
 Two things that do **not** make the agent remember: variables in `.env` (those are credentials and settings, not memory) and facts mentioned in passing without asking for them to be saved. For a location the agent needs on every run of a recurring task, a [skill](https://hermesagent.com/docs/user-guide/features/skills) is often the better home than a memory entry — it loads only when relevant and does not compete for the 2,200-character budget.
 
@@ -15356,7 +15362,7 @@ The agent uses the `memory` tool with these actions:
 - **patch** — Replace one span inside an existing entry and keep the rest (`old_text` is the span, `content` its replacement)
 - **remove** — Remove an entry that's no longer relevant (uses substring matching via `old_text`)
 
-There is no `read` action — memory content is automatically injected into the system prompt at session start. The agent sees its memories as part of its conversation context.
+There is no `read` action — memory content is automatically injected into the system prompt at session start, and later changes made elsewhere arrive with your next message. The agent sees its memories as part of its conversation context.
 
 Every tool call requires a top-level `target`: `"memory"` for agent notes or `"user"`
 for the user profile. A batch uses that one target for every operation:
@@ -17858,7 +17864,7 @@ command to run. In Desktop, expand **Details** to see why the update paused and 
 or choose **Open the Plugins tab** to view that agent’s plugins. Neither action installs the update. Both routes
 use the update security scan, and an unattended update never accepts a widened
 `verified` or `community` catalog pin, a widened inactive `tier: official` catalog
-pin, or a widened Git update (new tools, hooks, capabilities), new capabilities, or a caution scan verdict on a Git update: those
+pin, or a widened Git update (new tools, hooks, capabilities, required environment variables or MCP server launches), new capabilities, or a caution scan verdict on a Git update: those
 wait for you to run the update yourself. (A catalog re-pin accepts a caution
 verdict, because a reviewer read that pin when it was admitted to the catalog.)
 Catalog re-pins for active `tier: official` installs skip the widening prompt
@@ -17887,6 +17893,14 @@ before applying plugin updates. It runs on the gateway's housekeeping thread, so
 never delays starting a session, and an offline check costs one warning.
 Code the scheduled check updates loads in new sessions; a running session keeps
 the code it already imported. The setting is per agent.
+
+**Desktop connected to Hermes on another computer.** A plugin's page runs in the app, so Desktop keeps
+its own copy. When the plugin is updated on the other computer, from its terminal, by auto-update or from
+Desktop, the app fetches the same commit from the plugin's repository the next time it connects, within an
+hour while connected, or right after an update you start in the app. For a private repository, Git on the
+computer running Desktop needs a stored sign-in, for example from `gh auth login` followed by
+`gh auth setup-git`. If the page cannot be fetched, the app keeps the old one and says why. Pages follow
+the agent they were installed for; another agent on a different version does not change them.
 
 The same switch and an "Update all" action are on every surface:
 
@@ -18012,13 +18026,30 @@ granted, `hermes plugins update` surfaces the additions and asks again. New
 capabilities stay off until you consent — a plugin update can never silently
 widen its access. Catalog re-pins go one step further: when the new pin adds
 tools, hooks, Python dependencies, host capabilities, a provider sign-in
-(`requires_auth`), a new or changed OAuth client (`oauth:`) or a Desktop UI half the installed version did not have, the CLI shows the delta and asks `y/N` before
+(`requires_auth`), a new or changed OAuth client (`oauth:`), a newly required
+environment variable (`requires_env`), a new or changed MCP server launch, or a Desktop UI half the installed version did not have, the CLI shows the delta and asks `y/N` before
 anything moves, and the Desktop / dashboard **Update** button opens the same
 confirmation. Declining (or a non-interactive session) leaves the plugin at
 the old pin. Active `tier: official` catalog installs skip this widening prompt
 and new Python-dependency prompts; disabled or inactive `tier: official`
 installs (like `verified`, `community`, and Git updates) still prompt, and new
 host capabilities still stay ungranted in the separate grant store until you consent.
+
+An MCP server launch is one line per server in a portable plugin's `mcp.json`:
+the command and arguments (or the remote URL), its working directory, the
+names of the environment variables or headers it sets, and whether it asks
+before writes (`trust: untrusted`). A new server, any change to that line, or a
+dropped `trust: untrusted` counts as new. Values are never shown, since they are
+often secrets, and the same manifest or `mcp.json` with its keys or lists
+in another order changes nothing.
+
+Unattended updates (auto-update, **Update all**, `/plugins update`) hold
+any of these changes for review, for tracked Git installs as well as catalog
+pins (active `tier: official` pins excepted, as above). Naming a tracked Git install (`hermes plugins update NAME`, or that
+plugin's own **Update** button) still applies the update, since you chose that
+source. It now names what the update added, for example
+`⚠ This update adds hooks: on_session_start`, and the Desktop/dashboard update
+result carries the same lines in `warnings`.
 
 **Non-interactive sessions fail closed:** installing or updating without a
 TTY completes the install, but declared capabilities are *not* granted. Run
@@ -19179,6 +19210,18 @@ A job Hermes makes without naming toolsets, and that only messages you, runs wit
 
 **Deny** saves nothing. **Always allow new jobs** is permanent: it is stored as `cron_create` in `command_allowlist` in `config.yaml` and holds in every later session until you delete that entry (**Allow for this chat** lasts only for the session). It stops the *Hermes suggested* cards: those jobs save at once and Hermes says in one line what it saved. It still asks for jobs that act outward, and for every edit. **Change this job?** lists each change to an existing job's prompt, schedule, runs, delivery, monitor, script, toolsets, working directory or model as old → new, and also asks before Hermes resumes a job you paused; pausing, running and removing never ask. A card answered after the run time it showed has passed saves nothing; when that run comes before the card's own deadline, the card says *Answer before …*.
 
+#### Repeating a task you just had done
+
+In the CLI, TUI and Desktop app, Hermes can also offer to repeat a task it just finished: a morning news brief, a weekly report, an inbox digest, a price or status check. The offer comes on the same card, under the reply, with a schedule and instructions already filled in and *you just had this done once* as the reason. Nothing is saved unless you allow it. If the task used files, the terminal or your apps, the card says the job can use them too.
+
+This is being tried out first: half of new installs that [share metrics](https://hermesagent.com/docs/developer-guide/relay-shared-metrics) get it, chosen at random on your machine. Everyone else waits for the result.
+
+Each task is offered once. If you deny the card, or type your next message instead of answering it, Hermes doesn't offer that task again, in this chat or a later one. A chat shows at most one such offer. There is none for one-off work (writing, translating, fixing something, looking up a fact), for a task one of your jobs already covers, in a scheduled run, a subagent, `hermes chat -q` or a messaging app, once you have chosen **Always allow new jobs**, or with a model on a local server.
+
+To decide, Hermes asks your chat's model one short extra question after the reply, only when the task used tools and at most three times per chat. The question reuses the chat's prompt cache and appears in the session's usage as `routine_offer`.
+
+#### Approvals and turning it off
+
 Cards do not follow `approvals.mode`: with approvals off or yolo, new jobs and edits still ask. Where nobody can answer a card (a cron run that may schedule, `hermes chat -q`, kanban workers, the API server and other unattended platforms) jobs save at once, as before, and Hermes is not told to propose any. Jobs you create from the CLI, the dashboard or Desktop's Scheduled Jobs page never ask. Paused jobs are listed everywhere (`/cron list` in chat, `hermes cron list`, the dashboard), tagged paused.
 
 To keep Hermes to the jobs you ask for:
@@ -19188,7 +19231,7 @@ cron:
   proactive: false   # default: true
 ```
 
-This withholds the instruction to propose jobs, starting with the next session. Asking for a reminder still works and goes through the tiers above.
+This withholds the instruction to propose jobs, starting with the next session. Asking for a reminder still works and goes through the tiers above. Offers to repeat a finished task stop at once.
 
 It also stops new suggested automations (`/suggestions`) from being added on their own, for example when an installed skill offers a schedule or a plugin proposes one. The setting is read from the profile the suggestion would be saved to, at the moment it is saved, so an offer that started under another profile is not added after you switch. A value Hermes cannot read as on or off (`proactive: maybe`) counts as off until you fix it. `/suggestions catalog` still adds the starters you asked for, and pending suggestions stay listed.
 
@@ -19777,6 +19820,13 @@ out a whole period. The scheduler re-runs it automatically after **5, 15, and
 back to the normal schedule. Because zero API calls were made, the re-run is
 spend-neutral and cannot duplicate any side effect. Re-runs also do not count
 toward a job's `repeat` limit: the occurrence they repeat already counted once.
+
+The same ladder covers a provider outage before the first reply: when the
+model's server answers every attempt with a 5xx error, an overload (529/503) or a
+timeout, and the agent's own retries run out without a single completed model
+call, the run is re-run on the same schedule. Rate limits and usage walls are
+handled by the quota hold below; authentication, billing and policy refusals are
+never re-run.
 
 The same protection covers a narrower storage outage: if a turn fails closed
 because the session store stayed locked **before any tool ran in that turn**,
@@ -21092,41 +21142,13 @@ This is off by default because every unit is a new turn for the orchestrator: a 
 
 The dispatch handle lists each unit (`units[].delegation_id`, `group`, `task_indexes`); unit ids are the call's id suffixed `-1`, `-2`, …, and every unit of one call shares a single slot of `delegation.max_concurrent_children`, so grouping never changes capacity accounting (the worker pool grows to the number of live units so no unit waits behind a full pool). An orchestrator subagent waits for its whole batch in the current turn so it can synthesize the results.
 
-- **Maximum concurrency:** 10 tasks by default (configurable via `delegation.max_concurrent_children`; floor of 1, no hard ceiling). By default a `tasks` list longer than the limit returns a tool error rather than being silently truncated; see [Large fan-outs](#large-fan-outs) to queue the rest instead.
+- **Maximum concurrency:** 10 tasks by default (configurable via `delegation.max_concurrent_children`; floor of 1, no hard ceiling). Batches larger than the limit return a tool error rather than being silently truncated.
 - **Thread pool:** Uses `ThreadPoolExecutor` with the configured concurrency limit as max workers
 - **Progress display:** In CLI mode, a tree-view shows tool calls from each subagent in real-time with per-task completion lines. In gateway mode, progress is batched and relayed to the parent's progress callback. CLI and TUI completion notices use task-first titles such as `Subagent Task Completed: Review changes`; multi-task groups use the group name and task count. Unsuccessful or incomplete work gets a corresponding status label. These compact notices do not replace the full results delivered to the parent agent.
-- **Result ordering:** Within a unit, results are sorted by task index to match input order regardless of completion order; `TASK i/N` labels index the whole call. Start order is not guaranteed (see [Launch order and result order](#launch-order-and-result-order))
+- **Result ordering:** Within a unit, results are sorted by task index to match input order regardless of completion order; `TASK i/N` labels index the whole call.
 - **Cancellation:** Follow-up messages and stopping the current turn (Ctrl+C, Esc, the Desktop/TUI Stop button, an ACP cancel) do not cancel a top-level background batch. The `/stop` command (gateway or CLI) or closing/resetting the owning session ends its background children and every synchronous descendant beneath them, and `delegate_task(action="stop", subagent_id=...)` stops one child. Whether a stopped child's result reaches the parent depends on the stop (see [Lifetime and Durability](#lifetime-and-durability))
 
 Synchronous single-task delegation from an orchestrator runs directly without thread pool overhead.
-
-### Large fan-outs
-
-Set `delegation.max_tasks_per_call` above `max_concurrent_children` to let one call list more tasks than may run at once, for example one subagent per file in a 40-file migration:
-
-```yaml
-delegation:
-  max_concurrent_children: 4
-  max_tasks_per_call: 40      # 0 (default) = same as max_concurrent_children: longer lists are refused
-  max_cost_usd_per_call: 5    # optional: stop starting queued tasks once finished ones spent $5 (0 = no ceiling)
-```
-
-- **Rolling window:** at most `max_concurrent_children` of the call's subagents run at once, counted across every completion unit the call was split into. As slots free up, waiting tasks take their place, but not necessarily in list order (see below). Results keep their `task_index` and come back in list order within each group. A list longer than `max_tasks_per_call` is a tool error.
-- **Keys:** each task may carry a `key` (a file path, a ticket id); its result entry carries the same `key`. Two tasks with the same key refuse the whole call before anything starts.
-- **Spend ceiling:** once the call's finished subagents have spent `max_cost_usd_per_call` (their estimated cost), queued tasks are not started; running ones finish. Each skipped task still gets a result entry: `status: "cancelled"`, `not_started: true` and an `error` naming the ceiling.
-- **Fail-fast:** collecting every result is the default. A call with `fail_fast: true` is for work where every task is required: the first failed task cancels the not-yet-started tasks that would return in the same result message, then asks that message's running tasks to stop (their entries carry `cancel_requested_by: <task_index>`). Finished results are kept, the result names the trigger under `fail_fast` (`trigger_task_index`, `trigger_key`, `trigger_status`, `trigger_goal`), and tasks returning in other messages (other `group`s under `independent_completions`) keep running.
-
-#### Launch order and result order
-
-Three orders are different things:
-
-- **Launch order** (when each subagent gets a slot) is not guaranteed. A free slot goes to the lowest-numbered task already waiting for one, but each completion unit starts its own workers, one unit after another. With `independent_completions` on and groups interleaved, e.g. tasks `0,2,4` in group `a` and `1,3,5` in group `b` with 2 slots, group `a`'s second task can start before group `b`'s first: launch order `0, 2, 1, ...`, and later slots go to whichever tasks are waiting when they free. Within one unit, start order is usually but not strictly list order.
-- **Completion order** is whatever order the subagents finish in; a short task listed late can finish first.
-- **Result order** is guaranteed: each result message (the whole call, or one group with `independent_completions`) lists its tasks by `task_index`, and every entry keeps its `task_index` and `key`, regardless of launch or completion order. Different groups' messages arrive in the order the groups finish.
-
-If one task must start or finish before another, do not rely on list position: dispatch them in separate calls.
-
-With `max_tasks_per_call` at its default the `delegate_task` schema is unchanged; once it is raised, the schema states the window and offers `key` and `fail_fast`. The handler accepts both either way.
 
 ### Durable background completions
 
@@ -21910,7 +21932,7 @@ They also coexist inside one run. A kanban task executes in an isolated managed 
 - **Link** — `task_links` row recording a parent → child dependency. The dispatcher promotes `todo → ready` when all parents are `done`. Adding a link to a running child is rejected because it cannot gate work already claimed; the one exception is an active worker linking its own card, with dispatcher-provided run ownership, immediately before a dependency-block handoff.
 - **Comment** — the inter-agent protocol. Agents and humans append comments; when a worker is (re-)spawned it reads the full comment thread as part of its context.
 - **Workspace** — the directory a worker operates in. Three kinds:
-  - `scratch` (default) — fresh tmp dir under `~/.hermes/kanban/workspaces/<id>/` (or `~/.hermes/kanban/boards/<slug>/workspaces/<id>/` on non-default boards). **Deleted when the task completes** — scratch is ephemeral by design. Files explicitly declared through `kanban_complete(artifacts=[...])` or `kanban_request_review(artifacts=[...])` are copied into durable per-task attachment storage before cleanup (a review handoff stages them at handoff time, since the reviewer's later completion is what deletes the scratch workspace); existing deliverable paths in legacy completion summaries receive the same treatment. Other scratch files are removed. A missing declared scratch artifact keeps the task in-flight so the worker can correct the path and retry. Use `worktree:` or `dir:<path>` when the whole workspace should remain available. The first time a scratch workspace is created on an install, the dispatcher logs a warning and emits a `tip_scratch_workspace` event on the task (visible via `hermes kanban show <id>`).
+  - `scratch` (default) — fresh tmp dir under `~/.hermes/kanban/workspaces/<id>/` (or `~/.hermes/kanban/boards/<slug>/workspaces/<id>/` on non-default boards). **Deleted when the task completes** — scratch is ephemeral by design. Files explicitly declared through `kanban_complete(artifacts=[...])` or `kanban_request_review(artifacts=[...])` are copied into durable per-task attachment storage before cleanup (a review handoff stages them at handoff time, since the reviewer's later completion is what deletes the scratch workspace); existing deliverable paths in legacy completion summaries receive the same treatment. Other scratch files are removed. A relative path in `artifacts` is read from the task's workspace, for every workspace kind; one that leads outside the workspace is refused. If the worker's terminal is in a subfolder of the workspace, a file that exists only there is used; if the subfolder and the workspace root hold different files of that name, the handoff is refused and names both, so the worker can give the full path. A missing declared scratch artifact keeps the task in-flight so the worker can correct the path and retry. In a `dir:` or `worktree` workspace the task still completes, and the completion message names the files that were not found (`hermes kanban show <id>` lists them as `missing_artifacts`). Use `worktree:` or `dir:<path>` when the whole workspace should remain available. The first time a scratch workspace is created on an install, the dispatcher logs a warning and emits a `tip_scratch_workspace` event on the task (visible via `hermes kanban show <id>`).
   - `dir:<path>` — an existing shared directory (Obsidian vault, mail ops dir, per-account folder). **Must be an absolute path.** Relative paths like `dir:../tenants/foo/` are rejected at dispatch because they'd resolve against whatever CWD the dispatcher happens to be in, which is ambiguous and a confused-deputy escape vector. The path is otherwise trusted — it's your box, your filesystem, the worker runs with your uid. That trust is about which path is used: the dispatcher's worker launcher does not import Python files from the workspace, so a file such as `inspect.py` or a Hermes checkout in the workspace cannot replace the installed Hermes or the standard library for the launcher. This is the trusted-local-user threat model; kanban is single-host by design. **Preserved on completion.**
   - `worktree` — a git worktree under `.worktrees/<id>/` for coding tasks. Use `worktree:<path>` to pin the exact target path. Worker-side `git worktree add` creates it, using `--branch` when provided. **Preserved on completion.**
 - **Dispatcher** — a long-lived loop that, every N seconds (default 60): reclaims stale claims, reclaims crashed workers (PID gone but TTL not yet expired), reaps workers that outlived their finished run (a worker still alive after its own `kanban_complete`/`kanban_block` is terminated once its run has been closed for two minutes, leaving it time to finish its final turn — matched by PID *and* spawn-time fingerprint, so a recycled PID is never signalled; recorded as a `terminal_worker_reaped` event), promotes ready tasks, atomically claims, spawns assigned agents. Runs **inside the gateway** by default (`kanban.dispatch_in_gateway: true`). One dispatcher sweeps all boards per tick; workers are spawned with `HERMES_KANBAN_BOARD` pinned so they can't see other boards. After `kanban.failure_limit` consecutive spawn failures on the same task (default: 2) the dispatcher auto-blocks it with the last error as the reason — prevents thrashing on tasks whose agent doesn't exist, workspace can't mount, etc.
@@ -22854,7 +22876,9 @@ the next tick. `hermes kanban show <id> --json` reports the deadline as `schedul
 
 ### Respawn guard
 
-The dispatcher refuses to re-spawn a ready or review task when its latest ended run recorded a quota/auth/429 error (`blocker_auth`; crashes and rate-limit requeues don't count, a card with no ended run, or whose latest run is a failed spawn, timeout or give-up with a NULL error, is judged on its last failure text, and completion, unblocking a blocked or scheduled card, a manual reclaim or `hermes kanban assign` to another agent clears it). For a ready task it also holds a successful run within the guard window (`recent_success`) and a recent task comment that links to a GitHub PR (`active_pr`). Two cooldowns hold a card without ever counting against it: `rate_limit_cooldown` after a quota-wall requeue and `infrastructure_cooldown` after the host refused to place the worker (no restart-safe systemd scope — see [Workers and systemd cgroups](#workers-and-systemd-cgroups)); both share the `HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS` window (default 300 s). This prevents repeat worker storms on the same bug or task while a human catches up. See the `respawn_guarded` row in the [event reference](#event-reference).
+The dispatcher refuses to re-spawn a ready or review task when its latest ended run recorded a quota/auth/429 error (`blocker_auth`; crashes and rate-limit requeues don't count, a card with no ended run, or whose latest run is a failed spawn, timeout or give-up with a NULL error, is judged on its last failure text, and completion, unblocking a blocked or scheduled card, a manual reclaim or `hermes kanban assign` to another agent clears it). For a ready task it also holds a successful run within the guard window (`recent_success`) and a recent task comment that links to a GitHub PR (`active_pr`). Two cooldowns hold a card without ever counting against it: `rate_limit_cooldown` after a quota-wall requeue and `infrastructure_cooldown` after the host refused to place the worker (no restart-safe systemd scope — see [Workers and systemd cgroups](#workers-and-systemd-cgroups)). `infrastructure_cooldown` uses the base `HERMES_KANBAN_RATE_LIMIT_COOLDOWN_SECONDS` window (default 300 s); `rate_limit_cooldown` honours the provider's announced reset instant (up to `HERMES_KANBAN_RATE_LIMIT_RESET_MAX_SECONDS`, default 14 days) when the failed run recorded one, and otherwise doubles the hold per consecutive quota-wall run up to `HERMES_KANBAN_RATE_LIMIT_MAX_COOLDOWN_SECONDS` (default 6 h). Any non-`rate_limited` outcome ends the streak. A card that hits the limit again after a reset still waits at least the base window. This prevents repeat worker storms on the same bug or task while a human catches up. See the `respawn_guarded` row in the [event reference](#event-reference).
+
+**Retrying a held card early.** If you topped up or turned on extra usage before the limit resets, run `hermes kanban block <id>` and then `hermes kanban unblock <id>`: the next tick starts the card, and if the account is still out of quota the run hits the limit and a new hold begins. Moving the card to another provider, model or agent (`hermes kanban set-model`, `hermes kanban assign`), or changing its agent's own model or fallback settings, also lifts the hold. A `scheduled` card waking on its own timer does not.
 
 To see why a ready card is not spawning, run `hermes kanban dispatch --dry-run` — the output lists `Guarded (<reason>): <task id>` per held card (and `respawn_guarded`, `rate_limited`, `skipped_locked`, `memory_pressure` with `--json`). The gateway's and the standalone daemon's "dispatcher stuck" warning also names what the last tick held back, e.g. `Last tick held back: active_pr=1`.
 
@@ -23319,7 +23343,7 @@ Every transition appends a row to `task_events`. Each row carries an optional `r
 | `timed_out` | `{pid, elapsed_seconds, limit_seconds, sigkill}` | `max_runtime_seconds` exceeded; dispatcher SIGTERM'd (then SIGKILL'd after 5 s grace) and re-queued. |
 | `stale` | `{elapsed_seconds, last_heartbeat_at, heartbeat_age_seconds, timeout_seconds, pid, terminated}` | Task ran longer than `kanban.dispatch_stale_timeout_seconds` (default 4 h) AND no `kanban_heartbeat` arrived in the last hour. Dispatcher SIGTERM'd the host-local worker (if any), reset the task to `ready` for re-dispatch. Does NOT tick the failure counter (stale is dispatcher-side absence detection, not a worker fault). Workers running long operations should call `kanban_heartbeat` at least once an hour to avoid this. |
 | `reconciled` | `{reason, claim_lock, claim_expires, worker_pid}` | Orphaned-card reconciliation: the card was `running` with broken claim bookkeeping (`claim_lock` or `claim_expires` NULL — crash mid-claim, manual SQL, DB restore) and no live worker, so none of the TTL/crash/stale paths could ever recover it. The dispatcher requeued it to `ready` with an explanatory comment. Gated by `kanban.reconcile_orphans` in config.yaml (default `true`). |
-| `respawn_guarded` | `{reason}` | Dispatcher refused to re-spawn this ready or review task this tick. Reasons: `infrastructure_cooldown` (the host refused the last spawn — no restart-safe systemd scope — and the cooldown has not elapsed; never counted against the card), `rate_limit_cooldown` (the last run hit a quota wall; same cooldown, never counted), `blocker_auth` (the latest ended run — or, with none, the card's last failure — recorded a quota/auth/429 error that has not been cleared; crashes and rate-limit requeues don't count. It does not expire: it lifts when a newer run ends without such an error (a failed spawn, timeout or give-up with a NULL error still falls back to the last failure) or the stamp is cleared by completion, unblocking a blocked or scheduled card, a manual reclaim or reassignment to another agent), `recent_success` (ready lane only: a completed run happened in the last hour — wait for review before re-running), `active_pr` (ready lane only: a GitHub PR URL appears in a recent comment — a prior worker already opened a PR). The task stays in its lane; the next tick gets another chance to spawn. A guarded tick is not a failure: `consecutive_failures` and the `gave_up` breaker only advance on real spawn or run failures. |
+| `respawn_guarded` | `{reason}` | Dispatcher refused to re-spawn this ready or review task this tick. Reasons: `infrastructure_cooldown` (the host refused the last spawn — no restart-safe systemd scope — and the cooldown has not elapsed; never counted against the card), `rate_limit_cooldown` (the last run hit a quota wall; held until the provider's recorded reset instant or an exponentially doubling backoff up to `HERMES_KANBAN_RATE_LIMIT_MAX_COOLDOWN_SECONDS`, never counted), `blocker_auth` (the latest ended run — or, with none, the card's last failure — recorded a quota/auth/429 error that has not been cleared; crashes and rate-limit requeues don't count. It does not expire: it lifts when a newer run ends without such an error (a failed spawn, timeout or give-up with a NULL error still falls back to the last failure) or the stamp is cleared by completion, unblocking a blocked or scheduled card, a manual reclaim or reassignment to another agent), `recent_success` (ready lane only: a completed run happened in the last hour — wait for review before re-running), `active_pr` (ready lane only: a GitHub PR URL appears in a recent comment — a prior worker already opened a PR). The task stays in its lane; the next tick gets another chance to spawn. A guarded tick is not a failure: `consecutive_failures` and the `gave_up` breaker only advance on real spawn or run failures. |
 | `spawn_failed` | `{error, failures}` | One spawn attempt failed (missing PATH, workspace unmountable, …). Counter increments; task returns to `ready` for retry. |
 | `skipped_nonspawnable` | `{assignee}` | Dispatcher refused to spawn because the assignee agent does not exist in this home (or is not in `kanban.dispatch_profiles`, or a plugin runs it elsewhere). Written once per card — repeated only when another event landed in between — so `show`/`tail` name the missing agent without a row per tick. The card stays in `ready`; reassign it or install the agent. |
 | `protocol_violation` | `{pid, claimer, exit_code, protocol_violation, worker_output?}` | Worker exited successfully while the task was still `running`, usually because it answered without a terminal board call (`kanban_complete`, `kanban_request_review` or `kanban_block`). Emitted on every violation (the payload's `protocol_violation: true` marker is copied into the run metadata and feeds the violation-only retry budget). Below the budget — up to `_PROTOCOL_VIOLATION_FAILURE_LIMIT` (default 3) *consecutive* violations, per-task `max_retries` overriding — the task simply returns to `ready` for another attempt; when the streak reaches the bound the dispatcher also emits `gave_up` and auto-blocks. `worker_output` carries the worker's own last printed text (usually its explanation of why it stopped), also folded into `last_failure_error` and shown to the retry worker as the prior-attempt error. |
@@ -24147,6 +24171,7 @@ setting is no longer a separate switch.
 | **Stdout** | 50 KB | Shown head-and-tail inline; the full output is saved to `~/.hermes/cache/exec/` and the path is included in the result |
 | **Stderr** | 10 KB from subprocesses | Included in the output. Past the limit, the start is kept with a notice of how much is missing |
 | **Tool calls** | 50 per execution | Error returned when limit reached |
+| **Tool call size** | About 64 MiB per call | Fixed, not configurable. On the local kernel, one `hermes_tools` call whose JSON-encoded request (tool name and arguments) grows past this before it ends is not read further: the call fails, usually with a connection error, and later calls work. The size is checked between socket reads, so a request up to one read (64 KiB) larger can still be served |
 
 The table shows defaults. The tool description shows the limits in effect when Hermes builds it. After editing the limits, start a new session to refresh that description. Execution uses the current configuration. Use a positive integer for the timeout because local and remote kernels handle zero differently. Set both limits in `config.yaml`:
 
@@ -24398,7 +24423,7 @@ async def handle(event_type: str, context: dict):
 | `session:start` | New messaging session created | `platform`, `user_id`, `session_id`, `session_key` |
 | `session:end` | Session ended (before reset) | `platform`, `user_id`, `session_key` |
 | `session:reset` | User ran `/new` or `/reset` | `platform`, `user_id`, `session_key` |
-| `session:compress` | Context compression completed for a session | `platform`, `session_id`, `old_session_id` (empty when compacted in place), `in_place` (bool — `true` = transcript compacted on the same id, `false` = rotated from `old_session_id`), `compression_count` |
+| `session:compress` | Context compression completed for a session | `platform`, `session_id`, `old_session_id` (always empty: compaction keeps the session id), `in_place` (`true`: the transcript was compacted on the same id; `false` only for Codex app-server native compaction, which rewrites the provider thread instead), `compression_count` |
 | `agent:start` | Agent begins processing a message | `platform`, `user_id`, `chat_id`, `thread_id` (forum-topic / thread root id; empty when not in a thread), `chat_type` (`"dm"` \| `"group"` \| `"forum"`; empty if unknown), `session_id`, `message` (truncated to 500 chars) |
 | `agent:step` | Each iteration of the tool-calling loop | `platform`, `user_id`, `session_id`, `iteration`, `tool_names` |
 | `agent:end` | Agent finishes processing | same keys as `agent:start`, plus `response` (truncated to 500 chars) |
@@ -24791,7 +24816,7 @@ Payload fields below are the exact event-specific fields supplied by each call s
 | `on_session_finalize` | Observer | CLI/TUI/gateway teardown through `finalize_session`; gateway shutdown may finalize without a reset. Return ignored. | Surface-dependent `session_id`, `platform`, optionally `reason`, `old_session_id`, `new_session_id` | Session and routing identifiers. |
 | `on_session_reset` | Observer | CLI/TUI session boundary and gateway after the replacement session exists; return ignored. | CLI: `session_id`, `platform`, `reason`; TUI: `session_id`, `platform`; gateway: those plus `reason`, `old_session_id`, `new_session_id` | Session and routing identifiers. |
 | `on_session_delete` | Observer | After a session delete or deliberate archive commits (CLI, TUI, Desktop/dashboard, gateway API, sweeps, prune); return ignored. | `session_id`, `reason`, `profile`, optional `deleted_ids` (full set when more than one row went), `sessions_dir` | Session identifiers only; no message content. |
-| `post_compaction` | Observer | Once per committed compaction, on every path: automatic and manual compaction in the agent loop (CLI, TUI, Desktop, gateway hygiene, overflow recovery), the gateway's `/compress` (`session.mutate compress`), Codex app-server compactions, micro-compaction and proactive tool-result pruning. Not fired for attempts that changed nothing (aborted, blocked, refused). Timeout-bounded; return ignored. | `session_id`, `old_session_id`, `kind`, `reason`, `before_tokens`, `after_tokens`, `messages_removed` | Identifiers and counts only. |
+| `post_compaction` | Observer | Once per committed compaction, on every path: automatic and manual compaction in the agent loop (CLI, TUI, Desktop, gateway hygiene, overflow recovery), the gateway's `/compress` (`session.mutate compress`), Codex app-server compactions and proactive tool-result pruning. Not fired for attempts that changed nothing (aborted, blocked, refused). Timeout-bounded; return ignored. | `session_id`, `old_session_id`, `kind`, `reason`, `before_tokens`, `after_tokens`, `messages_removed` | Identifiers and counts only. |
 | `post_curator_run` | Observer | After a curator pass wrote its per-run report (`logs/curator/<run>/run.json` + `REPORT.md`), in the process that ran the pass. Return ignored. | `run_dir`, `run_json_path`, `report_md_path`, `dry_run` | Local filesystem paths; the report names skills. |
 | `pre_background_review` | Directive/control | Once per automatic memory/skill review (never `/refine`), after the review fork is built and before its first request. Python plugins only; fail-open. | `model`, `provider`, `routed`, `parent_model`, `parent_provider`, `review_memory`, `session_id`, `platform` | Model routing identifiers only; no conversation content, base URL or credentials. |
 | `agent_loop_stopped` | Observer | Immediately after a real running agent is interrupted — gateway `_interrupt_and_clear_session` or TUI/desktop `session.interrupt`; return ignored. | `session_key`, `platform`, `reason`, `invalidation_reason` | Session/routing identifiers and interruption reasons; no message body. |
@@ -25532,7 +25557,7 @@ def my_callback(session_id: str, kind: str, reason: str, **kwargs):
 |-----------|------|-------------|
 | `session_id` | `str` | The session that holds the compacted transcript now. |
 | `old_session_id` | `str` | The session the compaction started in when it rotated to a new one; `""` when compacted in place. |
-| `kind` | `str` | `"summarize"` (full compaction), `"micro_summarize"`, `"prune_tool_results"` or `"provider_native"` (Codex app-server). |
+| `kind` | `str` | `"summarize"` (full compaction), `"prune_tool_results"` or `"provider_native"` (Codex app-server). |
 | `reason` | `str` | What triggered it: `"manual"` (`/compress`), `"pre_api"`, `"post_tool"`, `"overflow"`, `"gateway_hygiene"`, `"between_turns"`, `"proactive_prune"`, `"provider"`, or `"unknown"`. |
 | `before_tokens` / `after_tokens` | `int \| None` | Rough token estimates of the transcript before and after; `None` when unknown (Codex owns the thread). |
 | `messages_removed` | `int \| None` | Messages before minus after; `None` when unknown. |
@@ -26715,7 +26740,7 @@ Three escape hatches bypass the interactive prompt — any one is sufficient:
 
 Only a foreground `hermes chat` (or `hermes rl`) ever asks. The gateway, cron, `hermes mcp-serve --tools` (the mcp-serve plugin), `hermes acp` and CI never prompt, even when stdin looks like a terminal (a hidden console from a Windows login-item launcher does), so they need one of these three or an allowlist entry. Otherwise a newly-added hook stays un-registered and a warning names the agent's allowlist file it is missing from (`profiles/<name>/shell-hooks-allowlist.json` for a non-default agent). `hermes gateway run --accept-hooks` (like `HERMES_ACCEPT_HOOKS=1` on the gateway) approves the hooks of every agent that gateway serves, including hooks added after it started.
 
-**Script edits are silently trusted.** The allowlist keys on the exact command string, not the script's hash, so editing the script on disk does not invalidate consent. `hermes hooks doctor` flags mtime drift so you can spot edits and decide whether to re-approve.
+**An approval covers the script bytes it saw.** Approving a hook records the SHA-256 of the file it runs beside the command: the script, or the program itself for a command such as `tee -a audit.log` (never a file the command only reads or writes). If the file changes afterwards (a plugin or dotfiles update, a `git pull`, an edit), the hook does not run the new bytes until you approve it again: a foreground `hermes` asks once more, `--accept-hooks` / `HERMES_ACCEPT_HOOKS=1` / `hooks_auto_accept: true` re-approve it automatically, and everywhere else (gateway, cron, Desktop sessions) it is skipped with a warning, or, for a `fail_closed` hook, its tool call is blocked. An approval saved before Hermes recorded hashes keeps working while the script's modification time still matches the one it recorded and is pinned at its next run; one whose script was modified since is treated as changed. `hermes hooks list` and `hermes hooks doctor` show which hooks changed.
 
 #### Manual allowlisting
 
@@ -26741,7 +26766,7 @@ The command string must match the configured hook command exactly. A path-keyed 
 | `hermes hooks list` | Dump configured hooks with matcher, timeout, and consent status |
 | `hermes hooks test <event> [--for-tool X] [--payload-file F]` | Fire every matching hook against a synthetic payload and print the parsed response |
 | `hermes hooks revoke <command>` | Remove every allowlist entry matching `<command>` (a running gateway stops running it within about 30 seconds) |
-| `hermes hooks doctor` | For every configured hook: check exec bit, allowlist status, mtime drift, JSON output validity, and rough execution time |
+| `hermes hooks doctor` | For every configured hook: check exec bit, allowlist status, whether the script changed since approval, JSON output validity, and rough execution time |
 
 ### Security
 
@@ -27931,11 +27956,21 @@ The helpers:
 | `wait_for_load()` | Wait for the page to finish loading. |
 | `page_info()` | Summarize the current page state. |
 | `js(expr)` | Evaluate JavaScript and return the value (wrap function bodies as `js('(() => {...})()')`). |
-| `fill_input(selector, text)` | Type into an input. |
+| `page_list(find='')` | The page's visible text and its buttons, links and fields in order, each control with a ref such as `kfdqw12`. |
+| `click_ref(ref)` | Click a ref with the mouse. Returns what changed: controls, notices, the URL, new tabs, an open dialog. |
+| `fill_ref(ref, text)` | Replace a field's text or pick a select's option by label (added to the others where several are allowed). Returns what changed. |
+| `fill_input(selector, text)` | Type into an input by CSS selector. |
 | `click_at_xy(x, y)` | Click viewport coordinates. |
 | `capture_screenshot()` | Save a screenshot and print its path. |
-| `cdp('Domain.method', **kwargs)` | Raw CDP — e.g. `cdp('Accessibility.getFullAXTree')` for the accessibility tree, `cdp('DOM.getBoxModel', backendNodeId=n)` for click coordinates. |
+| `cdp('Domain.method', **kwargs)` | Raw CDP, for what the helpers do not cover. |
 | `ensure_real_tab()` | Recover from a stale or internal tab. |
+
+A ref names one control and stays valid across calls until the page navigates or redraws that control;
+after that it is refused, never used on something else. `click_ref` and `fill_ref` also refuse a control that
+is hidden, disabled or covered. A click never presses another listed control inside the one named, and waits
+for a moving control to stop. A fill refuses a value the field would shorten, round or drop, and says so if the
+page changes the value afterwards. Password, card and one-time-code fields show only as `filled`. Frames from
+another site are named but not listed.
 
 The model batches a whole sub-procedure (navigate, wait, extract, act) into one
 call instead of spending a call per action:
@@ -28849,7 +28884,7 @@ vision:
 
 The session database stores user messages as text, with one `[screenshot]` line per attached image. A turn whose history is rebuilt from the database (every request to the [API server](https://hermesagent.com/docs/user-guide/features/api-server) that continues a session with `X-Hermes-Session-Id`, `hermes chat --resume`, a gateway restart) used to show the model that placeholder, so a follow-up question about a photo sent one message earlier got a guess.
 
-When the model takes images natively (see [Image Routing](#image-routing-vision-capable-vs-text-only-models)), Hermes now sends the most recent images again, in their original message:
+When the model takes images natively (see [Image Routing](#image-routing-vision-capable-vs-text-only-models)), Hermes now sends the most recent of your images again, in their original message:
 
 ```yaml
 vision:
@@ -28857,6 +28892,7 @@ vision:
 ```
 
 - The bytes come from the copy Hermes already keeps for every attached image under `cache/documents/native-inputs/` in the agent's Hermes home. The database and session messages API stay text only. On filesystems with hard links, new attachments also get a short absolute path such as `/home/alex/.hermes/cache/documents/files/blue-river-fox.png`. This is another name for the same file, not a second copy. The model can pass it directly to tools and scripts. Name collisions add another word. The short path expires with the attachment; a small name reservation prevents reuse for a different file. Older attachments and filesystems without hard links keep their original paths. Remote backends that sync files individually rather than mounting the cache can transfer the attachment twice, once per name.
+- Images the agent opened itself (a native `vision_analyze` result or browser screenshot) are kept in the same folder and re-sent too. The window does not apply to them: all of them go back, up to the same request limits as within a turn, so the prompt cache survives into your next message. The 24-hour cleanup below removes them like an image attached in chat.
 - A re-sent message is byte-identical to the request that first carried the image, so the provider's prompt cache stays valid. Older images leave the window in batches: with the default 3, the newest 3 to 5 images are re-sent, and every third new image drops the oldest batch at once. An earlier message is rewritten at most once per batch, not on every new photo, and an image that left the window does not come back.
 - Replay reaches only images whose kept copy still exists. On the gateway, the kept copy of an image attached in chat is removed once it is older than the media-cache age (24 hours), so a follow-up more than a day later sees `[screenshot]` again. The removal can also happen in the middle of a session, which changes the request once. Images sent to the API server stay with the API request record that carried them and are not removed by that 24-hour cleanup.
 - Images outside the window, images sent as remote URLs (they can expire, which would fail every later turn), and retained files that are missing or changed keep the `[screenshot]` text.
@@ -28866,7 +28902,7 @@ vision:
 
 An audio file or video you attached is re-sent the same way, from the same kept copy, when the model takes that kind of input. Only the newest message that holds one gets it back, and `replay_recent_images` does not affect it. Hermes opens only files the chat itself recorded as attached; a path or label typed into a message opens nothing. For an older clip, or one whose kept copy is gone (after about 24 hours), the model is told the clip is not visible and where its file was, so attach it again to ask more about it.
 
-A large video is re-encoded once to fit the request. That copy is kept beside the original and removed with it, so later requests repeat the same bytes and the prompt cache stays valid.
+A large video is re-encoded once to fit the request. That copy is kept as long as the video is, so later requests repeat the same bytes and the prompt cache stays valid.
 
 Source: https://hermesagent.com/docs/user-guide/features/vision
 
@@ -29048,9 +29084,9 @@ pages. Direct FAL requires a funded `FAL_KEY`; managed-gateway availability
 depends on that gateway's endpoint allowlist and is not implied by FAL availability.
 Existing provider and model defaults are unchanged.
 
-## OpenAI API: GPT Image 2.5
+## OpenAI API: GPT Image 2.5 and 2.6
 
-The **OpenAI** provider supports GPT Image 2.5 Flare (fast everyday creation)
+The **OpenAI** provider supports GPT Image 2.5 and 2.6 Flare (fast everyday creation)
 and Sunburst (precision generation and editing), using `OPENAI_API_KEY`.
 Select them through `hermes tools` → Image Generation → OpenAI, or set:
 
@@ -29059,24 +29095,32 @@ hermes config set image_gen.provider openai
 hermes config set image_gen.openai.model gpt-image-2.5-flare
 ```
 
-`gpt-image-2.5-flare` and `gpt-image-2.5-sunburst` use automatic quality.
-Append `-low`, `-medium`, `-high`, `-xhigh`, or `-max` to select a fixed quality,
-for example `gpt-image-2.5-sunburst-high`. Both support generation and editing
-with up to 16 reference images. Existing GPT Image 2 selections and the
-`gpt-image-2-medium` default are unchanged.
+`gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`, `gpt-image-2.6-flare` and
+`gpt-image-2.6-sunburst` use automatic quality. Append `-low`, `-medium`, `-high`,
+`-xhigh`, or `-max` to select a fixed quality, for example
+`gpt-image-2.6-sunburst-high`. All four support generation and editing with up
+to 16 reference images. Hermes requests raster PNG output from 2.6; its SVG, animated GIF and `complexity` options are not exposed.
 
-This is paid API usage, separate from a ChatGPT/Codex subscription. Both models
+OpenAI retires `gpt-image-2` on February 10, 2027 and recommends 2.6 Sunburst or
+Flare instead ([deprecations](https://developers.openai.com/api/docs/deprecations)).
+The `gpt-image-2-medium` default is unchanged until then. Once OpenAI refuses
+`gpt-image-2`, Hermes makes the image with 2.6 Flare at the same quality, so no
+settings change is needed. Pick a 2.6 tier to move early.
+
+This is paid API usage, separate from a ChatGPT/Codex subscription. All four models
 cost $5 per million text-input tokens, $8 per million image-input tokens, and
 $30 per million image-output tokens (cached input rates are $1.25 and $2,
 respectively). Per-image cost varies with usage; the GPT Image 2 calculator
 does not estimate 2.5 token consumption. See the official
 [Flare](https://developers.openai.com/api/docs/models/gpt-image-2.5-flare) and
-[Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst) docs.
+[Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst) docs, and
+[2.6 Flare](https://developers.openai.com/api/docs/models/gpt-image-2.6-flare) /
+[2.6 Sunburst](https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst).
 
-The **OpenAI (Codex auth)** provider does not offer 2.5. The Codex backend
+The **OpenAI (Codex auth)** provider does not offer 2.5 or 2.6. The Codex backend
 accepts any `model` value (including nonexistent ids) and generates with its
 own server-managed engine, so a "selected" Flare or Sunburst tier would be a
-label with no effect. Pick the direct OpenAI API provider or FAL for 2.5.
+label with no effect. Pick the direct OpenAI API provider or FAL for those.
 
 ### Custom OpenAI-compatible image endpoint
 
@@ -29177,7 +29221,7 @@ Two inputs drive the edit:
 | Backend | Image-to-image | Reference cap | How |
 |---|---|---|---|
 | **FAL.ai** (edit-capable models below) | ✓ | up to 16 (per model) | routes to the model's `/edit` endpoint; on the Nous Tool Gateway (paid plans) local files are uploaded to FAL's CDN at full size (see the note below), otherwise they are embedded in the request and downscaled to fit 3.5 MB in total |
-| **OpenAI** (GPT Image 2 / 2.5 Flare / Sunburst) | ✓ | up to 16 | `images.edit()` |
+| **OpenAI** (GPT Image 2 / 2.5 & 2.6 Flare / Sunburst) | ✓ | up to 16 | `images.edit()` |
 | **xAI** (Grok Imagine) | ✓ | 1 | `/v1/images/edits` (`grok-imagine-image-quality`) |
 | **Krea** (`Krea 3`) | ✓ | up to 4 | instruction-following edit of the pictures given (`image_urls`); local files are embedded in the request, up to 3 MB in total |
 | **Krea** (`Krea 2`) | ✓ | up to 10 | reference-guided generation (`image_style_references`); local files are embedded in the request, up to 3 MB in total |
@@ -29361,7 +29405,7 @@ tts:
     voice_id: "pNInz6obpgDQGcFmaJgB"  # Adam
     model_id: "eleven_multilingual_v2"
   openai:
-    model: "gpt-4o-mini-tts"
+    model: "gpt-4o-mini-tts"    # retires 2027-01-06; Hermes then uses gpt-realtime-2.1-mini (see below)
     voice: ""                   # unset: marin for gpt-*-tts on OpenAI or Nous, alloy for tts-1/tts-1-hd and a custom base_url. gpt-4o-mini-tts: marin, cedar, alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse (tts-1 has no marin/cedar)
     instructions: "Speak warmly and conversationally, at a natural, relaxed pace."  # Delivery direction for gpt-*-tts models only; "" sends nothing
     base_url: "https://api.openai.com/v1"  # Override for OpenAI-compatible TTS endpoints
@@ -29383,10 +29427,11 @@ tts:
     model: "voxtral-mini-tts-2603"
     voice_id: "c69964a6-ab8b-4f8a-9465-ec0925096ec8"  # Paul - Neutral (default)
   gemini:
-    model: "gemini-2.5-flash-preview-tts"  # or gemini-3.1-flash-tts-preview
+    model: "gemini-3.8-flash-tts"  # or gemini-3.8-flash-lite-tts
     voice: "Kore"               # 30 prebuilt voices: Zephyr, Puck, Kore, Enceladus, Gacrux, etc.
     audio_tags: false           # Enable hidden Gemini 3.1 TTS audio-tag insertion
     persona_prompt_file: ""      # Optional Markdown/text file with Gemini voice direction
+    style: ""                    # Gemini 3.8: optional concise delivery style
   xai:
     voice_id: "eve"             # or a custom voice ID — see docs below
     language: "en"              # BCP-47 code (e.g. "en", "pt-BR") or "auto" for detection
@@ -29435,6 +29480,12 @@ Gemini TTS can follow natural-language performance direction. Set `tts.gemini.pe
 
 If the file contains `{transcript}` or `{{ transcript }}`, Hermes replaces that placeholder with the live TTS text. Otherwise, Hermes appends a labeled `TRANSCRIPT` section automatically. The persona prompt stays local and is not shown in the chat reply.
 
+**Gemini 3.8 Flash and Flash-Lite** use a different request format: `parts[].text` is only the spoken transcript, while voice direction goes into `parts[].speech_metadata.style`. The `persona_prompt_file` is used as style, including existing scene/director notes; `tts.gemini.style` overrides that file, and non-empty per-call `instructions` override both. For best results, migrate long persona descriptions to [Voice design](https://ai.google.dev/gemini-api/docs/voice-design) and use the resulting `voice_...` ID in `tts.gemini.voice` with short style direction. A file written for 2.5/3.1 with `{transcript}` / `{{ transcript }}` keeps working: Hermes leaves out the placeholder and a `TRANSCRIPT` heading above it. Legacy 2.5/3.1 prompt composition is unchanged.
+
+Gemini 3.8 supports point-in-time angle-bracket events (`<laugh>`, `<sigh>`, `<short pause>`) in the transcript; sustained directions belong in style. When `audio_tags` is enabled, Hermes uses an auxiliary model to insert only supported momentary events for 3.8 and rejects any rewrite that changes the spoken text or adds unsupported tags. The existing square-bracket rewrite remains limited to 3.1. Unary 3.8 returns WAV by default; Hermes also accepts L16 PCM by response MIME.
+
+**Retirement:** Google shuts down `gemini-2.5-flash-preview-tts`, `gemini-2.5-pro-preview-tts` and `gemini-3.1-flash-tts-preview` on 2027-01-30 ([Gemini deprecations](https://ai.google.dev/gemini-api/docs/deprecations)); `gemini-3.8-flash-tts` is the default. A config still holding the old seeded default (`gemini-2.5-flash-preview-tts`) is moved to the new default automatically on update. The 3.1 square-bracket tag example below also stops working on that date.
+
 ```yaml
 tts:
   provider: gemini
@@ -29460,6 +29511,14 @@ tts:
 The rewrite uses `auxiliary.tts_audio_tags` and defaults to your main chat model. Override that auxiliary task if you want tag insertion handled by a cheaper or faster model.
 
 **Streaming sample rate (OpenAI-compatible endpoints)**: streaming playback receives headerless raw PCM, so Hermes must know its sample rate. The official OpenAI API emits 24 kHz. A compatible server that reports its rate — the `X-Audio-Sample-Rate` response header, or `rate=` in the `Content-Type` (`audio/pcm; rate=44100`) — is honored automatically: the speaker, the temp-WAV player and the gateway audio stream all open at the reported rate once the response arrives. For servers that report nothing, set `tts.openai.pcm_sample_rate` to the endpoint's output rate (e.g. `22050` for Piper-backed servers); otherwise speech plays at the wrong speed and pitch. Invalid values log a warning and fall back to `24000`. The Desktop's client-direct speech honours the same header and key.
+
+**OpenAI speech models retire on January 6, 2027**: OpenAI [shuts down](https://developers.openai.com/api/docs/deprecations#2026-10-01-text-to-speech-models) `gpt-4o-mini-tts`, `tts-1` and `tts-1-hd` that day. With your own OpenAI key you don't have to change anything: they keep speaking until OpenAI refuses them, then Hermes speaks with the replacement, `gpt-realtime-2.1-mini`, and logs one warning. To switch earlier, set `tts.openai.model: gpt-realtime-2.1-mini`. Three things differ on the new model:
+
+- `onyx`, `fable` and `nova` don't exist there. Hermes speaks with `cedar`, `ballad` and `coral` instead.
+- `speed` stops at 1.5.
+- It is a conversational model told to read your text aloud, so on rare occasions a word can differ from the text.
+
+A custom `tts.openai.base_url` is never switched. The Nous Subscription route has its own model list and is not covered by this switch.
 
 **Language (OpenAI-compatible endpoints)**: `tts.openai.language` is forwarded to the endpoint as a `lang_code` request parameter. It is intended for OpenAI-compatible TTS servers that support `lang_code` — for example [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI), where `language: "es"` selects the Spanish phonemizer instead of the English default. Leave it unset when using the official OpenAI API, which does not accept this parameter. When unset, nothing extra is sent.
 
@@ -30467,8 +30526,16 @@ Semantics are honest at-least-once:
 - Redelivery is bounded: 3 attempts, 24-hour freshness, then the row is
   abandoned. Delivered rows are pruned after 7 days.
 
-Disable with `gateway.delivery_ledger: false` in `config.yaml` (restores the
-old behavior: in-flight responses are lost on crash).
+Disable with `gateway.delivery_ledger: false` in `config.yaml`. Without the
+ledger the gateway cannot tell whether a response sent just before a crash
+reached the platform, and it never resends the stored text. Instead, if the
+interrupted turn started recently enough (1 hour by default, or twice
+`HERMES_AGENT_TIMEOUT` if that is longer) and the chat can be resumed (its
+platform is connected, the sender is still allowed, and the gateway is not
+caught in a restart loop), the next start makes at most one attempt to have
+the agent continue it. This is best effort, not a guaranteed answer: the chat
+may get a second answer without the "Recovered reply" label, or may never get
+the original answer.
 
 ### Session continuity
 
@@ -34342,9 +34409,8 @@ overlap, and a command that arrives while the gateway starts up and waits in
 memory until it is ready. Each command that waits in the session queue behind
 other turns uses its own private lane while the gateway runs, for the text its
 turn sends and for its answer, also when the queue runs it before the command's
-own handler resumes. A queued command the queue picks up before its lane data
-is recorded, in the brief moment right after it is queued, answers in the
-channel instead. A `/steer` that
+own handler resumes. A command still waiting in that queue when the gateway
+restarts is answered with `chat.postEphemeral`. A `/steer` that
 runs as its own queued turn answers privately to its sender; text steered into
 a turn that is already running is answered in that turn's lane, or in the
 channel when it runs after that turn as a turn of its own. When a gateway
@@ -34355,11 +34421,15 @@ command in the same turn is not recovered after an unclean restart either;
 resend it. If the gateway cannot clear an earlier turn's restart record, a
 channel slash command that starts its own turn is not started and you are
 asked to resend it.
-Not covered, and they may post in the channel: a command still waiting in the
-session queue when the gateway restarted, a reply the session queue replays
-after a restart, a command Hermes runs again after the conversation ran out of
-room and could not be compressed, and files, streamed replies and interactive
-prompts the command sends. In a DM, which is already private, only a first
+Files in a private answer go to your direct message with Hermes, because Slack
+cannot show a file to one person in a channel. What the command leaves running,
+such as a background process or a subagent, also reports to your direct
+message, text and files: it can finish much later, and Slack does not keep an
+ephemeral message for someone who is away.
+These still post in the channel: the work of `/goal` and `/loop`, scheduled
+jobs and Kanban cards, approval requests, the model picker and confirmation
+buttons. A command Hermes runs again after the conversation ran out of room and
+could not be compressed may post there too. In a DM, which is already private, only a first
 reply within two minutes replaces the placeholder. (Commands typed as regular
 messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible messages
 instead.)
@@ -40976,9 +41046,11 @@ OAuth JSON state is stored in the active profile's `$HERMES_HOME/mcp-tokens/` di
 
 Hermes restores cached metadata on startup. If it is missing and stored tokens exist, Hermes attempts metadata discovery before refresh; keeping the metadata file avoids that extra discovery step and preserves the discovered token endpoint. Missing metadata does not by itself require a new login, but failed discovery or refresh can still require re-authorization.
 
+If the token endpoint answers a refresh with HTTP 429 or 5xx, Hermes keeps the sign-in and reports a temporary connection error instead of starting a new login. It waits for the server's `Retry-After` (one second when missing or unreadable, at most an hour) before it refreshes again. A rejected grant (`400 invalid_grant`) still requires signing in again.
+
 Refresh tokens are bound to the authorization server that granted them: Hermes records the discovered issuer alongside the cached tokens and, if a server's advertised authorization server ever changes (server migration, metadata edit, or hijack), the stored refresh token is dropped instead of being sent to the new issuer. The current access token keeps working until it expires, then a normal re-authorization runs against the new issuer.
 
-Stored tokens are also tied to the server `url` they were granted for. If you change the `url` but keep the server name, Hermes won't use the old tokens at the new URL. You can switch back to the original URL and reuse valid tokens before starting a new sign-in. To use the new URL, run `hermes mcp login <server>` or select *Authorize* in Desktop or the dashboard. The CLI browser flow clears the old tokens when login starts, even if you cancel. Older token files without a URL record adopt the first URL they're used with.
+Stored tokens are also tied to the server `url` they were granted for. If you change the `url` but keep the server name, Hermes won't use the old tokens at the new URL. You can switch back to the original URL and reuse valid tokens before starting a new sign-in. To use the new URL, run `hermes mcp login <server>` or select *Authorize* in Desktop or the dashboard. The stored sign-in stays in use until the new one succeeds. When a new sign-in fails, times out or is cancelled, Hermes asks whether to keep the previous one: the terminal asks `Keep using your previous sign-in to NAME? [Y/n]`, and Desktop and the dashboard show **Keep** and **Sign out**. It is deleted only when you answer `n` or choose **Sign out**; without a terminal, and for `reauth --all`, Hermes keeps it and prints how to sign out. `hermes mcp login` exits with 0 when you are signed in, 1 when the sign-in did not complete, and 3 when the server is not in the config. Older token files without a URL record adopt the first URL they're used with.
 
 The redirect back from the authorization server is checked against RFC 9207: when the server's metadata advertises `authorization_response_iss_parameter_supported`, a redirect without a matching `iss` is rejected. Figma's authorization server (`https://api.figma.com`) advertises that support and then omits `iss`; Hermes fills the missing value from the discovered issuer for that one issuer and logs a warning, so `hermes mcp login figma` completes. A present-but-different `iss` is still rejected, and no other server gets the exemption.
 
@@ -41386,9 +41458,10 @@ mcp_single_query_discovery_timeout: 15    # one-shot `hermes -q` / `hermes -z` r
 ```
 
 In an interactive session a server that misses that window still gets its tools registered and picked up
-between turns. A one-shot run has only one turn, so it waits longer by default. These keys bound only
-that startup wait. They are not per-server connection timeouts (`connect_timeout`) or tool call
-timeouts (`timeout`).
+between turns. A one-shot run has only one turn, so it waits longer by default. A gateway starts serving
+before its MCP servers have connected. A profile's first turns after a gateway start wait, whatever these
+keys say, until that profile's servers have connected or failed (`connect_timeout` bounds each one).
+Messaging chats, the TUI and API streams say that they are waiting; Desktop does not show it yet. These keys bound only the startup wait. They are not per-server connection timeouts (`connect_timeout`) or tool call timeouts (`timeout`).
 
 ### Lazy start
 
@@ -42662,6 +42735,22 @@ Requests that include an explicit `provider` — and the Hermes-native
 `/v1/runs` and session-chat endpoints — always honor the requested model
 regardless of this flag.
 
+The response's `model` field names the model that actually served the turn,
+never an echo of a value Hermes did not run: a `model_routes` alias reports
+its target model, a bare `model` ignored because `direct_model_requests` is
+off reports the gateway default, and a provider fallback reports the fallback
+model. A request for the advertised agent name (`hermes-agent` or your
+profile name) gets that name back. The first frame of a stream is sent before
+the turn runs, so when the served model is not known yet it carries the
+advertised agent name; the final frame always carries the served model.
+
+When the provider rejects a model the request asked for, Hermes answers with
+OpenAI's `404` `model_not_found` error (`param: "model"`) instead of a `200`
+whose content is the failure. A stream that has already started ends with
+that error on its final frame. The selection is per request: the next request
+without a `model` runs on the gateway default again, and config.yaml is never
+changed.
+
 Example:
 
 ```json
@@ -43785,6 +43874,7 @@ fallback:
 | Key | Default | Effect |
 |-----|---------|--------|
 | `fallback.min_switch_reset_seconds` | `0` (off) | A rate-limited primary whose declared reset is sooner than this many seconds is not swapped for a fallback; the retry backoff waits out the window instead. |
+| `fallback.on_usage_window` | `false` (off) | A Nous usage-window plan limit (HTTP 402 `usage_window_and_credits_exhausted`) normally ends the turn, because picking another model is your call. With `true`, that 402 walks `fallback_providers` like a rate limit, and the primary is benched until the plan's reset, then used again. Useful for unattended gateway channels and cron jobs. |
 
 Gemini fallback entries accept `gemini`, `google`, `google-gemini`, and
 `google-ai-studio` (provided by the official `google` plugin, which new installs
@@ -48625,8 +48715,8 @@ edges, conservative at the waist.
 
 - **Fix real bugs, well.** Reproduce the symptom on current `main`, point to the exact line
   where it manifests, and fix the whole bug class — sibling call paths included.
-- **Expand reach at the edges.** New adapters, channels, providers, models, desktop/TUI/
-  dashboard features land routinely, including large ones — as long as they integrate with
+- **Expand reach at the edges.** New adapters, channels, providers, models, Desktop/Webapp/TUI
+  features land routinely, including large ones — as long as they integrate with
   the existing setup/config UX (`hermes tools`, `hermes setup`, auto-install) rather than
   bolting on a raw env var.
 - **Refactor god-files into clean modules.** Huge mechanical `+N/-N` extraction PRs are
@@ -48669,14 +48759,32 @@ edges, conservative at the waist.
 - **Outbound telemetry / usage attribution without opt-in gating.** No analytics,
   third-party identifier tagging, or attribution tags until a generic user-facing opt-in
   (config gate + setup prompt + `hermes tools` toggle) exists. Park behind a label.
+- **Working around malformed model tool calls.** No new passes that rebuild broken tool-call JSON,
+  and no aliases that accept an argument under the wrong name. Rejecting the call is correct: the
+  model reads the error and retries. (The existing wire-transport cleanup in
+  `_repair_tool_call_arguments` stays.)
+- **Dropping enabled tools.** Never strip the tools a session has enabled from agent requests, even
+  for particular models. (A user who selects no toolsets, as a cron job can, gets none.)
+- **Per-task model routing for subagents in core.** No per-task model or provider choice on
+  `delegate_task`, model tiers or complexity-based routing in core or bundled code, and nothing there
+  that relies on it. Core has the delegation provider hook; routing comes from a plugin the user
+  installs. `delegation.provider` / `delegation.model` stay the built-in settings.
+- **User-facing `max_tokens` settings,** per job, platform or provider.
+- **Unnecessary setup.** Infer defaults from what Hermes already knows; a config key is an override.
+  Credentials and service prerequisites a feature really needs are fine.
+- **Cutting the user's content to fit a limit.** Split long output or send it as a file.
+- **New UI in the web dashboard.** `hermes dashboard` is deprecated and being removed. Build in
+  Desktop; the Webapp serves the same interface in a browser.
+- **A gateway per profile.** One gateway per host serves every profile.
 - **Change-detector tests, cache-breaking mid-conversation, dead code wired in without E2E
-  proof, plugins that touch core files.** Plugins work within the ABCs/hooks we provide; if
-  one needs more, widen the generic plugin surface, never special-case it in core.
+  proof, plugins that touch core files.** Plugins work within the ABCs/hooks we provide and never
+  replace core functions at runtime; if one needs more, widen the generic plugin surface, never
+  special-case it in core.
 - **Third-party products integrated into the core tree.** Observability backends, vendor
   SaaS connectors, analytics dashboards, and other "someone else's product" plugins do NOT
   land under `plugins/` — every one becomes our burden against a fast-moving core for a
-  backend we don't own. Ship as a **standalone plugin repo** (`~/.hermes/plugins/` or pip
-  entry point), promoted in the Nous Research Discord `#plugins-skills-and-skins`. This is a
+  backend we don't own. Ship as a **standalone plugin repo** and list it with a
+  `plugin-catalog/<name>.yaml` PR ([Submitting to the plugin catalog](https://hermesagent.com/docs/developer-guide/plugins/catalog-submission)). This is a
   coupling decision, not a quality bar; such PRs are closed with a pointer to publish.
 
 ### Before you call it a bug — verify the premise (and when NOT to close)
@@ -48708,6 +48816,16 @@ a fix.** A reproduction on current `main` plus a line-level account beats a plau
 rationale. When unsure about intent, asking is cheaper than shipping a fix that fights the
 design.
 
+### Proof and review
+
+- **Prove it live.** Run the real surface (CLI, TUI, Desktop, gateway) on `main` to show the bug and
+  on your branch to show the fix, with a temp `HERMES_HOME`. Unit tests with mocks do not count as
+  that proof. A change people can see in Desktop comes with before and after screenshots.
+- **What blocks a PR.** A problem blocks when an ordinary user will plausibly hit it *and* be hurt by
+  it: a broken feature, lost work, a leaked secret, spend they did not approve, or something that
+  worked on `main` and no longer does. Races that need several unlikely events, and style, do not.
+  A bug `main` already has is not the PR's blocker.
+
 ### The Footprint Ladder (new capability decision)
 
 Choose the highest (least-footprint) rung that correctly solves the problem:
@@ -48721,8 +48839,9 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
    reachability/opt-in process-wide; a capability that varies per SESSION (who is watching) is
    a named toolset folded in by the toolset resolver, not a `check_fn` — see `tools/AGENTS.md` § "Surface
    capability is a property of the SESSION".
-4. **Plugin** — third-party/niche/user-specific; lives in `~/.hermes/plugins/` or a pip
-   package, discovered at runtime.
+4. **Plugin** — third-party/niche/user-specific; its own repo, listed in the plugin catalog. A
+   plugin can be just an MCP server plus skills, with no Python. Users can also connect any MCP
+   server directly with `hermes mcp add`.
 5. **New core tool** — only when fundamental, broadly useful to nearly every user, and
    unreachable via terminal + file or an MCP server (terminal, read_file, web_search,
    browser_exec).
@@ -49750,9 +49869,10 @@ When the user references something from a past conversation or you
 suspect relevant cross-session context exists, use session_search
 to recall it before asking them to repeat themselves.
 
-# Tool-use enforcement (for GPT/Codex models only)
-You MUST use your tools to take action — do not describe what you
-would do or plan to do without actually doing it.
+# Following through (matched model families; shorter where no
+# person asked, such as cron jobs, webhooks and subagents)
+The user wants the outcome, not a report about it. Act in the same
+turn; never end with a promise, a plan or a fix you only describe.
 ...
 
 # Layer 3: Honcho static block (when active)
@@ -50035,7 +50155,7 @@ Hermes Agent uses a dual compression system and Anthropic prompt caching to
 manage context window usage efficiently across long conversations.
 
 Source files: `agent/context_engine.py` (ABC), `agent/context_compressor.py` (default engine),
-`agent/prompt_caching.py`, `gateway/run_turn_hygiene.py` (session hygiene), `agent/compression_facade.py` (search for `_compress_context`)
+`agent/prompt_caching.py`, `gateway/run_turn_hygiene.py` (session hygiene), `agent/compaction/turn/runtime_bridge.py` (search for `_compress_context`)
 
 
 ## Bedrock context window cache
@@ -50138,7 +50258,7 @@ API-reported token counts.
 #### Token accounting: provider anchors and explicit heuristic fallbacks
 
 Every compaction gate (turn-start preflight, idle, pre-API pressure, post-tool)
-asks the **usage anchor** first (`agent/usage_anchor.py`): the provider's last
+asks the **usage anchor** first (`agent/compaction/context_accounting.py`): the provider's last
 prompt and completion token counts plus a rough estimate of ONLY the messages appended since
 that response. The anchor identifies the priced transcript by a content
 fingerprint, so it survives the gateway re-reading history from the DB every
@@ -50174,7 +50294,7 @@ never-estimate acceptance. The following policies remain unchanged:
 - Pre-agent gateway hygiene retains its rough-history fallback and hard-message
   safety valve. The replay harness's `gateway` shape reloads transcript dictionaries;
   it does **not** exercise that separate hygiene policy.
-- Post-tool usage-less fallback, micro-compaction, summary/tail sizing, pruning and
+- Post-tool usage-less fallback, summary/tail sizing, pruning and
   overflow progress checks still use local estimates. Native compaction keeps its
   provider-specific ownership and checkpoint latch.
 
@@ -50202,7 +50322,7 @@ saved before the count existed fall back to a per-provider estimate from the
 ciphertext length.
 
 Images are priced at the per-image cost **learned from the provider's usage**
-(`agent/image_token_cost.py`), not a vendor formula: on a response whose delta
+(`agent/compaction/context_accounting.py`), not a vendor formula: on a response whose delta
 since the previous anchor introduced N images, the residual between the real
 `prompt_tokens` and the text-only projection is N × the provider's price. The
 value is kept per `model@host` in `~/.hermes/cache/image_token_costs.json` and
@@ -50256,8 +50376,10 @@ attempt anyway:
   consecutive overload aborts in one session the overload stops counting as
   terminal and compress() commits the deterministic fallback
   (`failure_class=summary_overload_degraded`) — a bounded middle-window loss
-  instead of letting the transcript grow into `compression_exhausted` and a
-  gateway auto-reset that discards the whole session. A successful summary
+  instead of letting the transcript grow into `compression_exhausted`, which
+  resets a messaging chat to a fresh session (a Desktop, TUI, CLI or API chat
+  is kept: its user can pick a bigger model, `/compress` or `/new`; only a
+  bot's DM still resets its Bot Chat). A successful summary
   resets the budget; `abort_on_summary_failure: true` still hard-aborts every
   attempt.
 - **Provider-proven overflow** — when the provider itself rejects the request
@@ -50312,8 +50434,7 @@ text, the focus topic or error messages.
 The opt-in `hermes.compression.count` shared metric keeps coarse triggers
 (`auto`, `manual`, `overflow`) and counts only attempts the local compressor
 ran; blocked and Codex-routed attempts appear in the log line only. When the
-NeMo Relay runtime is live, the same record, plus micro-compaction passes and
-committed proactive prunes, is also emitted as a `hermes.compaction` mark (see
+NeMo Relay runtime is live, the same record, plus committed proactive prunes, is also emitted as a `hermes.compaction` mark (see
 [NeMo Relay Shared Metrics](https://hermesagent.com/docs/developer-guide/relay-shared-metrics#compaction-marks)).
 
 
@@ -50337,7 +50458,6 @@ compression:
   codex_app_server_auto: native  # native|hermes|off for Codex app-server thread compaction
   codex_responses_native: auto  # Official Codex subscriptions by default; false disables native compaction
   codex_responses_compact_threshold: null  # Server trigger, used only when native compaction is active
-  in_place: true             # Compact on the same session id, no rotation (default: true)
   prepare_ahead: true        # Prepare the next summary in the background (default: true)
 
 # Summarization model/provider configured under auxiliary:
@@ -50366,27 +50486,32 @@ auxiliary:
 | `codex_app_server_auto` | `native` | `native`, `hermes`, `off` | Thread-compaction mode for Codex app-server sessions (see below) |
 | `codex_responses_native` | `auto` | `auto`, `true`, `false` | Request server-side compaction automatically on official Codex OAuth. `true` also enables other eligible Responses routes, `false` disables it. Local compression remains available as a fallback. |
 | `codex_responses_compact_threshold` | `null` | `null` or positive integer | Server-side compaction trigger, read **only when native compaction is active** — it never changes when local compression fires; the local trigger is `threshold` (ratio) capped by `threshold_tokens`. `null` follows the resolved local compression trigger with an 8,192 token safety margin. A positive integer remains absolute and only clamps downward when required. Invalid values use automatic behavior. Automatic mode falls back to `200000` when no usable local trigger exists |
-| `in_place` | `true` | bool | Compact on the same session id instead of rotating to a new one (see below) |
 | `prepare_ahead` | `true` | bool | Near the trigger, write the next summary in the background and splice it at the next automatic compaction or plain `/compress` when it still covers the same messages (see below) |
 
-Cache-edge compaction is step 2 of the prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no key; see Prompt caching below). Every compaction path summarizes first and archives after. `CompactionWindowMixin._plan_compaction_window` (`agent/context_compressor_window.py`) is write-free and only sets the boundaries; `summary_view` puts the window's ORIGINAL tool results back for the summarizer (a `clarify` result keeps its filtered one-liner, which drops legacy headless notices), and `_commit_window` runs only once a summary exists: `tools.results.archive_compaction_drops` writes each removed or shortened original byte-exact to `cache/pruned/` (short and duplicate string results too) and points its stub at the file, `_offload_window_results` archives the window's whole results, and lean mode demotes stale tail results. The prepared pass (`agent/prepared_compaction.py`) summarizes `summary_view` rows and writes nothing; the splicing `compress()` archives. An aborted summary writes no archive; a failed write keeps that result whole and the compaction proceeds; on a sandboxed backend the stub names the path the sandbox reads (`tools.results._archive_stub_path`: `cache/pruned` is in `credential_files._CACHE_DIRS`, so docker bind-mounts it and modal/ssh/daytona/vercel_sandbox sync it), and only a backend that does not publish the folder (plugin, hosted scope; `_archive_backend()` is None) keeps plain stubs.
+Cache-edge compaction is step 2 of the prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no key; see Prompt caching below). Every compaction path summarizes first and archives after. `CompactionWindowMixin._plan_compaction_window` (`agent/compaction/attempt.py`) is write-free and only sets the boundaries; `summary_view` puts the window's ORIGINAL tool results back for the summarizer (a `clarify` result keeps its filtered one-liner, which drops legacy headless notices), and `_commit_window` runs only once a summary exists: `tools.results.archive_compaction_drops` writes each removed or shortened original byte-exact to `cache/pruned/` (short and duplicate string results too) and points its stub at the file, `_offload_window_results` archives the window's whole results, and lean mode demotes stale tail results. The prepared pass (`agent/compaction/prepared_compaction.py`) summarizes `summary_view` rows and writes nothing; the splicing `compress()` archives. An aborted summary writes no archive; a failed write keeps that result whole and the compaction proceeds; on a sandboxed backend the stub names the path the sandbox reads (`tools.results._archive_stub_path`: `cache/pruned` is in `credential_files._CACHE_DIRS`, so docker bind-mounts it and modal/ssh/daytona/vercel_sandbox sync it), and only a backend that does not publish the folder (plugin, hosted scope; `_archive_backend()` is None) keeps plain stubs.
 
 ### In-place compaction (single stable session id)
 
-With `compression.in_place: true` (the default), a compaction **rewrites the live message list on the same session id**: the system prompt is rebuilt, the summarized middle is swapped in, and the pre-compaction turns are soft-archived under the same id (`active=0, compacted=1` in the session store) — still searchable via `session_search` and recoverable, never deleted. There is no `parent_session_id` chain and no `name #N` renumbering; one conversation keeps one durable id for its whole life. This eliminated the session-rotation bug cluster (lost `/goal` state, orphaned sessions, search gaps across boundaries).
+A compaction **rewrites the live message list on the same session id**: the system prompt is rebuilt, the summarized middle is swapped in, and the pre-compaction turns are soft-archived under the same id (`active=0, compacted=1` in the session store) — still searchable via `session_search` and recoverable, never deleted. There is no `parent_session_id` chain and no `name #N` renumbering; one conversation keeps one durable id for its whole life. This eliminated the session-rotation bug cluster (lost `/goal` state, orphaned sessions, search gaps across boundaries).
 
-Consumers observe the mode rather than diffing session ids:
+Consumers observe the commit rather than diffing session ids:
 
-- The `session:compress` event carries `in_place: true/false` and `old_session_id` (empty string in in-place mode, since there is no old id).
-- The gateway re-baselines transcript handling from the agent's rotation-independent `_last_compaction_in_place` flag, not from an id-change diff.
+- The `session:compress` event carries `in_place: true` and an empty `old_session_id`.
+- The gateway re-baselines transcript handling from the agent's `_last_compaction_in_place` flag.
 
-Set `in_place: false` to restore the legacy rotating path, where each compaction commits a new session id linked to the previous one via `parent_session_id`.
+`compression.in_place` is deprecated and ignored. The legacy rotating path, where each compaction
+committed a new session id linked to the previous one via `parent_session_id`, is gone; an existing
+`in_place: false` logs a one-time deprecation warning and compacts in place. Lineage that older
+releases wrote stays readable: resume, session lists and search still walk `parent_session_id` chains.
+An agent still bound to a parent an older build closed by compression moves onto its live
+continuation at turn start, and a compaction under the lease adopts that continuation instead of
+summarizing the closed parent. A compression-closed orphan (no continuation, no live compression
+lease) is reopened. None of these paths creates a session.
 
-Canonical `/compress` uses the session's frozen `compression.in_place` and
-`min_tail_user_messages` settings too. In-place mode soft-archives the current physical
-transcript; rotating mode publishes a successor. Both keep the logical admission owner
-and previously issued input IDs unchanged, and commit the transcript, generation,
-revision and retry receipt together. Safe-mode sessions use code defaults rather than
+Canonical `/compress` uses the session's frozen `min_tail_user_messages` setting too. It
+soft-archives the current physical transcript, keeps the logical admission owner and
+previously issued input IDs unchanged, and commits the transcript, generation, revision
+and retry receipt together. Safe-mode sessions use code defaults rather than
 agent compression settings.
 
 ### Auxiliary feasibility and tail retention
@@ -50525,6 +50650,20 @@ mechanism instead:
   events). Set `hermes` to let Hermes' compression threshold initiate
   app-server compaction, or `off` to disable Hermes-initiated automatic
   compaction entirely (codex may still compact natively).
+- After a Hermes-initiated compaction (manual or automatic), Hermes waits for
+  the thread's next real turn to report usage before its threshold can start
+  another one; the compaction turn's own usage report describes the old
+  history or an estimate, not the compacted thread. A turn that is stopped or
+  fails before reporting a real reading (only codex's post-compaction estimate,
+  `inputTokens=0`, counts as none) keeps the wait, as does a completed turn
+  whose last report is that estimate, or a reply accepted at the turn deadline
+  before `turn/completed` arrived (its usage is unknown, not absent); a turn
+  that completes without any usage or a context-window overflow ends it, whether codex types the overflow
+  (`contextWindowExceeded`) or only names it in the error text. Replacing the
+  thread or session (a retired thread, a prompt or provider change, `/new`)
+  drops the wait together with the compaction it was waiting on. Hermes ends
+  the wait itself, so plugin context engines need not track it. Gateway
+  hygiene's hard message-count limit still applies.
 
 Hermes' local transcript is never rewritten on this runtime — state.db records
 the compaction boundary while the visible transcript stays intact. Codex OAuth
@@ -50733,12 +50872,38 @@ pause covers only elective passes: provider-proven overflow recovery and manual
 `/compress` still run. A refill caused by one large new input (a single step of at
 least 25% of the threshold, such as an attachment) neither counts toward the pause
 nor resets it, and any compaction that frees real headroom lifts it. The state is
-in memory, so a rebuilt agent starts unpaused (`agent/context_compressor_refill.py`).
+in memory, so a rebuilt agent starts unpaused (`agent/compaction/attempt.py`).
+
+### In-turn convergence pause
+
+A turn can need more tool output visible at once than fits under the threshold, such as six
+8K-token files in a 64K window. Each summary then drops some of them, the model reads them again,
+and the refill triggers the next summary, so the turn never answers. Every summary clears plenty of
+room, so the rapid-refill pause does not see it. `agent/compaction/turn/preflight_flow.py` judges progress by
+tool output instead: it fingerprints each normalized line of tool output seen this turn (a bounded
+set), and an elective (pre-API or post-tool) compaction after a cycle whose output was almost all
+already-seen content is a strike. Re-reads with identical or slightly different arguments return the
+same lines. A cycle with genuinely new output resets the count, so long turns making progress are
+never paused. Two strikes in a row pause elective compaction for the rest of the turn with one
+warning, so the working set can fill the remaining window. The pause only skips a summary while the
+request plus its output cap still fits the model window; past that (or with an unknown window) the
+elective summary runs as before, so a provider that clips instead of rejecting never answers from a
+truncated prompt. Provider-proven overflow recovery and
+manual `/compress` still run, and each user turn starts with a fresh guard on its loop state. A
+working set larger than the whole window is not solved by the pause.
 
 ### Prepared compaction
 
+When a tool result jumps from below the preparation band across the trigger and local offload
+cannot make the request fit below the trigger, Hermes can start the summary immediately and
+continue with the original context while it runs. To start a new background pass, Hermes
+requires a warm cache and a reported cache read covering at least 75% of the estimated next
+input. Otherwise it compacts inline. This check limits extra input processing, but does not
+guarantee a cache hit. The request must fit with room for output, and Hermes checks the
+assembled request again before sending.
+
 With `compression.prepare_ahead` on (the default; read at agent construction, so it takes effect on the next
-session or gateway agent rebuild), `agent/prepared_compaction.py` writes the next summary before
+session or gateway agent rebuild), `agent/compaction/prepared_compaction.py` writes the next summary before
 the trigger fires. When the last provider-reported prompt count is within 12% of the trigger
 (`threshold_tokens`) below it, the turn loop starts one background pass, before a tool batch runs or
 at turn end. Turn-end passes are skipped for cron runs, delegated children and one-shot sessions
@@ -50804,7 +50969,7 @@ it as growing the transcript and strike the anti-thrash breaker, so that compact
 fresh window inline instead. Pass log lines carry `session=<id>`, and
 opt-in shared metrics count adoption and every pass and splice outcome
 (`hermes.prepared_compaction.count`, see the shared-metrics guide). Plugin context engines,
-Codex app-server sessions, native Responses compaction and micro-compaction are not prepared.
+Codex app-server sessions and native Responses compaction are not prepared.
 
 
 ## Before/After Example
@@ -50946,7 +51111,7 @@ prompt_caching:
 
 `"auto"` resolves once per session in `agent/agent_init.py::_init_prompt_cache_config` via `agent/prompt_caching.py::auto_cache_ttl_for_source`: `1h` for human-paced sources, `5m` for `MACHINE_PACED_SOURCES` (subagent, cron, oneshot, webhook, kanban, api, api_server, tool, batch, curator); under `auto` a side agent (`side_agent=True`: `/background`, `/btw`, `/refine`) takes `5m`, and a background-review or `/btw` fork routed to a different model is clamped to `5m` like a delegated child. Auxiliary/stub calls (`configured_cache_ttl()`) treat `auto` as `5m`.
 
-The prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no config key: `__init__` facade, `replay.py` replay shape and caps, `economics.py` `evaluate_economics`, `warmer.py` the controller, `edge.py` `EdgeDecision`, `human_paced` and the compaction/offload gates) is one controller per agent (`PromptCacheWarmer`, from `get_prompt_cache_warmer`) driven by the shared clock (`agent/prompt_cache_clock.py`, the only TTL source). The clock follows the API spec (`classify_route`, two rows): a request with `cache_control` markers is `anthropic_spec` on any wire or gateway (5m/1h declared as asked, clamped by `route_ttl_ceiling`); a request without markers follows the spec its provider profile declares in `prompt_cache_spec` (`prompt_caching.declared_cache_spec`: a runtime that places its own markers, such as Claude Code behind an external-process provider, so the payload cannot tell). On a marker-less `anthropic_spec` route only a reply's write split proves a tier, and a reply that names none leaves the window `unknown` (`runtime_tier_unreported`). Every other cached request is `openai_spec` (declared `30m`, a read refreshes to `max(existing, read + 30m)`), whatever the vendor or model generation. Only the expiry estimate departs from the tier (`_estimated_end`): a request sent with `prompt_cache_retention: 24h` keeps `guaranteed_until` at 30m (the warming deadline) but `estimated_until` at `read + 24h`, and an `is_local_endpoint` host has `estimated_until=None` with a known confidence, so neither is cold-pruned on the clock while `route_changed` and compaction still offload (chatgpt.com Codex strips the retention field: 30m stands). A declared `prompt_cache_spec` takes the route out of the local rule: a `process://<name>` base URL reads as an unqualified local host, but the cache behind it is the hosted API's. An undeclared process route keeps `estimated_until=None`, because cold-pruning it on the guessed 30m renewal offloaded warm 1h Claude entries (#163323). A provider profile with `prompt_cache_markers_from_catalog=True` (Nous) lets its `/models` catalog pick marker models (`prompt_caching.catalog_cache_markers`: a `cache_write` rate means markers); `agent/prompt_cache_routes.py` is the cross-session layer: `prompt_cache_clock._learn` feeds `observe` from every folded response (gap = send time minus the previous event's `sent_at`, against its tier), `PromptCacheWarmer.start`/`_refresh` apply `learned_window`, and `prompt_caching.learned_or_catalog_markers` lets a learned marker preference beat the catalog; rules need `MIN_SAMPLES` agreeing samples from `MIN_SAMPLES` distinct sessions (`observe(session_id=...)`), `_learn` skips a reply whose upstream differs from the cached one, a learned lifetime must exceed `longest_hit` (kept outside the trimmed `hit_gaps`), and facts expire after `EXPIRY_SECONDS`; the file lives under `get_hermes_home()` resolved per call. Pricing takes a catalog's `cache_write_1h` (else its single write rate) for 1h writes instead of the fixed 2x. At `cache_warming_delay_s` (5/6 of the TTL, at least 10 s before expiry) it decides once: **warm** (replay the last request with `replay_output_cap(model)`, 1 or 16 for OpenAI GPT-5/o-series, at most `WARM_BUDGET`=3 idle keep-alives per user message; while `agent._executing_tools` is set a keep-alive is booked on its run instead (`tool_warms`/`tool_spent_usd`), uncounted and bounded only by `evaluate_economics`' one-rewrite cap on that tool wait's spend; the same booking covers a request whose reply is still generating: `build_api_request` arms `start_in_flight` right after `record_attempt_sent`, a run replaying that request (`awaiting_reply`) whose window starts at this send for the tier it asks, clamped by `route_ttl_ceiling` (`_in_flight_window`: a request with `cache_control` markers declares its tier as the clock's Anthropic-spec rule does; an automatic cache needs a proven/declared event on the clock first), sized from the payload (`_request_tokens`), and each of its keep-alives moves the agent's `_prompt_cache_attempt` send time on (`_carry_renewal`) so the reply folds from the latest renewal; the reply's `start` replaces it, a retry rebuilds it, `end_turn` cancels it; a miss counts in `_miss_streak` unless `prompt_cache_clock.response_upstream` (a gateway's upstream field, else the response id family: `chatcmpl` vs `gen` on Nous) differs from the reply that cached the prefix or it still read half the stable system+tools prefix; `REAL_MISSES_TO_STOP`=2 real misses (or `ANY_MISSES_TO_STOP`=3 of any kind) in a row set `_missed_route` (`_disable_warming`), so `start` refuses every later arm on that route for the session (`WARMING_DISABLED`, shown on `/context` as `warming_off`); a retried miss's rewrite is not charged to the money limit; `_MISSED_ROUTES` keeps it per session id across agent rebuilds and carries it to the compaction child; only a route switch or `/new` (`reset_session_state`, also dropping budget and latches) clears it. The idle budget is one `_Budget` object keyed on `_user_turn_count` that every run of the turn shares, each keep-alive reserved against it at admission (`_admit`) and reconciled with its billed cost in `_record`, so a run replaced mid-flight still counts; a miss, the third keep-alive or the money cap ends it (`_end_budget`; steps 2/3 decide either way), and a later tool-round reply carries the ended budget to the prompt the turn ends on (`_carry_ended_budget`). The replay is bounded per client: `replay_cap_honoured` admits the OpenAI/Anthropic SDKs as they are and any other client only through its `effective_output_cap` (native Gemini lifts thinking requests to 65,535, so they are not warmed); `bounded_chat_replay` drops `extra_body` output caps such as Gemini's long-decode `max_output_tokens`), then **compact** (budget over, proven/declared window of any tier, context at least `COMPACT_CONTEXT_FRACTION` of `threshold_tokens`, growth guard; no warmth check, the summary is a fresh aux request), else **expire + offload** (idle, cache certainly cold, once per stretch; the owner runs `turn_proactive_prune.offload_cold_history`). `PromptCacheWarmer.claim_edge(*, releasing=False, now=None) -> "compact" | "offload" | None` decides and latches steps 2/3 under the warmer lock (`edge_decision(...)` is the read-only `EdgeDecision(action, compact, offload)`); owners pass the action to their job as an argument. Nothing is sent after a compaction until the next user message. A budget ends at whichever comes first, `WARM_BUDGET` keep-alives, a miss, or the owner releasing the agent: `claim_edge(releasing=True)` runs the same gates at the release moment and cancels the live run; past the window the release offloads instead. Step 4 (cold return) is `agent/turn_proactive_prune.turn_start_cold_prune`; `prompt_cache_clock.prompt_cache_is_cold` (the one cold reading every prune and offload uses) also answers True on `route_changed`, so a `/model` or fallback switch offloads before the first request on the new route: `turn_proactive_prune.route_change_offload` runs before every request assembly, so a mid-turn fallback restart offloads too (the running turn is never shortened). Economics (`evaluate_economics`): read cost, plus the replay's real output cap (`replay_output_cap`, 16 on GPT-5/o-series) and any per-request fee, below the rewrite it prevents, a budget's total at most one rewrite, known prices, prefix at least `MIN_CACHEABLE_PREFIX_TOKENS`; no dollar floor. `write-on-hit` is learned only from keep-alive replays. `prompt_cache_lifecycle/tier.py` owns the `auto` tier for a person's chat: `adaptive_start_tier` starts a 1h choice on 5m (`_cache_ttl_adaptive`), `maybe_upgrade_cache_tier` (turn start, after `_user_turn_count += 1`) switches `_cache_ttl` to 1h only when a cache-edge compaction claimed this stretch committed (the clock reads `compacted`/`session_rotated`), or when the clock holds no guarantee and the last cache touch (keep-alives included, one still in flight counted from its send; `warmer.cache_touch_snapshot` reads the clock and the in-flight mark under the lock the reply's fold takes, and `prompt_cache_is_cold` answers False while a keep-alive is in flight) is over `UPGRADE_AFTER_SECONDS` old (so markers never change on a warm prefix: on Nous Portal a 1h request over a warm 5m entry re-writes the whole prompt at 2x, and a 1h keep-alive only reads the 5m entry), the upgrade is kept per session id (`carry_cache_tier` at the compaction boundary) and re-derived from a stored clock whose `requested_ttl` is 1h; idle keep-alives run on the 5m window before the upgrade too.
+The prompt-cache lifecycle (`agent/prompt_cache_lifecycle/`, no config key: `__init__` facade, `replay.py` replay shape and caps, `economics.py` `evaluate_economics`, `warmer.py` the controller, `edge.py` `EdgeDecision`, `human_paced` and the compaction/offload gates) is one controller per agent (`PromptCacheWarmer`, from `get_prompt_cache_warmer`) driven by the shared clock (`agent/prompt_cache_clock.py`, the only TTL source). The clock follows the API spec (`classify_route`, two rows): a request with `cache_control` markers is `anthropic_spec` on any wire or gateway (5m/1h declared as asked, clamped by `route_ttl_ceiling`); a request without markers follows the spec its provider profile declares in `prompt_cache_spec` (`prompt_caching.declared_cache_spec`: a runtime that places its own markers, such as Claude Code behind an external-process provider, so the payload cannot tell). On a marker-less `anthropic_spec` route only a reply's write split proves a tier, and a reply that names none leaves the window `unknown` (`runtime_tier_unreported`). Every other cached request is `openai_spec` (declared `30m`, a read refreshes to `max(existing, read + 30m)`), whatever the vendor or model generation. Only the expiry estimate departs from the tier (`_estimated_end`): a request sent with `prompt_cache_retention: 24h` keeps `guaranteed_until` at 30m (the warming deadline) but `estimated_until` at `read + 24h`, and an `is_local_endpoint` host has `estimated_until=None` with a known confidence, so neither is cold-pruned on the clock while `route_changed` and compaction still offload (chatgpt.com Codex strips the retention field: 30m stands). A declared `prompt_cache_spec` takes the route out of the local rule: a `process://<name>` base URL reads as an unqualified local host, but the cache behind it is the hosted API's. An undeclared process route keeps `estimated_until=None`, because cold-pruning it on the guessed 30m renewal offloaded warm 1h Claude entries (#163323). A provider profile with `prompt_cache_markers_from_catalog=True` (Nous) lets its `/models` catalog pick marker models (`prompt_caching.catalog_cache_markers`: a `cache_write` rate means markers); `agent/prompt_cache_routes.py` is the cross-session layer: `prompt_cache_clock._learn` feeds `observe` from every folded response (gap = send time minus the previous event's `sent_at`, against its tier), `PromptCacheWarmer.start`/`_refresh` apply `learned_window`, and `prompt_caching.learned_or_catalog_markers` lets a learned marker preference beat the catalog; rules need `MIN_SAMPLES` agreeing samples from `MIN_SAMPLES` distinct sessions (`observe(session_id=...)`), `_learn` skips a reply whose upstream differs from the cached one, a learned lifetime must exceed `longest_hit` (kept outside the trimmed `hit_gaps`), and facts expire after `EXPIRY_SECONDS`; the file lives under `get_hermes_home()` resolved per call. Pricing takes a catalog's `cache_write_1h` (else its single write rate) for 1h writes instead of the fixed 2x. At `cache_warming_delay_s` (5/6 of the TTL, at least 10 s before expiry) it decides once: **warm** (replay the last request with `replay_output_cap(model)`, 1 or 16 for OpenAI GPT-5/o-series, at most `WARM_BUDGET`=3 idle keep-alives per user message; while `agent._executing_tools` is set a keep-alive is booked on its run instead (`tool_warms`/`tool_spent_usd`), uncounted and bounded only by `evaluate_economics`' one-rewrite cap on that tool wait's spend; the same booking covers a request whose reply is still generating: `build_api_request` arms `start_in_flight` right after `record_attempt_sent`, a run replaying that request (`awaiting_reply`) whose window starts at this send for the tier it asks, clamped by `route_ttl_ceiling` (`_in_flight_window`: a request with `cache_control` markers declares its tier as the clock's Anthropic-spec rule does; an automatic cache needs a proven/declared event on the clock first), sized from the payload (`_request_tokens`), and each of its keep-alives moves the agent's `_prompt_cache_attempt` send time on (`_carry_renewal`) so the reply folds from the latest renewal; the reply's `start` replaces it, a retry rebuilds it, `end_turn` cancels it; a miss counts in `_miss_streak` unless `prompt_cache_clock.response_upstream` (a gateway's upstream field, else the response id family: `chatcmpl` vs `gen` on Nous) differs from the reply that cached the prefix or it still read half the stable system+tools prefix; `REAL_MISSES_TO_STOP`=2 real misses (or `ANY_MISSES_TO_STOP`=3 of any kind) in a row set `_missed_route` (`_disable_warming`), so `start` refuses every later arm on that route for the session (`WARMING_DISABLED`, shown on `/context` as `warming_off`); a retried miss's rewrite is not charged to the money limit; `_MISSED_ROUTES` keeps it per session id across agent rebuilds and carries it to the compaction child; only a route switch or `/new` (`reset_session_state`, also dropping budget and latches) clears it. The idle budget is one `_Budget` object keyed on `_user_turn_count` that every run of the turn shares, each keep-alive reserved against it at admission (`_admit`) and reconciled with its billed cost in `_record`, so a run replaced mid-flight still counts; a miss, the third keep-alive or the money cap ends it (`_end_budget`; steps 2/3 decide either way), and a later tool-round reply carries the ended budget to the prompt the turn ends on (`_carry_ended_budget`). The replay is bounded per client: `replay_cap_honoured` admits the OpenAI/Anthropic SDKs as they are and any other client only through its `effective_output_cap` (native Gemini lifts thinking requests to 65,535, so they are not warmed); `bounded_chat_replay` drops `extra_body` output caps such as Gemini's long-decode `max_output_tokens`), then **compact** (budget over, proven/declared window of any tier, context at least `COMPACT_CONTEXT_FRACTION` of `threshold_tokens`, growth guard; no warmth check, the summary is a fresh aux request), else **expire + offload** (idle, cache certainly cold, once per stretch; the owner runs `stubs.offload_cold_history`). `PromptCacheWarmer.claim_edge(*, releasing=False, now=None) -> "compact" | "offload" | None` decides and latches steps 2/3 under the warmer lock (`edge_decision(...)` is the read-only `EdgeDecision(action, compact, offload)`); owners pass the action to their job as an argument. Nothing is sent after a compaction until the next user message. A budget ends at whichever comes first, `WARM_BUDGET` keep-alives, a miss, or the owner releasing the agent: `claim_edge(releasing=True)` runs the same gates at the release moment and cancels the live run; past the window the release offloads instead. Step 4 (cold return) is `agent/compaction/stubs.turn_start_cold_prune`; `prompt_cache_clock.prompt_cache_is_cold` (the one cold reading every prune and offload uses) also answers True on `route_changed`, so a `/model` or fallback switch offloads before the first request on the new route: `stubs.route_change_offload` runs before every request assembly, so a mid-turn fallback restart offloads too (the running turn is never shortened). Economics (`evaluate_economics`): read cost, plus the replay's real output cap (`replay_output_cap`, 16 on GPT-5/o-series) and any per-request fee, below the rewrite it prevents, a budget's total at most one rewrite, known prices, prefix at least `MIN_CACHEABLE_PREFIX_TOKENS`; no dollar floor. `write-on-hit` is learned only from keep-alive replays. `prompt_cache_lifecycle/tier.py` owns the `auto` tier for a person's chat: `adaptive_start_tier` starts a 1h choice on 5m (`_cache_ttl_adaptive`), `maybe_upgrade_cache_tier` (turn start, after `_user_turn_count += 1`) switches `_cache_ttl` to 1h only when a cache-edge compaction claimed this stretch committed (the clock reads `compacted`/`session_rotated`), or when the clock holds no guarantee and the last cache touch (keep-alives included, one still in flight counted from its send; `warmer.cache_touch_snapshot` reads the clock and the in-flight mark under the lock the reply's fold takes, and `prompt_cache_is_cold` answers False while a keep-alive is in flight) is over `UPGRADE_AFTER_SECONDS` old (so markers never change on a warm prefix: on Nous Portal a 1h request over a warm 5m entry re-writes the whole prompt at 2x, and a 1h keep-alive only reads the 5m entry), the upgrade is kept per session id (`carry_cache_tier` at the compaction boundary) and re-derived from a stored clock whose `requested_ttl` is 1h; idle keep-alives run on the 5m window before the upgrade too.
 
 - Arming: `turn_response_check.check_api_response` calls `start_prompt_cache_warming` after each response is folded into the clock; `turn_api_request.build_request_payload` cancels the run (the real request refreshes the entry). `conversation_loop.run_conversation` calls `end_turn_prompt_cache_warming` on every turn exit: `human_paced` agents keep their budget and warm while idle; subagents, side agents (`/bg`, `/btw`), cache-parity forks (`_skip_prompt_cache_warming`) and `MACHINE_PACED_SOURCES` stop.
 - Step 2/3 owners poll `claim_edge()` every `CHECK_INTERVAL_SECONDS` and run `compress_now(..., trigger="cache_expiry")` (normal compression model; a ready `prepare_ahead` summary is reused because the trigger is not `force`) or the cold offload: `tui_gateway/session_reaper.py` (ticker and reapers queue jobs on at most 3 daemon workers, `_cache_expiry_submit`; profile scope per session; the action picks compaction or `_offload_expired_cache`) and `GatewaySessionWatchersMixin._compact_idle_sessions_before_cache_expiry` (its own `_cache_edge_watcher` on the same cadence, never the 300 s housekeeping pass, which landed past the entry's end; a committed compaction publishes the compacted size and a cold cache to the session's viewers, `session_usage.publish_compacted_context`; also serves `hermes chat --cli`, whose `GatewayAgent` turns run in the gateway; the due-scan runs in `asyncio.to_thread`; `claim_gate` held across load→commit, `_profile_scope_for_source`, detached Desktop chats via `route_entry`, per-session bounded jobs). No owner sends anything after a compaction. Release owners: `GatewayAgentCacheMixin._sweep_idle_cached_agents` and `_enforce_agent_cache_cap` hand each evicted agent to `GatewaySessionWatchersMixin._compact_then_release` (release claim in `asyncio.to_thread`; a due chat runs its compact or offload job, then the agent is released exactly once: task done-callback, plus `run_watchers.drain_pending_cache_releases` at shutdown), and the TUI reapers (`_reap_idle_sessions`, `_enforce_session_cap`) go through `_compact_then_close` (compact or offload, then close if still reapable). A queued TUI job whose chat closed meanwhile is refused at `_manual_compress_turn` (`_closing`).
@@ -51440,6 +51605,9 @@ ordinary calls never reinstall a missing service based only on stored preference
 Clients (Desktop, `hermes chat`, the TUI) discover or start the agent's session
 runtime with `hermes gateway ensure --json --timeout 60`; the summary is in the
 [CLI reference](https://hermesagent.com/docs/reference/cli-commands#local-runtime-discovery-and-startup).
+On Linux and macOS a Desktop launch first asks the
+[local control socket](#local-control-socket-public-client-contract), and runs `ensure` only when
+that does not name a ready gateway running the installed commit.
 
 The timeout is a finite, positive total deadline in seconds (default `60`, enough for a
 cold daemon boot on a loaded host). An
@@ -52369,7 +52537,7 @@ Notes:
 - `api_content` is a byte-fidelity sidecar: the exact content string sent to the API for this message when it differs from `content` (ephemeral memory/plugin injections, persist overrides). It preserves the wire bytes for prompt-cache-stable replay — stored as sent, except lone surrogates, which sqlite3 cannot bind and which the conversation loop scrubs from every outgoing payload anyway. `NULL` means `content` was sent verbatim.
 - Timestamps are Unix epoch floats (`time.time()`)
 - `message_uid` is the durable per-message id (32 hex, `uuid4().hex`): minted once at a row's first insert and copied by every clone (in-place compaction generations, rotation children, concurrent-tail clones, `replace_messages` re-issues, export/import), so one logical message keeps one uid while its physical `id` changes. Row-addressed rewrites leave it alone. It is restored on every projection (`get_messages_as_conversation` sets it unconditionally; `_row_id` stays opt-in) and stripped from provider requests. Context engines key their own per-message state on it — see [Context Engine Plugins](https://hermesagent.com/docs/developer-guide/context-engine-plugin#stable-message-identity-message_uid).
-- `absorbed_message_uids` is the merge witness: a JSON list of the `message_uid`s the host folded into this row (alternation repair's user and assistant merges, the compressor's in-flight restatement and anchor folds, micro-compaction's adjacent-user merge; the composite keeps the first constituent's uid). Written when the survivor is flushed, rewritten with it, restored as the live `_absorbed_message_uids`, `NULL` on rows that absorbed nothing.
+- `absorbed_message_uids` is the merge witness: a JSON list of the `message_uid`s the host folded into this row (alternation repair's user and assistant merges, the compressor's in-flight restatement and anchor folds; the composite keeps the first constituent's uid). Written when the survivor is flushed, rewritten with it, restored as the live `_absorbed_message_uids`, `NULL` on rows that absorbed nothing.
 - `tool_call_uids` (assistant rows) is a JSON `{tool_call_id: uid}` map giving each entry of `tool_calls` a per-occurrence id, because provider tool-call ids repeat (calls repeating an id inside one response share its uid; after two assistant turns are folded, an id both name maps to a list of uids, one per occurrence in call order); `tool_call_uid` (tool rows) is the matching value for the result. The `tool_calls` JSON itself is never modified. Minted at the assistant row's first insert, paired onto the result at flush or, when the column is `NULL`, derived on restore from the preceding assistant row; restored as the live `_tool_call_uids` / `_tool_call_uid`.
 
 ### Other tables
@@ -56082,6 +56250,7 @@ Options:
 | `--all` | On `start` / `restart` / `stop`: act on **every agent's** gateway, not just the active `HERMES_HOME`. Useful if you run multiple agents side-by-side and want to restart them all after `hermes update`. |
 | `-y`, `--yes` | On `stop` / `restart`: when the gateway is running chat turns, cron jobs or background delegations, the command lists them and asks `y/N` before interrupting them. `--yes` skips the question. With no terminal to ask on (scripts, cron) it refuses unless `--yes` is passed. `--interrupt` is an alias. |
 | `--detach` | On `restart`: when no gateway service is installed, start the replacement in the background (the way `hermes gateway ensure` starts one) instead of in the current terminal. The desktop app and the updater's recovery restart pass it so their short-lived restart call never becomes the gateway itself. Service, supervisor and Windows-task restarts are unchanged. |
+| `--when-idle` | On `restart`: when the gateway is running chat turns, cron jobs or background delegations, let them finish. The gateway keeps serving and restarts at its first idle moment, instead of asking or refusing. An idle gateway restarts at once. The desktop app passes it when an update left the old gateway running. On Windows, or when the running gateway is older than v0.23.2, a busy gateway still refuses. |
 | `--no-supervise` | On `run`: inside the s6-overlay Docker image, opt out of auto-supervision and use pre-s6 foreground semantics — gateway runs as the container's main process with no auto-restart. No-op outside the s6 image. Equivalent to setting `HERMES_GATEWAY_NO_SUPERVISE=1`. |
 | `--external-supervisor` | On `run`: declare that a wrapper-provided process manager owns the foreground gateway. Use this when `sudo`, `env -i`, or another wrapper strips launchd/systemd's native environment marker. In-chat restarts and updates exit back to that manager instead of spawning a detached replacement. |
 
@@ -57463,7 +57632,7 @@ Inspect shell-script hooks declared in `~/.hermes/config.yaml`, test them agains
 | `list` (alias: `ls`) | List configured hooks with matcher, timeout, and consent status |
 | `test <event>` | Fire every hook matching `<event>` against a synthetic payload |
 | `revoke` (aliases: `remove`, `rm`) | Remove a command's allowlist entries (takes effect on next restart) |
-| `doctor` | Check each configured hook: exec bit, allowlist, mtime drift, JSON validity, and synthetic run timing |
+| `doctor` | Check each configured hook: exec bit, allowlist, script changed since approval, JSON validity, and synthetic run timing |
 
 See [Hooks](https://hermesagent.com/docs/user-guide/features/hooks) for event signatures and payload shapes.
 
@@ -57526,8 +57695,9 @@ Manage MCP (Model Context Protocol) server configurations. Running Hermes itself
 | `list` (alias: `ls`) | List configured MCP servers. |
 | `test <name>` | Test connection to an MCP server. |
 | `configure <name>` (alias: `config`) | Toggle tool selection for a server. |
-| `login <name>` | Force re-authentication for an OAuth-based MCP server. |
-| `reauth <name>` or `reauth --all` | Re-authenticate one OAuth server, or every OAuth server in turn. |
+| `login <name>` | Force re-authentication for an OAuth-based MCP server. If it does not finish, asks whether to keep the previous sign-in. |
+| `reauth <name>` or `reauth --all` | Re-authenticate one OAuth server, or every OAuth server in turn. `--all` keeps the previous sign-in of each server that fails and lists them. |
+| `logout <name>` or `logout --all` | Sign out: delete the stored OAuth sign-in of one server, or of every server. |
 | `install`, `catalog`, `picker` | Removed with the MCP catalog. They print the `hermes mcp add` command to use instead; `install` exits 1. |
 
 See [MCP Config Reference](https://hermesagent.com/docs/reference/mcp-config-reference), [Use MCP with Hermes](https://hermesagent.com/docs/guides/use-mcp-with-hermes), and [MCP Server Mode](https://hermesagent.com/docs/user-guide/features/mcp#running-hermes-as-an-mcp-server).
@@ -59703,7 +59873,7 @@ Four sign-in providers ship in the box. **Nous Portal OAuth (`nous`) is the reco
 | `HERMES_DASHBOARD_BASIC_AUTH_USERNAME` | Username for the bundled username/password sign-in provider (`plugins/dashboard_auth/basic`). Activates the provider when set together with a password. Overrides `dashboard.basic_auth.username` (or set via `hermes webapp password`). |
 | `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD` | Plaintext password for the basic provider (hashed in-memory at load). Wins over a config `password_hash` so you can rotate via env. Overrides `dashboard.basic_auth.password`. |
 | `HERMES_DASHBOARD_BASIC_AUTH_PASSWORD_HASH` | scrypt password hash for the basic provider (preferred — no plaintext at rest). Set via `hermes webapp password` or compute with `python -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('PW'))"`. Overrides `dashboard.basic_auth.password_hash`. |
-| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | HMAC key (32+ bytes, base64/hex/raw) signing the basic provider's stateless session tokens. Set explicitly so sessions survive restarts / span multiple workers; blank → random per-process (you'll be logged out on every restart). A value that still holds unexpanded shell text such as `$(openssl rand -base64 32)` is ignored with an error and a random per-process key is used instead. Overrides `dashboard.basic_auth.secret`. |
+| `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | HMAC key (32+ bytes, base64/hex/raw) signing the basic provider's stateless session tokens. Blank → a key is generated once and kept in `webapp/basic-auth-key` in the Hermes home, so sign-ins survive restarts; set it to share one key between machines. A value that still holds unexpanded shell text such as `$(openssl rand -base64 32)` is ignored with an error and a random per-process key is used instead. Overrides `dashboard.basic_auth.secret`. |
 | `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | Access-token lifetime for the basic provider (default 12h). Overrides `dashboard.basic_auth.session_ttl_seconds`. |
 | `HERMES_DASHBOARD_OAUTH_CLIENT_ID` | OAuth client id (`agent:{instance_id}`) for hosted/container deploys using the Nous (`plugins/dashboard_auth/nous`) provider. Overrides `dashboard.oauth.client_id`. For self-hosted Webapp installs, prefer `hermes webapp register` (which writes `<gateway_home>/webapp/sign-in-registration.json`). |
 | `HERMES_DASHBOARD_SESSION_TOKEN` | Deployment session token for gated token-only deploys (`plugins/dashboard_auth/session_token`, supports `file:<path>`) and per-process token for launcher-spawned backends. A value injected by the parent process is kept as-is: a `HERMES_DASHBOARD_SESSION_TOKEN` line in `~/.hermes/.env` does not replace it. See [Deployment session token](https://hermesagent.com/docs/user-guide/features/webapp-auth#deployment-session-token). |
@@ -60169,7 +60339,7 @@ Use [A2A](https://hermesagent.com/docs/user-guide/messaging/a2a) to work with a 
 
 | Tool | Description | Requires environment |
 |------|-------------|----------------------|
-| `browser_exec` | Drive a real web browser by running Python with pre-imported helpers (`new_tab`, `goto_url`, `wait_for_load`, `page_info`, `js`, `fill_input`, `click_at_xy`, `capture_screenshot`, `cdp`, `ensure_real_tab`). Browser state persists across calls; Python variables do not. `session` isolates concurrent work; `timeout_s` defaults to 300 (max 1800). | `terminal` toolset |
+| `browser_exec` | Drive a real web browser by running Python with pre-imported helpers (`new_tab`, `goto_url`, `wait_for_load`, `page_info`, `page_list`, `click_ref`, `fill_ref`, `js`, `fill_input`, `click_at_xy`, `capture_screenshot`, `cdp`, `ensure_real_tab`). Browser state persists across calls; Python variables do not. `session` isolates concurrent work; `timeout_s` defaults to 300 (max 1800). | `terminal` toolset |
 | `browser_cdp` | Send a raw Chrome DevTools Protocol command. Escape hatch for browser operations the `browser_exec` helpers don't cover. See https://chromedevtools.github.io/devtools-protocol/ | CDP endpoint |
 | `browser_dialog` | Respond to a native JavaScript dialog (alert / confirm / prompt / beforeunload) blocking the page: `browser_dialog(action='accept'\|'dismiss')`, with `prompt_text` for `prompt()` and `dialog_id` when several are queued. | CDP endpoint |
 | `browser_vault` | Use saved logins, passwords, cards, addresses and one-time codes on the current page without secrets entering the conversation. Actions: `list`, `fill`, `save_login`, `enter_code`, `unlock`. | — |
@@ -64407,7 +64577,7 @@ What the host guarantees:
   the host folds one durable message into another (alternation repair's
   consecutive-user and consecutive-assistant merges, the compressor restating
   an in-flight task onto its summary carrier, the real user anchor folded into
-  a trailing scaffolding turn, micro-compaction's adjacent-user merge), the
+  a trailing scaffolding turn), the
   composite keeps the uid of the constituent whose text comes first and
   records the others in `_absorbed_message_uids` (text order). The list is
   persisted on the survivor's row (`messages.absorbed_message_uids`) and
@@ -66739,7 +66909,7 @@ function SoundCard({ file, args, result, sessionId, fallback }) {
 
 | Prop | What it is |
 |------|------------|
-| `file` | `{ path, name, kind, mime, resolveUrl() }`. `path` is the path on the **backend's** machine exactly as the `MEDIA:` line wrote it; never open it yourself. `resolveUrl()` returns a URL this window can load with a local or a remote backend: a range-streaming route for audio and video, a data URL for anything else (capped by the host's file reader), read from the backend that owns the chat. A large file (a 3D model) is better served by your own `plugin_api.py` route, called with `ctx.rest` and the `path`. |
+| `file` | `{ path, name, kind, mime, resolveUrl(), showInFolder }`. `path` is the path on the **backend's** machine exactly as the `MEDIA:` line wrote it; never open it yourself. `resolveUrl()` returns a URL this window can load with a local or a remote backend: a range-streaming route for audio and video, a data URL for anything else (capped by the host's file reader), read from the backend that owns the chat. A large file (a 3D model) is better served by your own `plugin_api.py` route, called with `ctx.rest` and the `path`. `showInFolder` opens Explorer or Finder on the file; it is `null` when the file is not on this computer (always in the Webapp), so draw your button only when it is set. |
 | `toolName`, `toolCallId` | The producing call. |
 | `args`, `result` | The call's arguments and result payload (the result as the tool returned it: an object, or a string). A reopened chat rebuilds them from history, so read fields defensively: `args` can carry display keys (`context`, labels) and `result` can arrive parsed where it was a JSON string live. |
 | `sessionId` | The chat whose transcript shows the file (same meaning as a directive's `sessionId`), or `null`. |
@@ -67846,6 +68016,9 @@ remote backend the install dialog clones the desktop half separately into
 was installed on the remote host without that clone shows its Desktop half as
 **unavailable (remote backend)** on the Plugins page — not as a pending copy —
 and the tooltip points at **Install from Git** with the Desktop target checked.
+Once cloned, that half follows the agent it was installed for: when the plugin is
+updated on the other machine, the app moves its copy to the same commit on connect,
+hourly, or right after an update made in the app.
 
 ### Distributing with an install link
 
@@ -68847,7 +69020,7 @@ handler does; `client-local (cli_only)` commands are terminal/UI features of a c
 | `/login` | control | HermesCLI._handle_login_command | slash.exec | unavailable: settings | slash.exec |  |
 | `/loop` | control | HermesCLI._handle_loop_command | slash.exec | slash.exec | slash.exec |  |
 | `/mcp` | refused | HermesCLI._cmd_mcp | slash.exec: refused | unavailable: terminal | slash.exec: refused | client-local (cli_only) |
-| `/memory` | read (bare / `pending`) | HermesCLI._handle_memory_command | slash.exec | slash.exec | slash.exec |  |
+| `/memory` | read (bare / `pending`) | HermesCLI._handle_memory_command | slash.exec | action: memory | slash.exec |  |
 | `/moa` | control | HermesCLI._cmd_moa | slash.exec | slash.exec | slash.exec |  |
 | `/model` | refused | HermesCLI._handle_model_switch | canonical route | picker: model | session.mutate model |  |
 | `/mute` | refused | messaging-only: unknown command | slash.exec: refused | unavailable: messaging | slash.exec: refused | messaging-only |
@@ -70085,9 +70258,25 @@ one of two things:
   delivery would have judged it: a bare silence marker (`[SILENT]`, `NO_REPLY`, ...) on an
   internal turn, or the reply to a diagnostic wake the chat's policy mutes, is owed nothing
   (the marker is cleared, nothing is sent or resumed). A human turn's bare silence marker
-  becomes the same "returned only a silence marker" notice the live path sends.
+  becomes the same "returned only a silence marker" notice the live path sends. With
+  `gateway.delivery_ledger: false` there is no ledger to hand the reply to, and the marker
+  cannot show whether the send landed before the crash, so the stored reply is never resent:
+  a presentable reply stays marked and is handled as below. The resume is a new model turn
+  over a history that already holds the stored reply, so the chat may get an unlabelled
+  second answer, or none if the model judges the request already answered.
 - **No reply was persisted.** `recover_interrupted_turns()` sets `resume_pending=True`,
-  `resume_reason="restart_interrupted"`, and the turn auto-resumes once.
+  `resume_reason="restart_interrupted"`, and the turn is eligible for one auto-resume attempt.
+
+Resume is best effort, never a guaranteed answer. A marker older than `crash_turn_max_age()`
+(the larger of 1 hour and twice `HERMES_AGENT_TIMEOUT`) is cleared with nothing resumed or
+sent. `_schedule_resume_pending_sessions()` claims each interruption at most once per process
+(`_resume_interruption_claims`), and skips it while the platform adapter is not connected
+(the reconnect watcher retries within the auto-continue freshness window, 1 hour from
+discovery by default), when the owner is no longer authorized, when a canonical admission or
+a queued human message supersedes it, or when the restart-loop breaker
+(`gateway.restart_loop_guard`) has tripped. A failed attempt, or one skipped for an offline
+adapter, an unauthorized owner or a tripped breaker, leaves `resume_pending` set, so a later
+start inside the freshness window may try again.
 
 The marker's start time is stored as aware UTC and compared as epoch seconds, so a restart
 in a different local zone (DST change, container vs. unit `TZ`) neither drops a fresh marker
@@ -70998,8 +71187,8 @@ Source: https://hermesagent.com/docs/developer-guide/image-gen-provider-plugin
 <!-- source: apps/docs/content/en/developer-guide/macos-bundle-updates.md -->
 # macOS bundle updates
 
-Tagged macOS bundles use `electron-updater`. The bundled and Light stamps
-name that owner. Stable and canary are separate application identities; each
+Tagged macOS bundles use `electron-updater`. The bundled stamp and a Light
+canary's name that owner; any other Light build has no feed and names `external`. Stable and canary are separate application identities; each
 updates within its baked channel. Development and bootstrap installs keep
 checkout updates.
 
@@ -71036,8 +71225,8 @@ the qualified receiver manifest immutable lets an offline preview migrate after
 the destination channel has advanced; the destination subsequently owns updates.
 
 The current workflow builds the bundled variant on ARM64 runners only; there is
-no Intel (x64) leg. Light has separate client/feed routing but no release matrix
-leg in this change.
+no Intel (x64) leg. Light is built for canaries only, by `desktop-release-light.yml`;
+its stable feed path is reserved but nothing publishes it yet.
 
 `python -m scripts.releases.r2 finalize` requires exactly one metadata file,
 named `arm64-CHANNEL-mac.yml`. It rejects wrong
@@ -71423,9 +71612,7 @@ and each refusal names `compression.checkpoint_required` as the key to disable.
 
 The gate binds to every compaction authority the host runs, not just the
 Hermes summarizer: server-side native compaction (`compression.codex_responses_native`)
-is suppressed while the gate is armed, post-turn micro-compaction
-(`compression.micro_compact`) is forced off at agent init (it absorbs old
-exchanges into a rolling summary with no checkpoint hook in its path), the
+is suppressed while the gate is armed, the
 proactive tool-result prune (`compression.proactive_prune_tokens`) is
 suppressed at its call site (off by default, so a default install has nothing
 to suppress there), and the `codex_app_server` API mode is refused at agent
@@ -71759,419 +71946,6 @@ For wrapper-style providers that keep their runtime in a sidecar venv outside He
 - **Conflicts.** For native shared-venv plugins, an unsatisfiable dependency union fails loudly: the candidate plugin stays unenabled and unimported (the admission authority refuses before publishing config, reporting the plugin identity plus the resolver's reason, with a re-enable/retry path and a machine-readable pm receipt). Dependency resolution does not automatically disable other plugins or run a bisect. Explicit plugin updates, removal, and independent security gates are separate operations.
 
 Source: https://hermesagent.com/docs/developer-guide/memory-provider-plugin
-
----
-
-<!-- source: apps/docs/content/en/developer-guide/micro-compaction.md -->
-# Micro-compaction
-
-**A way to amortize the cost of compression.**
-
-Long conversations eventually outgrow the model's context window, and something
-has to be thrown away or summarized. Hermes has always done this in one batch:
-when the transcript crosses a threshold, the session stops, a large chunk of the
-middle is summarized in a single call, and the conversation resumes. That works,
-but the whole bill comes due at once — one visible pause, one big summarization
-request, at whatever moment you happened to cross the line.
-
-Micro-compaction pays the same bill in instalments. After each completed turn,
-Hermes folds the single oldest un-absorbed exchange into a running summary. The
-work is the same work; it just happens continuously, a piece at a time, instead
-of all at once in the middle of your session.
-
-It is not free and it is not a magic bullet, and it is **off by default** —
-`compression.micro_compact: true` turns it on. Each pass is a real call to the
-compression model, and it runs at the end of a turn — your answer has already
-streamed, but the turn does not close until the pass finishes. Each pass also
-rewrites already-sent history, which breaks the provider prompt-cache prefix
-every turn; read [Prompt caching](#prompt-caching--the-cost-you-are-opting-into)
-before enabling it, because for some setups that cost exceeds the benefit.
-
-What the feature gives you is a **tuning option**: you choose how the
-compression cost is distributed, and which model pays it. See
-[Choosing a compression model](#choosing-a-compression-model), because that
-choice matters more than anything else here.
-
-**The tradeoff is that knowledge gets a little earlier than you may be used to.**
-Because compaction is always running, older parts of the conversation become
-summaries sooner than they would under batch compaction — which leaves
-everything verbatim until the window actually fills. Detail from earlier in the
-session turns second-hand faster. You trade some of that fidelity for never
-eating one long stall, and for a context window that stays consistently smaller
-rather than sawtoothing up to the threshold and back.
-
----
-
-## What it does
-
-After every turn that finishes normally, `finalize_turn` asks the context
-compressor to absorb **one** exchange:
-
-1. Find the oldest exchange that hasn't been summarized yet.
-2. Send just that exchange, plus the current running summary, to the auxiliary
-   summarization model.
-3. Replace those messages in the transcript with a single summary marker
-   carrying the updated running summary.
-
-One exchange per turn. The per-turn cost stays bounded no matter how long the
-conversation gets.
-
-An **exchange** is one full agent turn: an assistant message together with its
-tool results and any follow-up assistant iterations, up to the next user
-message. In tool-heavy work that's where the bulk of the tokens live — a
-file read or a command's output dwarfs the surrounding prose — which is why
-absorbing one exchange at a time is worth doing at all. Taking the whole turn
-(rather than a single assistant+tools group) also keeps the transcript's role
-alternation strictly valid: the summary marker is an assistant-role message,
-and a full turn is always bounded by user messages on both sides.
-
-## Your messages are never compacted
-
-An exchange deliberately starts at the *assistant* message. Micro-compaction
-walks straight past user messages to get there, so **what you typed is never
-summarized** — your prompts stay verbatim for the entire session, no matter how
-long it runs or how many times compaction fires.
-
-This is the most useful property of the whole design, and it's worth being
-explicit about why. What the assistant produces is largely an account of what it
-did: it read this file, it ran that command, it got this result. That kind of
-narration survives summarising with very little loss — "it did it this way" is
-about as informative compressed as it was in full. Your instructions are a
-different kind of thing. They're the intent everything else is derived from, and
-they cannot be reconstructed from the work that followed. Paraphrasing "use the
-existing retry helper, don't add a new one" into a summary is exactly how an
-agent ends up confidently doing the thing you told it not to, six turns later.
-
-So the asymmetry is on purpose: compact the derived material, keep the source of
-truth. The cost is a floor on how small the middle can get, since user turns
-accumulate and are never absorbed. In practice that floor is low — a prompt is
-normally a tiny fraction of what a single tool result costs — but it is a real
-floor. If you routinely paste 10–20K-token prompts, that weight stays in context
-by design.
-
-## What it never touches
-
-Two more regions are protected and stay verbatim:
-
-- **The head** — the system prompt and the opening messages, so the session's
-  founding instructions are never paraphrased.
-- **The tail** — a token-budgeted window of the most recent messages, so
-  everything that's immediately relevant is still there in full.
-
-Micro-compaction only ever works in the middle, between those two.
-
-## How it works
-
-### The cursor
-
-The compressor keeps a cursor: the index of the first message not yet absorbed.
-Each successful pass advances it past the exchange it just summarized.
-
-If that in-memory cursor is missing or out of range — a fresh process, a resumed
-session — it's recovered by scanning the transcript for the last summary marker
-and resuming just after it. The transcript itself is the source of truth, so
-resuming a session doesn't re-summarize work already done.
-
-### The rolling summary
-
-Rather than keeping a pile of per-exchange summaries, there is exactly one
-running summary that each new exchange is merged into. The summarizer is asked
-to fold in the new material's decisions, requirements, file paths and open
-questions, drop details that are no longer relevant, and preserve the existing
-structure. It's also explicitly instructed to replace any credentials it
-encounters with `[REDACTED]`.
-
-Because that summary is cumulative, only the newest marker is kept in the
-transcript. Earlier markers are strictly redundant — the current summary already
-contains everything they held — so they're dropped as they're superseded. This
-matters more than it sounds: leaving them in place stacks near-duplicate copies
-of the same text, each with its own heading and end-marker scaffolding, and the
-transcript grows on every turn instead of shrinking.
-
-Dropping a marker leaves the user turns on either side of it adjacent, so they
-are joined into one user message for the model. That joined row is flagged
-`display_metadata.model_only`: the originals stay in display history as compacted
-rows, and every display projection (resume, paged history, prompt timeline)
-skips the join, so a resumed session shows each input exactly once.
-
-### Defrag
-
-Merge into a summary often enough and it gets baggy — repetitive, and larger
-than the material justifies. When the running summary crosses a token threshold
-(2000 by default), the next pass **defrags**: one auxiliary call re-summarizes
-the running summary *itself* into a fresh compact version, and the summary
-marker in the transcript is rewritten in place.
-
-Defrag never touches the transcript's structure — no messages are absorbed or
-spliced, the cursor doesn't move, and user turns are untouched. It processes
-only the accumulated summary text, never conversation messages, so the
-"your messages are never compacted" guarantee holds through it.
-
-### Staying in step with the session database
-
-The in-memory splice alone isn't enough. Hermes's normal session flush is
-append-only, so the original rows would stay marked active and a resume would
-load *both* the summary and the messages it replaced — putting the session
-straight over the context limit.
-
-So each pass also calls `archive_and_compact`, which atomically soft-archives the
-active rows and inserts the compacted set. The messages are then stamped as
-already-persisted so the append-only flush that follows skips them. If that
-database step fails, it's logged and the session continues; the resume would
-double-load until the next batch compression cleans up.
-
-### When the summarizer fails
-
-A summarization call can fail — the auxiliary model is unreachable, out of quota,
-or the exchange itself is somehow unsummarizable. The transcript is left
-untouched and the failure is counted.
-
-If the *same* exchange fails three times in a row, the cursor is advanced past it
-anyway. Without that, one bad exchange would be retried on every single turn
-forever. Those skipped messages stay in the transcript and get picked up by the
-next batch compaction.
-
-## Interaction with batch compaction
-
-Micro-compaction doesn't replace batch compaction — it defers it. Threshold-based
-compaction is still there and still fires if the window fills anyway, and its
-summary markers are the same format, so the two interoperate. In practice
-micro-compaction keeps the transcript far enough below the threshold that the
-batch path fires much less often.
-
-## Configuration
-
-Micro-compaction is **off by default**. Turn it on explicitly:
-
-```yaml
-compression:
-  micro_compact: true             # default: false
-  micro_compact_every_n_turns: 1  # cadence — how often a pass runs
-  micro_compact_defrag_threshold_tokens: 2000
-```
-
-With `micro_compact` unset or `false` Hermes behaves exactly as it always has:
-batch-only compaction. Everything else about compression is unchanged.
-
-`micro_compact_every_n_turns` is the knob that matters most after the on/off
-switch, because it sets how often you pay the cache break described below. At
-`1` a pass runs after every completed turn: the most aggressive reclaim, and
-one broken prefix per turn. At `5` you get a fifth of the breaks and a fifth of
-the reclaim rate, which is the right direction if your sessions are long-lived
-and your provider's cache discount is deep. Values below `1` are clamped to `1`
-rather than silently disabling the feature. The counter advances per turn, not
-per committed pass, so a turn with nothing to absorb still moves the cadence
-along and cannot wedge it.
-
-`micro_compact_defrag_threshold_tokens` is when the rolling summary gets
-re-summarized instead of growing forever — see [Defrag](#defrag).
-
-It ships opt-in rather than on because of the prompt-cache cost described in
-the next section — that cost is real, it is not universally worth paying, and
-it should be a decision you make rather than one you inherit.
-
-## Prompt caching — the cost you are opting into
-
-Read this before enabling the feature. It is the strongest argument against it.
-
-A long-lived conversation reuses a cached prompt prefix every turn, and cached
-input tokens are billed at a fraction of uncached ones. That discount survives
-only as long as the prefix does not change. **A micro-compaction pass rewrites
-already-sent history**, which invalidates the prefix from the rewrite point
-onward — so with micro-compaction on, you break the cache *every turn* instead
-of once per batch compaction.
-
-This is the same cost the proactive prune deliberately avoids. That path gates
-itself behind `compression.proactive_prune_min_reclaim_tokens` (4096 by
-default) precisely so its rewrites stay, in the words of the config comment,
-"one big episodic break instead of a tiny break every tool iteration."
-
-Micro-compaction has no equivalent *reclaim-size* gate — a pass commits
-whatever the one absorbed exchange happened to save, large or small. What it
-has instead is a *frequency* dial, `micro_compact_every_n_turns`. Raising it
-makes the breaks rarer and more episodic, which is the same end the prune's
-gate serves by a different route, though it gets there by absorbing less rather
-than by waiting for a bigger win. If you want the prune's exact semantics here,
-a reclaim threshold on micro-compaction is the obvious follow-up and does not
-exist yet.
-
-So the honest framing is a trade of one cost for another, not a saving:
-
-| | Batch-only (default) | Micro-compaction on |
-|---|---|---|
-| Compression stalls | One long stall at the threshold | Spread across turns |
-| Context occupancy | Sawtooths up to the threshold | Stays low and flat |
-| Cache prefix | Intact between compactions | Broken every turn |
-
-Which side wins depends on numbers specific to you: how much your provider
-discounts cached input, how large your prefix is, how long your sessions run,
-and how much a mid-session stall actually costs you. On a provider with a deep
-cache discount and a big prefix, the per-turn invalidation can plausibly cost
-more than the stall it removes. Measure your own sessions — see
-[Measuring it](#measuring-it) — rather than assuming.
-
-## Choosing a compression model
-
-Micro-compaction uses the `auxiliary.compression` model:
-
-```yaml
-auxiliary:
-  compression:
-    provider: openai-api
-    model: <your choice>
-    base_url: <endpoint>
-```
-
-This is the single most important knob, and there is no universally right
-answer — it depends on your hardware and what you are willing to trade.
-
-Each pass sends the running summary plus one exchange, so the prompt is small
-(a few thousand tokens) but the call happens **every turn**, at the end of the
-turn. Two properties matter:
-
-- **Latency dominates.** Because a pass runs per turn, its wall-clock cost is
-  felt repeatedly. A model that takes 30 seconds turns every turn into a turn
-  plus 30 seconds.
-- **Reasoning models are a poor fit.** Merging one exchange into a summary is
-  mechanical work. A thinking model will spend reasoning tokens on it and be
-  substantially slower than a plain instruct model of similar size, for no
-  benefit to the output.
-
-Some measured points, on one particular setup — treat them as illustrations of
-the shape, not as recommendations:
-
-| model | observed |
-|---|---|
-| 7B 4-bit instruct, local (MLX, Apple Silicon) | ~31s per pass; box also serving other work |
-| large MoE reasoning model, remote GPU | noticeably slower still — thinking tokens on a summarisation task |
-
-The pattern is that a small, fast, non-reasoning instruct model is usually the
-right shape, and that a bigger or "smarter" model is often worse here rather
-than better. Where that lands for you depends on what you have to run it on.
-
-If passes feel too slow, your options in rough order of effect are: pick a
-faster or smaller compression model; give it a less contended host; or turn
-micro-compaction off and go back to batch compaction.
-
-## Measuring it
-
-Micro-compaction is not primarily a token-saving or time-saving optimisation,
-and judging it on tokens saved will undersell it. The two things it actually
-buys you are:
-
-1. **The long pause is amortized.** The same summarization work happens, but as
-   small increments after turns instead of one stall in the middle of a session.
-2. **Your context lasts longer.** Because the middle is continuously reclaimed,
-   occupancy stays low instead of sawtoothing up to the threshold. A session
-   runs much further — often indefinitely — before it needs a hard compaction
-   at all.
-
-So the number that matters is **occupancy**: how full the window is being kept,
-as a percentage of the compaction threshold. A session that holds steady around
-40% has headroom to keep going; one climbing through 90% is about to stall. The
-second number is **how many batch compactions actually fired** — ideally none.
-
-A session can save nothing on paper and still be a clear win on both counts.
-
-Every pass emits one content-free JSON line, in the same style as the batch
-compaction telemetry:
-
-```
-micro compaction telemetry: {"event":"micro_compaction","outcome":"absorbed",
-"tokens_before":12739,"tokens_after":12060,"tokens_delta":-679,
-"occupancy_pct":38.4,"threshold_tokens":34816,"context_limit":40960,
-"exchange_tokens":868,"rolling_summary_tokens":31,"passes_total":1,
-"tokens_saved_total":679,"duration_ms":14,...}
-```
-
-`occupancy_pct` is `tokens_after` as a share of the compaction threshold -- the
-headroom figure. It is null when the model's window has not been resolved yet:
-the telemetry reads only the cached value, because resolving it can issue a
-synchronous `/models` probe and telemetry must never be what blocks a turn.
-
-`tokens_delta` is negative when the pass shrank the transcript.
-`tokens_saved_total` and `passes_total` accumulate across the session, so a whole
-run can be summarised from its last line. No transcript content appears in the
-payload — only counts.
-
-To turn a log into an answer:
-
-```
-python scripts/micro_compaction_report.py [--per-session] [LOGFILE ...]
-```
-
-Defaults to `$HERMES_HOME/logs/agent.log`. It reports passes, outcome mix, net
-tokens saved, mean absorbed-exchange size and pass durations.
-
-### What it looks like when it is working
-
-One real session — a 3.5 hour whole-project code review, ~75K tokens of
-transcript, 400K window, compaction threshold at 320K:
-
-| pass | messages | tokens | delta | occupancy | duration |
-|---|---|---|---|---|---|
-| 1 | 40 -> 39 | 27,479 -> 27,778 | +299 | 8.7% | 2.2s |
-| 2 | 61 -> 59 | 48,676 -> 48,128 | -548 | 15.0% | 4.5s |
-| 3 | 70 -> 67 | 58,309 -> 55,915 | -2,394 | 17.5% | 9.1s |
-| 4 | 84 -> 80 | 75,251 -> 69,818 | -5,433 | 21.8% | 36.2s |
-| 5 | 84 -> 80 | 74,659 -> 70,264 | -4,395 | 22.0% | 31.2s |
-
-Three things to read off it.
-
-**Occupancy flattened.** It climbed to about 22% and stopped. The last two
-passes are identical (84 -> 80 messages); between them the conversation added
-4,841 tokens and micro-compaction reclaimed 4,395. That is equilibrium: the
-window holds steady instead of marching toward the threshold.
-
-**No batch compaction fired.** Across the whole session the long pause never
-happened.
-
-**Reclamation only ramps after the tail budget.** The first passes recovered
-almost nothing, because below the tail budget (here 64,000 tokens, 16% of the
-window) nearly the whole transcript is protected tail and there is very little
-that may be touched. Early sessions legitimately show no passes at all.
-
-And the cost, stated plainly: passes ran 2 to 37 seconds, median around 31, on
-a small local model that was also serving other work. Roughly two minutes of
-summarisation spread across three and a half hours. Against one batch
-compaction of a 75K-token middle that is still the better trade, but a
-37-second increment is not a rounding error. See
-[Choosing a compression model](#choosing-a-compression-model).
-
-### Reading the numbers honestly
-
-**The first pass in a session usually costs tokens rather than saving them.**
-Inserting the summary marker carries a fixed ~400 tokens of scaffolding — the
-compaction preamble, the historical heading, the end marker — and on pass one
-that is paid against a single absorbed exchange. A first pass showing
-`tokens_delta: +330` is not a malfunction.
-
-From the second pass on, the marker is *replaced* rather than added, so the
-scaffolding is already paid for and each absorbed exchange is close to pure
-saving. The break-even is normally the second or third pass. This is why the
-per-session view matters more than any single line: judge the feature on a
-session's trajectory, not on one turn.
-
-The plainer human-readable lines are still there too:
-
-```
-Micro-compaction: 37 -> 36 messages
-Micro-compaction defrag: rolling summary re-summarized (1843 chars)
-Micro-compaction: skipping exchange at cursor 12 after 3 consecutive failures
-```
-
-Message counts move by small amounts — that's expected. The token count is where
-the effect shows: absorbing one tool-heavy exchange can drop hundreds of tokens
-while changing the message count by one or two.
-
-## Failure behaviour
-
-Micro-compaction is best-effort throughout. The call in `finalize_turn` is wrapped
-so that any exception is logged and swallowed — a failure returns the conversation
-unchanged and the turn completes normally. It can degrade, but it shouldn't be
-able to break a session.
-
-Source: https://hermesagent.com/docs/developer-guide/micro-compaction
 
 ---
 
@@ -75669,6 +75443,10 @@ Some internal modules moved to the package that owns their work. Pinned catalog 
 
 | Old module | Module now |
 |---|---|
+| `agent.compaction_display` | `agent.compaction.compaction_display` |
+| `agent.context_pin` | `agent.compaction.context_accounting` |
+| `agent.conversation_compression_manual` | `agent.compaction.conversation_compression_manual` |
+| `agent.image_token_cost` | `agent.compaction.context_accounting` |
 | `tools.ansi_strip` | `utils.text` |
 | `tools.approval_detection` | `approval.detection.patterns` |
 | `tools.approval_floors` | `approval.floors` |
@@ -76387,8 +76165,9 @@ def unit_convert(args: dict, **kwargs) -> str:
    Inside a plugin's [session fork](https://hermesagent.com/docs/developer-guide/plugin-llm-access#forking-the-sessions-own-agent-ctxfork_session)
    the handler also receives `turn_origin="plugin_fork:<plugin id>"`; live-turn calls carry none.
 5. **Key per-conversation state on `conversation_id`:** `session_id` names the current transcript
-   segment, and a rotating compression (`compression.in_place: false`) replaces it mid-conversation.
-   `conversation_id` is the id of the conversation's first session and does not change. `/new` and
+   segment; compaction keeps it, but sessions stored before compaction became in-place-only may be a
+   chain of rotated segments. `conversation_id` is the id of the conversation's first session and does
+   not change. `/new` and
    `/branch` start a new conversation. A delegated subagent's calls carry its own `session_id` and its
    delegator's `conversation_id`. Both are empty when the call has no session (for example, a tool call
    from inside an `execute_code` script).
@@ -77353,7 +77132,7 @@ Every name in `hermes_cli.plugins.VALID_HOOKS` has at least one core fire site. 
 | `on_kanban_dispatch_tick` | `hermes_cli/kanban_db.py` `_fire_dispatch_tick_hook` |
 | `gateway_platform_event` | `gateway/run_adapters.py` `GatewayAdapterLifecycleMixin._handle_gateway_platform_event` (events come from the Telegram and Discord adapters) |
 | `pre_command` | `hermes_cli/plugins.py` `fire_pre_command_hook`, called from `cli.py` `HermesCLI.process_command`, `gateway/run_inbound_hooks.py` `GatewayInboundHooksMixin._hm_command_hooks` and `gateway/session_commands.py` |
-| `post_compaction` | `agent/compaction_events.py` `fire_post_compaction` |
+| `post_compaction` | `agent/compaction/compaction_events.py` `fire_post_compaction` |
 | `post_curator_run` | `agent/curator.py` `_notify_post_curator_run` |
 | `pre_background_review` | `agent/background_review.py` `_plugin_skips_skill_review`, called from `_run_review_fork` |
 
@@ -86895,6 +86674,7 @@ class ContextEngine(ABC):
     threshold_tokens: int = 0
     context_length: int = 0
     compression_count: int = 0
+    awaiting_real_usage_after_compression: bool = False
     threshold_percent: float = 0.75
     protect_first_n: int = 3
     protect_last_n: int = 6
@@ -87059,6 +86839,30 @@ Real session boundary (CLI exit, /reset, gateway expiry) — never per-turn.
 
 ```python
 ContextEngine.on_session_end(session_id: str, messages: list[dict[str, Any]]) -> None
+```
+
+### ContextEngine.compaction_session
+
+Host-owned `CompactionSession` for this engine: its window follows `context_length` and `threshold_tokens` (`agent.compaction.turn.runtime_bridge.engine_policy`); the host reads it for provider-stated window clamping and resets it at session boundaries. Engines need not touch it.
+
+```python
+ContextEngine.compaction_session: CompactionSession
+```
+
+### ContextEngine.reset_compaction_session
+
+Host-called at a session boundary: clear the `compaction_session` latches and window clamp.
+
+```python
+ContextEngine.reset_compaction_session() -> None
+```
+
+### ContextEngine.discard_pending_compaction_verdict
+
+Host-called when the compacted thread or session is replaced (retired Codex thread, prompt or provider change, session reset): the pending verdict (`awaiting_real_usage_after_compression`) goes.
+
+```python
+ContextEngine.discard_pending_compaction_verdict() -> None
 ```
 
 ### ContextEngine.on_session_reset
@@ -92723,7 +92527,7 @@ Build on the methods the gateway serves. The methods answered by an older handle
 
 **Refused (`-32601`)** (16): `agents.list`, `session.activate`, `session.archive`, `session.branch`, `session.branch_stored`, `session.branch_whole`, `session.close`, `session.compress`, `session.cwd.set`, `session.delete`, `session.set_hidden`, `session.status`, `session.title`, `session.undo`, `session.usage`, `session.workspace.move`
 
-**Served by the gateway** (127): `a2a.forward`, `approval.pending`, `approval.received`, `approval.respond`, `bot_delivery.list`, `bot_relay.cancel`, `bot_relay.deliver`, `bot_relay.outbox.drain`, `bot_relay.reply`, `bot_relay.roster.sync`, `bot_relay.settle`, `clarify.lock`, `clarify.respond`, `client.activity`, `client.capabilities`, `client.hello`, `command.dispatch`, `command.observe`, `commands.catalog`, `complete.path`, `complete.slash`, `config.get`, `config.set`, `cron.cancel`, `cron.recover`, `cron.status`, `cron.submit`, `delegation.pause`, `file.attach`, `groups.approve`, `groups.attachment.download`, `groups.attachment.upload`, `groups.capabilities`, `groups.context`, `groups.continue`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.list_all`, `groups.log`, `groups.members.update`, `groups.peer.invite`, `groups.peer.register`, `groups.peer.revoke`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`, `handoff.fail`, `handoff.request`, `handoff.state`, `image.attach_bytes`, `inbox.list`, `inbox.read`, `kanban.run`, `llm.oneshot`, `media.attach_bytes`, `message.react`, `model.options`, `onboarding.set_run`, `onboarding.skip`, `onboarding.start`, `onboarding.state`, `ping`, `plugins.list`, `preview.restart`, `process.kill`, `process.list`, `process.stop`, `profiles.list`, `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.history.add`, `prompt.history.list`, `prompt.receipt`, `prompt.recheck_detached_hold`, `prompt.replace_queued`, `prompt.resolve_unknown`, `prompt.resume_queue`, `prompt.steer_queued`, `prompt.submit`, `reload.env`, `reload.mcp`, `rollback.diff`, `rollback.list`, `rollback.restore`, `rollback.session_diff`, `runtime.describe`, `session.account_usage`, `session.active_list`, `session.automation`, `session.context_breakdown`, `session.control`, `session.control.read`, `session.create`, `session.detach`, `session.events.since`, `session.export`, `session.history`, `session.info`, `session.interrupt`, `session.list`, `session.mutate`, `session.prune`, `session.redirect`, `session.resume`, `session.save`, `session.stats`, `session.steer`, `session.transcript`, `session.worktrees`, `setup.runtime_check`, `setup.status`, `shell.exec`, `skills.reload`, `slash.exec`, `subagent.interrupt`, `subagent.list`, `subagent.steer`, `subagent.tail`, `tools.show`, `worker.adopt`, `worker.persist`, `worker.register`
+**Served by the gateway** (132): `a2a.forward`, `approval.pending`, `approval.received`, `approval.respond`, `bot_delivery.list`, `bot_relay.cancel`, `bot_relay.deliver`, `bot_relay.outbox.drain`, `bot_relay.reply`, `bot_relay.roster.sync`, `bot_relay.settle`, `clarify.lock`, `clarify.respond`, `client.activity`, `client.capabilities`, `client.hello`, `command.dispatch`, `command.observe`, `commands.catalog`, `complete.path`, `complete.slash`, `config.get`, `config.set`, `cron.cancel`, `cron.recover`, `cron.status`, `cron.submit`, `delegation.pause`, `file.attach`, `groups.approve`, `groups.attachment.download`, `groups.attachment.upload`, `groups.capabilities`, `groups.context`, `groups.continue`, `groups.create`, `groups.disband`, `groups.discard`, `groups.list`, `groups.list_all`, `groups.log`, `groups.members.update`, `groups.peer.invite`, `groups.peer.reachable`, `groups.peer.register`, `groups.peer.revoke`, `groups.peer.seat`, `groups.rename`, `groups.retry`, `groups.send`, `groups.state`, `groups.stop`, `handoff.fail`, `handoff.request`, `handoff.state`, `image.attach_bytes`, `inbox.list`, `inbox.read`, `kanban.run`, `llm.oneshot`, `media.attach_bytes`, `message.react`, `model.options`, `onboarding.set_run`, `onboarding.skip`, `onboarding.start`, `onboarding.state`, `ping`, `plugins.list`, `preview.restart`, `process.kill`, `process.list`, `process.stop`, `profiles.list`, `prompt.background`, `prompt.btw`, `prompt.cancel`, `prompt.history.add`, `prompt.history.list`, `prompt.receipt`, `prompt.recheck_detached_hold`, `prompt.replace_queued`, `prompt.resolve_unknown`, `prompt.resume_queue`, `prompt.send_queued_next`, `prompt.steer_queued`, `prompt.submit`, `reload.env`, `reload.mcp`, `rollback.diff`, `rollback.file_history`, `rollback.file_restore`, `rollback.list`, `rollback.restore`, `rollback.session_diff`, `runtime.describe`, `session.account_usage`, `session.active_list`, `session.automation`, `session.context_breakdown`, `session.control`, `session.control.read`, `session.create`, `session.detach`, `session.events.since`, `session.export`, `session.history`, `session.info`, `session.interrupt`, `session.list`, `session.mutate`, `session.prune`, `session.redirect`, `session.resume`, `session.save`, `session.stats`, `session.steer`, `session.transcript`, `session.worktrees`, `setup.runtime_check`, `setup.status`, `shell.exec`, `skills.reload`, `slash.exec`, `subagent.interrupt`, `subagent.list`, `subagent.steer`, `subagent.tail`, `tools.show`, `worker.adopt`, `worker.persist`, `worker.register`
 
 **Answered by an older handler** (165): `approval.save_rule`, `billing.auto_reload`, `billing.charge`, `billing.charge_status`, `billing.keep_going_on_credits`, `billing.state`, `billing.step_up`, `browser.manage`, `cli.exec`, `clipboard.paste`, `command.resolve`, `config.show`, `connectors.accounts`, `connectors.accounts.remove`, `connectors.accounts.rename`, `connectors.catalog`, `connectors.list`, `connectors.policy.get`, `connectors.policy.set`, `connectors.tools`, `cron.manage`, `delegation.status`, `diagnostics.share_nous`, `display.install`, `display.lease.acquire`, `display.lease.release`, `display.observe`, `display.start`, `display.status`, `display.stop`, `display.switchSandboxImage`, `display.thumbnail`, `free_tier.ack_notice`, `free_tier.challenge_result`, `free_tier.claim_nudge`, `free_tier.provision`, `free_tier.status`, `gateway.capabilities`, `groups.demote`, `groups.promote`, `groups.replica_state`, `groups.replicate`, `i18n.catalog`, `i18n.languages`, `image.attach`, `image.detach`, `image.generate`, `image.render`, `input.detect_drop`, `insights.get`, `learning.delete`, `learning.detail`, `learning.edit`, `learning.frames`, `machine.facts`, `mcp.catalog`, `mcp.servers.add`, `mcp.servers.list`, `mcp.servers.oauth.callback`, `mcp.servers.oauth.cancel`, `mcp.servers.oauth.poll`, `mcp.servers.oauth.start`, `mcp.servers.remove`, `mcp.servers.set_api_key`, `mcp.servers.status`, `mcp.servers.test`, `media.attach`, `model.disconnect`, `model.save_key`, `paste.collapse`, `pdf.attach`, `pet.cancel`, `pet.cells`, `pet.disable`, `pet.export`, `pet.gallery`, `pet.generate`, `pet.generate.status`, `pet.hatch`, `pet.info`, `pet.info.meta`, `pet.remove`, `pet.rename`, `pet.scale`, `pet.select`, `pet.thumb`, `plugins.catalog.lookup`, `plugins.manage`, `profiles.configure`, `profiles.create`, `profiles.describe`, `profiles.get_asset`, `profiles.set_asset`, `project.facts`, `projects.add_folder`, `projects.archive`, `projects.create`, `projects.delete`, `projects.discover_repos`, `projects.for_cwd`, `projects.get`, `projects.list`, `projects.project_sessions`, `projects.record_repos`, `projects.remove_folder`, `projects.set_active`, `projects.set_agents`, `projects.set_primary`, `projects.tree`, `projects.update`, `provider.auth.refresh`, `provider.auth.status`, `request.answer`, `session.events.stats`, `session.foreign.import`, `session.foreign.list`, `session.foreign.preview`, `session.most_recent`, `shared_metrics.desktop_connections`, `shared_metrics.desktop_daily`, `shared_metrics.desktop_dislike`, `shared_metrics.desktop_feature_use`, `shared_metrics.desktop_friction`, `shared_metrics.desktop_long_frames`, `shared_metrics.desktop_onboarding`, `shared_metrics.set`, `shared_metrics.slash_command`, `shared_metrics.startup_latency`, `shared_metrics.status`, `shared_metrics.update_run`, `skills.manage`, `spawn_tree.list`, `spawn_tree.load`, `spawn_tree.save`, `subagent.roster`, `subscription.change`, `subscription.preview`, `subscription.resume`, `subscription.state`, `subscription.upgrade`, `system.battery`, `terminal.resize`, `tools.configure`, `tools.list`, `toolsets.list`, `usage.bars`, `vault.add`, `vault.list`, `vault.lock`, `vault.preview.fill`, `vault.remove`, `vault.source.set`, `vault.sources`, `vault.unlock`, `vault.update`, `verification.status`, `voice.record`, `voice.toggle`, `voice.tts`, `wake.feed`, `wake.pause`, `wake.resume`, `wake.start`, `wake.status`, `wake.stop`
 
@@ -92732,6 +92536,8 @@ Build on the methods the gateway serves. The methods answered by an older handle
 Plugins add `plugin.<plugin_id>.<name>` methods (`ctx.register_rpc`) and session events of type `plugin.<plugin_id>.<event>` (`ctx.emit_to_session`); an owner serving them lists `plugin-rpc-v1` in `runtime.describe`'s `capabilities`. See [plugin RPC methods and session events](https://hermesagent.com/docs/developer-guide/plugins#talk-to-your-own-frontend-plugin-rpc-methods-and-session-events).
 
 `session.active_list`, `session.activate`, and `session.close` are the live-session controls of a standalone `tui_gateway` process (stdio or its own WebSocket). On the shared gateway, `session.activate` and `session.close` are refused: use `session.resume` and `session.detach`. Use `session.list` for saved conversations.
+
+To show how long a running turn has taken, read `turn_started_at`: epoch seconds of the turn's start, `null` while the session is idle. It keeps one value for the whole turn, across reconnects and activity heartbeats. `started_at` beside it is when the session was created. `session.active_list` rows, `session.resume` (top level and `info`) and `session.info` carry it, and so do the rows of `GET /api/sessions`, `GET /api/profiles/sessions` and `GET /api/sessions/{id}`. Treat a missing field, or `null` on a running session, as an unknown start.
 
 On the shared gateway's `hermes-gateway-v1` socket, a session picker reads stored conversations without attaching: `session.list` takes a `workspace` folder filter and, with `picker: true`, returns each row's `preview`, `last_reply`, `cwd`, `git_branch`, `workspace`, `last_active_at` and `pinned`; with `scope: "stored"` it also takes a `query` (title or id text) and pages with `cursor` / `next_cursor` (capability `session-list-cursor-v1`); `session.transcript({session_id, subagent_id?, cursor?, limit?, order?})` pages a conversation's display rows across its compression lineage from the oldest or the newest, each compaction handoff a `row_kind: "compaction"` row at its position (`{rows, next_cursor, reset}`, opaque cursor, at most 2 MiB a page); an oldest-order cursor also polls for rows written since (`reset: true` when the rows it covered changed shape), and `subagent_id` reads a delegated child of the session. None of them subscribes the caller or starts an agent. Details: [Gateway local sessions](https://hermesagent.com/docs/developer-guide/gateway-local-sessions).
 
@@ -92783,6 +92589,12 @@ When the gateway withdraws a question (timeout, interrupt, answered from another
 ### Rebuilding the in-flight turn on reconnect
 
 `session.resume` / `session.activate` results carry `inflight` — the turn still running (or the retained failed one) that history does not hold yet: `user`, `assistant` streamed so far, `streaming`, mid-turn `corrections`, and error fields. When the turn was started by the gateway rather than typed by a person (a background-process completion, an async delegation result, a hidden scaffolding prompt) `inflight` also carries the same `display_kind` / `display_metadata` the persisted `messages` row will get, so a client renders the live prompt exactly as it will render history after the turn lands — a `process_complete` timeline marker with `display_metadata.display_text`, nothing at all for `hidden`. Both fields are absent for genuine user input; never infer origin from the prompt text (a user quoting a marker string is still a user).
+
+### Replaying streamed text after a reconnect
+
+`session.events.since` replays a streamed block as one coalesced frame, not chunk by chunk (with `dashboard.replay_coalesce_deltas: false` each chunk is its own replay entry). Consecutive `message.delta` / `reasoning.delta` frames of the same block (same `turn_id` + `segment`), or `agent.terminal.output` frames of the same `process_id`, take one replay entry. A reconnect gets one delta per block holding every chunk newer than `last_seen`: its `seq` is the block's last chunk's seq, and its `offset` is the first included chunk's offset (`0` when the client saw none of it). Every chunk still has its own `seq` live, so seqs in a replay skip numbers inside a block; that is not a gap and not `truncated`. A text block is always closed by a record carrying the full text (`message.interim` / `message.complete`). A terminal block splits into runs of at most 4 KiB without discarding older chunks; only normal ring eviction drops them and raises `snapshot_required`. `thinking.delta` frames replace a status line and are replayed one by one.
+
+A connection whose `gateway.ready` carries `replay_paging: true` accepts a size limit on a replay: `replay_budget_bytes` on `client.hello` (spent in compact UTF-8 JSON bytes in the order of `watermarks`, so name the chat on screen first) and `max_bytes` on `session.events.since`. A window that did not fit has `more: true`; read on with `session.events.since` from the last `seq` you got. A window over 256 KiB answers `snapshot_required` instead when the caller sets `max_bytes` or `replay_budget_bytes` and a reload can restore it — windows carrying an open `message.delta`/`reasoning.delta` block (no closing `message.complete`) or `agent.terminal.output`, and callers omitting `max_bytes`/`replay_budget_bytes`, still replay up to the ring's normal retention caps. `open_requests` is never cut: every question still waiting comes in the first answer.
 
 ### Pi-style RPC mapping
 
@@ -93927,7 +93739,6 @@ sources:
 
 - each `compress_context` attempt that returns, including blocked,
   Codex-routed and aborted ones;
-- each micro-compaction pass;
 - each committed proactive tool-result prune;
 - each Codex app-server thread compaction that Codex ran on its own and Hermes
   observed.
@@ -93950,12 +93761,8 @@ history is still `committed` (the model sees the compacted history next), with
 
 The mark is parented to the live `hermes.turn` of the same session, or to the
 `hermes.session` scope when compaction runs outside a turn (gateway hygiene).
-With `compression.in_place: false`, a rotating commit moves the agent to a
-child session that has no Relay scope until a later Relay-managed LLM call or
-the next turn opens one. While it has none, a compaction in the child (a
-second preflight pass, or the micro-compaction pass that runs before the turn
-ends) is parented to the live `hermes.turn` the agent started in, and
-`data.session_id` still names the child. No mark is
+Compaction always commits in place, so the agent keeps its session id and
+its Relay scope across the boundary. No mark is
 emitted from a turn Relay does not instrument (a second concurrent turn on the
 same session) or from a persistence-detached fork such as background review:
 their compaction rewrites only their own transcript.
@@ -93967,28 +93774,28 @@ except the two summarizer identifiers:
 
 | Field | v1 values |
 |---|---|
-| `kind` | `summarize`, `micro_summarize`, `prune_tool_results`, `provider_native` |
+| `kind` | `summarize`, `prune_tool_results`, `provider_native` |
 | `scope` | `history`, `provider` |
 | `official` | `true` only for `compress_context` attempts |
 | `method` | `llm_summary`, `aux_fallback_main`, `deterministic_fallback`, `deterministic_prune`, `provider`, `none` |
 | `trigger` | `manual`, `turn_start_threshold`, `pre_api`, `post_tool`, `idle`, `engine_preflight`, `overflow`, `gateway_hygiene`, `between_turns`, `proactive_prune`, `provider`, `unknown` |
 | `trigger_class` | `auto`, `manual`, `overflow`, `provider`, `unknown` |
 | `outcome` | `committed`, `aborted`, `failed`, `skipped`, `blocked` |
-| `split_status` | `not_applicable`, `in_place_committed`, `rotated_committed`, `failed_not_indexed`, `aborted`, or `null` |
+| `split_status` | `not_applicable`, `in_place_committed`, `rotated_committed` (retired: no longer emitted), `failed_not_indexed`, `aborted`, or `null` |
 | `token_count_method` | `estimate_rough`, or `null` |
 | `overflow_reason` | `context_overflow`, `payload_too_large`, `long_context_tier` (the error classifier's reason for the provider rejection a `trigger: overflow` attempt recovers from), or `null` for every other trigger |
-| `summarizer_provider`, `summarizer_model` | Free-form, not a closed set: the provider and model identifiers Hermes resolved for the summary call, or `null` when the attempt recorded none. A micro-compaction mark carries only `summarizer_model`, the configured summary model |
+| `summarizer_provider`, `summarizer_model` | Free-form, not a closed set: the provider and model identifiers Hermes resolved for the summary call, or `null` when the attempt recorded none. |
 
 A value outside a closed set reads `other`. `failure_class` uses the
 `hermes.compression.count` classes plus the attempt-only classes (guard exits
 such as `blocked:cooldown`, Codex route exits such as `codex_auto_native`, the
 lease exits `session_ownership_lost`, `session_ownership_unreadable` and
 `cooldown_state_unreadable`, `empty_transcript` (a context engine returned no
-messages), `summary_model_benched`, and the micro-compaction outcomes), `none` when there is no class, and `other` for anything else. An
+messages), and `summary_model_benched`), `none` when there is no class, and `other` for anything else. An
 automatic caller that passes no trigger label reads `trigger: unknown` with
 `trigger_class: auto`; a record with no trigger at all reads `unknown` for
 both. `in_place` and `session_rotated` are set only when `split_status` is
-`in_place_committed` or `rotated_committed`; `cache_break` is `null` for
+`in_place_committed` (`session_rotated` is then always `false`); `cache_break` is `null` for
 `scope: provider`.
 
 Numeric fields carry the effect (`tokens_before`, `tokens_after`,
@@ -94301,6 +94108,27 @@ offline (no network call, no subprocess):
   the agents it runs); anything else, or nothing, reads `self_hosted`, and the variable's raw value is never
   recorded.
   It carries no account, agent or machine identifier.
+- `experiment_routine_offer` (`on`, `off`, `none`): which half of a feature test this install is in, see
+  [Feature tests](#feature-tests). Snapshots counted before this field existed carry no value for it.
+
+### Feature tests
+
+Some new features are first given to a random half of new installs, so the two halves can be compared. The
+only test so far is `routine_offer`: offering to repeat a finished task on a schedule.
+
+- **Who is in a test:** machines that share metrics and whose first session, in any profile, was less than a day
+  before. Everyone else, including anyone who answered "No thanks", is outside the test. For `routine_offer`
+  they do not get the offer until the result is known.
+- **Before you answer the metrics question**, nothing is drawn or written, and a machine in its first day does
+  not get the feature.
+- **The draw** is a random 50/50 choice made on your machine with no network request. It is not derived from
+  `install_id` or anything else. The word `on` or `off` is kept in `experiments.json` in the root Hermes home,
+  shared by every agent on the machine, and stays the same across restarts and updates. Turning sharing off later
+  does not change it. It ends when the test is removed from Hermes. An unreadable file means "not in the test".
+- **What is sent:** `on`, `off` or `none` on the daily snapshot. No new identifier, and no time of the draw.
+  Like any row of a package, it can be read together with that package's `install_id` (Appendix A.2).
+- `hermes.routine_offer.count` (event `shown`/`accepted`/`declined`, surface) counts the offers themselves.
+  The task, the job and its schedule are never included.
 
 ### Decision-data metrics
 
@@ -94825,7 +94653,8 @@ packages use v4, which adds `failure_class` to `hermes.compression.count` and
 `hermes.memory.op.count` and still accepts their v3 field sets (and, extended in place with additive values only, also after v4 shipped in a stable release,
 `failure_class` on `hermes.extension.install.count` / `hermes.update.run` plus `registry` on the
 former, still accepting their earlier v4 field sets; `hermes.prepared_compaction.count` and the
-snapshot's optional `compression_prepare_ahead`, `group_chat_*` counts and `hosting` arrived the same way), as v3 accepted the v2
+snapshot's optional `compression_prepare_ahead`, `group_chat_*` counts, `hosting` and
+`experiment_routine_offer`, and `hermes.routine_offer.count`, arrived the same way), as v3 accepted the v2
 field sets of `hermes.model_route.count`, `hermes.tool_call.count` and the task
 counters, so counters recorded before an upgrade drain safely.
 Vocabularies derived from in-repo registries (tool names, platforms, memory
@@ -95197,6 +95026,17 @@ For each layout share, divide by layout reports for the same day and shell,
 not by all connection reports or all active agents. Two apps reporting through
 the same agent on the same day can count only once, so these are reporting
 app-days, not distinct people.
+
+### A.12 Feature test groups
+
+The group is one of three words on a row that was already sent, so it adds no package, request or identifier.
+It does change one thing: sharing can now affect which features a new install gets in its first weeks. The
+consent copy says so on the terminal and in Desktop. Installs that agreed under the earlier copy are normally
+over a day old when they receive this version, so they are never drawn and report `none`. The exception is an
+install that agreed and updated within its first day.
+
+The names of tests are a closed list in `shared_metrics_experiments.py`, matched by the package schema, so a
+new test cannot send anything without a schema change and its privacy review.
 
 Source: https://hermesagent.com/docs/developer-guide/relay-shared-metrics
 
@@ -95839,7 +95679,8 @@ install-and-chat smoke; canary feeds publish via `publish-linux-updater` only
 when both arches pass smoke, and opt-in stable claims persist
 `linux-evidence.json` under the same condition for post-publication feed
 reconciliation in
-`scripts/releases/sequencer.py`.
+`scripts/releases/sequencer.py`. Hermes Light builds on canary tags the same way,
+for all three platforms, and `publish-light` moves its feeds.
 
 Focused helper tests cannot establish all of these requirements:
 
@@ -96264,6 +96105,9 @@ the R2 public origin, alongside `releases/darwin/stable/stable-mac.yml` and
 `releases/canary/index.html`, and a commit build owns only its claim archive's
 page, `releases/tag/commit.<stamp>-v<version>/index.html`. Pages list only
 staged, receipt-backed objects; an older run cannot regress a protected channel.
+`scripts/releases/channel_page.py` renders both channel pages. The canary page
+carries its own data as JSON, so the Linux and Hermes Light jobs, which publish
+later, add their downloads to that data and rebuild the page.
 Only the publication controller promotes stable. The standalone
 `python -m scripts.bundles.release_artifacts promote` refuses a stable candidate
 because it skips the published-release check, and
@@ -96273,10 +96117,11 @@ Both would also run outside the serialized `stable-release` group. Repair a part
 running Stable Release Publication again. A rerun repeats only an unfinished
 advance (a head, candidate pointer or Docker alias still behind); it never
 re-promotes a release that finished, so it never backfills the unversioned DMG
-or the downloads page. The DMG changes only with a full-desktop promotion. The
-page also changes when `complete` renders a full-desktop release, which can put
-it ahead of an older advance still pending; that promotion then leaves the
-newer page as it is.
+or the downloads page. Both change only with a full-desktop promotion, the page
+last. `complete` leaves the page alone until the Windows App Installer feed
+serves the release, so the page never links an older app. If an earlier version
+of these scripts already moved the page ahead of an older advance, that
+promotion leaves the newer page as it is.
 
 ## Run, publish, or abandon a stable release
 
@@ -96346,6 +96191,7 @@ lists every lane.
 | `macos-arm64` | on | macOS Apple Silicon DMG and ZIP |
 | `termux` | off | Termux (Android aarch64) APT package |
 | `linux` | off | diagnostic Linux x64 + arm64 AppImage builds, install/chat smoke, and updater feeds (non-gating; on for canaries, opt-in on stable) |
+| `light` | off | Hermes Light, the remote-only Desktop, for macOS, Windows (both signed) and Linux: builds, install/chat smoke, and updater feeds (non-gating; canaries only, a stable claim refuses it) |
 | `ci`, `nix`, `docker-tests`, `pm-bundle`, `windows-live`, `install-e2e`, `bootstrap-version` | on | the standalone suites |
 | `termux-checks` | on | Termux verification; runs only with `termux` |
 | `smoke` | on | native install and chat smoke of each built desktop package |
@@ -96682,6 +96528,12 @@ the run that really ran it, so you can chain retries) and builds the plan:
   signed-package arm), so no smoke vouches for bytes it did not install.
 - Transitions, `candidate-manifest`, Docker, the gates and publication always
   run. They are cheap and idempotent against the immutable archive.
+- A diagnostic build (`candidates-linux-*`, `candidates-light`) that did not
+  pass runs again instead of refusing the retry, since nothing gates on it. It
+  counts as passed only if every install smoke inside it ran and passed
+  (`resume.DIAGNOSTIC_SMOKES`); a canary's feed jobs then publish what it staged.
+  A rebuild keeps the packages an earlier run staged (`handoff stage
+  --keep-staged`) and runs the smoke again on those.
 
 Admission turns reused jobs off in its `jobs` output and lists them in
 `reused`. The acceptance and final gates, and `candidate-manifest`, read a
@@ -96821,7 +96673,14 @@ publishes `releases/linux/canary/canary-linux{,-arm64}.yml` one-way after
 stable claims `stage-linux-evidence` records `releases/tag/<archive>/linux-evidence.json`
 under the same condition, and `scripts/releases/sequencer.py` reconciles
 `releases/linux/stable/` from it only after publication succeeds (a release with
-no evidence receipt leaves the stable feeds unchanged). The Mac arch and the Windows bundle
+no evidence receipt leaves the stable feeds unchanged). The `light` lane runs
+`candidates-light` (`desktop-release-light.yml`) outside the same gates. Its
+files share the canary's archive with full Desktop, which writes the same feed
+and metadata names there, so `scripts/releases/light.py` stages Light's under a
+`light-` prefix. After `publish-canary`, `publish-light` moves
+`releases/{darwin,win32,linux}/light/canary/` one platform at a time, each only
+if its packages staged and passed an install smoke against a real gateway, and
+adds Hermes Light to the canary downloads page. The Mac arch and the Windows bundle
 stage a receipt, and each install arm starts from its own receipt as soon as
 its own bytes are staged. `acceptance` is the one join that blocks publication.
 
@@ -97154,7 +97013,8 @@ See [the bundled update contract](https://github.com/NousResearch/hermes-agent/b
 - OSV vulnerability findings retain their existing advisory policy. Required
   scanner execution failures are failures, not advisory findings.
 - Linux desktop AppImages (canary and opt-in `--with linux` stable builds)
-  remain diagnostic and non-gating until promoted out of `DIAGNOSTIC_LANES`.
+  and Hermes Light (canary only) remain diagnostic and non-gating until promoted
+  out of `DIAGNOSTIC_LANES`.
   Native Linux PM bundles, Docker, Nix and install/update checks remain required.
 - Housekeeping, autofix, comment and skills-index/deploy workflows are not
   release acceptance suites.
@@ -97348,7 +97208,7 @@ tts:
     provider: gemini      # or "auto"
     min_len: 20           # shortest first sentence (chars) spoken on its own; CJK setups use ~6
   gemini:
-    model: gemini-2.5-flash-preview-tts
+    model: gemini-3.8-flash-tts
     voice: Kore
 ```
 
@@ -105003,8 +104863,8 @@ You can also help directly: say "remember this for next time" after a productive
 **What it means:** Compression replaces older conversation history with a summary — that's the point, and it necessarily trades detail for headroom. Know the shape of it:
 
 - Recent messages are protected: by default the last 20 messages stay uncompressed (`protect_last_n`) and the opening exchange is pinned (`protect_first_n: 3`) so the original goal stays visible.
-- Compaction is non-destructive: with the default `compression.in_place: true`, the session keeps one durable id and pre-compaction turns are soft-archived — still searchable via `session_search` and recoverable, not deleted.
-- With `in_place: false` (legacy behavior), each compaction rotates to a **new session linked to the old one** — a titled session becomes `"my project" → "my project #2" → "my project #3"`. If you resume by title, `hermes -c "my project"` automatically picks the most recent variant.
+- Compaction is non-destructive: the session keeps one durable id and pre-compaction turns are soft-archived — still searchable via `session_search` and recoverable, not deleted.
+- Sessions compacted by older releases with the retired `compression.in_place: false` are chains of linked sessions (`"my project" → "my project #2"`). Resuming by title, `hermes -c "my project"` still picks the most recent variant.
 - A focus topic narrows what a full summary preserves: `/compress focus auth-refactor` keeps that thread's detail at the expense of the rest.
 
 If a compressed-away detail matters, ask the agent to search for it (`session_search` reaches the archived turns), or re-paste the key facts into the conversation.
@@ -106439,9 +106299,9 @@ The second command changes the number of saved output files per job. Use `hermes
 | `display.turn_completion_explainer` | `true` | Explain why a turn ended without a normal text reply. |
 | `display.user_message_preview.first_lines` | `2` | Lines retained at the beginning of a shortened user message. |
 | `display.user_message_preview.last_lines` | `2` | Lines retained at the end of a shortened user message. |
-| `paste_collapse_char_threshold` | `2000` | Character threshold for collapsing a long paste in the composer. |
-| `paste_collapse_threshold` | `5` | Line threshold for collapsing a multi-line paste. |
-| `paste_collapse_threshold_fallback` | `5` | Line threshold for the fallback paste detector. |
+| `paste_collapse_char_threshold` | `10000` | A terminal paste with this many characters becomes a file reference instead of staying as text in the input. `0` turns this check off. |
+| `paste_collapse_threshold` | `50` | The same check by number of lines. `0` turns it off. |
+| `paste_collapse_threshold_fallback` | `50` | The line check for terminals without bracketed paste. `0` turns it off. |
 
 ## Messaging and gateway behavior
 
@@ -107748,7 +107608,7 @@ Use the **Move up** and **Move down** arrows beside a room to choose its positio
 - **Group chats run by a gateway keep working when you close Desktop.** On a connection whose gateway runs group chats (Desktop's own gateway, or a `hermes serve` / `hermes dashboard` backend reached over SSH, URL or Cloud), every new group chat is a *group chat run by that gateway*, whether its agents are on this computer or on others: the gateway owns its log and schedules its turns through a durable driver, so closing Hermes Desktop (or losing its connection) does not stop a discussion, and the group chat catches up from the log when you reopen it. Its header shows who is working and what the group chat waits on (approvals, replies that need attention), the group chat says when Hermes cannot run its turns, and the header offers **Stop** while work is active, and **Rename** and **Disband**, only where the gateway lists those methods; an approval shows the command it would allow (or, for a plugin approval rule, the plugin's description) before you choose **Allow once**. A message the gateway refuses before posting it comes back for editing; one that may already have been sent offers **Retry**, which never posts it twice; **Stop** also stops a message still sending. A standalone `hermes serve` / `hermes dashboard` backend forwards group chat requests when a gateway serves the agent. The root gateway fences and imports existing standalone group chats from `shared-state.db` into its `state.db` once, so those group chats have one owner and remain reachable. Without an owning gateway, standalone group chats stay with their standalone backend. Both routes support attachments; **Discard** appears only when the owning gateway advertises it. Older servers that do not advertise file methods hide upload and disable download. A *classic group chat* is one an older version saved: Desktop runs its rounds, so it pauses while Desktop is closed. Desktop no longer creates them. An existing one keeps its history and composer; one whose agents span machines keeps using the cross-connection courier described under *agent-to-agent messaging*, keeps that engine after membership edits, and an older group chat whose agents span connections opens in that workspace too. For a classic group chat that reaches the migration gate on a gateway connection, Desktop first opens that gateway's group chat of the same name when there is one; otherwise it does not run there. Instead it says what to do: when its agents are on this connection it offers **Start new group**, a fresh group chat on that gateway with the same agents that does not copy the earlier messages; when they are on other computers it names those connections, so you can switch to the one where they run and start a group there, or start a new group with agents from this connection. Its earlier messages stay readable below, read only. A connection whose Hermes is too old for group chats, or that can't be reached, says so and offers **Retry**.
 
 - **Mentions read as identities.** In the transcript a routed `@bot` mention, the human handoff `@user`, and the broadcasts `@everyone` / `@all` render as inline references (accent text, not pills); unknown `@words` and e-mail addresses stay plain. Hover an agent's message and use **Reply to @handle** to seed `@handle ` into the composer, so your next send goes to that agent only (when a same-named agent from a Connection shares the room, the tag is device-qualified, e.g. `@reviewer-mini` / `@reviewer-local`) — **Reply in thread** still continues the whole thread. If a reply box for a *different* thread is open, **Reply to** seeds the main composer instead and so starts a fresh thread; use **Reply in thread** to continue that thread.
-- **Group chats can span machines.** New group chat offers agents from every registered connection, each with a device badge. Every new group chat is owned by the active connection’s gateway and keeps running when you close Desktop; agents on other computers, including named agents there, join through their own gateways. The dialog says “Runs on 〈owner〉, including when this Desktop is closed. Only text is sent to agents on other computers.” When a computer is not ready, it says what to change there and offers **Retry**; it never creates a group chat that only runs while Desktop is open. Members carry a device badge (`dixie · Mac Mini`) in the group chat. On a gateway that owns group chats, a selection made entirely of agents on one other connection is not created from here: add an agent from the active connection, or switch to that connection first. A gateway too old to run group chats can't create one: update Hermes there. For the endpoint and setup requirements, see [agents from another gateway in a group chat](#bots-from-another-gateway-in-a-gateway-owned-group-chat). In a classic group chat an older version saved, a member’s turn that outlives its Desktop finishes on its own machine: the group chat posts that reply the next time it is driven and does not start the member again while it is still working.
+- **Group chats can span machines.** New group chat offers agents from every saved machine, each with a device badge, and needs no setup on any of them. The dialog says which machine runs the group chat; every agent works on its own machine, and only text is sent to agents on other computers. Members carry a device badge (`dixie · Mac Mini`) in the group chat. The sidebar lists group chats from every connected machine, whichever one the window is on. See [agents from another machine in a group chat](#bots-from-another-gateway-in-a-gateway-owned-group-chat). In a classic group chat an older version saved, a member’s turn that outlives its Desktop finishes on its own machine: the group chat posts that reply the next time it is driven and does not start the member again while it is still working.
 - **Rooms show the same identity as the roster.** Transcript rows, the “X is thinking…” line and Activity rows resolve each member's title and avatar by its owning connection and agent — re-titling an agent or changing its picture updates every room it sits in, remote members keep their own titles, and two same-named agents on different connections never borrow each other's avatar. When two members would still read identically, Activity appends the connection label (`Reviewer · Mac Mini`).
 - **Plugins can watch members work.** The durable room log records `turn.started` and `turn.settled`; what a member does in between (tools, approvals, streamed text) is projected to plugins through the [`on_room_member_activity`](https://hermesagent.com/docs/user-guide/features/hooks#on_room_member_activity) hook with room, member and turn coordinates, so community clients can build tool cards and live member status on top of Group Chat without reading Hermes internals.
 - **What a member says outside the room still reaches it.** Each member's room session is an ordinary Hermes session (titled `Group: <room> · <thread>`), so you can resume it from the CLI, a routine can post into it, or the agent's own tools can write to it. When you open the room, and again each time the room drives that member, whatever those writers added since the room last looked — your questions and the member's answers — is posted into the room log under that member's name, once, in the thread the session belongs to; a window restart does not repeat it. The room's own turn prompts and their replies are never duplicated this way, and neither are the agent's housekeeping rows (context compaction notes, routine deliveries, delegation results) or the member's reactions to them. The room starts watching a session the first time it sees it: what was already in that session by then is not replayed, so a room restored on a second Desktop does not re-post its members' history.
@@ -107883,23 +107743,48 @@ viewer, not a relay. A gateway behind home NAT can dial out to a public peer
 a NAT boundary, put the room's authority on the host every participant can
 reach (typically the public VPS), or bridge the network with Tailscale/VPN.
 
-### Agents from another gateway in a gateway-owned group chat
+### Agents from another machine in a group chat
 
-A group chat your gateway owns (its *home*) can seat an agent that lives on another
-gateway (its *member gateway*). The member's turns run on its own machine; the
-home keeps the group chat, its log and its schedule, even with Desktop closed. The home and member gateways must stay running. **New group chat** always does this for agents on other computers: every new group chat is run by a gateway. Any agent a member gateway serves can join, not only its default one. The dialog checks every computer before creating and again right before. If something is missing (Hermes too old on the owner, a member gateway without its API server, address or approvals, a computer that can't be reached), it says what to change on which computer, keeps your draft, and Create stays disabled until Retry finds everything ready. It never falls back to a group chat that only runs while Desktop is open. SSH and URL connections are eligible according to the capabilities they expose.
+A group chat can mix agents from any of your saved machines (SSH, URL or Hermes Cloud). There is nothing to
+set up: no API server, no address, no key and no tunnel. Open **New group chat**, pick the agents, and create it.
 
-If setup stops after the group chat is created, it stays a gateway-owned group chat: the unjoined agent has **Retry** and **Start new group chat without X** in the header. Starting without an agent creates a separate group chat, then asks to Disband the original only after every remaining agent joins. After a lost registration reply, Desktop checks the new group chat’s state: an agent it reports as ready has joined. If the check fails, both group chats stay and Desktop says joining could not be confirmed. If an agent cannot join, use Retry in the new group chat if offered, then Disband the original when you’re ready. While a create reply is lost, pressing the action again in the same Desktop window reuses the same request, including after reconnecting. After an acknowledgement or refusal, another use of the action creates another group chat. If a member gateway cannot confirm Stop or access revocation, the original is kept and Desktop says so; both group chats remain available. An agent with a saved connection that cannot currently be reached shows **offline**, not **not joined**. Its next message tries that connection again. Retry appears for that agent only when this Desktop is connected to its computer; **Start new group chat without X** stays available if at least two agents remain. A Desktop-driven group chat saved by an older version keeps its history and composer; it is not converted.
+**Where it runs.** One machine's gateway (the *home*) runs the group chat and keeps its log; every agent still works
+on its own machine. Hermes picks the home for you: the machine your window is on when that machine can reach all the
+others, otherwise this device, otherwise one of the other machines you picked. The dialog says which one it is:
 
-While a gateway-owned group chat is open, Desktop renews peer access before its one-day dispatch grant expires (after 20 hours, or on first open after restart). Send saves its intent before waiting up to 45 seconds; Stop still works during that wait. There is no renewal loop while Desktop is closed. After more than a day idle, open the group chat with the member gateway reachable, or use Retry. The owner's dispatch renewal can extend an unexpired grant up to the advertised 30-day horizon; it cannot revive expired dispatch access. Earlier grants remain until expiry or scope revocation.
+- “Runs on Studio PC, including when this window is closed.”
+- “Runs on this device. It answers only while this computer is on; you can close this window.”
 
-The equivalent JSON-RPC setup is below.
+If you pick agents that all live on one other machine, the group chat is created there. If no machine can reach
+everyone, the dialog names the computer that can't be reached and offers **Retry**; your draft stays. Hermes never
+falls back to a group chat that only runs while Desktop is open.
 
-Limits: text only (a message with files fails that member's turn, visibly).
-The member can be any agent the member gateway serves: a named agent runs
-with its own config, secrets and sessions, and unless it sets its own
-`gateway.room_link_url` it is reached at `<room_link_url>/p/<profile>`. Its
-access works only for that agent.
+**Finding it later.** The sidebar lists group chats from every connected machine, whichever machine the window is on.
+One that lives elsewhere shows its machine's name, and opens there without switching. A machine that stops answering
+keeps its last known group chats, marked **offline**.
+
+**When a machine is off or asleep.** The group chat says so once, next to that agent: “Scout on Mac Mini is offline. It
+will answer when Mac Mini is back. Messages waiting: 2.” Keep writing: the other agents answer as usual, and the
+waiting messages are answered when the machine returns. **Retry** and **Start new group chat without X** appear only
+when a person has to act, for example because the saved sign-in to that machine ended.
+
+If joining stops after the group chat is created, the agent shows as not joined, with **Retry** and **Start new group
+chat without X**. Starting without an agent creates a separate group chat, and disbands the original only after every
+remaining agent has joined; if anything can't be confirmed, both stay and Desktop says so. A classic group chat saved
+by an older version keeps its history and composer; it is not converted.
+
+Limits: only text goes to agents on other machines (a message with files fails that agent's turn, visibly), and the
+home must be able to reach the other machines itself.
+
+#### Older Hermes, or joining by address (advanced)
+
+Joining without setup needs a current Hermes on both machines, so if the dialog says a machine's Hermes is too old,
+update it there first. Without the update, or for a gateway you don't want to save as a machine, an agent can still
+join by address: turn on the `api_server` platform on its machine and set `gateway.room_link_url` to an address the home
+can reach. A named agent is reached at `<room_link_url>/p/<profile>` unless it sets its own. Access by address is
+renewed by Desktop: open the group chat at least once a day, or use **Retry** after a longer pause.
+
+The JSON-RPC calls behind joining by address are below.
 
 These owner/lender rules apply to the canonical gateway (`hermes gateway run`),
 including when `hermes serve` forwards Desktop's group calls to it.
@@ -108240,7 +108125,7 @@ For a named agent, run `hermes -p work webapp`. Agents served by the default gat
 ### How local sign-in and sessions work
 
 - **One-use launch links:** On loopback (`127.0.0.1`), `hermes webapp` mints a link valid for 60 seconds and a single use. The browser exchanges it for a tab-scoped sign-in that survives reloads and gateway restarts. Opening a bare URL or a fresh tab shows sign-in instructions until you run `hermes webapp` again. **New Window**, profile windows, and session pop-outs pass their own one-use links automatically.
-- **OS-level link protection:** On Linux, the gateway verifies that the browser connection belongs to your OS user. On Windows, the link travels only in the browser launcher's command line, which other standard users cannot read. On macOS, BSDs, and illumos, `hermes webapp` writes the link to an owner-only HTML file in the gateway home's `webapp` folder so the launcher only sees a file path.
+- **OS-level link protection:** On Linux, the gateway verifies that the browser connection belongs to your OS user, or to the login you ran `hermes webapp` from: if you SSH in as yourself with a tunnel and switch to the user that runs Hermes with `su` or `sudo`, the link opens through your tunnel (when Linux recorded your login, as SSH logins on most distributions do). Any other user's connection is refused, and the page says so. On Windows, the link travels only in the browser launcher's command line, which other standard users cannot read. On macOS, BSDs, and illumos, `hermes webapp` writes the link to an owner-only HTML file in the gateway home's `webapp` folder so the launcher only sees a file path.
 - **Headless / SSH / WSL:** When `hermes webapp` cannot open a browser (`--no-open`, SSH on BSDs/illumos, or WSL where the Windows browser connects through WSL's relay), it prints the one-use link instead. On macOS over SSH, a browser may open on the Mac's local display; run `hermes webapp --no-open` to print the link in your terminal. Keep printed links private until used.
 - **Signing out (`hermes webapp --sign-out`):** Closes all active Webapp sockets (including Agent Screen viewers), invalidates one-use links, and signs out every browser authenticated through the sign-in gate. Account tokens stored in browser cookies work on the Webapp only as that browser login (the gateway refuses them as standalone bearer tokens, query tokens, or refresh tokens), so signing out ends them completely. Native Hermes apps that signed in on their own stay signed in.
 - **Deployment session tokens:** When `HERMES_DASHBOARD_SESSION_TOKEN` is provisioned and the `session-token` provider is enabled, that token is also accepted on its own as a bearer token, in the `X-Hermes-Session-Token` header (used by Desktop on REST), or on a WebSocket URL. See [Deployment session token](https://hermesagent.com/docs/user-guide/features/webapp-auth#deployment-session-token).
@@ -108411,6 +108296,7 @@ The center of the app. You get:
 - **Independent background drafts** — hidden chat tabs can update their drafts without moving the caret or selection in the visible composer.
 - **Unsent drafts survive a lost session** — a draft you typed into a chat whose session no longer exists (deleted elsewhere, or a stale tab after an agent rename or wiped backend) is carried into the fresh chat the app falls back to, with an inline **Restored your unsent message** strip above the input. **Undo** puts the text back where it was; nothing is sent, navigated, or focused on your behalf, and the strip appears once per lost draft.
 - **Directive chip actions** — hover an actionable reference (such as a URL) to reveal its action pill. A short grace period lets you move from the chip to the pill before it dismisses. The pill stays available while you move within it; after leaving, unrelated pointer movement does not delay dismissal. Clicking its action preserves the draft selection.
+- **Show in Explorer / Finder** — every file Hermes shows you has a folder button that opens your file manager with the file selected: file cards, images, audio and video, edited files, the preview rail and the Library. It appears only when the file is on this computer. For an agent on another machine that means a file it wrote or worked on here through [Execution on this computer](https://hermesagent.com/docs/user-guide/features/execution-on-this-computer); its other files stay on its own machine and offer **Download**. The Webapp never shows it.
 - **A right-hand preview rail** — render web pages, files, and tool outputs side by side while you keep chatting.
 - **Export a Markdown report** — open **Export** on a rendered `.md` preview to see which formats the computer running Hermes can write. Word needs the documents environment (`hermes pm environment documents --extra documents`); PDF also needs LibreOffice. Unavailable formats are disabled with a reason. Export saves only the selected formats from the text visible when you opened the menu. Look beside the report for `<name>-export` (a new folder with a suffix on repeat exports). In Word and PDF, `[n]` links to the corresponding Sources entry, HTTP(S) links are clickable, and tables, evidence quotes and local charts are carried over. Failed checks stop publication. Open the PDF or Markdown copy from the notification, or use **Show in folder** for local files. SSH workspace exports aren't supported. The `microsoft-office` skill's `report_export.py` provides the same export from the command line.
 - **Browser permissions** — pages in the in-app Browser get video fullscreen and can write to the clipboard (a site's own **Copy** buttons work), but their requests for notifications, location, camera, microphone or reading your clipboard are refused. Link-title lookups and remote-gateway sign-in windows get no browser permissions. Open a site in your system browser when it needs any of these.
@@ -108421,12 +108307,12 @@ The center of the app. You get:
 - **Local HTML previews stay in their folder** — a local `.html` page in the preview can load stylesheets, scripts, images and `fetch` data from its own folder and its subfolders only. Files elsewhere, and credential files such as `.env` or SSH keys even inside that folder, are refused. A page opened straight from your home folder, a temp folder or a filesystem or drive root, or from anywhere inside the Hermes home or a profile home (chat attachments, uploads, caches, and any project or checkout kept there), loads only itself. A multi-file page that needs its stylesheets, scripts or data files must live outside the Hermes home and every profile home (a linked profile counts as inside). Local pages cannot start web workers. Opening another local file as the page (address bar, link, agent) still works, but a page cannot navigate itself onto a network share on another host; open a page on a share in a new preview tab.
 - **Comment mode in the in-app browser** — click **Annotate** in the preview browser bar, then click any element (or drag a box) on the live page and type a note; each saved comment stays as a numbered pin on the page. Saving a pin never sends a turn — when you're done, **Add N comments** attaches a cropped screenshot per pin and a short prompt naming each comment to the composer, and you still hit send yourself. Each element comment carries its CSS selector, its markup, and the computed styles that matter for layout, so the agent can find the element in your source instead of guessing from the picture. Password and hidden field values, and any attribute that looks like a key or token, are redacted on the page before the markup leaves it. Larger batches arrive grouped by which part of the page each comment sits in, so twenty-odd comments become a handful of pieces of work rather than one task each — and because the groups are separate DOM subtrees they usually touch separate files, which is what makes handing them to parallel workers safe. Pin numbers hold steady if you delete one, and switching chats clears the stack.
 - **Send an attachment while Hermes is working** — in Interrupt mode, sending an image or file stops the current reply and sends the attachment with your message, even without a caption. It runs alone. Previously queued messages stay in order and are combined as usual afterward. Use `/queue` to wait instead. Attachments also wait in Queue or Steer mode, during compaction, or while an approval is pending.
-- **Composer history and queue editing** — press the up/down arrow keys in an empty composer to recall and reuse previous prompts, and edit messages you've queued up before they're sent. Pressing Stop (or Esc) while turns are queued pauses the queue and expands it above the composer; resume it from there, or send, edit, and delete individual entries. At the next turn, Hermes combines waiting messages and background results in order into one prompt. Anything that arrives after that waits for the next turn. Commands and inputs that need a different author or execution mode run separately. Sending a new message also resumes the queue, adding it after the waiting messages, unless a turn lost during a restart is still waiting for Discard. The pause is saved, so it survives a gateway restart; if the gateway could not save it, Stop says so, and a restart would resume the queue. Stop ends the turn only: background processes and subagents it started keep running (use `/stop` to end them too). The queue itself lives on the gateway, so it survives an app or gateway restart and every window attached to the same chat sees the same list. If the gateway restarts while a turn is mid-flight, that turn cannot be finished or safely repeated: the queue shows it as **Turn lost during restart** with a single **Discard** button, and the turns queued behind it wait until you discard it. Your text stays in the transcript to resend. (The gateway CLI has the same control as `/discard <admission_id>`.) If the connection drops while you **Steer** a queued entry into the running turn, the app never sends it again: it asks the gateway what happened to it and reports that (the agent replied after it, it was sent but the turn ended unanswered, the queue ran it as its own turn instead (and whether that turn failed), or delivery could not be confirmed). While the answer is still open (the app is offline, or the correction is still waiting on the running turn) it asks again when the turn ends, the connection comes back or the entry moves in the queue, and it only says the entry was not sent once the gateway shows it reached no turn at all (it was withdrawn, or the gateway refused the Steer and kept it queued). After five minutes without an answer it stops asking and says delivery could not be confirmed.
+- **Composer history and queue editing** — press the up/down arrow keys in an empty composer to recall and reuse previous prompts, and edit messages you've queued up before they're sent. Pressing Stop (or Esc) while turns are queued pauses the queue and expands it above the composer; resume it from there, or send, edit, and delete individual entries. **Next** on an entry (**Send** when nothing is running) stops the current reply and runs that message first, on its own; the others keep their order behind it, and a paused queue resumes. An entry on a gateway that predates this, or a background result, has no such button. At the next turn, Hermes combines waiting messages and background results in order into one prompt. Anything that arrives after that waits for the next turn. Commands and inputs that need a different author or execution mode run separately. Sending a new message also resumes the queue, adding it after the waiting messages, unless a turn lost during a restart is still waiting for Discard. The pause is saved, so it survives a gateway restart; if the gateway could not save it, Stop says so, and a restart would resume the queue. Stop ends the turn only: background processes and subagents it started keep running (use `/stop` to end them too). The queue itself lives on the gateway, so it survives an app or gateway restart and every window attached to the same chat sees the same list. A message the app itself has to hold (an older gateway, or a chat that is not created yet) is saved on your device; if that save fails, the app tells you to stay open until the message is sent. If the gateway restarts while a turn is mid-flight, that turn cannot be finished or safely repeated: the queue shows it as **Turn lost during restart** with a single **Discard** button, and the turns queued behind it wait until you discard it. Your text stays in the transcript to resend. (The gateway CLI has the same control as `/discard <admission_id>`.) If the connection drops while you **Steer** a queued entry into the running turn, the app never sends it again: it asks the gateway what happened to it and reports that (the agent replied after it, it was sent but the turn ended unanswered, the queue ran it as its own turn instead (and whether that turn failed), or delivery could not be confirmed). While the answer is still open (the app is offline, or the correction is still waiting on the running turn) it asks again when the turn ends, the connection comes back or the entry moves in the queue, and it only says the entry was not sent once the gateway shows it reached no turn at all (it was withdrawn, or the gateway refused the Steer and kept it queued). After five minutes without an answer it stops asking and says delivery could not be confirmed.
 - **Task progress above the composer** — expand the Tasks header to inspect each phase. Long lists stay bounded above the input; scroll inside the expanded list to reach the final tasks without moving the conversation.
 - **A conversation timeline rail** — long chats get a slim rail of markers along the edge of the transcript, one per prompt. Hover it to pop open the list of prompts, click one to jump straight to that point in the conversation. After a jump, **Show earlier** at the top of the transcript keeps paging backwards from that prompt all the way to the start of the session. (It appears once the chat has a handful of turns.)
 - **Reading-position memory** — when you scroll up, Desktop remembers a visible saved reply and its position on screen. If new output arrives while you’re away, returning to the chat keeps that reply in place. If the reply isn’t available, Desktop uses the saved distance from the bottom instead. Sessions left at the bottom continue following new output. Use **Scroll to bottom** to return to the live edge. Positions are kept in this Desktop installation's local storage; they are not synchronized through the backend.
 - **Find in page** — press **Cmd/Ctrl+F** to open a find bar that searches the rendered chat transcript. Enter / Shift+Enter (or Cmd/Ctrl+G / Cmd/Ctrl+Shift+G while the bar is open) step through matches; Esc closes it.
-- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.hermes`), with whatever the agent says between steps. When the turn finishes, the thoughts and tool calls fold into a **Worked for 1m 3s** line right where they happened, and nothing changes place. What the agent wrote to you never folds: if it wrote a note, worked, wrote another note and worked again, each stretch of work gets its own line under the note it followed, with its own length. Click a line to bring its steps back, and click a step to see the command it ran and its output. Generated images and setup cards stay outside the fold, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
+- **Work log** — while the agent works, each thought and tool call is its own one-line row (`Thinking …`, `Read config.yaml`, `Ran du -sh ~/.hermes`), with whatever the agent says between steps. When the turn finishes, the thoughts, the tool calls and the notes the agent wrote between them fold into one **Worked for 1m 3s** line, followed by its final message. Click the line to bring the notes and steps back in the order they happened, and click a step to see the command it ran and its output. The final message never folds, and if you stop a turn before it, the last thing the agent wrote stays in view. A long answer (over about 600 characters) that the agent followed with more steps and a shorter closing line such as "Done." stays in view as well. Generated images, setup cards and notes that hand you a file stay outside the fold too: work on either side of one gets its own line, with its own length. If you send a message while the agent works, the work before and after it folds separately, and with tool activity turned off (`display.tool_progress: off`) nothing folds. A thought row shows its newest line while it streams; turn off **Settings → Appearance → Collapse thinking by default** to watch the full reasoning stream instead.
 
 Async cron and delegation completions appear as collapsed timeline disclosures. Open the completion label to read the result body (including job output) as Markdown; long reports scroll within the disclosure. Task instructions and delivery envelopes are not shown as report content.
 
@@ -108549,7 +108435,7 @@ A real terminal lives in the right sidebar, next to the file browser:
 
 **Per-machine terminals.** Each terminal tab runs on the machine it was opened on, and keeps running there
 when you pick another machine in Sessions. **New terminal** (**+** on the terminal rail) opens on the
-machine picked in Sessions. When an SSH machine is registered, the chevron under **+** (or a
+machine picked in Sessions, in the folder of the chat in front. When an SSH machine is registered, the chevron under **+** (or a
 right-click on **+**) opens one on **This device** or any SSH machine, so several hosts can be open
 side by side. A tab shows its machine as a small glyph on its rail square and in its tooltip
 (`zsh · NAS`); This device tabs are labeled only once tabs run on more than one host. URL/token and
@@ -108566,7 +108452,7 @@ While delegated workers are live, a **Subagents** frame appears above the compos
 
 For sessions running inside a Git repository, the app has a built-in source-control surface:
 
-- **Review pane** — **Cmd/Ctrl+G** toggles the working-tree review pane: branch and ahead/behind status, changed files (list or tree view), and diffs scoped to **Uncommitted**, **Branch**, or **Last turn** (just what the agent changed in its most recent turn). Stage/unstage files, revert changes, write a commit message (or **Generate commit message**), then **Commit** or **Commit & Push** — and **Create PR** via the GitHub CLI (`gh`), or hand the whole thing to the agent with **Ask Hermes to open PR**. You can also create and switch branches from here. The **Last turn** scope shows everything changed since the most recent turn in this repo began (including any commits the agent made mid-turn); it is empty until a turn has run here. The **Branch** and **Last turn** scopes are read-only — stage, revert, and commit only apply to uncommitted changes.
+- **Review pane** — **Cmd/Ctrl+G** toggles the working-tree review pane: branch and ahead/behind status, changed files (list or tree view), and diffs scoped to **Uncommitted**, **Branch**, or **Last turn** (just what the agent changed in its most recent turn). Stage/unstage files, revert changes, write a commit message (or **Generate commit message**), then **Commit** or **Commit & Push** — and **Create PR** via the GitHub CLI (`gh`), or hand the whole thing to the agent with **Ask Hermes to open PR**. You can also create and switch branches from here. The **Last turn** scope shows everything changed since the most recent turn in this repo began (including any commits the agent made mid-turn); it is empty until a turn has run here. The **Branch** and **Last turn** scopes are read-only — stage, revert, and commit only apply to uncommitted changes. From the **files changed** card, select a file to see its diff or **Review** to browse the edited repositories. If Git has no matching change, Review shows the edit recorded in the chat as a read-only diff. This can include edits that have since been reverted.
 - **Worktrees** — **Cmd/Ctrl+Shift+B** (or **New worktree** on a project in the sidebar) creates a Git worktree on a new branch so an agent can work on a parallel copy of the repo without touching your checkout. Worktrees show up as their own lanes under the project; removing one offers to delete the worktree directory (the branch stays) or just hide the lane and leave it on disk, with a force option when it has uncommitted changes. A chat also **follows the agent**: when you ask it to make a worktree and work in it, the chat moves to that lane at the end of the turn and the sidebar re-scopes with it. Only a workspace you deliberately switched the chat to (the folder picker, or a project switch) stays put.
 
 ### Memory Graph
@@ -108593,6 +108479,7 @@ Talk to Hermes and hear it back, the same [voice mode](https://hermesagent.com/d
 - **Resizing** — drag any edge or corner of the bar; the opposite edge stays anchored. Native Wayland exposes the right and bottom edges because the compositor does not allow apps to position top-level windows themselves.
 - **Reset layout** — the discard control on the bar restores the default size and (on X11 / macOS / Windows) position. Use this if a persisted size leaves the HUD unusable.
 - **Tap to summon** — enable **Tap to summon HUD** under **Settings → Keyboard Shortcuts → HUD gesture**, then tap and release **⌘+Option** on macOS or **Ctrl+Alt** on Windows/Linux X11. Release both keys within half a second without another key or mouse action. On Windows, use left Alt; right Alt is reserved for AltGr layouts. This opens or focuses the HUD from another app; it does not toggle it closed, record audio, or send a message. Off by default and saved only on this device. macOS requires Input Monitoring permission; the page offers recovery controls only when permission or another error needs attention. Linux Wayland does not expose this gesture, so keep using the in-app HUD shortcut there.
+- **Switching browser tabs** — once Hermes has looked at your Chrome or Chromium window with computer use in this chat, a plain request such as "next tab", "go to the third tab" or "switch to the budget tab", typed into the HUD or spoken in its chained voice mode (your speech is transcribed and sent as your message), switches the tab directly without a model request. In live voice the voice model hands work to the agent in its own words, so those requests always go to the agent. The click asks for approval like any other. It applies only when every word is understood, one tab fits and the browser is the window in front (the HUD itself does not count). Other tabs may change their titles while the approval is open; if the tab you asked for changes, moves or closes, or another window comes up in front of the browser, nothing is clicked and the agent takes over. Questions, several requests in one message, "last tab", tab groups, vertical tabs and attachments all go to the agent as usual, and so does everything while computer use is turned off for the chat. Plugins, hooks and `approvals.tools` rules see the look and the click like any other computer use call; if one refuses, Hermes tells you and nothing is clicked. Linux only for now: on macOS and Windows the agent handles these requests.
 - **Snap to pointer** — **⌘/Ctrl+Shift+G** (a global hotkey, works from any app) jumps the HUD to wherever your cursor is. On native Wayland this is a no-op — the compositor owns placement.
 - **Exiting** — click the exit button on the bar, press **⌘/Ctrl+Shift+H** again, or press **⌘/Ctrl+W** while the HUD has focus. The app window comes back in front with your session and the caret in its composer.
 
@@ -108629,6 +108516,8 @@ desktop:
 
 `renderer_max_old_space_mb` is applied as `--js-flags=--max-old-space-size=N` and merged with any `--js-flags` you already pass, so neither overwrites the other. Set it when a very long, tool-heavy session drives the renderer past what the machine can spare: the renderer then hits its own limit and reloads (bounded to three reloads per minute) instead of freezing the whole machine.
 
+Hermes also starts every window with `--heap-growing-percent=50`, which makes the window clean up unused memory sooner. In our Linux benchmark that nearly halved the window's memory, for about 17% more processor time while a reply streams. To go back to Chromium's own behaviour, add `"--js-flags=--heap-growing-percent=0"` to `electron_flags`.
+
 Both keys must be written exactly as shown — two spaces of indentation under a top-level `desktop:` key, and four spaces before the `-` of a block list:
 
 ```yaml
@@ -108651,7 +108540,7 @@ Manage providers, models, tools, and credentials from a real UI instead of editi
 - **Tool-backend installs from the GUI** — run a tool backend's post-setup install steps directly from the app instead of dropping to a terminal. In the terminal backend picker, selecting a backend marked **Needs setup** asks for confirmation first; declining leaves the current backend selected.
 - **Terminal font picker** — choose an installed font in **Settings → Appearance**. Nerd Fonts such as `MesloLGS NF` render Powerlevel10k separators and icons in both interactive and agent terminals; the setting is saved per agent.
 - **Reasoning Blocks** — **Settings → Chat → Reasoning Blocks** (`display.show_reasoning` in `config.yaml`) shows or hides the model's thinking in the transcript (off shows answers only). Open chats update as soon as the setting saves. Typing `/reasoning hide` or `/reasoning show` in the composer flips the same setting and the open transcript follows immediately.
-- **Reopen Last Chat on Launch** — by default the app picks up where you left off on cold start. Turn it off in **Settings → Appearance** (or set `display.resume_last_session: false` in `config.yaml`) to always begin with a fresh chat. Deep links and explicit destinations are never overridden either way.
+- **Reopen Last Chat on Launch** — by default the app picks up where you left off on cold start. The chat opens at once from the copy kept on this computer, even while Hermes itself is still starting; sending waits until it is up. Turn it off in **Settings → Appearance** (or set `display.resume_last_session: false` in `config.yaml`) to always begin with a fresh chat. Deep links and explicit destinations are never overridden either way.
 - **Open-only link** — `hermes://launch` opens Hermes Desktop (or brings a running window to the front) and does nothing else: anything after `launch` is ignored, so it never pre-fills, navigates, or opens a dialog. Use it for an "Open Hermes" button on a page or a shortcut.
 - **Auxiliary-model warning** — if you switch the main model to a new provider while auxiliary tasks (titling, summarization, and similar helpers) are still pinned to another provider, the app warns you so you don't unknowingly split work across two providers.
 - **Per-task reasoning effort** — each row under **Settings → Model → Auxiliary models** has a reasoning selector next to its provider/model pick: a level, **Off**, or **inherit · main model effort** (the default, which removes the task's override). It is saved as `auxiliary.<task>.reasoning_effort` in `config.yaml`, the same key `hermes model` writes, and shows in the row's summary when set. Use it to run frequent helpers such as compression or titling at low or no reasoning while the main agent stays at high.
@@ -108967,7 +108856,9 @@ There are two ways in, both under **Settings → Machines**.
 replaces the app's own backend instead of adding a saved connection. Enter the
 **Remote URL**; the app probes it and shows the matching control by itself (a
 **Sign in** / **Sign in with `<provider>`** button for a gated backend, or a
-**Session token** field), then **Test remote** and **Save and reconnect**.
+**Session token** field), then **Test remote** and **Save and reconnect**. If the
+machine accepts both, sign-in is shown first; choose **Use a session token
+instead** to paste a token.
 
 For a non-interactive setup, set **both** `HERMES_DESKTOP_REMOTE_URL` and `HERMES_DESKTOP_REMOTE_TOKEN` before launching the app. That pair connects with session-token auth and overrides the saved connection; the Machines panel shows an **env override** badge and its connection controls are read-only, so there is no in-app sign-in in this mode. Setting only the URL is an error.
 
@@ -108984,7 +108875,7 @@ Saved connections belong to the whole app, and switching agents does not change 
 - **Sign-in fails with 401 / "Invalid credentials"** — the username or password doesn't match the backend's configured credentials (`hermes webapp password` or `HERMES_DASHBOARD_BASIC_AUTH_*`). The backend returns the same generic error for an unknown user and a wrong password (no enumeration oracle), so double-check both. Confirm the gate is on with `curl -s http://<host>:9120/api/status | jq '.auth_required, .auth_providers'` — it should report `true` and include `"basic"`.
 - **The sign-in label says “Sign in with your identity provider”** — provider probing failed or the machine advertised no providers. This is a display fallback, not an authentication bypass: the backend still requires sign-in, and the app keeps the generic identity-provider sign-in path instead of guessing that the machine uses password auth. Check the URL and reachability, then retry.
 - **Expected a username/password prompt** — pick **Sign in** (not **Session token**), and check that the entered machine advertises only password-based providers (for the built-in provider, `/api/status` includes `"basic"` in `auth_providers`). The action then stays the generic **Sign in**, which opens the backend's `/login` page in an app window. If any advertised provider is not password-based, the provider-labelled sign-in path is used.
-- **Signed out on every restart** — set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a stable value (or run `hermes webapp password`, which writes a persistent signing secret to `config.yaml`). Without it the token-signing key is regenerated per boot, invalidating all sessions.
+- **Signed out on every restart** — update Hermes on that machine: older versions made a new signing key on every start. If it continues, its Hermes home is not kept between starts (in Docker, mount `/opt/data`), or set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a stable value.
 - **Connection refused / times out** — the backend bound to `127.0.0.1` (the default) or a firewall/VPN is blocking the port. Bind to `0.0.0.0` or the tailscale IP and open the port to your trusted network.
 
 For all remote sign-in providers (Nous Portal OAuth, username/password, deployment session tokens, self-hosted OIDC, and `webapp.public_url`), see [Webapp Authentication](https://hermesagent.com/docs/user-guide/features/webapp-auth); the env vars are catalogued under [Environment Variables → Webapp & Hermes Desktop](https://hermesagent.com/docs/reference/environment-variables#web-dashboard--hermes-desktop).
@@ -110674,7 +110565,7 @@ These four Hermes tools require the running AIAgent context (mid-loop state) to 
 
 **Works on this runtime.** Goals persist in `state_meta` keyed by session id, the continuation prompt feeds back as a normal user message through `run_conversation()`, and codex executes the next turn natively. The goal judge runs via the auxiliary client (configured via `auxiliary.goal_judge` in config.yaml), independent of which runtime is active. The judge's "blocked, needs user input" verdict is a clean escape if codex stalls on approvals.
 
-**One thing to be aware of:** each continuation prompt is a fresh codex turn, which means codex re-evaluates command approval policy from scratch. If you're doing a long-running goal with lots of writes, expect more approval prompts than you'd see on a single in-session task. Set `default_permissions = ":workspace"` (which Hermes does automatically when you enable the runtime) so simple workspace writes don't require prompting.
+**One thing to be aware of:** each continuation prompt is a fresh codex turn, which means codex re-evaluates command approval policy from scratch. If you're doing a long-running goal with lots of writes, expect more approval prompts than you'd see on a single in-session task. Hermes sets `default_permissions = ":workspace"` when Codex has no user-defined `default_permissions` or `sandbox_mode`; this lets simple workspace writes proceed without prompting while preserving an existing permission choice.
 
 ### Kanban (multi-agent worktree dispatch)
 
@@ -110806,7 +110697,7 @@ That command:
 - Migrates user MCP servers from `~/.hermes/config.yaml` to `~/.codex/config.toml`.
 - **Discovers and migrates installed native Codex plugins** (Linear, GitHub, Gmail, Calendar, Canva, etc.) by querying Codex's `plugin/list` RPC.
 - **Registers Hermes' own tools as an MCP server** so the codex subprocess can call back for tools codex doesn't ship with.
-- **Writes `default_permissions = ":workspace"`** so the sandbox allows writes within the workspace without prompting for every operation.
+- **Writes `default_permissions = ":workspace"` when Codex has no user-defined permission setting** so the sandbox allows writes within the workspace without prompting for every operation.
 - Tells you what was migrated. Takes effect on the **next** session — the current cached agent keeps the prior runtime so prompt caches stay valid.
 
 Synonyms: `/model --runtime on`, `/model --runtime off`, `/model --runtime auto`.
@@ -110941,13 +110832,13 @@ default_permissions = ":workspace"
 Anything **outside** that block is yours. Re-running migration (via `/model --runtime codex_app_server`, whenever you toggle the runtime on, or `hermes codex-runtime migrate`) replaces the managed block in place but preserves user content above and below it verbatim. This means you can:
 
 - Add your own MCP servers Hermes doesn't know about
-- Override `default_permissions` to `:read-only` if you prefer to be prompted
+- Set `default_permissions` or `sandbox_mode` outside the block to choose Codex's permissions; Hermes preserves either setting on subsequent migrations
 - Configure codex-only options (model, providers, otel, etc.)
 - Add user-defined permission profiles in `[permissions.<name>]` tables
 
 Anything you add **inside** the managed block will get clobbered on the next migration. If you need a tweak that requires editing the managed block, file an issue and we'll add the knob.
 
-**Same-name servers.** If your own `[mcp_servers.<name>]` table (outside the block) uses the same name as a server in Hermes' `mcp_servers`, your table wins: Hermes skips its projection for that name instead of emitting a second `[mcp_servers.<name>]` header (which is invalid TOML and would stop codex from starting). The migration report lists such names under "Kept N user-owned MCP server(s)". To let Hermes manage the server, delete your table and re-run the migration. The rendered file is parsed as TOML before it replaces `config.toml`; an unparsable result is reported and the existing file is left untouched.
+**Same-name servers.** If your own `[mcp_servers.<name>]` table (outside the block) uses the same name as a server in Hermes' `mcp_servers`, your table wins: Hermes skips its projection for that name instead of emitting a second `[mcp_servers.<name>]` header (which is invalid TOML and would stop codex from starting). The migration report lists such names under "Kept N user-owned MCP server(s)". To let Hermes manage the server, delete your table and re-run the migration. If you wrote all your servers as one inline table (`mcp_servers = { … }`), the migration rewrites it as `[mcp_servers.<name>]` tables with the same values, because TOML allows nothing to be added to an inline table. The rendered file is parsed as TOML before it replaces `config.toml`; an unparsable result is reported and the existing file is left untouched.
 
 ### Running the migration from a script
 
@@ -111163,6 +111054,22 @@ all the steps and requests the usual permissions **before** the first input.
 A refusal or failed input stops the sequence. Earlier inputs are not rolled
 back. Check the screen before continuing; never replay the whole sequence
 just because the last step failed.
+
+### When the page changed after the screenshot
+
+When Hermes detects a different page before the first input, it sends nothing
+and asks for a new capture. On local Linux X11 with `busctl` and a working
+accessibility bus, Hermes can distinguish same-title Chrome and Chromium pages
+for single inputs and sequences. A key press or click in the browser during
+capture triggers one retake. Continued input can block the action until a quiet
+capture. Switching away and back without a key or click can go unnoticed.
+
+Without page identity, only `run_steps` and programs check the window title.
+That fallback misses same-title changes and needs a readable window list.
+Start a live program with `shot()` when the page cannot be identified.
+The check runs once per capture, not after every step. It cannot detect edits
+within a page, a frame loading, or changes after the check. Recapture before
+acting if the page may have changed.
 
 ### Desktop notebook
 
@@ -111602,6 +111509,10 @@ Hermes applies multi-layer guardrails:
   (`approvals.cron_mode`), single-query, unattended platforms, or any
   headless run — the action is refused rather than auto-approved;
   `--yolo` / `/yolo` still bypass.
+- For clicks and drags, the prompt names a right or middle button and any
+  held keys, for example `drag 3 → 5 with the right button holding 'ctrl'`.
+  If the connected driver cannot do that gesture, it is refused rather than
+  sent as a plain left one.
 - Hard-blocked key combos at the tool level: empty trash, force delete,
   lock screen, log out, force log out.
 - Hard-blocked type patterns: `curl | bash`, `sudo rm -rf /`, fork
@@ -112484,8 +112395,10 @@ The agent's `terminal`, `read_file`, `write_file`, `patch` and `search_files` to
 - `device="agent"` (the default): the machine the agent runs on.
 - `device="user"`: your computer, through the Desktop app.
 
-Its system prompt gets a short **User's computer** section naming your OS and version, architecture,
-hostname, user name, home folder, the shell commands run with, and the starting folder. A Windows
+Its system prompt gets a short **User's computer** section naming your OS, architecture, CPU, cores,
+memory, GPUs with their memory, hostname, user name, home folder, the shell commands run with, and the
+starting folder, plus the same hardware line for the agent's own machine, so it can pick the better one
+for a job. OS versions and installed software are not listed. A Windows
 user on a Linux cloud agent is therefore described as Windows, and the agent writes commands and paths
 for it.
 
@@ -112496,6 +112409,23 @@ Turning an agent **Off** stops its new access and any of its commands still runn
 not a kill switch: a background command you already approved keeps running on your computer, the way
 a server started with `nohup` would, and the agent can no longer poll or stop it. Stop it yourself
 (or ask the agent to before turning the setting off) if it should not outlive your approval.
+
+## Other machines over SSH
+
+Machines you save with `hermes machines add` (or **Settings → Machines** with **Allow agent tools** on)
+are further `device` values, named by their id. Run these on the machine the agent runs on:
+
+```bash
+hermes machines add gpu-box me@192.168.0.50 --description "Fast GPU box: builds and tests"
+hermes machines describe gpu-box "Training runs only"   # "" removes it
+hermes machines test                                    # check them all and refresh their hardware
+hermes machines list
+```
+
+The agent sees each machine's address, OS, architecture, CPU, cores, memory, GPUs, hostname, user name,
+home folder and your description. `add` and `test` measure the hardware; a machine saved in Settings is
+measured after the agent first uses it. A chat keeps the list it started with, so changes show in new
+chats. A machine needs key-based SSH login and a POSIX shell with `bash`; Hermes itself is not needed there.
 
 ## The shell on your computer
 
@@ -116007,7 +115937,7 @@ hermes cron add \
 - **An active device must exist when the cron fires.** If no Spotify client is running (phone/desktop/Connect speaker), playback actions return `403 no active device`. For morning playlists, the trick is to target a device that's always on (Sonos, Echo, a smart speaker) rather than your phone.
 - **Premium required for anything that mutates playback** — play, pause, skip, volume, transfer. Read-only cron jobs (scheduled "email me my recently played tracks") work fine on Free.
 - **The cron agent inherits your active toolsets.** Spotify must be enabled in `hermes tools` for the cron session to see the Spotify tools.
-- **Cron jobs run with `skip_memory=True`** so they don't write to your memory store.
+- **Cron jobs run with memory enabled**, like any other session, so a Spotify cron job can read and write your memory store.
 
 Full cron reference: [Cron Jobs](https://hermesagent.com/docs/user-guide/features/cron).
 
@@ -116664,6 +116594,13 @@ see the underlying tool, not the bridge. A deferred tool the model calls by
 its real name is rewritten into a `tool_call` first, so it runs through the
 same checks instead of failing as an unknown tool.
 
+A message typed or spoken in the Desktop [HUD](https://hermesagent.com/docs/user-guide/desktop#hud-mode) is the one exception: if
+`computer_use` is enabled and deferred, that turn sends its full schema directly, so the model
+can act on the app under the HUD without a lookup. The next message from the app window goes
+back to the deferred form. Moving between the HUD and the app window changes the tools array,
+so the first request after a switch rebuilds the prompt cache; messages that stay on one side
+keep it.
+
 ## When does it activate?
 
 Tool Search uses **tiered disclosure**: the presence of *any* deferred
@@ -117217,8 +117154,10 @@ degrade accuracy — tune per-agent `sensitivity` if needed.
 ### Option B — openWakeWord (free, trained model)
 
 For a different phrase, obtain or train a compatible openWakeWord TFLite model.
-Set its absolute path in the configuration. Hermes does not resolve built-in
-names such as `hey_jarvis` or download their models for you.
+Set its absolute path in the configuration. The names openWakeWord ships also
+work without a file: `okay_nabu`, `hey_jarvis`, `hey_mycroft`, `alexa` and
+`hey_rhasspy`. If the file is missing or damaged, the wake word stays off and
+Hermes tells you which path it could not load.
 
 ```yaml
 wake_word:
@@ -119066,6 +119005,8 @@ hermes webapp --host 0.0.0.0
 
 Running `hermes webapp register` without a target flag also auto-detects the callback URL from `webapp.public_url`, else a specific `webapp.host`, else this machine's LAN IPv4 address and `webapp.port` (default `9120`).
 
+Sign-in is registered for one address. If your router later gives this machine another one, Nous Portal answers sign-in from other devices with `redirect_uri_mismatch`. `hermes webapp`, `hermes webapp --status`, the gateway log and Desktop's **Web Access** pane then name the old address: run `hermes webapp register --lan` again (or **Stop**, then **Start** in the pane) to register the new one. A DHCP reservation in your router keeps the address from changing. Inside a container Hermes cannot see the address other devices use, so it gives no such warning there.
+
 **Caution — What plain HTTP on another host loses**
 
 Browsers disable secure-context APIs on plain `http://` origins other than `localhost` / `127.0.0.1`: the Agent Screen viewer, microphone (dictation, live voice, remote wake word), clipboard reads (terminal paste, pasting images), and system notifications will not work over `http://<lan-ip>:9120`. To keep all features and protect traffic in transit, serve the Webapp over HTTPS using [Tailscale Serve](#example-tailscale-serve), [Cloudflare Tunnel](#example-cloudflare-tunnel), or a TLS reverse proxy (`webapp.public_url`), or reach `127.0.0.1` over an SSH tunnel.
@@ -119223,9 +119164,9 @@ dashboard:
 | `HERMES_DASHBOARD_BASIC_AUTH_SECRET` | `dashboard.basic_auth.secret` | Token-signing key (32+ random bytes) |
 | `HERMES_DASHBOARD_BASIC_AUTH_TTL_SECONDS` | `dashboard.basic_auth.session_ttl_seconds` | Access-token lifetime in seconds |
 
-**Caution — Set an explicit `secret` for stable sessions**
+**Note — Sign-ins survive a restart**
 
-When `secret` is empty, a random per-process key is generated, so **every session is logged out on restart**. `hermes webapp password` generates and saves a persistent `secret` automatically; if configuring via env vars in Docker or systemd, set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` to a real random value (e.g. `openssl rand -base64 32`) — never a literal unexpanded shell string.
+When `secret` is empty, Hermes generates a signing key once and keeps it in `webapp/basic-auth-key` in its home, so a restart signs nobody out. To sign everyone out, delete that file and restart, or change the password. In Docker the key lives on the `/opt/data` volume. Set `HERMES_DASHBOARD_BASIC_AUTH_SECRET` yourself only when several machines must share one key, to a real random value (e.g. `openssl rand -base64 32`), never a literal unexpanded shell string.
 
 The `/auth/password-login` endpoint is rate-limited per client IP (default 10 attempts/minute → HTTP `429`) and returns a single generic `401 Invalid credentials` for both unknown users and wrong passwords, preventing username enumeration.
 
@@ -120657,7 +120598,7 @@ The setup uses two URLs that point in opposite directions — don't confuse them
 
 ### How the webhook is registered
 
-You do **not** need to create a webhook in the BlueBubbles UI. When the gateway connects, Hermes registers the webhook itself via the BlueBubbles REST API (`/api/v1/webhook`) for the `new-message` and `updated-message` events, and removes the registration again on clean shutdown.
+You do **not** need to create a webhook in the BlueBubbles UI. When the gateway connects, Hermes registers the webhook itself via the BlueBubbles REST API (`/api/v1/webhook`) for the `new-message` and `updated-message` events. On clean shutdown it removes the registration again, unless the address is `localhost` or on your local network: that one stays and the next start reuses it (see [why](#webhook-registration-returns-http-400)).
 
 Two details worth knowing:
 
@@ -120734,6 +120675,16 @@ One caveat: "basic messaging works without Private API" assumes BlueBubbles can 
 - Hermes registers the webhook itself on connect — only inspect BlueBubbles Server → Settings → API → Webhooks if the log shows a registration failure
 - A webhook row in the BlueBubbles UI is not proof of delivery; the end-to-end proof is Hermes logging the message and replying
 - If Hermes and BlueBubbles run on different machines, the default webhook bind address `127.0.0.1` is unreachable from the Mac — set `BLUEBUBBLES_WEBHOOK_HOST` to a reachable address and restart the gateway
+
+#### Webhook registration returns HTTP 400
+
+BlueBubbles Server 1.9.10 and newer refuses, by default, to register a callback on `localhost` or a local network address over its REST API, which is how Hermes registers. The gateway then connects and can send, but no iMessage reaches Hermes, and the log says `incoming iMessages will NOT reach Hermes`.
+
+In BlueBubbles Server open **API & Webhooks**, turn on **Allow API webhooks to reach local network addresses**, and restart the gateway. See the [BlueBubbles 1.9.12 release notes](https://github.com/BlueBubblesApp/bluebubbles-server/releases/tag/v1.9.12).
+
+A registration made before the server was updated keeps working, so Hermes leaves a local callback registered when it stops and reuses it on the next start. If you stop using BlueBubbles with Hermes, delete that webhook in BlueBubbles Server.
+
+To check the whole path, look for `webhook registered` or `webhook already registered` in the gateway log, then send an iMessage from an authorized account and wait for the reply.
 
 ### Setup succeeded, but the adapter never starts
 - `hermes gateway setup` saves credentials to `~/.hermes/.env`; it does not set `platforms.bluebubbles.enabled: true`
