@@ -86,7 +86,7 @@ Choose the highest (least-footprint) rung that correctly solves the problem:
 
 ## <a href="#common-contribution-paths" data-card="">Common contribution paths</a><span class="sr-only">Copy Anchor Link</span>
 
-- Building a custom/local tool without modifying Hermes core? Start with [Build a Hermes Plugin](/docs/developer-guide/plugins)
+- Building a custom/local tool without modifying Hermes core? Start with [Write a Python plugin](/docs/developer-guide/plugins/sdk-guide)
 - Building a new built-in core tool for Hermes itself? Start with [Adding Tools](/docs/developer-guide/adding-tools)
 - Building a new skill? Start with [Creating Skills](/docs/developer-guide/creating-skills)
 - Building a new inference provider? Start with [Adding Providers](/docs/developer-guide/adding-providers)
@@ -308,7 +308,7 @@ refactor/description   # Code restructuring</code></pre>
 3.  **Check cross-platform impact**: Consider macOS, Linux, WSL2, and native Windows. If you touch file I/O, process management, terminal handling, subprocesses, or signals, run `scripts/check-windows-footguns.py`.
 4.  **Keep PRs focused**: One logical change per PR
 5.  **Prompt or tool-schema changes**: if `tests/ci/test_prompt_surface.py` fails, your change alters the system prompt or a tool schema that every session sends. Regenerate with `scripts/run-in-hermes-env python scripts/ci/prompt_surface.py render` and commit the snapshot. Changes there need a maintainer approval (see [Prompt Assembly](/docs/developer-guide/prompt-assembly#reviewing-changes-to-the-prompt-surface)).
-6.  **New config keys or slash commands**: if `tests/ci/test_docs_drift.py` fails, a `DEFAULT_CONFIG` key or slash command you added has no docs. Mention the dotted key (`agent.max_turns`) or show it in a YAML example under `apps/docs/content/en/` (usually `user-guide/configuration.mdx`), and add slash commands to `reference/slash-commands.md`. If a key really should stay undocumented, `python scripts/ci/check_docs_drift.py --update` adds it to `scripts/ci/docs_drift_baseline.json` where reviewers see it. Keys that were undocumented when the check landed are already baselined; documenting one never fails.
+6.  **New config keys or slash commands**: if `tests/ci/test_docs_drift.py` fails, a `DEFAULT_CONFIG` key or slash command you added has no docs. Mention the dotted key (`agent.max_turns`) or show it in a YAML example under `apps/docs/content/en/` (usually `user-guide/configuration.mdx`), and add slash commands to `reference/slash-commands.md`. If a key really should stay undocumented, `python scripts/ci/check_docs_drift.py --update` adds it to `scripts/ci/docs_drift_baseline.json` where reviewers see it. Keys that were undocumented when the check landed are already baselined; documenting one never fails. The [All Settings](/docs/reference/settings) page is generated and does not count as documentation: run `scripts/gen_settings_reference.py` after changing a default or adding a key, and commit the result.
 
 ### <a href="#pr-description" data-card="">PR Description</a><span class="sr-only">Copy Anchor Link</span>
 

@@ -188,7 +188,7 @@ Select another provider if a dependency cannot run on your platform.
 stt:
   provider: &quot;local&quot;
   local:
-    model: &quot;base&quot;
+    model: &quot;tinyasr&quot;
 
 tts:
   provider: &quot;edge&quot;

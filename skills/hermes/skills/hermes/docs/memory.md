@@ -262,6 +262,8 @@ The memory system automatically rejects exact duplicate entries. If you try to a
 
 Memory entries are scanned for injection and exfiltration patterns before being accepted, since they're injected into the system prompt. Content matching threat patterns (prompt injection, credential exfiltration, SSH backdoors) or containing invisible Unicode characters is blocked.
 
+Credentials are not refused, but the agent never reads them back: API keys, tokens, private keys, passwords and keys in URLs, and `NAME=value` secrets are masked in the system prompt and in memory tool replies. The file on disk keeps what was saved. The agent can still edit such an entry by the text it sees, but text that contains a mask is refused, so a mask never replaces the saved value. An agent told to use a key saved in memory cannot see it. Host names, SSH user names, emails and phone numbers stay readable. `security.redact_secrets: false` turns the masking off.
+
 ## <a href="#session-search" data-card="">Session Search</a><span class="sr-only">Copy Anchor Link</span>
 
 Beyond MEMORY.md and USER.md, the agent can search its past conversations using the `session_search` tool:
@@ -331,6 +333,10 @@ Setting **both** `memory_enabled` and `user_profile_enabled` to `false` turns th
 
 With only `memory_enabled: false` (user profile still on), the tool stays — it backs the profile store — but the system prompt swaps the full memory guidance for a narrower profile-only block. The tool schema advertises only the `user` target, and direct or staged writes to disabled `MEMORY.md` are rejected. The inverse configuration advertises only `memory` and rejects `USER.md` writes.
 
+### <a href="#repeated-and-missing-recall" data-card="">Repeated and missing recall</a><span class="sr-only">Copy Anchor Link</span>
+
+Recall from an external provider is not injected again while the model can still see it as the latest word: a fact recalled two turns in a row appears once, a corrected version appears right away, a value that changes back is shown again, the same note under a different heading (or with a changed detail, or nested under a different item) counts as new, a memory block you paste into a message never hides real recall (and an outdated one you paste is followed by the current fact), and an unchanged fact returns after compression drops the turn that showed it. When a turn recalls nothing, `agent.log` (`hermes logs`) says why in one line per turn, for example `Memory recall outcome: honcho=timed_out` (other codes: `recalled`, `no_match`, `truncated`, `skipped_stuck`, `failed`, `refused`, `skipped` for a short turn like "thanks", `already_visible`). The line never includes your message or what was remembered.
+
 ### <a href="#external-recall-size" data-card="">External recall size</a><span class="sr-only">Copy Anchor Link</span>
 
 External memory providers return their full prefetched context by default, up to a safety ceiling of 100,000 characters, or 10× `hooks.output_spill.max_chars` when you set that and it is more; recall above that still spills so a runaway provider can't overflow the context window. `memory.prefetch_spill_enabled: true` opts the active agent into replacing oversized recall with a head/tail preview and a file path. This can reduce replayed context, but the relevance-ranked middle is no longer immediately visible to the model. Prefer your provider's own recall budget when available.
@@ -348,6 +354,8 @@ By default the agent saves memory freely — including from the background self-
 | `true` | Require approval before anything is saved. In the interactive CLI, foreground writes prompt you inline (entries are small enough to read in full). Everywhere else — messaging platforms, scripts, and the background self-improvement review — writes are **staged** for review with `/memory pending`. |
 
 
+If `config.yaml` can't be read or parsed and there is no last good copy of it, writes are staged when the file may turn the gate on, until you fix the file (`hermes config check`). The same holds for `skills.write_approval`. A value set in the administrator's managed config applies either way.
+
 > To turn memory off entirely (not just gate it), set both `memory_enabled: false` and `user_profile_enabled: false`. When both built-in stores are disabled, the built-in `memory` tool is automatically hidden.
 
 Review staged writes from the CLI or any messaging platform:
@@ -363,7 +371,9 @@ This is the answer to "the agent saved a wrong assumption about me": set `write_
 
 The gate covers writes made through the `memory` tool. It is not a file-system lock: in a foreground turn the generic file tools (`write_file`, `patch`) and the terminal can still edit `MEMORY.md` / `USER.md` directly. The background review cannot by default: its tool whitelist denies those write tools, so its saves reach the gate unless you name one in `auxiliary.background_review.extra_tools` (see [below](#allowing-a-narrowly-scoped-extra-review-tool-extra_tools)).
 
-A staged `patch` or `remove` (the background review stages these even with the gate off) records the full entry it targets, and `/memory pending` shows it. Approval applies to exactly that entry: if it changed after the write was staged, the write is refused and stays pending for you to reject. A `replace`/`patch`/`remove` staged before this pinning existed has no verifiable target and is refused too: reject it and recreate the change. `/memory approve` lists the full text of every entry it overwrote or removed.
+A staged `patch` or `remove` (the background review stages these even with the gate off) records the full entry it targets, and `/memory pending` shows it. Approval applies to exactly that entry: if it changed after the write was staged, the write is refused and stays pending for you to reject. A `replace`/`patch`/`remove` staged before this pinning existed has no verifiable target and is refused too: reject it and recreate the change.
+
+`/memory approve` starts with a summary: how many writes were applied, each store's size before and after against its limit, and how many writes still wait. Below it is the full old text of every entry it patched, overwrote or removed. Hermes does not save that text anywhere else.
 
 ## <a href="#background-review-notifications-displaymemory_notifications" data-card="">Background review notifications (<code>display.memory_notifications</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -433,7 +443,7 @@ The review loop replays the conversation on every provider request it makes, so 
 
 When the key is unset, the budget is derived from the review model's resolved context window: 75% of the window, capped at 600,000 tokens — so it also binds on small local models (a 65,536-token model gets 49,152), where a fixed cloud-scale default would never bite. If the window cannot be resolved, a conservative 120,000-token fallback applies. Note the key lives under `auxiliary:`; a top-level `background_review:` block is not read.
 
-Fork usage is persisted in `session_model_usage` with `task='background_review'` and a completion line is written to `agent.log` (`Background review complete: thread=bg-review calls=… in=… out=… result=…`).
+Fork usage, and that of the small question that [may come before it](/docs/user-guide/features/skills#when-the-background-review-runs), is persisted in `session_model_usage` with `task='background_review'` and a completion line is written to `agent.log` (`Background review complete: thread=bg-review calls=… in=… out=… result=…`).
 
 ### <a href="#allowing-a-narrowly-scoped-extra-review-tool-extra_tools" data-card="">Allowing a narrowly scoped extra review tool (<code>extra_tools</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
