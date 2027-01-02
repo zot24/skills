@@ -419,6 +419,10 @@ In the desktop app, choose **Save paused** to review the routine before pressing
 
 If the response is lost, retry **Save paused** in the same sheet on the same machine. Pressing Enter also retries paused. An unchanged retry opens the original routine. If you changed the draft after the server saved it, open the saved routine in **Routines** to edit it instead. Closing the sheet and starting a new routine creates a new draft, so check the list first. A retry cannot restore a deleted or expired routine. The profile keeps an empty marker named by a hash of the draft key, not the routine's name, instructions, or schedule.
 
+To make a routine by typing, open **Routines** and write what should happen and when in the field at the top, for example `every weekday at 8, summarize my unread mail`. Enter opens a new chat with the agent you are using and sends the request. Hermes asks for what is missing or suggests it, then shows a card with the name, the time and the first run: Enter or **Allow** saves the routine, and it appears in **Routines**. Without a connected model or machine nothing is sent, and the text stays in the field. **New routine** opens the form.
+
+To change a routine in words instead of the form, open it in **Routines** and choose **Ask agent to edit**. Desktop opens a new chat with that routine's own agent, on the machine it lives on, and fills the composer with an unsent request naming the routine and its job id, so another agent's routine with the same name is never the one changed. Finish the sentence and send it when ready. The request also asks the agent to say so, rather than create a new routine, if the job no longer exists.
+
 Pausing prevents automatic fires, not operator overrides: existing explicit **Run now** / force-run behavior remains available and can resume and run the job. It is not a security boundary against an operator who can run jobs.
 
 ## <a href="#agent-managed-scheduling-cron-jobs-that-manage-cron-jobs" data-card="">Agent-managed scheduling (cron jobs that manage cron jobs)</a><span class="sr-only">Copy Anchor Link</span>
@@ -503,7 +507,7 @@ A worker (or a gateway) that spans an in-place `hermes update` keeps the code it
 
 Hermes records each claimed cron attempt in the agent-local `~/.hermes/cron/executions.db` before executor or provider dispatch. Attempts move through `claimed`, `running`, and one immutable terminal state: `completed`, `failed`, or `unknown`. After restart — and before every manual `hermes cron run` / `/cron run`, so a one-shot invocation with no scheduler running heals the ledger too — Hermes marks an abandoned attempt `unknown` only when the original PID and process-start fingerprint prove that its owner is gone, or when a live owner has been **silent** for longer than the derived stale bound (`max(3 × HERMES_CRON_TIMEOUT, script timeout, 2 h)`): the run monitor stamps `progress_at` on the attempt while the agent is still calling tools or streaming, so a healthy multi-hour job is never reclaimed mid-run, while a worker deadlocked on a lock stops stamping and is released once the bound passes. Unknown attempts are audit records and are never automatically rerun.
 
-Inspect recent attempts with `hermes cron runs [job-id] --limit 20` (alias: `history`); each row shows the run's status and what happened to its message (`delivery=delivered`, `NOT delivered`, `nothing sent`, …). Terminal history is bounded; active attempts are never pruned. The ledger is included in quick backups.
+Inspect recent attempts with `hermes cron runs [job-id] --limit 20` (alias: `history`); each row shows the run's status and what happened to its message (`delivery=delivered`, `NOT delivered`, `nothing sent`, …). Terminal history is bounded: the newest 1,000 runs across all jobs, plus at least the newest 30 of every recurring job, so a frequent job cannot push out a weekly one. Deleted and one-time jobs get no extra share. Active attempts are never pruned. The ledger is included in quick backups.
 
 Scheduled attempts also record their exact scheduled instant, separately from the time they were claimed. If an old `jobs.json` snapshot re-arms an occurrence that the retained ledger records as completed, Hermes skips that replay and re-anchors recurring jobs. This works even when the snapshot predates the dispatch stamp or the original run started late. Explicit manual runs do not consume a scheduled occurrence's identity.
 
@@ -528,7 +532,9 @@ The same protection covers a narrower storage outage: if a turn fails closed bec
 
 Jobs with a pre-run `script` are never re-run this way: the script already ran before the failure and may have consumed its trigger (for example deleted a readiness file), so a re-run could see `wakeAgent: false` and report a silent success that did none of the work. The same goes for monitor jobs (`monitor_script` / `monitor_url`), which record the changed output before the agent runs, so a re-run would see "no change" and stay silent, and for manual run-nows (`cronjob run`, dashboard Run), whose one-off prompt is used up by the failed run and whose pending scheduled slot must stay in place. Their failure alerts as usual.
 
-While a re-run is pending, the interim failure notice is suppressed — you get the real result when a re-run succeeds, or a normal failure alert once the ladder is exhausted. Any run that gets past the transient gate (success or failure) resets the ladder. One-shot jobs are excluded: their dispatch accounting is at-most-times and a consumed dispatch is never resurrected. Retries never fire past the schedule's own next occurrence when that comes sooner.
+A one-time job gets the same 5, 15 and 30 minute re-runs when the provider was down, but only if it may run late (`--catch-up on`), and only for that cause. Any other one-time job fails once and alerts. A run in which the model replied even once is never repeated, so the task is not done twice.
+
+While a re-run is pending, the interim failure notice is suppressed — you get the real result when a re-run succeeds, or a normal failure alert once the ladder is exhausted. Any run that gets past the transient gate (success or failure) resets the ladder. Retries never fire past the schedule's own next occurrence when that comes sooner.
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code>cron:
@@ -577,7 +583,7 @@ A successful catch-up does not clear the lateness warning; the next on-time disp
 
 Checks per active job:
 
-- last run failed (`last_status` not ok, with the recorded error),
+- last run failed (`last_status` not ok, with the recorded error). A run the pre-run check blocked for a missing provider login or API key is checked again: if the credential works now, doctor says it is fixed, when the job runs next, and that `hermes cron run <id>` runs it now (skill, delivery and MCP blocks keep the recorded error),
 - last delivery failed (the output was produced but never reached you),
 - last dispatch was late or caught up after a missed schedule (`last_dispatch`); this warning clears at the next on-time fire,
 - a scheduled fire could not reach the runner (`last_fire_error`), with the recorded timestamp and a shortened reason; this warning clears after a successful run,
@@ -649,6 +655,10 @@ A failed delivery stays visible after later runs:
 **Default.** A job created from a Desktop or Web chat that is not the canonical Bot Chat, with `deliver` omitted or `origin`, delivers to `inbox`. Before this, such a job wrote its result into the creating chat as a note. Jobs created in the Bot Chat keep Bot Chat delivery, and CLI/TUI jobs keep the local-chat note. A script-only job (`no_agent`) writes no run session, so it keeps its old default, and an explicit `inbox` target on one is refused when the job is created or updated. A fire that fails before its run session exists has nothing to file, so its notice goes to the chat that created the job, as `origin` did.
 
 **Continuing.** Open an item and reply from the Desktop or the Web app. A run that finished becomes an ordinary chat on the surface you reply from: on that first message the session's frozen cron policy is rebuilt once as a fresh chat of that client (the Desktop gets its normal toolset, `desktop_ui` included, and the Desktop platform hint), and the run's stored system prompt is rebuilt for it. That one turn re-sends the prompt prefix uncached; afterwards the conversation is cached like any other chat. A run that is still executing stays read-only until it finishes, and a reply from the CLI or TUI keeps the run read-only.
+
+### <a href="#replying-in-a-jobs-chat" data-card="">Replying in a job's chat</a><span class="sr-only">Copy Anchor Link</span>
+
+A job's chat only ever runs that job. Type a message into one that is not an Inbox item and it continues in a new ordinary chat instead: the job's transcript is copied there, your message runs as its next turn with your normal model and tools, in the job's `workdir` when it has one, and the job's chat keeps a note saying so. The job is not run again, and each message you send from the job's chat starts its own new chat, which the Desktop app opens for you. A reply from the CLI or TUI, which cannot follow it there, keeps the run read-only, as does a message sent before a gateway restart that was still waiting for the job to finish. A message with attachments is refused with a card asking you to start a new chat, and so are messages no person typed, such as a `hermes chat -q` run.
 
 ### <a href="#bot-chat-delivery-bot-chat" data-card="">Bot Chat delivery (<code>bot-chat</code>)</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -819,6 +829,8 @@ Otherwise, report the issue.</code></pre>
 A whole reply that is a damaged marker also stays silent: one dropped, extra, swapped or wrong letter (`[SLENT]`, `[SLIENT]`), a missing closing bracket, padding or invisible characters inside the brackets, code formatting (`` `[SILENT]` ``), or a reply cut off mid-marker (`[`, `[SIL`). A reply with any other words in it (`[SLENT] extra words`) or a different bracketed word (`[URGENT]`, `[SILVER]`) is delivered.
 
 Failed jobs always deliver regardless of the `[SILENT]` marker — only successful runs can be silenced. For quiet monitoring jobs, prompt the agent to reply with only `[SILENT]` when there is nothing to report.
+
+Hermes also tells the agent to report a check that failed or did not finish instead of staying silent, unless the job sets its own rule for failures. Smaller models can still miss this, so say it in the prompt when it matters (`Tell me if any check fails`). If you want fewer alerts, put your rule in the prompt, for example `Alert me only after 3 failures in a row` or `Ignore the staging site when it is unreachable`.
 
 ### <a href="#declaring-a-failed-run" data-card="">Declaring a failed run</a><span class="sr-only">Copy Anchor Link</span>
 
@@ -1034,6 +1046,8 @@ A single rate-limited key therefore does not fail a run that has another credent
 
 A failed agent run records a concise `last_error`, visible in job listings and `/cron list` with credential patterns and URL credentials redacted (including previously stored errors). This is separate from `last_fire_error` (scheduler handoff) and `last_delivery_error` (delivery). Those fields can correctly be empty when the agent itself failed.
 
+For a failed script or monitor source, `last_error` is the script's own captured output. The CLI, Desktop and the API show it as stored. The agent's `cronjob_manage` tool and the result of a manual run it started show only a short line such as `Script exited with code 1` plus a pointer to `hermes cron runs <job_id>`, because what the agent reads can end up in a chat reply.
+
 For a connection failure, inspect the run document under `cron/output/<job_id>/` in the active Hermes home. Its `## Error` section includes the chained traceback, with credential patterns and URL credentials redacted. The file uses the existing private output-file permissions; traceback locals are not captured. Delivery notices and `last_error` retain the concise error, not the full traceback. Review diagnostics before sharing: redaction is not a guarantee that arbitrary application data is non-sensitive.
 
 ## <a href="#missed-scheduled-fires-last_fire_error" data-card="">Missed scheduled fires (<code>last_fire_error</code>)</a><span class="sr-only">Copy Anchor Link</span>
@@ -1078,6 +1092,8 @@ hermes cron edit &lt;job&gt; --catch-up on                                # alwa
 When an external scheduler provider is active (managed cron on hosted deployments), the gateway also runs a catch-up sweep: a job whose scheduled time passed with no fire delivered — and whose grace window has elapsed — is claimed and run locally, so an outage in the fire hand-off costs minutes instead of the whole day. The sweep is de-duplicated against late scheduler retries by the same store claim used for normal fires.
 
 When a profile is configured to use an external scheduler, the Desktop **Routines** page lists its active routines under **External scheduler** instead of **Scheduled**. This is not a warning: Hermes has no local record of whether that scheduler holds the next run. On a host with more than one profile the built-in scheduler runs the jobs, so they stay under **Scheduled**.
+
+A routine whose last run failed, or whose result was not delivered, is listed under **Needs attention** on that page. A later successful run clears it. If you don't want to run it again, choose **Dismiss** (the × on its row, or the button on its page): the alert goes away on this computer, while the routine, its schedule and its run history stay as they are. The next failed run shows up again. Overdue routines, and routines that can no longer be scheduled, can't be dismissed.
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code>cron:

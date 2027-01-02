@@ -168,7 +168,7 @@ The welcome banner shows your model, terminal backend, working directory, availa
 In the `classic` layout a persistent status bar sits above the input area, updating in real time (the `modern` layout's status line under the composer reads the same data; an explicit `display.status_bar.fields` list chooses its left side too):
 
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
-<pre class="min-w-full w-max *:flex *:flex-col"><code> ☤ claude-sonnet-4-20250514 │ 12.4K/200K │ [██████░░░░] 6% │ $0.06 │ 15m</code></pre>
+<pre class="min-w-full w-max *:flex *:flex-col"><code> ☤ claude-sonnet-4-20250514 │ 12.4K/200K │ [██████░░░░] 6% │ 15m</code></pre>
 </figure>
 
 
@@ -177,7 +177,6 @@ In the `classic` layout a persistent status bar sits above the input area, updat
 | Model name | Current model (truncated if longer than 26 chars) |
 | Token count | Context tokens used / max context window; `~` marks an estimate |
 | Context bar | Visual fill indicator with color-coded thresholds |
-| Cost | Estimated session cost (or `n/a` for unknown/zero-priced models). Rates come from Hermes' bundled official price table, then the provider's `/models` listing; on a direct first-party API (OpenAI, xAI, Anthropic, Google, DeepSeek, Xiaomi) a model missing from both is priced at the vendor's list price from models.dev. Proxies, relays and custom endpoints serving the same model id stay `n/a` rather than inherit that price. |
 | 🗜️ N | **Context compression count** — how many times the running session has been auto-compressed. Appears once the first compression fires. |
 | ▶ N | **Active background tasks** — how many `/bg` prompts are still running in the current session. Appears whenever at least one task is in flight. |
 | Duration | Elapsed session time |
@@ -200,7 +199,7 @@ The bar adapts to terminal width — full layout at ≥ 76 columns, compact at 5
 | Red    | ≥ 95%     | Near overflow — consider `/compress` |
 
 
-Use `/usage` for a detailed breakdown including per-category costs (input vs output tokens).
+Use `/usage` for the session's token counts. Hermes does not show a dollar total: it cannot know what a subscription or an unpriced route really charged. Your provider's billing page has the real figure.
 
 On the `openai-codex` provider, `/usage` also shows any banked usage-limit resets on your ChatGPT account ("You have N resets banked - use /usage reset to activate"). `/usage reset` redeems one banked reset, fully restoring your 5-hour and weekly limits. Hermes refuses to redeem while your limits aren't exhausted (a banked reset restores the full allowance, so spending it early wastes it) — pass `/usage reset --force` to redeem anyway.
 
@@ -444,7 +443,7 @@ display:
   busy_input_mode: &quot;steer&quot;   # or &quot;queue&quot; or &quot;interrupt&quot; (default)</code></pre>
 </figure>
 
-`"queue"` mode prepares a separate follow-up turn. `"steer"` always waits for the next tool-result boundary. The default `"interrupt"` mode responds sooner during model generation while avoiding cancellation of a running tool; a long foreground `terminal` command (a build, a poller) is handed to the background so the agent sees your message right away instead of after the command exits. Use `/stop` when you want to cancel the turn and its foreground work. Unknown values fall back to `"interrupt"`.
+`"queue"` mode prepares a separate follow-up turn. `"steer"` always waits for the next tool-result boundary. The default `"interrupt"` mode responds sooner during model generation while avoiding cancellation of a running tool; a long foreground `terminal` command (a build, a poller) is handed to the background and a blocking `process` wait is released, including ones the agent starts later in the same tool batch, so the agent sees your message right away instead of after the command exits. Use `/stop` when you want to cancel the turn and its foreground work. Unknown values fall back to `"interrupt"`.
 
 `"steer"` has two automatic fallbacks: if the agent hasn't started yet, or if images are attached, the message falls back to `"queue"` behavior so nothing is lost.
 
@@ -477,6 +476,8 @@ On Unix systems, press **`Ctrl+Z`** to suspend Hermes to the background — just
 </figure>
 
 Type `fg` in your shell to resume the session exactly where you left off. This is not supported on Windows.
+
+When no shell started Hermes (`tmux new-session hermes`, `ssh -t host hermes`, a terminal profile that runs `hermes` directly), there is nothing to `fg` it back, so Ctrl+Z leaves the session running and says so instead. Start Hermes from a shell prompt to use Ctrl+Z.
 
 ## <a href="#tool-progress-display" data-card="">Tool Progress Display</a><span class="sr-only">Copy Anchor Link</span>
 

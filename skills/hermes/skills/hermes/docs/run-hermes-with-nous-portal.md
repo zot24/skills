@@ -156,7 +156,7 @@ Because the Tool Gateway includes OpenAI TTS, [voice mode](/docs/user-guide/feat
 <figure class="my-4 bg-fd-card rounded-xl shiki relative border not-prose overflow-hidden text-sm shiki-themes github-light github-dark" dir="ltr" style="--shiki-light:#24292e;--shiki-dark:#e1e4e8;--shiki-light-bg:#fff;--shiki-dark-bg:#24292e" tabindex="-1">
 <pre class="min-w-full w-max *:flex *:flex-col"><code>hermes setup tts
 # → pick &quot;Nous Subscription&quot; for TTS
-# → pick a speech-to-text backend (local faster-whisper is free, no setup)</code></pre>
+# → pick a speech-to-text backend (local transcription is free, no setup)</code></pre>
 </figure>
 
 Then in any messaging-platform session (Telegram, Discord, Signal, etc.), send a voice message and Hermes will transcribe it, respond, and reply with synthesized voice — all on your Portal subscription.
